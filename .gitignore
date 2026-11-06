@@ -8,3 +8,6 @@ shell/data/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# npm lockfile: this repository uses pnpm (pnpm-lock.yaml)
+package-lock.json
