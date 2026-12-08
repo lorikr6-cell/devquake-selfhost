@@ -23,6 +23,7 @@ export {
   LOCALES,
   LOCALE_COOKIE,
   LOCALE_COOKIE_MAX_AGE,
+  LOCALE_SOURCE_COOKIE,
   LOCALE_NAMES,
   LOCALE_TAGS,
   createTranslator,
@@ -39,7 +40,8 @@ export {
   type TranslateParams,
 } from './i18n';
 export { I18nProvider, LanguagePicker, Link, useLocale, useT } from './i18n-react';
-export { BackLink, NavTracker, ReturnLink } from './navigation';
+export { BackLink, NavTracker, ReturnLink, hasPreviousVisit } from './navigation';
+export { appPath, humanize, pageName } from './app-back-bar-rules';
 export { rich } from './i18n-nodes';
 export { FullscreenButton } from './fullscreen';
 export { Sheet } from './sheet';
@@ -65,6 +67,7 @@ export {
   type SocialNetwork,
 } from './share';
 export { ShareButtons, type ShareButtonsLabels } from './share-buttons';
+export { CopyIconButton, CodeCopyBox } from './code-copy';
 export {
   KEEP_PREFIX,
   OUTBOX_PREFIX,
@@ -95,3 +98,19 @@ export {
 export { PageTips, TipsToggle, useTips } from './page-tips';
 export { pageTips, tipsForPath, type PageTip, type PageTipsEntry } from './page-tips-data';
 export { connectBlocked, connectLabel, type ConnectCost } from './connect-cost';
+export { ColourInput, Popover, dragColour, droppedColour } from './colour-input';
+export { ColourPickerPanel } from './colour-picker-panel';
+export {
+  COLOUR_DRAG_TYPE,
+  PALETTE,
+  PINNED_KEY,
+  hexToHsv,
+  hsvToHex,
+  parsePinned,
+  pinColour,
+  plainColour,
+  unpinColour,
+  withPinned,
+  type Pinned,
+} from './pinned-colours';
+export { usePinned } from './pinned-store';

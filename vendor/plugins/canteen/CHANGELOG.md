@@ -1,5 +1,9 @@
 # Changelog — Social canteen
 
+## 0.30.0
+
+- Colour fields open an advanced colour picker. Right-click one of the colour blocks to change it, or drag a colour onto a block to keep it there; your blocks are remembered on this device.
+
 ## 0.29.0
 
 - Drivers are now told about every change an organiser makes to their route for today or tomorrow: a stop added, removed or moved to another driver, a new order, last week's routes copied, a package ticked or a comment. Each driver whose route changed gets one notification; the drivers’ app shows the new route straight away.

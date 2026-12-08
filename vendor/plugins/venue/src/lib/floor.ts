@@ -10,11 +10,16 @@ import {
   billTotals,
   netOf,
   newCode,
+  NO_DISCOUNT,
+  VOID_KEEP_DAYS,
+  VOID_REASON_MAX,
+  type Discount,
   type Payment,
   type TipChoice,
 } from './bill';
 import type { Station, StaffRole } from './model';
 import type { Venue } from './data';
+import { planSplit, remainder, type SplitChoice } from './split';
 import { pinMatches } from './secure';
 import { applyRecipe } from './stock';
 
@@ -188,6 +193,9 @@ export interface Bill {
   waiterName: string | null;
   openedAt: Date;
   tip: TipChoice;
+  /** Given by the owner or a manager; a percentage or a fixed amount. */
+  discount: Discount;
+  discountedBy: string | null;
   finalizedAt: Date | null;
   finalizedBy: string | null;
   payment: Payment | null;
@@ -208,6 +216,9 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     opened_at: Date;
     tip_percent: number | null;
     tip_fixed: number;
+    discount_percent: number | null;
+    discount_minor: number | string;
+    discounted_by: string | null;
     finalized_at: Date | null;
     finalized_by: string | null;
     payment: Payment | null;
@@ -215,7 +226,9 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     // sql-safe: where — fixed conditions written in this file (billOfVenue, billByCode, …)
     `SELECT id, venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id,
             waiter_name, opened_at, tip_percent,
-            tip_fixed, finalized_at, finalized_by, payment FROM bills WHERE ${where}`,
+            tip_fixed, discount_percent, discount_minor, discounted_by, finalized_at, finalized_by,
+            payment
+       FROM bills WHERE ${where}`,
     args,
   );
   if (!b) return null;
@@ -251,6 +264,11 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
       percent: b.tip_percent === null ? null : Number(b.tip_percent),
       fixed: b.tip_fixed === 1,
     },
+    discount: {
+      percent: b.discount_percent === null ? null : Number(b.discount_percent),
+      fixedMinor: Number(b.discount_minor),
+    },
+    discountedBy: b.discounted_by,
     finalizedAt: b.finalized_at ? new Date(b.finalized_at) : null,
     finalizedBy: b.finalized_by,
     payment: b.payment,
@@ -428,39 +446,236 @@ export async function finalizeBill(
       venue.id,
     ]);
     if (!bill) return false;
-    const t = billTotals(bill.lines, venue.tips, bill.tip);
+    await recordPayment(tx, venue, bill, payment, by, day);
+    return true;
+  });
+}
+
+/** Fixes an open bill's totals and adds them to the day's numbers (inside a transaction). */
+async function recordPayment(
+  tx: Db,
+  venue: Venue,
+  bill: Bill,
+  payment: Payment,
+  by: string,
+  day: string,
+) {
+  const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
+  await tx.execute(
+    `UPDATE bills SET status = 'final', finalized_at = UTC_TIMESTAMP(), finalized_by = ?,
+            payment = ?, gross_minor = ?, tip_minor = ? WHERE id = ?`,
+    [by, payment, t.gross, t.tip, bill.id],
+  );
+  const paid = t.total;
+  await tx.execute(
+    `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, tip_minor,
+                             cash_minor, card_minor, other_minor, discount_minor)
+     VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE bills = bills + 1, gross_minor = gross_minor + VALUES(gross_minor),
+       net_minor = net_minor + VALUES(net_minor), tip_minor = tip_minor + VALUES(tip_minor),
+       cash_minor = cash_minor + VALUES(cash_minor), card_minor = card_minor + VALUES(card_minor),
+       other_minor = other_minor + VALUES(other_minor),
+       discount_minor = discount_minor + VALUES(discount_minor)`,
+    [
+      venue.id,
+      day,
+      t.gross,
+      t.net,
+      t.tip,
+      payment === 'cash' ? paid : 0,
+      payment === 'card' ? paid : 0,
+      payment === 'other' ? paid : 0,
+      t.discount,
+    ],
+  );
+  // The day's takings by VAT rate (the closing report; they outlive the bill like the rest).
+  for (const v of t.vat) {
     await tx.execute(
-      `UPDATE bills SET status = 'final', finalized_at = UTC_TIMESTAMP(), finalized_by = ?,
-              payment = ?, gross_minor = ?, tip_minor = ? WHERE id = ?`,
-      [by, payment, t.gross, t.tip, billId],
+      `INSERT INTO sales_vat (venue_id, day, vat_rate, gross_minor, net_minor) VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE gross_minor = gross_minor + VALUES(gross_minor),
+         net_minor = net_minor + VALUES(net_minor)`,
+      [venue.id, day, v.rate, v.net + v.vat, v.net],
     );
-    const paid = t.total;
+  }
+  for (const l of bill.lines) {
     await tx.execute(
-      `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, tip_minor,
-                               cash_minor, card_minor, other_minor)
-       VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE bills = bills + 1, gross_minor = gross_minor + VALUES(gross_minor),
-         net_minor = net_minor + VALUES(net_minor), tip_minor = tip_minor + VALUES(tip_minor),
-         cash_minor = cash_minor + VALUES(cash_minor), card_minor = card_minor + VALUES(card_minor),
-         other_minor = other_minor + VALUES(other_minor)`,
+      `INSERT INTO sales_items (venue_id, month, name, qty, gross_minor) VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty), gross_minor = gross_minor + VALUES(gross_minor)`,
+      [venue.id, day.slice(0, 7), l.name, l.qty, l.priceMinor * l.qty],
+    );
+  }
+}
+
+export type SplitResult =
+  | { ok: true; paidBillId: number; billOpen: boolean }
+  | { ok: false; error: 'billClosed' | 'splitEmpty' | 'splitBad' };
+
+/**
+ * Some guests pay their part of an open bill: the chosen lines (or part of a line's quantity)
+ * move to a new bill that is paid at once, and the rest stays open on the table. A percentage tip
+ * goes with the part; a fixed tip stays with the rest, so it is charged once. When the choice is
+ * everything, the bill is simply finalised.
+ */
+export async function splitAndPay(
+  db: PluginDatabase,
+  venue: Venue,
+  billId: number,
+  choices: SplitChoice[],
+  payment: Payment,
+  by: string,
+  day: string,
+): Promise<SplitResult> {
+  return db.transaction(async (tx): Promise<SplitResult> => {
+    const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
+      billId,
+      venue.id,
+    ]);
+    if (!bill) return { ok: false, error: 'billClosed' };
+    const plan = planSplit(bill.lines, choices);
+    if (!plan.ok) return plan;
+    if (plan.everything) {
+      await recordPayment(tx, venue, bill, payment, by, day);
+      return { ok: true, paidBillId: bill.id, billOpen: false };
+    }
+    const created = await tx.execute(
+      `INSERT INTO bills (venue_id, table_id, table_name, code, opened_by, waiter_staff_id,
+                          waiter_name, opened_at, tip_percent, tip_fixed, discount_percent,
+                          discounted_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
       [
         venue.id,
-        day,
-        t.gross,
-        t.net,
-        t.tip,
-        payment === 'cash' ? paid : 0,
-        payment === 'card' ? paid : 0,
-        payment === 'other' ? paid : 0,
+        bill.tableId,
+        bill.tableName,
+        code(12),
+        bill.openedBy,
+        bill.waiterStaffId,
+        bill.waiterName,
+        bill.openedAt,
+        bill.tip.percent,
+        bill.discount.percent,
+        bill.discount.percent === null ? null : bill.discountedBy,
       ],
     );
-    for (const l of bill.lines) {
+    const newId = created.insertId;
+    const byId = new Map(bill.lines.map((l) => [l.id, l]));
+    for (const part of plan.parts) {
+      const line = byId.get(part.lineId)!;
+      if (part.whole) {
+        await tx.execute('UPDATE bill_lines SET bill_id = ? WHERE id = ?', [newId, line.id]);
+        continue;
+      }
       await tx.execute(
-        `INSERT INTO sales_items (venue_id, month, name, qty, gross_minor) VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty), gross_minor = gross_minor + VALUES(gross_minor)`,
-        [venue.id, day.slice(0, 7), l.name, l.qty, l.priceMinor * l.qty],
+        `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, ready,
+                                 delivered, ready_at, note, added_by, added_at)
+         SELECT ?, item_id, name, price_minor, vat_rate, station, ?, ?, ?, ready_at, note, added_by,
+                added_at FROM bill_lines WHERE id = ?`,
+        [newId, part.qty, part.ready, part.delivered, line.id],
       );
+      const rest = remainder(line, part);
+      await tx.execute('UPDATE bill_lines SET qty = ?, ready = ?, delivered = ? WHERE id = ?', [
+        rest.qty,
+        rest.ready,
+        rest.delivered,
+        line.id,
+      ]);
     }
+    const paid = await billWhere(tx, 'id = ? FOR UPDATE', [newId]);
+    await recordPayment(tx, venue, paid!, payment, by, day);
+    return { ok: true, paidBillId: newId, billOpen: true };
+  });
+}
+
+/** Moves an open bill to another table of the venue that has no open bill. */
+export async function moveBill(
+  db: PluginDatabase,
+  venueId: number,
+  billId: number,
+  tableId: number,
+): Promise<'ok' | 'billClosed' | 'notFound' | 'tableTaken'> {
+  return db.transaction(async (tx) => {
+    const [t] = await tx.query<{ name: string }>(
+      'SELECT name FROM venue_tables WHERE id = ? AND venue_id = ? FOR UPDATE',
+      [tableId, venueId],
+    );
+    if (!t) return 'notFound';
+    const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
+      billId,
+      venueId,
+    ]);
+    if (!bill) return 'billClosed';
+    if (bill.tableId === tableId) return 'ok';
+    const [taken] = await tx.query<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM bills WHERE venue_id = ? AND table_id = ? AND status = 'open'",
+      [venueId, tableId],
+    );
+    if (Number(taken?.n ?? 0) > 0) return 'tableTaken';
+    await tx.execute('UPDATE bills SET table_id = ?, table_name = ? WHERE id = ?', [
+      tableId,
+      t.name,
+      billId,
+    ]);
+    return 'ok';
+  });
+}
+
+/** Sets (or clears, with NO_DISCOUNT) the discount on an open bill; who gave it is kept. */
+export async function setDiscount(
+  db: Db,
+  venueId: number,
+  billId: number,
+  discount: Discount,
+  by: string,
+): Promise<boolean> {
+  const none = discount.percent === null && discount.fixedMinor === 0;
+  const r = await db.execute(
+    `UPDATE bills SET discount_percent = ?, discount_minor = ?, discounted_by = ?
+      WHERE id = ? AND venue_id = ? AND status = 'open'`,
+    [discount.percent, discount.fixedMinor, none ? null : by, billId, venueId],
+  );
+  return r.affectedRows === 1;
+}
+
+/**
+ * Takes a line that was already brought off an open bill (a dish sent back, a mistake found late),
+ * with the reason: it is recorded for the day's closing. A line not yet brought is simply
+ * removed (`removeLine`). Ingredients are not put back: the dish was made.
+ */
+export async function voidLine(
+  db: PluginDatabase,
+  venueId: number,
+  lineId: number,
+  reason: string,
+  by: string,
+  day: string,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [l] = await tx.query<{
+      name: string;
+      qty: number;
+      price_minor: number | string;
+      table_name: string | null;
+    }>(
+      `SELECT l.name, l.qty, l.price_minor, b.table_name FROM bill_lines l
+         JOIN bills b ON b.id = l.bill_id
+        WHERE l.id = ? AND b.venue_id = ? AND b.status = 'open' AND l.delivered > 0 FOR UPDATE`,
+      [lineId, venueId],
+    );
+    if (!l) return false;
+    await tx.execute('DELETE FROM bill_lines WHERE id = ?', [lineId]);
+    await tx.execute(
+      `INSERT INTO bill_voids (venue_id, day, table_name, name, qty, amount_minor, reason, voided_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        venueId,
+        day,
+        l.table_name,
+        l.name,
+        Number(l.qty),
+        Number(l.price_minor) * Number(l.qty),
+        reason.slice(0, VOID_REASON_MAX),
+        by,
+      ],
+    );
     return true;
   });
 }
@@ -510,6 +725,9 @@ export async function deleteOldBills(db: Db) {
         AND finalized_at < UTC_TIMESTAMP() - INTERVAL ? DAY LIMIT 5000`,
     [BILL_KEEP_DAYS],
   );
+  await db.execute('DELETE FROM bill_voids WHERE day < CURDATE() - INTERVAL ? DAY LIMIT 5000', [
+    VOID_KEEP_DAYS,
+  ]);
 }
 
 // --- the reports ---------------------------------------------------------------------------------

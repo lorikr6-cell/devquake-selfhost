@@ -1,5 +1,18 @@
 # Registro de cambios — Tienda
 
+## 0.18.0
+
+- Corregido: la comparación lado a lado abierta desde un enlace mostraba un error en lugar de los productos. Vuelve a funcionar.
+- Un producto ahora puede tener un enlace (productos digitales): su tarjeta en la tienda y su página muestran un botón «Abrir» que lleva allí.
+
+## 0.17.1
+
+- Los puntos ahora se llaman Quakes: donde la app mencionaba puntos NPS, ahora dice puntos Quakes. Tu saldo y lo que puedes hacer con él no cambian.
+
+## 0.17.0
+
+- Los campos de color abren un selector de color avanzado. Clic derecho en un bloque de color para cambiarlo, o arrastra un color a un bloque para dejarlo ahí; tus bloques se recuerdan en este dispositivo.
+
 ## 0.16.1
 
 - El equipo de DevQuake encuentra los paquetes de puntos NPS en Marketing, junto a Promociones y Boletines.

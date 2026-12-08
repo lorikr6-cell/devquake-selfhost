@@ -1,9 +1,9 @@
 -- =============================================================================
--- 0006 — Claims and NPS point packages (ADR 0079)
+-- 0006 — Claims and Quakes point packages (ADR 0079)
 --
 -- The platform asks the store to make a claim for a DevQuake member, e.g. a challenge prize.
--- For now a claim gives an NPS point package: a shop's package is a name and 1–100 points,
--- claim-only (never listed or sold: NPS points cannot be bought). The claim link's token and the
+-- For now a claim gives a Quakes point package: a shop's package is a name and 1–100 points,
+-- claim-only (never listed or sold: Quakes points cannot be bought). The claim link's token and the
 -- secret code are stored only as SHA-256 hashes; five wrong codes lock a claim; it expires
 -- (90 days by default). The host adds the points when the member claims (its claim_rewards).
 -- Every DATETIME is UTC. SAFE TO RE-RUN.

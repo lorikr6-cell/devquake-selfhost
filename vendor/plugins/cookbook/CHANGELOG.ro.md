@@ -1,5 +1,33 @@
 # Modificări — Carte de bucate
 
+## 0.14.1
+
+- Punctele se numesc acum Quakes: acolo unde aplicația menționa punctele NPS, scrie acum puncte Quakes. Soldul tău și ce poți face cu el rămân neschimbate.
+
+## 0.14.0
+
+- Câmpurile de culoare deschid un selector de culoare avansat. Click dreapta pe un bloc de culoare ca să-l schimbi sau trage o culoare peste un bloc ca s-o păstrezi acolo; blocurile tale sunt reținute pe acest dispozitiv.
+
+## 0.13.0
+
+- Aplicațiile Carte de bucate pot adăuga acum o fotografie la rețetele tale și arată fotografiile rețetelor în listă și pe pagina rețetei.
+
+## 0.12.0
+
+- Aplicațiile Carte de bucate pentru telefon și computer se pot conecta acum cu contul tău DevQuake: rețetele tale, cele partajate cu tine și favoritele sunt aceleași în aplicație și pe site, iar rețetele create într-o aplicație se salvează aici.
+
+## 0.11.0
+
+- 12 rețete tradiționale noi în bibliotecă: spaghete carbonara, risotto cu ciuperci, tortilla spaniolă, gazpacho, paella cu pui, ciorbă de perișoare, salată de vinete, lecsó, túrós csusza, șnițel de porc, spätzle cu brânză și ratatouille.
+
+## 0.10.2
+
+- Ștergerea unui cont funcționează din nou: o comparație de text la curățare nu mai eșuează.
+
+## 0.10.1
+
+- Ștergerea unui cont nu se mai oprește când o parte din datele aplicației nu a fost niciodată creată.
+
 ## 0.10.0
 
 - O rețetă nouă în bibliotecă: papricaș de pui cu găluște.

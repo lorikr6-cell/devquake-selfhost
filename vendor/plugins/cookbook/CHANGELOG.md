@@ -1,5 +1,33 @@
 # Changelog — Cookbook
 
+## 0.14.1
+
+- The points are now called Quakes: wherever the app mentioned NPS points, it now says Quakes points. Your balance and what you can do with it are unchanged.
+
+## 0.14.0
+
+- Colour fields open an advanced colour picker. Right-click one of the colour blocks to change it, or drag a colour onto a block to keep it there; your blocks are remembered on this device.
+
+## 0.13.0
+
+- The Cookbook apps can now add a photo to your own recipes, and show the photos of recipes in your list and on the recipe page.
+
+## 0.12.0
+
+- The Cookbook apps for phones and computers can now sign in with your DevQuake account: your own recipes, the ones shared with you and your favourites are the same in the app and on the website, and recipes made in an app are saved here.
+
+## 0.11.0
+
+- 12 new traditional recipes in the library: spaghetti carbonara, mushroom risotto, Spanish potato omelette, gazpacho, chicken paella, Romanian meatball sour soup, roasted aubergine spread, lecsó, túrós csusza, pork schnitzel, cheese spätzle and ratatouille.
+
+## 0.10.2
+
+- Removing an account works again: a text comparison in the clean-up no longer fails.
+
+## 0.10.1
+
+- Removing an account no longer stops when part of the app's data was never set up.
+
 ## 0.10.0
 
 - A new recipe in the library: chicken paprikash with dumplings.

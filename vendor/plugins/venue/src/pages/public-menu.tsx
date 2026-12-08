@@ -5,6 +5,8 @@ import { panelStyle, sheetStyle } from '../components/menu-sheet';
 import { localeOf, translator } from '../i18n';
 import { menuOf, venueBySlug, type Venue } from '../lib/data';
 import { designOf } from '../lib/design';
+import { fontFaceCss } from '../lib/menu-fonts';
+import { ownFonts } from '../lib/menu-fonts-data';
 import { venueTournaments, type VenueTournament } from '../lib/links';
 
 type Db = NonNullable<PluginPageProps['ctx']['db']>;
@@ -44,10 +46,11 @@ export async function DesignedMenu({
   intro?: string;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
-  const [menu, design, tournaments] = await Promise.all([
+  const [menu, design, tournaments, fonts] = await Promise.all([
     publicMenu(db, venue),
     designOf(db, venue.id),
     venueTournaments(db, venue.id).catch(() => [] as VenueTournament[]),
+    ownFonts(db, venue.id),
   ]);
   const darts = <Tournaments list={tournaments} t={t} />;
   if (!design.onPublic)
@@ -59,11 +62,20 @@ export async function DesignedMenu({
     );
   const bg =
     design.background !== null ? `/api/menu-bg/${venue.slug}?v=${design.background}` : null;
+  const fontCss = fontFaceCss(
+    [design.font],
+    {
+      bundled: (f) => `/api/menu-font/${f}`,
+      custom: (id) => `/api/menu-font-own/${venue.slug}/${id}`,
+    },
+    fonts,
+  );
   return (
     <div
       className="-mx-4 rounded-none p-4 sm:mx-0 sm:rounded-xl sm:p-8"
       style={sheetStyle(design, bg)}
     >
+      <style>{fontCss}</style>
       <div style={panelStyle(design)}>
         <MenuBrowser
           menu={{ ...menu, name: design.title || menu.name }}

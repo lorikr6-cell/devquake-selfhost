@@ -1,5 +1,18 @@
 # Changelog — Store
 
+## 0.18.0
+
+- Fixed: the side-by-side comparison opened from a link showed an error instead of the products. It works again.
+- A product can now have a link (digital goods): its card in the shop and its page show an “Open” button that leads there.
+
+## 0.17.1
+
+- The points are now called Quakes: wherever the app mentioned NPS points, it now says Quakes points. Your balance and what you can do with it are unchanged.
+
+## 0.17.0
+
+- Colour fields open an advanced colour picker. Right-click one of the colour blocks to change it, or drag a colour onto a block to keep it there; your blocks are remembered on this device.
+
 ## 0.16.1
 
 - DevQuake staff find the NPS point packages under Marketing, next to Promotions and Newsletters.

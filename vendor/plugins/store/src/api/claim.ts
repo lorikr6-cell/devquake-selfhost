@@ -10,7 +10,7 @@ const answer = (status: number, body: { message: string; final?: boolean; points
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 // POST /api/claim/:token { code }: the member the claim was made for, signed in, with the
-// secret code from the email (ADR 0079). The host adds the claim's NPS points (ctx.claimRewards)
+// secret code from the email (ADR 0079). The host adds the claim's Quakes points (ctx.claimRewards)
 // once; then the claim is marked claimed. Five wrong codes lock it.
 export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const t = translator(localeOf(ctx), 'claims.page');

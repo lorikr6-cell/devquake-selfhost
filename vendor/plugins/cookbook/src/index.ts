@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'cookbook',
     name: 'Cookbook',
-    version: '0.10.0',
+    version: '0.14.1',
     description:
       'Recipes that adapt to the people at the table: choose the servings and every quantity and the nutrition per portion update; cooking mode with timers and a voice; diet tags and allergens.',
     status: 'active',
@@ -16,7 +16,7 @@ export default definePlugin({
     // Recipes their authors shared with a public link, and their photos (ADR 0047).
     openRoutes: { pages: ['/p/:code'], api: ['/p/:code/photo'] },
     about,
-    // One NPS point per 100 recommendations of a public recipe, to its author (ADR 0037).
+    // One Quakes point per 100 recommendations of a public recipe, to its author (ADR 0037).
     npsAwards: {
       reason: {
         en: 'Every 100 recommendations of your public recipe',
@@ -121,6 +121,7 @@ export default definePlugin({
   },
   api: {
     '/health': () => import('./api/health'),
+    '/app/state': () => import('./api/app-state'),
     '/recipes': () => import('./api/recipes'),
     '/recipes/:id': () => import('./api/recipe'),
     '/recipes/:id/photo': () => import('./api/photo'),

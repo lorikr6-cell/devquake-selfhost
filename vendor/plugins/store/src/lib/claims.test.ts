@@ -24,7 +24,7 @@ describe('claims', () => {
     expect(sha256(normalizeCode('ab3d ef7g'))).toBe(sha256('AB3DEF7G'));
   });
 
-  it('knows an NPS package from anything else', () => {
+  it('knows a Quakes package from anything else', () => {
     expect(parseClaimProduct('nps:12')).toEqual({ kind: 'nps', id: 12 });
     expect(parseClaimProduct('12')).toBeNull();
     expect(parseClaimProduct('nps:x')).toBeNull();

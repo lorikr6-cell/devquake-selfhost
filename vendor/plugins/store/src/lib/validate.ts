@@ -323,6 +323,7 @@ export function productInput(
     seoTitle: optionalText(body.seoTitle, 'seoTitle', SEO_LIMITS.title),
     seoDescription: optionalText(body.seoDescription, 'seoDescription', SEO_LIMITS.description),
     gtin,
+    linkUrl: link(body.linkUrl, 'linkUrl'),
     typeId: optionalId(body.typeId),
     vendorId: optionalId(body.vendorId),
     rawValues: rawValues(body.values),

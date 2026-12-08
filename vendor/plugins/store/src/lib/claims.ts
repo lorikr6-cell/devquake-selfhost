@@ -1,5 +1,5 @@
 // Claims (ADR 0079): something a DevQuake member may take for free, made when the platform asks
-// (e.g. a challenge prize). For now a claim gives an NPS point package; shipped products come
+// (e.g. a challenge prize). For now a claim gives a Quakes point package; shipped products come
 // later. The claim link's token and the secret code are random and stored only as SHA-256
 // hashes; five wrong codes lock a claim; it expires (90 days by default). Pure and tested.
 
@@ -8,7 +8,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 /** Wrong codes after which a claim is locked until staff extend it. */
 export const CLAIM_MAX_ATTEMPTS = 5;
 export const CLAIM_CODE_LENGTH = 8;
-/** An NPS point package gives 1 to this many points. */
+/** A Quakes point package gives 1 to this many points. */
 export const PACKAGE_POINTS_MAX = 100;
 export const PACKAGE_NAME_MAX = 120;
 
@@ -29,7 +29,7 @@ export const sha256 = (value: string) => createHash('sha256').update(value).dige
 /** The code as typed: spaces and dashes dropped, upper case. */
 export const normalizeCode = (typed: string) => typed.replace(/[\s-]+/g, '').toUpperCase();
 
-/** A claimable thing's reference: "nps:<package id>" for an NPS point package. */
+/** A claimable thing's reference: "nps:<package id>" for a Quakes point package. */
 export function parseClaimProduct(product: string): { kind: 'nps'; id: number } | null {
   const m = /^nps:(\d{1,9})$/.exec(product);
   return m ? { kind: 'nps', id: Number(m[1]) } : null;
@@ -48,7 +48,7 @@ export function claimState(
   return 'open';
 }
 
-/** An NPS package's name and points as typed by the shop owner, or why not. */
+/** A Quakes package's name and points as typed by the shop owner, or why not. */
 export function checkPackage(raw: {
   name?: unknown;
   points?: unknown;

@@ -1,0 +1,38 @@
+import { localDayOf } from '@devquake/plugin-sdk';
+import { jsonBody } from '../lib/api';
+import { PAYMENTS, type Payment } from '../lib/bill';
+import { billView } from '../lib/bill-view';
+import { billOfVenue, setTip, splitAndPay } from '../lib/floor';
+import { floorApi } from '../lib/floor-api';
+import { HttpError } from '../lib/http';
+
+// POST /api/floor/bills/:id/split { payment, lines: [{ id, qty }], tipPercent? }: some guests pay
+// their part (whole lines or part of a line's quantity); the rest stays open on the table. The
+// answer says which bill was paid and gives the open bill that is left (null when all was paid).
+export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
+  const body = await jsonBody(request);
+  const payment = PAYMENTS.includes(body.payment as Payment) ? (body.payment as Payment) : null;
+  if (!payment) throw new HttpError(400, 'payment');
+  const choices = Array.isArray(body.lines)
+    ? body.lines.map((l: { id?: unknown; qty?: unknown }) => ({
+        id: Number(l?.id),
+        qty: Number(l?.qty),
+      }))
+    : [];
+  const id = Number(params.id);
+  if (body.tipPercent !== undefined) {
+    const percent = body.tipPercent === null ? null : Number(body.tipPercent);
+    await setTip(db, id, {
+      percent: percent !== null && venue.tips.tipPercents.includes(percent) ? percent : null,
+      fixed: body.tipFixed === true,
+    });
+  }
+  const day = localDayOf(new Date(), ctx.timeZone || 'UTC');
+  const result = await splitAndPay(db, venue, id, choices, payment, actor.name, day);
+  if (!result.ok) throw new HttpError(result.error === 'billClosed' ? 409 : 400, result.error);
+  const [paid, rest] = await Promise.all([
+    billOfVenue(db, venue.id, result.paidBillId),
+    result.billOpen ? billOfVenue(db, venue.id, id) : Promise.resolve(null),
+  ]);
+  return { paid: billView(paid!, venue), bill: rest ? billView(rest, venue) : null };
+});

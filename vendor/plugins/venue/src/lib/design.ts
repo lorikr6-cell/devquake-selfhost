@@ -1,13 +1,14 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import type { Check } from './model';
+import { isFontId } from './menu-fonts';
 
 // The menu's own design (venue migration 0004): settings checked here, the flattened background
 // picture kept in the database. Pure parts are tested.
 
 type Db = Omit<PluginDatabase, 'transaction'>;
 
-export const DESIGN_FONTS = ['serif', 'sans', 'hand', 'classic', 'modern'] as const;
-export type DesignFont = (typeof DESIGN_FONTS)[number];
+/** A font's id: a bundled font ('serif', 'hand', 'oswald', …) or the venue's own ('c<id>'); see menu-fonts.ts. */
+export type DesignFont = string;
 export const PANELS = ['none', 'light', 'dark'] as const;
 export type Panel = (typeof PANELS)[number];
 
@@ -45,13 +46,20 @@ export function formatSize(format: MenuFormat): { width: number; height: number 
     : { width: Math.round((LONG_SIDE * f.w) / f.h), height: LONG_SIDE };
 }
 
-/** The printed page for a format: A4, or the ratio with its long side 297 mm. */
-export function formatPage(format: MenuFormat): string {
-  if (format === 'a4') return 'A4';
+/** The printed page in millimetres: A4, or the ratio with its long side 297 mm. */
+export function formatMm(format: MenuFormat): { w: number; h: number } {
+  if (format === 'a4') return { w: 210, h: 297 };
   const f = FORMATS.find((x) => x.id === format)!;
   const long = 297;
-  const [w, h] =
-    f.w >= f.h ? [long, Math.round((long * f.h) / f.w)] : [Math.round((long * f.w) / f.h), long];
+  return f.w >= f.h
+    ? { w: long, h: Math.round((long * f.h) / f.w) }
+    : { w: Math.round((long * f.w) / f.h), h: long };
+}
+
+/** The CSS `@page` size for a format. */
+export function formatPage(format: MenuFormat): string {
+  if (format === 'a4') return 'A4';
+  const { w, h } = formatMm(format);
   return `${w}mm ${h}mm`;
 }
 
@@ -85,21 +93,16 @@ export const DEFAULT_DESIGN: MenuDesign = {
   background: null,
 };
 
-/** The CSS font stacks (system fonts only: nothing to download, also when printing). */
-export const DESIGN_FONT_STACK: Record<DesignFont, string> = {
-  serif: 'Georgia, "Times New Roman", serif',
-  sans: '"Helvetica Neue", Arial, sans-serif',
-  hand: '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive',
-  classic: '"Palatino Linotype", Palatino, "Book Antiqua", serif',
-  modern: '"Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif',
-};
-
 const COLOR = /^#[0-9a-f]{6}$/;
 const line = (v: unknown, max: number) =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '';
 
-export function checkDesign(raw: Record<string, unknown>): Check<Omit<MenuDesign, 'background'>> {
-  const font = DESIGN_FONTS.includes(raw.font as DesignFont) ? (raw.font as DesignFont) : null;
+/** `customIds`: the venue's own uploaded fonts, which may be chosen besides the bundled ones. */
+export function checkDesign(
+  raw: Record<string, unknown>,
+  customIds: number[] = [],
+): Check<Omit<MenuDesign, 'background'>> {
+  const font = isFontId(raw.font, customIds) ? raw.font : null;
   if (!font) return { ok: false, error: 'designFont', field: 'font' };
   const panel = PANELS.includes(raw.panel as Panel) ? (raw.panel as Panel) : null;
   if (!panel) return { ok: false, error: 'designPanel', field: 'panel' };

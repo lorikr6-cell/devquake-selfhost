@@ -13,7 +13,7 @@ export const claimsHu: MessagesOf<typeof claimsEn> = {
     },
     page: {
       title: 'Váltsd be a jutalmadat',
-      what: '{title}: {points} DevQuake NPS-pont',
+      what: '{title}: {points} DevQuake Quakes-pont',
       signIn:
         'Jelentkezz be a DevQuake-be annak a tagnak a fiókjával, akinek ez szól, majd nyisd meg újra ezt a linket.',
       signInButton: 'Bejelentkezés',
@@ -25,14 +25,14 @@ export const claimsHu: MessagesOf<typeof claimsEn> = {
       expired: 'Ez a beváltás lejárt.',
       cancelled: 'Ezt a beváltást visszavonták.',
       claimed: 'Ezt már beváltották.',
-      done: 'Kész: {points} NPS-pontot írtunk jóvá a DevQuake-fiókodon.',
+      done: 'Kész: {points} Quakes-pontot írtunk jóvá a DevQuake-fiókodon.',
       unknown: 'Ez a link nem érvényes.',
       failed: 'Most nem sikerült beváltani. Próbáld újra később.',
     },
     packages: {
-      title: 'NPS-pontcsomagok',
+      title: 'Quakes-pontcsomagok',
       intro:
-        'DevQuake NPS-pontokból álló csomagok, amelyeket a DevQuake díjként és jutalomként ad beváltással. Soha nem jelennek meg a boltban és nem eladók: NPS-pontot nem lehet vásárolni.',
+        'DevQuake Quakes-pontokból álló csomagok, amelyeket a DevQuake díjként és jutalomként ad beváltással. Soha nem jelennek meg a boltban és nem eladók: Quakes-pontot nem lehet vásárolni.',
       name: 'Név',
       points: 'Pontok',
       add: 'Csomag hozzáadása',
@@ -48,5 +48,5 @@ export const claimsHu: MessagesOf<typeof claimsEn> = {
     packageName: 'Adj neki 2–120 karakteres nevet.',
     packagePoints: 'Válassz 1 és 100 pont között.',
   },
-  subNav: { packages: 'NPS-pontcsomagok' },
+  subNav: { packages: 'Quakes-pontcsomagok' },
 };

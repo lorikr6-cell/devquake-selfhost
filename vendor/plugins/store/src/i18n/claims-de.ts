@@ -13,7 +13,7 @@ export const claimsDe: MessagesOf<typeof claimsEn> = {
     },
     page: {
       title: 'Deine Belohnung einlösen',
-      what: '{title}: {points} DevQuake-NPS-Punkte',
+      what: '{title}: {points} DevQuake-Quakes-Punkte',
       signIn:
         'Melde dich bei DevQuake als das Mitglied an, für das dies bestimmt ist, und öffne diesen Link dann erneut.',
       signInButton: 'Anmelden',
@@ -26,14 +26,14 @@ export const claimsDe: MessagesOf<typeof claimsEn> = {
       expired: 'Diese Einlösung ist abgelaufen.',
       cancelled: 'Diese Einlösung wurde zurückgezogen.',
       claimed: 'Dies wurde bereits eingelöst.',
-      done: 'Erledigt: {points} NPS-Punkte wurden deinem DevQuake-Konto gutgeschrieben.',
+      done: 'Erledigt: {points} Quakes-Punkte wurden deinem DevQuake-Konto gutgeschrieben.',
       unknown: 'Dieser Link ist nicht gültig.',
       failed: 'Das Einlösen hat gerade nicht geklappt. Bitte versuche es später noch einmal.',
     },
     packages: {
-      title: 'NPS-Punktepakete',
+      title: 'Quakes-Punktepakete',
       intro:
-        'Pakete mit DevQuake-NPS-Punkten, die DevQuake als Preise und Belohnungen über Einlösungen vergibt. Sie erscheinen nie im Shop und werden nie verkauft: NPS-Punkte kann man nicht kaufen.',
+        'Pakete mit DevQuake-Quakes-Punkten, die DevQuake als Preise und Belohnungen über Einlösungen vergibt. Sie erscheinen nie im Shop und werden nie verkauft: Quakes-Punkte kann man nicht kaufen.',
       name: 'Name',
       points: 'Punkte',
       add: 'Paket hinzufügen',
@@ -49,5 +49,5 @@ export const claimsDe: MessagesOf<typeof claimsEn> = {
     packageName: 'Gib ihm einen Namen mit 2 bis 120 Zeichen.',
     packagePoints: 'Wähle 1 bis 100 Punkte.',
   },
-  subNav: { packages: 'NPS-Punktepakete' },
+  subNav: { packages: 'Quakes-Punktepakete' },
 };

@@ -1,5 +1,9 @@
 # Registro de cambios — Pulse
 
+## 0.9.1
+
+- El botón de copiar código y valores ahora es un pequeño icono de copia en la esquina superior derecha del recuadro; al copiar aparece una marca de verificación.
+
 ## 0.9.0
 
 - Consejos en cada página: cómo ver los detalles, cómo añadir y cómo cambiar. Actívalos o desactívalos con 💡 arriba; la elección se guarda en este dispositivo. En la demostración en directo empiezan activados.

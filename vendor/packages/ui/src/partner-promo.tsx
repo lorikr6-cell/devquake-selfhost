@@ -11,7 +11,7 @@ export interface PartnerPromoApp {
   name: string;
   iconUrl: string;
   state: 'connected' | 'available' | 'needs-access';
-  /** NPS points connecting costs (ADR 0082). */
+  /** Quakes points connecting costs (ADR 0082). */
   npsCost?: number;
   affordable?: boolean;
   openUrl: string;

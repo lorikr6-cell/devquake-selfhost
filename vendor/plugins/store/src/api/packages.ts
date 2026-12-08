@@ -3,7 +3,7 @@ import { checkPackage } from '../lib/claims';
 import { archivePackage, createPackage, listPackages } from '../lib/claims-data';
 import { HttpError } from '../lib/http';
 
-// NPS point packages (ADR 0079): DevQuake staff keep them in their shop for claims (prizes,
+// Quakes point packages (ADR 0079): DevQuake staff keep them in their shop for claims (prizes,
 // rewards). Never listed or sold. Staff only: a member who is a DevQuake admin, in their shop.
 
 function staffOnly(isAdmin: boolean) {

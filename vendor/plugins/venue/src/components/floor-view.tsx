@@ -144,6 +144,8 @@ export function FloorView({
   decimals,
   actorName,
   onTablet,
+  canBook = false,
+  canClose = false,
 }: {
   initial: FloorTable[];
   /** The tables calling now (guests raised a hand). */
@@ -153,6 +155,9 @@ export function FloorView({
   currency: string;
   decimals: number;
   actorName: string;
+  /** Waiters, managers and the owner handle reservations; managers and the owner close the day. */
+  canBook?: boolean;
+  canClose?: boolean;
   onTablet: boolean;
 }) {
   const t = useT('floor');
@@ -196,6 +201,19 @@ export function FloorView({
         <Link href="/calls" className="text-sm underline">
           {t('history')}
         </Link>
+        {canBook ? (
+          <Link href="/reservations" className="text-sm underline">
+            {t('reservationsLink')}
+          </Link>
+        ) : null}
+        <Link href="/hygiene" className="text-sm underline">
+          {t('hygieneLink')}
+        </Link>
+        {canClose ? (
+          <Link href="/closing" className="text-sm underline">
+            {t('closingLink')}
+          </Link>
+        ) : null}
         {onTablet ? (
           <button
             type="button"

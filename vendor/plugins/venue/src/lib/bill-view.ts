@@ -16,6 +16,8 @@ export function billView(bill: Bill, venue: Venue) {
     finalizedBy: bill.finalizedBy,
     payment: bill.payment,
     tip: bill.tip,
+    discount: bill.discount,
+    discountedBy: bill.discountedBy,
     lines: bill.lines.map((l) => ({
       id: l.id,
       name: l.name,
@@ -28,7 +30,7 @@ export function billView(bill: Bill, venue: Venue) {
       note: l.note,
       addedBy: l.addedBy,
     })),
-    totals: billTotals(bill.lines, venue.tips, bill.tip),
+    totals: billTotals(bill.lines, venue.tips, bill.tip, bill.discount),
   };
 }
 

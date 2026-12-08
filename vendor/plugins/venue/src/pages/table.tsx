@@ -134,6 +134,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
         decimals={venue.decimals}
         tips={venue.tips}
         baseUrl={ctx.baseUrl}
+        canAdjust={found.actor!.role === 'owner' || found.actor!.role === 'manager'}
       />
     </div>
   );

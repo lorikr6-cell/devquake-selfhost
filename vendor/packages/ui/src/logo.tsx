@@ -70,7 +70,11 @@ export function DevQuakeLogo({ size = 32, mono = false, className }: DevQuakeLog
     lineHeight: 1,
   };
   return (
-    <span className={cn('inline-flex items-center', className)} style={{ gap: size * 0.28 }}>
+    <span
+      data-dq-logo=""
+      className={cn('inline-flex items-center', className)}
+      style={{ gap: size * 0.28 }}
+    >
       <DevQuakeMark size={size} mono={mono} title="" />
       <span style={word} aria-label="DevQuake">
         dev<span style={{ color: mono ? undefined : QUAKE }}>quake</span>

@@ -329,6 +329,7 @@ export const screensDe: MessagesOf<typeof screensEn> = {
     from: 'ab {price}',
     onSale: 'Rabatt',
     soldOut: 'Ausverkauft',
+    visit: 'Öffnen',
     was: 'vorher {price}',
     fewLeft: { one: 'Nur noch {count}', other: 'Nur noch {count}' },
     option: 'Variante',

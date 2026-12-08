@@ -125,7 +125,7 @@ export const scheduled: PluginPlatformModule['scheduled'] = async ({ db, mail, b
 /** How long a claim may be taken when the platform does not say otherwise. */
 const CLAIM_DAYS = 90;
 
-/** The packages one shop offers for claims (NPS point packages; shipped products come later). */
+/** The packages one shop offers for claims (Quakes point packages; shipped products come later). */
 export const claimableProducts: PluginPlatformModule['claimableProducts'] = async (
   shop,
   { db },
@@ -141,7 +141,7 @@ export const claimableProducts: PluginPlatformModule['claimableProducts'] = asyn
 };
 
 /**
- * Makes a claim for an NPS point package of the named shop and emails the member the link and
+ * Makes a claim for a Quakes point package of the named shop and emails the member the link and
  * the secret code in their language (the store sends it, owner's decision). The same source
  * and ref give the existing claim back without a second email.
  */

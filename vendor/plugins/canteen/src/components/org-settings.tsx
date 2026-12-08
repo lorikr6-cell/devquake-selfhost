@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AutoCheckbox, Button, Link, useT } from '@devquake/ui';
+import { AutoCheckbox, Button, Link, useT, ColourInput } from '@devquake/ui';
 import {
   CONTACT_EMAIL_MAX,
   CONTACT_EMAIL_PATTERN,
@@ -155,12 +155,11 @@ export function HeaderLookSettings({ page }: { page: OrgPage }) {
             {t('orgHeader.background')}
           </label>
           {useBg ? (
-            <input
-              type="color"
+            <ColourInput
               value={bg}
-              onChange={(e) => setBg(e.target.value)}
-              aria-label={t('orgHeader.background')}
-              className="mt-1 h-9 w-20 cursor-pointer rounded border border-ink/15 dark:border-paper/20"
+              onChange={setBg}
+              label={t('orgHeader.background')}
+              className="mt-1 h-9 w-20"
             />
           ) : null}
         </div>

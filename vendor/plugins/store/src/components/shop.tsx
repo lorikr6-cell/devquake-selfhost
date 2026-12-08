@@ -416,6 +416,16 @@ export function ProductCard({
           )}
         </span>
       </Link>
+      {product.linkUrl ? (
+        // A digital good: its card also leads straight to it (not inside the other link: no nested links).
+        <a
+          href={product.linkUrl}
+          rel="noopener"
+          className="mx-3 mb-3 rounded-md border px-3 py-1.5 text-center text-sm font-medium [border-color:var(--shop-accent)] [color:var(--shop-accent)] focus-visible:outline-2"
+        >
+          {t('visit')} →
+        </a>
+      ) : null}
       <CompareToggle slug={store.slug} product={product.slug} className="absolute top-2 right-2" />
     </div>
   );

@@ -14,6 +14,10 @@ export const TIPS_PAGES: Record<string, string> = {
   '/tablet': 'floor',
   '/tables': 'tables',
   '/reports': 'reports',
+  '/closing': 'closing',
+  '/reservations': 'reservations',
+  '/hygiene': 'hygiene',
+  '/hygiene/print': 'hygienePrint',
   '/t/:code': 'table',
   '/b/:code': 'guestBill',
   '/menu/design': 'menuDesign',
@@ -76,6 +80,26 @@ export const tips = defineMessages(
         see: 'Your tables with their QR stickers.',
         create: 'Add a table, then print the stickers.',
         edit: 'Rename a table, make a new sticker or remove it.',
+      },
+      closing: {
+        see: 'The day’s takings by payment and VAT rate, and the cash drawer against what it should hold.',
+        create: 'Count the cash, type it in and close the day.',
+        edit: 'Pick another day to look back, or close a day again to correct it.',
+      },
+      hygiene: {
+        see: 'The day’s temperature checks, cleaning tasks and deliveries, and what is still due.',
+        create: 'Type the temperature and record it; tick off cleaning; record a delivery.',
+        edit: 'Owners and managers add or remove check points and print the log for an inspector.',
+      },
+      hygienePrint: {
+        see: 'Every check between two days, with the value, the result, the corrective action and who.',
+        create: 'Nothing to add here: records are made on the Hygiene page.',
+        edit: 'Change the two days and press Show, then Print.',
+      },
+      reservations: {
+        see: 'The day’s bookings by time, with the party size and the table.',
+        create: 'Fill in the time, the number of guests and a name, then book.',
+        edit: 'Mark guests as seated, not come or cancelled, or change a booking.',
       },
       reports: {
         see: 'Sales, VAT, tips and payments for a month, by day.',
@@ -172,6 +196,28 @@ export const tips = defineMessages(
           create: 'Füge einen Tisch hinzu und drucke die Sticker.',
           edit: 'Benenne einen Tisch um, erstelle einen neuen Sticker oder entferne ihn.',
         },
+        closing: {
+          see: 'Die Tageseinnahmen nach Zahlungsart und MwSt.-Satz und die Kasse im Vergleich zum Soll.',
+          create: 'Zähle das Bargeld, trage es ein und schließe den Tag ab.',
+          edit: 'Wähle einen anderen Tag zum Zurückblicken oder schließe einen Tag erneut, um ihn zu korrigieren.',
+        },
+        hygiene: {
+          see: 'Die Temperaturkontrollen, Reinigungen und Lieferungen des Tages und was noch aussteht.',
+          create:
+            'Gib die Temperatur ein und erfasse sie; hake die Reinigung ab; erfasse eine Lieferung.',
+          edit: 'Inhaber und Manager fügen Kontrollpunkte hinzu oder entfernen sie und drucken das Protokoll für eine Kontrolle.',
+        },
+        hygienePrint: {
+          see: 'Alle Kontrollen zwischen zwei Tagen, mit Wert, Ergebnis, Korrekturmaßnahme und wer.',
+          create:
+            'Hier gibt es nichts hinzuzufügen: Aufzeichnungen entstehen auf der Hygiene-Seite.',
+          edit: 'Ändere die beiden Tage und drücke auf Anzeigen, dann auf Drucken.',
+        },
+        reservations: {
+          see: 'Die Reservierungen des Tages nach Uhrzeit, mit Gästezahl und Tisch.',
+          create: 'Trage Uhrzeit, Gästezahl und Name ein und reserviere.',
+          edit: 'Markiere Gäste als platziert, nicht erschienen oder storniert, oder ändere eine Reservierung.',
+        },
         reports: {
           see: 'Umsatz, MwSt., Trinkgeld und Zahlungen eines Monats, nach Tagen.',
           create: 'Der Umsatz entsteht, wenn Rechnungen abgeschlossen werden.',
@@ -265,6 +311,27 @@ export const tips = defineMessages(
           see: 'Mesele tale cu abțibildurile QR.',
           create: 'Adaugă o masă, apoi tipărește abțibildurile.',
           edit: 'Redenumește o masă, fă un abțibild nou sau elimin-o.',
+        },
+        closing: {
+          see: 'Încasările zilei după metoda de plată și cota de TVA și sertarul de numerar față de ce ar trebui să conțină.',
+          create: 'Numără numerarul, introdu-l și închide ziua.',
+          edit: 'Alege altă zi ca să te uiți înapoi sau închide din nou o zi ca să o corectezi.',
+        },
+        hygiene: {
+          see: 'Controalele de temperatură, curățenia și livrările zilei și ce mai este de făcut.',
+          create:
+            'Scrie temperatura și înregistreaz-o; bifează curățenia; înregistrează o livrare.',
+          edit: 'Proprietarii și managerii adaugă sau elimină puncte de control și tipăresc registrul pentru inspector.',
+        },
+        hygienePrint: {
+          see: 'Toate controalele dintre două zile, cu valoarea, rezultatul, acțiunea corectivă și cine.',
+          create: 'Nu ai ce adăuga aici: înregistrările se fac pe pagina Igienă.',
+          edit: 'Schimbă cele două zile și apasă Arată, apoi Tipărește.',
+        },
+        reservations: {
+          see: 'Rezervările zilei după oră, cu numărul de oaspeți și masa.',
+          create: 'Completează ora, numărul de oaspeți și un nume, apoi rezervă.',
+          edit: 'Marchează oaspeții ca așezați, nevenit sau anulați, sau modifică o rezervare.',
         },
         reports: {
           see: 'Vânzări, TVA, bacșiș și plăți pe o lună, pe zile.',
@@ -360,6 +427,27 @@ export const tips = defineMessages(
           create: 'Adj hozzá egy asztalt, aztán nyomtasd ki a matricákat.',
           edit: 'Nevezz át egy asztalt, készíts új matricát, vagy távolítsd el.',
         },
+        closing: {
+          see: 'A nap bevétele fizetési mód és ÁFA-kulcs szerint, és a pénztárfiók a várt összeghez képest.',
+          create: 'Számold meg a készpénzt, írd be, és zárd le a napot.',
+          edit: 'Válassz másik napot a visszatekintéshez, vagy zárj le újra egy napot a javításhoz.',
+        },
+        hygiene: {
+          see: 'A nap hőmérséklet-ellenőrzései, takarításai és szállítmányai, és ami még hátravan.',
+          create:
+            'Írd be a hőmérsékletet és rögzítsd; pipáld ki a takarítást; rögzíts egy szállítmányt.',
+          edit: 'A tulajdonosok és a vezetők ellenőrzési pontokat vehetnek fel vagy távolíthatnak el, és kinyomtathatják a naplót az ellenőrnek.',
+        },
+        hygienePrint: {
+          see: 'Minden ellenőrzés két nap között, az értékkel, az eredménnyel, a korrekciós intézkedéssel és a személlyel.',
+          create: 'Itt nincs mit hozzáadni: a feljegyzések a Higiénia oldalon készülnek.',
+          edit: 'Módosítsd a két napot, nyomd meg a Mutat gombot, majd a Nyomtatást.',
+        },
+        reservations: {
+          see: 'A nap foglalásai időpont szerint, a vendégek számával és az asztallal.',
+          create: 'Add meg az időpontot, a vendégek számát és egy nevet, majd foglalj.',
+          edit: 'Jelöld a vendégeket leültnek, meg nem jelentnek vagy lemondottnak, vagy módosíts egy foglalást.',
+        },
         reports: {
           see: 'Egy hónap forgalma, áfája, borravalója és fizetései naponként.',
           create: 'A forgalom a számlák lezárásával gyűlik.',
@@ -453,6 +541,26 @@ export const tips = defineMessages(
           see: 'I tuoi tavoli con i loro adesivi QR.',
           create: 'Aggiungi un tavolo, poi stampa gli adesivi.',
           edit: 'Rinomina un tavolo, crea un nuovo adesivo o rimuovilo.',
+        },
+        closing: {
+          see: 'Gli incassi del giorno per metodo di pagamento e aliquota IVA, e il cassetto rispetto a quanto dovrebbe contenere.',
+          create: 'Conta i contanti, inseriscili e chiudi la giornata.',
+          edit: 'Scegli un altro giorno per guardare indietro o chiudi di nuovo un giorno per correggerlo.',
+        },
+        hygiene: {
+          see: 'I controlli di temperatura, le pulizie e le consegne del giorno e cosa resta da fare.',
+          create: 'Scrivi la temperatura e registrala; spunta le pulizie; registra una consegna.',
+          edit: 'Titolari e responsabili aggiungono o rimuovono punti di controllo e stampano il registro per un ispettore.',
+        },
+        hygienePrint: {
+          see: 'Tutti i controlli tra due giorni, con valore, esito, azione correttiva e chi.',
+          create: 'Qui non c’è nulla da aggiungere: i registri si fanno nella pagina Igiene.',
+          edit: 'Cambia i due giorni e premi Mostra, poi Stampa.',
+        },
+        reservations: {
+          see: 'Le prenotazioni del giorno per orario, con il numero di ospiti e il tavolo.',
+          create: 'Inserisci l’ora, il numero di ospiti e un nome, poi prenota.',
+          edit: 'Segna gli ospiti come accomodati, non venuti o annullati, oppure modifica una prenotazione.',
         },
         reports: {
           see: 'Vendite, IVA, mance e pagamenti di un mese, per giorno.',
@@ -548,6 +656,26 @@ export const tips = defineMessages(
           see: 'Tus mesas con sus pegatinas QR.',
           create: 'Añade una mesa y luego imprime las pegatinas.',
           edit: 'Renombra una mesa, crea una pegatina nueva o quítala.',
+        },
+        closing: {
+          see: 'Los ingresos del día por método de pago y tipo de IVA, y la caja frente a lo que debería contener.',
+          create: 'Cuenta el efectivo, escríbelo y cierra el día.',
+          edit: 'Elige otro día para mirar atrás o cierra de nuevo un día para corregirlo.',
+        },
+        hygiene: {
+          see: 'Los controles de temperatura, la limpieza y las entregas del día y lo que falta por hacer.',
+          create: 'Escribe la temperatura y regístrala; marca la limpieza; registra una entrega.',
+          edit: 'Los propietarios y gerentes añaden o quitan puntos de control e imprimen el registro para un inspector.',
+        },
+        hygienePrint: {
+          see: 'Todos los controles entre dos días, con el valor, el resultado, la acción correctiva y quién.',
+          create: 'Aquí no hay nada que añadir: los registros se hacen en la página Higiene.',
+          edit: 'Cambia los dos días y pulsa Mostrar, luego Imprimir.',
+        },
+        reservations: {
+          see: 'Las reservas del día por hora, con el número de comensales y la mesa.',
+          create: 'Escribe la hora, el número de comensales y un nombre, y reserva.',
+          edit: 'Marca a los comensales como sentados, no presentados o cancelados, o cambia una reserva.',
         },
         reports: {
           see: 'Ventas, IVA, propinas y pagos de un mes, por día.',

@@ -64,19 +64,19 @@ export interface PluginManifest {
   invitationEmails?: { perMemberPerDay?: number };
   /**
    * People a member with access invites into something they share (a family, a list…) get the
-   * app free of NPS points (ADR 0043): the app calls `ctx.grantInvitedAccess(inviterId)` when
+   * app free of Quakes points (ADR 0043): the app calls `ctx.grantInvitedAccess(inviterId)` when
    * the invited person joins. The invite pages must be in `signedInRoutes`.
    */
   freeForInvited?: boolean;
   /**
-   * The app may award NPS points to its members from its `scheduled` hook (`ctx.nps`, ADR 0037),
+   * The app may award Quakes points to its members from its `scheduled` hook (`ctx.nps`, ADR 0037),
    * e.g. one point per 100 recommendations of a public recipe. `reason` is shown in the log and
    * to members; `maxPointsPerDay` caps a member's points from this app per UTC day (default 5,
    * at most 10).
    */
   npsAwards?: { reason: PluginLocalizedText; maxPointsPerDay?: number };
   /**
-   * Members may give their own NPS points to another DevQuake member from this app
+   * Members may give their own Quakes points to another DevQuake member from this app
    * (`ctx.npsWallet`, ADR 0046), e.g. to someone in their family. The app decides who may
    * receive; the host moves the points for good and tells the recipient.
    */
@@ -246,7 +246,7 @@ export interface PluginContext {
   profile?: PluginProfile;
   /**
    * Apps with `manifest.freeForInvited` (ADR 0043): subscribes the signed-in person to the app
-   * without NPS points because `inviterUserId`, who has access, invited them. True when they can
+   * without Quakes points because `inviterUserId`, who has access, invited them. True when they can
    * use the app afterwards (also when they already could); false when the inviter has no access.
    * Undefined when signed out or for other apps.
    */
@@ -262,14 +262,14 @@ export interface PluginContext {
    */
   invitations?: PluginInvitations;
   /**
-   * The signed-in member's NPS points (ADR 0046), for apps with `manifest.npsGifts`. Undefined
+   * The signed-in member's Quakes points (ADR 0046), for apps with `manifest.npsGifts`. Undefined
    * when signed out, for other apps and on older hosts.
    */
   npsWallet?: PluginNpsWallet;
   /** The app's settings from /admin-cp (`manifest.adminSettings`, ADR 0050). Server only. */
   settings?: PluginSettings;
   /**
-   * Apps with `manifest.claims` (ADR 0079), for the signed-in member: redeems the NPS points of a
+   * Apps with `manifest.claims` (ADR 0079), for the signed-in member: redeems the Quakes points of a
    * claim the platform made for them. Undefined otherwise and on older hosts.
    */
   claimRewards?: PluginClaimRewardsApi;
@@ -305,12 +305,12 @@ export interface PluginSettings {
   value(key: string): Promise<string | null>;
 }
 
-/** The signed-in member's NPS points, and giving them to someone (ADR 0046). */
+/** The signed-in member's Quakes points, and giving them to someone (ADR 0046). */
 export interface PluginNpsWallet {
   /** The points the member has now. */
   balance(): Promise<number>;
   /**
-   * Moves `points` (whole, 1–1000) of the member's NPS points to `toUserId`, another active
+   * Moves `points` (whole, 1–1000) of the member's Quakes points to `toUserId`, another active
    * DevQuake member, for good: it cannot be undone. Only the app knows who may receive (for
    * example people in the same family): check that before calling. `key` (1–80 characters of
    * a–z, 0–9 and `:._-`, e.g. a random id per confirmed form) makes a repeated request move the
@@ -413,15 +413,15 @@ export interface PluginLinkedApp {
   benefit: string;
   /**
    * 'connected'; 'available' (can connect now, paying `npsCost` if any); 'needs-access' (not
-   * enough NPS points for `npsCost`, or the app cannot be subscribed to).
+   * enough Quakes points for `npsCost`, or the app cannot be subscribed to).
    */
   state: 'connected' | 'available' | 'needs-access';
   /**
-   * NPS points connecting costs (ADR 0082): connecting subscribes the member to that app, paying
+   * Quakes points connecting costs (ADR 0082): connecting subscribes the member to that app, paying
    * its cost. 0 or absent when it is free or they can use the app already.
    */
   npsCost?: number;
-  /** The member has enough NPS points for `npsCost` (absent on older hosts). */
+  /** The member has enough Quakes points for `npsCost` (absent on older hosts). */
   affordable?: boolean;
   /** The other app's start page. */
   openUrl: string;
@@ -600,7 +600,7 @@ export interface PluginMailOptions {
   email?: boolean;
 }
 
-/** Awards NPS points to members (ADR 0037), for apps with `manifest.npsAwards`. */
+/** Awards Quakes points to members (ADR 0037), for apps with `manifest.npsAwards`. */
 export interface PluginNpsApi {
   /**
    * Adds `points` (1–5) to a member's balance once per `key` (1–80 characters of a–z, 0–9 and
@@ -635,7 +635,7 @@ export interface PluginScheduledContext extends PluginPlatformContext {
    * (ADR 0022).
    */
   lastActiveAt?: (userIds: number[]) => Promise<Record<number, string | null>>;
-  /** NPS awards (ADR 0037); undefined without `manifest.npsAwards` and on older hosts. */
+  /** Quakes awards (ADR 0037); undefined without `manifest.npsAwards` and on older hosts. */
   nps?: PluginNpsApi;
   /** Notifications to native apps (ADR 0084); undefined on older hosts. */
   push?: PluginPush;
@@ -712,12 +712,12 @@ export interface PluginClaimableProduct {
   product: string;
   option?: string;
   name: string;
-  /** An NPS point package (ADR 0079): the DevQuake NPS points the claim gives, nothing shipped. */
+  /** A Quakes point package (ADR 0079): the DevQuake Quakes points the claim gives, nothing shipped. */
   points?: number;
 }
 
 /**
- * Redeeming a claim's NPS points (ADR 0079), for apps with `manifest.claims` and a signed-in
+ * Redeeming a claim's Quakes points (ADR 0079), for apps with `manifest.claims` and a signed-in
  * member: the host adds the points it recorded for that claim, once, and only for its member.
  */
 export interface PluginClaimRewardsApi {
@@ -737,9 +737,29 @@ export interface PluginClaimContext extends PluginPlatformContext {
 }
 
 /**
+ * A table an app shows the owner in /admin-cp (ADR 0098): what members of the app have stored that the
+ * owner may look at, e.g. the computers sending readings. Plain data; the host draws it and applies the
+ * viewer's time zone and language. Owner only.
+ */
+export interface PluginAdminTable {
+  title: string;
+  /** One short line under the title. */
+  note?: string;
+  columns: Array<{
+    label: string;
+    /** 'text' (default), 'datetime' (an ISO 8601 UTC string, shown in the owner's time zone) or 'user' (a platform user id, shown as the member's name). */
+    kind?: 'text' | 'datetime' | 'user';
+  }>;
+  /** One cell per column; the host shows at most 200 rows. Details (`detail`) open under the row. */
+  rows: Array<{ cells: string[]; detail?: string[] }>;
+}
+
+/**
  * Optional hooks the platform calls in-process (ADR 0007). Keep them fast and idempotent.
  */
 export interface PluginPlatformModule {
+  /** Tables for the owner's "App data" pages in /admin-cp (ADR 0098). Owner only; keep it to a few hundred rows. */
+  adminTables?: (ctx: PluginPlatformContext) => Promise<PluginAdminTable[]>;
   /** A few labelled numbers for the admin dashboard. */
   getStats?: (ctx: PluginPlatformContext) => Promise<PluginStat[]>;
   /**

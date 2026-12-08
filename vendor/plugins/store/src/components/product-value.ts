@@ -21,6 +21,7 @@ export interface ProductValue {
   seoTitle: string;
   seoDescription: string;
   gtin: string;
+  linkUrl: string;
   category: string;
   /** '' for none. */
   typeId: string;
@@ -52,6 +53,7 @@ export const emptyProduct = (): ProductValue => ({
   seoTitle: '',
   seoDescription: '',
   gtin: '',
+  linkUrl: '',
   category: '',
   typeId: '',
   vendorId: '',

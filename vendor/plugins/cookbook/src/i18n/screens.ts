@@ -560,13 +560,13 @@ export const screens = defineMessages(
       footer: 'You get this because your recipe is public in DevQuake’s Cookbook.',
     },
     pointEmail: {
-      subject: '“{title}” earned you an NPS point',
+      subject: '“{title}” earned you a Quakes point',
       preheader: '{count} recommendations',
-      heading: '+1 NPS point',
+      heading: '+1 Quakes point',
       intro:
-        'Your recipe “{title}” reached {count} recommendations. Thank you for sharing it: one NPS point was added to your DevQuake account.',
+        'Your recipe “{title}” reached {count} recommendations. Thank you for sharing it: one Quakes point was added to your DevQuake account.',
       button: 'Open the recipe',
-      footer: 'Every 100 recommendations of a public recipe earn its author one NPS point.',
+      footer: 'Every 100 recommendations of a public recipe earn its author one Quakes point.',
     },
   },
   {
@@ -1137,14 +1137,14 @@ export const screens = defineMessages(
         footer: 'Du bekommst das, weil dein Rezept im Kochbuch von DevQuake öffentlich ist.',
       },
       pointEmail: {
-        subject: '„{title}“ hat dir einen NPS-Punkt gebracht',
+        subject: '„{title}“ hat dir einen Quakes-Punkt gebracht',
         preheader: '{count} Empfehlungen',
-        heading: '+1 NPS-Punkt',
+        heading: '+1 Quakes-Punkt',
         intro:
-          'Dein Rezept „{title}“ hat {count} Empfehlungen erreicht. Danke fürs Teilen: Deinem DevQuake-Konto wurde ein NPS-Punkt gutgeschrieben.',
+          'Dein Rezept „{title}“ hat {count} Empfehlungen erreicht. Danke fürs Teilen: Deinem DevQuake-Konto wurde ein Quakes-Punkt gutgeschrieben.',
         button: 'Rezept öffnen',
         footer:
-          'Alle 100 Empfehlungen eines öffentlichen Rezepts bringen seinem Autor einen NPS-Punkt.',
+          'Alle 100 Empfehlungen eines öffentlichen Rezepts bringen seinem Autor einen Quakes-Punkt.',
       },
     },
     ro: {
@@ -1722,13 +1722,14 @@ export const screens = defineMessages(
         footer: 'Primești asta pentru că rețeta ta e publică în Cartea de bucate de pe DevQuake.',
       },
       pointEmail: {
-        subject: '„{title}” ți-a adus un punct NPS',
+        subject: '„{title}” ți-a adus un punct Quakes',
         preheader: '{count} recomandări',
-        heading: '+1 punct NPS',
+        heading: '+1 punct Quakes',
         intro:
-          'Rețeta ta „{title}” a ajuns la {count} de recomandări. Mulțumim că ai împărtășit-o: ți-am adăugat un punct NPS în contul DevQuake.',
+          'Rețeta ta „{title}” a ajuns la {count} de recomandări. Mulțumim că ai împărtășit-o: ți-am adăugat un punct Quakes în contul DevQuake.',
         button: 'Deschide rețeta',
-        footer: 'Fiecare 100 de recomandări ale unei rețete publice aduc autorului un punct NPS.',
+        footer:
+          'Fiecare 100 de recomandări ale unei rețete publice aduc autorului un punct Quakes.',
       },
     },
     hu: {
@@ -2292,13 +2293,13 @@ export const screens = defineMessages(
         footer: 'Azért kapod, mert a recepted nyilvános a DevQuake Szakácskönyvében.',
       },
       pointEmail: {
-        subject: '„{title}” NPS-pontot hozott neked',
+        subject: '„{title}” Quakes-pontot hozott neked',
         preheader: '{count} ajánlás',
-        heading: '+1 NPS-pont',
+        heading: '+1 Quakes-pont',
         intro:
-          'A „{title}” recepted elérte a(z) {count} ajánlást. Köszönjük, hogy megosztottad: egy NPS-pontot írtunk jóvá a DevQuake-fiókodon.',
+          'A „{title}” recepted elérte a(z) {count} ajánlást. Köszönjük, hogy megosztottad: egy Quakes-pontot írtunk jóvá a DevQuake-fiókodon.',
         button: 'A recept megnyitása',
-        footer: 'Egy nyilvános recept minden 100 ajánlása után a szerző egy NPS-pontot kap.',
+        footer: 'Egy nyilvános recept minden 100 ajánlása után a szerző egy Quakes-pontot kap.',
       },
     },
     it: {
@@ -2867,14 +2868,14 @@ export const screens = defineMessages(
         footer: 'Ricevi questa email perché la tua ricetta è pubblica nel Ricettario di DevQuake.',
       },
       pointEmail: {
-        subject: '“{title}” ti ha fatto guadagnare un punto NPS',
+        subject: '“{title}” ti ha fatto guadagnare un punto Quakes',
         preheader: '{count} consigli',
-        heading: '+1 punto NPS',
+        heading: '+1 punto Quakes',
         intro:
-          'La tua ricetta “{title}” ha raggiunto {count} consigli. Grazie per averla condivisa: è stato aggiunto un punto NPS al tuo account DevQuake.',
+          'La tua ricetta “{title}” ha raggiunto {count} consigli. Grazie per averla condivisa: è stato aggiunto un punto Quakes al tuo account DevQuake.',
         button: 'Apri la ricetta',
         footer:
-          'Ogni 100 consigli di una ricetta pubblica fanno guadagnare al suo autore un punto NPS.',
+          'Ogni 100 consigli di una ricetta pubblica fanno guadagnare al suo autore un punto Quakes.',
       },
     },
     es: {
@@ -3442,13 +3443,13 @@ export const screens = defineMessages(
         footer: 'Recibes este correo porque tu receta es pública en el Recetario de DevQuake.',
       },
       pointEmail: {
-        subject: '“{title}” te ha dado un punto NPS',
+        subject: '“{title}” te ha dado un punto Quakes',
         preheader: '{count} recomendaciones',
-        heading: '+1 punto NPS',
+        heading: '+1 punto Quakes',
         intro:
-          'Tu receta “{title}” ha llegado a {count} recomendaciones. Gracias por compartirla: hemos añadido un punto NPS a tu cuenta de DevQuake.',
+          'Tu receta “{title}” ha llegado a {count} recomendaciones. Gracias por compartirla: hemos añadido un punto Quakes a tu cuenta de DevQuake.',
         button: 'Abrir la receta',
-        footer: 'Cada 100 recomendaciones de una receta pública le dan a su autor un punto NPS.',
+        footer: 'Cada 100 recomendaciones de una receta pública le dan a su autor un punto Quakes.',
       },
     },
   },

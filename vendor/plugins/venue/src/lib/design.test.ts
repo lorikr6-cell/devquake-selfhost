@@ -26,6 +26,9 @@ describe('the menu design', () => {
       },
     });
     expect(checkDesign({ ...DEFAULT_DESIGN, font: 'comic' })).toMatchObject({ ok: false });
+    expect(checkDesign({ ...DEFAULT_DESIGN, font: 'oswald' })).toMatchObject({ ok: true });
+    expect(checkDesign({ ...DEFAULT_DESIGN, font: 'c5' })).toMatchObject({ ok: false });
+    expect(checkDesign({ ...DEFAULT_DESIGN, font: 'c5' }, [5])).toMatchObject({ ok: true });
     expect(checkDesign({ ...DEFAULT_DESIGN, panel: 'neon' })).toMatchObject({ ok: false });
     expect(checkDesign({ ...DEFAULT_DESIGN, accentColor: 'red' })).toMatchObject({ ok: false });
   });

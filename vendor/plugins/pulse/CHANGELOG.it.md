@@ -1,5 +1,9 @@
 # Registro delle modifiche — Pulse
 
+## 0.9.1
+
+- Il pulsante per copiare codice e valori ora è una piccola icona di copia nell’angolo in alto a destra del riquadro; dopo la copia compare un segno di spunta.
+
 ## 0.9.0
 
 - Suggerimenti su ogni pagina: come vedere i dettagli, come aggiungere e come modificare. Attivali o disattivali con 💡 in alto; la scelta resta su questo dispositivo. Nella demo dal vivo sono attivi fin dall’inizio.

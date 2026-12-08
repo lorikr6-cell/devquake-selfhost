@@ -26,6 +26,7 @@ export function GuestBill({
   joinUrl: string;
 }) {
   const t = useT('guest');
+  const td = useT('discount');
   const [bill, setBill] = useState(initial);
   const [error, setError] = useState('');
   const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
@@ -89,8 +90,14 @@ export function GuestBill({
       <section className="space-y-1 text-sm">
         <p className="flex justify-between">
           <span>{t('subtotal')}</span>
-          <span className="tabular-nums">{money(tot.gross)}</span>
+          <span className="tabular-nums">{money(tot.subtotal)}</span>
         </p>
+        {tot.discount ? (
+          <p className="flex justify-between text-green-700 dark:text-green-400">
+            <span>{td('line')}</span>
+            <span className="tabular-nums">−{money(tot.discount)}</span>
+          </p>
+        ) : null}
         {tot.vat.map((v) => (
           <p key={v.rate} className="flex justify-between text-ink/70 dark:text-paper/70">
             <span>{t('vatIncluded', { rate: v.rate / 100 })}</span>

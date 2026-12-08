@@ -1,6 +1,6 @@
 'use client';
 
-import { useT } from '@devquake/ui';
+import { useT, ColourInput } from '@devquake/ui';
 import { FIELD_LIMITS, type FieldDef } from '../lib/fields';
 import { Field, Input, Select, TextArea } from './ui';
 
@@ -107,12 +107,11 @@ export function FieldInput({
       return (
         <Field label={label}>
           <span className="flex items-center gap-2">
-            <input
-              type="color"
+            <ColourInput
               value={value || '#000000'}
-              onChange={(e) => onChange(e.target.value)}
-              className="h-10 w-14 cursor-pointer rounded border border-ink/15 dark:border-paper/15"
-              aria-label={field.label}
+              onChange={onChange}
+              label={field.label}
+              className="h-10 w-14"
             />
             <Input
               value={value}

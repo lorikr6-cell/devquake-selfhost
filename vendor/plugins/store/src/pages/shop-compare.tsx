@@ -9,7 +9,7 @@ import { S } from '../components/shop-style';
 import { fieldsOfTypes } from '../lib/catalog-data';
 import { listProducts, productBySlug } from '../lib/data';
 import { formatValue } from '../lib/fields';
-import { COMPARE_MAX } from '../components/compare';
+import { COMPARE_MAX } from '../lib/compare-limit';
 
 export async function generateMetadata({ ctx, params }: PluginPageProps): Promise<Metadata> {
   const scope = await shopScope(ctx, params.slug).catch(() => null);

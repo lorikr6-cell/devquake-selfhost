@@ -322,6 +322,7 @@ export const screensEn = {
     from: 'from {price}',
     onSale: 'Sale',
     soldOut: 'Sold out',
+    visit: 'Open',
     was: 'was {price}',
     fewLeft: { one: 'Only {count} left', other: 'Only {count} left' },
     option: 'Option',

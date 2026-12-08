@@ -141,7 +141,7 @@ const en: Manual = {
           list: [
             '**Recommend** a recipe you liked, like a “like”; tap again to take it back. You cannot recommend your own.',
             'Leave a **comment** if you want. The author gets a notification and finds it in their **messages** on DevQuake (Account → Messages), with the recipe, the date and your words; they also see it under **Comments** in the app.',
-            'Every **100 recommendations** of a public recipe earn its author **one NPS point**.',
+            'Every **100 recommendations** of a public recipe earn its author **one Quakes point**.',
           ],
         },
         {
@@ -296,7 +296,7 @@ const de: Manual = {
           list: [
             '**Empfiehl** ein Rezept, das dir gefallen hat, wie ein „Gefällt mir“; noch einmal tippen nimmt es zurück. Eigene Rezepte kannst du nicht empfehlen.',
             'Schreib, wenn du willst, einen **Kommentar**. Der Autor bekommt eine Benachrichtigung und findet ihn in seinen **Nachrichten** auf DevQuake (Konto → Nachrichten), mit Rezept, Datum und deinen Worten; in der App auch unter **Kommentare**.',
-            'Alle **100 Empfehlungen** eines öffentlichen Rezepts bringen seinem Autor **einen NPS-Punkt**.',
+            'Alle **100 Empfehlungen** eines öffentlichen Rezepts bringen seinem Autor **einen Quakes-Punkt**.',
           ],
         },
         {
@@ -451,7 +451,7 @@ const ro: Manual = {
           list: [
             '**Recomandă** o rețetă care ți-a plăcut, ca un „like”; apasă din nou ca s-o retragi. Nu îți poți recomanda propriile rețete.',
             'Lasă un **comentariu** dacă vrei. Autorul primește o notificare și îl găsește în **mesajele** sale pe DevQuake (Cont → Mesaje), cu rețeta, data și cuvintele tale; îl vede și la **Comentarii** în aplicație.',
-            'Fiecare **100 de recomandări** ale unei rețete publice aduc autorului **un punct NPS**.',
+            'Fiecare **100 de recomandări** ale unei rețete publice aduc autorului **un punct Quakes**.',
           ],
         },
         {
@@ -606,7 +606,7 @@ const hu: Manual = {
           list: [
             '**Ajánld** a receptet, ha tetszett, mint egy „lájkot”; újra koppintva visszavonod. A saját receptedet nem ajánlhatod.',
             'Ha szeretnél, írj **hozzászólást**. A szerző értesítést kap, és megtalálja az **üzenetei** között a DevQuake-en (Fiók → Üzenetek) a recepttel, a dátummal és a szövegeddel; az alkalmazásban a **Hozzászólások** oldalon is.',
-            'Egy nyilvános recept minden **100 ajánlása** után a szerző **egy NPS-pontot** kap.',
+            'Egy nyilvános recept minden **100 ajánlása** után a szerző **egy Quakes-pontot** kap.',
           ],
         },
         {
@@ -761,7 +761,7 @@ const it: Manual = {
           list: [
             '**Consiglia** una ricetta che ti è piaciuta, come un “mi piace”; tocca di nuovo per ritirarlo. Non puoi consigliare le tue.',
             'Lascia un **commento** se vuoi. L’autore riceve una notifica e lo trova tra i suoi **messaggi** su DevQuake (Account → Messaggi), con la ricetta, la data e le tue parole; lo vede anche sotto **Commenti** nell’app.',
-            'Ogni **100 consigli** di una ricetta pubblica fanno guadagnare al suo autore **un punto NPS**.',
+            'Ogni **100 consigli** di una ricetta pubblica fanno guadagnare al suo autore **un punto Quakes**.',
           ],
         },
         {
@@ -916,7 +916,7 @@ const es: Manual = {
           list: [
             '**Recomienda** una receta que te haya gustado, como un “me gusta”; toca otra vez para retirarlo. No puedes recomendar las tuyas.',
             'Deja un **comentario** si quieres. El autor recibe una notificación y lo encuentra en sus **mensajes** de DevQuake (Cuenta → Mensajes), con la receta, la fecha y tus palabras; también lo ve en **Comentarios** dentro de la app.',
-            'Cada **100 recomendaciones** de una receta pública le dan a su autor **un punto NPS**.',
+            'Cada **100 recomendaciones** de una receta pública le dan a su autor **un punto Quakes**.',
           ],
         },
         {

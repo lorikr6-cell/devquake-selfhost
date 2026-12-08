@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Button, LOCALES, LOCALE_NAMES, cn, useT } from '@devquake/ui';
+import { Button, LOCALES, LOCALE_NAMES, cn, useT, ColourInput } from '@devquake/ui';
 import { FOOD_ICONS, FOOD_ICON_KEYS, type FoodIcon } from '../lib/food-icons';
 import {
   ALLERGENS,
@@ -145,12 +145,11 @@ export function FoodEditor({ food }: { food: Food | null }) {
           <div className="space-y-2">
             <span className="block text-sm font-medium">{t('colour')}</span>
             <span className="flex flex-wrap items-center gap-3 text-sm">
-              <input
-                type="color"
-                aria-label={t('colour')}
+              <ColourInput
+                label={t('colour')}
                 value={colour || FOOD_ICONS[icon]}
-                onChange={(e) => setColour(e.target.value)}
-                className="h-9 w-12 cursor-pointer rounded border border-ink/15 bg-transparent dark:border-paper/15"
+                onChange={setColour}
+                className="h-9 w-12"
               />
               <label className="flex items-center gap-2">
                 <input

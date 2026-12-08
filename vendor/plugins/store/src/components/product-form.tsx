@@ -69,6 +69,7 @@ export function ProductForm({
       seoTitle: p.seoTitle,
       seoDescription: p.seoDescription,
       gtin: p.gtin,
+      linkUrl: p.linkUrl,
       category: p.category,
       typeId: p.typeId || null,
       vendorId: p.vendorId || null,
@@ -253,6 +254,15 @@ export function ProductForm({
               onChange={(e) => set('gtin', e.target.value)}
               maxLength={20}
               pattern="[0-9 ]{8,20}"
+            />
+          </Field>
+          <Field label={t('linkUrl')} hint={t('linkUrlHint')}>
+            <Input
+              type="url"
+              value={p.linkUrl}
+              onChange={(e) => set('linkUrl', e.target.value)}
+              maxLength={500}
+              placeholder="https://"
             />
           </Field>
         </div>

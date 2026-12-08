@@ -18,6 +18,9 @@ export interface FloorActor {
   tabletId: number | null;
 }
 
+/** Who may handle reservations: the owner, managers and waiters (never kitchen or bar). */
+export const mayBook = (actor: FloorActor) => ['owner', 'manager', 'waiter'].includes(actor.role);
+
 /** The header a paired phone (the Venue app) sends its token in (ADR 0083). */
 export const DEVICE_HEADER = 'x-venue-device';
 

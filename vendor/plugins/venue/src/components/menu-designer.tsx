@@ -2,20 +2,28 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Link, useT } from '@devquake/ui';
+import { Link, useT, ColourInput } from '@devquake/ui';
 import {
   BG_MAX_BYTES,
-  DESIGN_FONTS,
   FORMATS,
   formatSize,
-  DESIGN_FONT_STACK,
   DESIGN_PICTURES_MAX,
   PANELS,
   type MenuDesign,
 } from '../lib/design';
+import {
+  BUILTIN_FONT_IDS,
+  CUSTOM_FONTS_MAX,
+  CUSTOM_FONT_MAX_BYTES,
+  fontFaceCss,
+  fontLabel,
+  fontStack,
+} from '../lib/menu-fonts';
+import type { OwnFont } from '../lib/menu-fonts-data';
 import { ALLERGENS } from '../lib/model';
 import { errorText, fieldClass, primaryButton } from './client';
-import { MenuSheet, type SheetMenu } from './menu-sheet';
+import type { SheetMenu } from './menu-sheet';
+import { PagedMenu } from './paged-menu';
 import { Status } from './status';
 
 /** A picture placed on the page: its centre (% of the page) and width (% of the page width). */
@@ -45,10 +53,13 @@ export function MenuDesigner({
   initial,
   backgroundUrl,
   menu,
+  fonts: initialFonts,
 }: {
   initial: MenuDesign;
   backgroundUrl: string | null;
   menu: SheetMenu;
+  /** The owner's own fonts (up to three). */
+  fonts: OwnFont[];
 }) {
   const t = useT('design');
   const tm = useT('menu');
@@ -58,6 +69,10 @@ export function MenuDesigner({
   const [selected, setSelected] = useState<number | null>(null);
   const [keepBackground, setKeepBackground] = useState(backgroundUrl !== null);
   const [busy, setBusy] = useState(false);
+  const [own, setOwn] = useState(initialFonts);
+  const [fontName, setFontName] = useState('');
+  const [licence, setLicence] = useState(false);
+  const fontFile = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -165,39 +180,91 @@ export function MenuDesigner({
     }
   }
 
+  const fontIds = [...BUILTIN_FONT_IDS, ...own.map((f) => `c${f.id}`)];
+  const fontCss = fontFaceCss(
+    fontIds,
+    { bundled: (f) => `/api/menu-font/${f}`, custom: (id) => `/api/menu/fonts/${id}` },
+    own,
+  );
+
+  async function addFont() {
+    const f = fontFile.current?.files?.[0];
+    if (!f) return setMessage({ text: t('fontFile'), ok: false });
+    if (f.size > CUSTOM_FONT_MAX_BYTES)
+      return setMessage({
+        text: t('fontTooLarge', { kb: CUSTOM_FONT_MAX_BYTES / 1024 }),
+        ok: false,
+      });
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(
+        `/api/menu/fonts?name=${encodeURIComponent(fontName.trim())}&licence=${licence ? 1 : 0}`,
+        { method: 'POST', body: f },
+      );
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        fonts?: OwnFont[];
+        id?: number;
+      } | null;
+      if (!res.ok || !data?.fonts) throw new Error(data?.error || t('failed'));
+      setOwn(data.fonts);
+      set('font', `c${data.id}`);
+      setFontName('');
+      setLicence(false);
+      if (fontFile.current) fontFile.current.value = '';
+      setMessage({ text: t('fontAdded'), ok: true });
+    } catch (err) {
+      setMessage({ text: errorText(err, t('failed')), ok: false });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeFont(id: number) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/menu/fonts/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(t('failed'));
+      setOwn((o) => o.filter((f) => f.id !== id));
+      if (design.font === `c${id}`) set('font', 'serif');
+      setMessage({ text: t('fontRemoved'), ok: true });
+    } catch (err) {
+      setMessage({ text: errorText(err, t('failed')), ok: false });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const current = layers.find((l) => l.id === selected) ?? null;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
-        <div
-          ref={page}
-          className="relative w-full overflow-hidden rounded-md shadow-lg"
-          style={{
-            aspectRatio: `${formatSize(design.format).width} / ${formatSize(design.format).height}`,
-            touchAction: layers.length ? 'none' : undefined,
+        <PagedMenu
+          menu={menu}
+          design={design}
+          backgroundUrl={keepBackground ? backgroundUrl : null}
+          allergenName={(a) => tm(`allergens.${a}`)}
+          soldOut={tm('soldOut')}
+          fontCss={fontCss}
+          firstPageRef={page}
+          firstPageProps={{
+            style: { touchAction: layers.length ? 'none' : undefined },
+            onPointerMove: (e) => {
+              const d = drag.current;
+              const box = page.current?.getBoundingClientRect();
+              if (!d || !box) return;
+              update(d.id, {
+                x: Math.min(100, Math.max(0, d.at.x + ((e.clientX - d.x) * 100) / box.width)),
+                y: Math.min(100, Math.max(0, d.at.y + ((e.clientY - d.y) * 100) / box.height)),
+              });
+            },
+            onPointerUp: () => {
+              drag.current = null;
+            },
           }}
-          onPointerMove={(e) => {
-            const d = drag.current;
-            const box = page.current?.getBoundingClientRect();
-            if (!d || !box) return;
-            update(d.id, {
-              x: Math.min(100, Math.max(0, d.at.x + ((e.clientX - d.x) * 100) / box.width)),
-              y: Math.min(100, Math.max(0, d.at.y + ((e.clientY - d.y) * 100) / box.height)),
-            });
-          }}
-          onPointerUp={() => {
-            drag.current = null;
-          }}
-        >
-          <MenuSheet
-            menu={menu}
-            design={design}
-            backgroundUrl={keepBackground ? backgroundUrl : null}
-            allergenName={(a) => tm(`allergens.${a}`)}
-            soldOut={tm('soldOut')}
-            className="absolute inset-0 overflow-hidden p-[6%] text-[0.62rem] sm:text-xs"
-          />
-          {layers.map((l) => (
+          firstPageOverlay={layers.map((l) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={l.id}
@@ -219,7 +286,7 @@ export function MenuDesigner({
               }}
             />
           ))}
-        </div>
+        />
         <p className="mt-2 text-xs text-ink/60 dark:text-paper/60">{t('previewNote')}</p>
       </div>
 
@@ -353,31 +420,103 @@ export function MenuDesigner({
               className={fieldClass}
             />
           </label>
-          <label className="block text-sm font-medium">
-            {t('font')}
-            <select
-              value={design.font}
-              onChange={(e) => set('font', e.target.value as MenuDesign['font'])}
-              className={fieldClass}
-              style={{ fontFamily: DESIGN_FONT_STACK[design.font] }}
-            >
-              {DESIGN_FONTS.map((f) => (
-                <option key={f} value={f} style={{ fontFamily: DESIGN_FONT_STACK[f] }}>
-                  {t(`fonts.${f}`)}
-                </option>
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">{t('font')}</h3>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('font')}>
+              {fontIds.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={design.font === id}
+                  onClick={() => set('font', id)}
+                  className={`rounded-md border px-2 py-2 text-left leading-tight ${
+                    design.font === id
+                      ? 'border-quake bg-quake/10'
+                      : 'border-ink/20 dark:border-paper/20'
+                  }`}
+                >
+                  <span className="block text-xl" style={{ fontFamily: fontStack(id) }}>
+                    Aa
+                  </span>
+                  <span className="block truncate text-xs" style={{ fontFamily: fontStack(id) }}>
+                    {fontLabel(id, own)}
+                  </span>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
+          <section className="space-y-2 rounded-md border border-ink/10 p-3 dark:border-paper/10">
+            <h3 className="text-sm font-medium">
+              {t('ownFonts', { count: own.length, max: CUSTOM_FONTS_MAX })}
+            </h3>
+            <p className="text-xs text-ink/60 dark:text-paper/60">
+              {t('ownFontsHelp', { kb: CUSTOM_FONT_MAX_BYTES / 1024 })}
+            </p>
+            {own.map((f) => (
+              <p key={f.id} className="flex items-center justify-between gap-2 text-sm">
+                <span className="truncate" style={{ fontFamily: fontStack(`c${f.id}`) }}>
+                  {f.name}
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  className="text-red-700 underline dark:text-red-400"
+                  onClick={() => void removeFont(f.id)}
+                >
+                  {t('fontRemove')}
+                </button>
+              </p>
+            ))}
+            {own.length < CUSTOM_FONTS_MAX ? (
+              <div className="space-y-2">
+                <input
+                  ref={fontFile}
+                  type="file"
+                  accept=".woff2,.woff,.ttf,.otf,font/woff2,font/woff,font/ttf,font/otf"
+                  className="block w-full text-sm"
+                  aria-label={t('fontFile')}
+                />
+                <input
+                  value={fontName}
+                  onChange={(e) => setFontName(e.target.value)}
+                  maxLength={40}
+                  placeholder={t('fontName')}
+                  aria-label={t('fontName')}
+                  className={fieldClass}
+                />
+                <label className="flex items-start gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={licence}
+                    onChange={(e) => setLicence(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>{t('fontLicence')}</span>
+                </label>
+                <button
+                  type="button"
+                  disabled={busy || !licence || !fontName.trim()}
+                  className="rounded-md border border-ink/20 px-3 py-1.5 text-sm disabled:opacity-50"
+                  onClick={() => void addFont()}
+                >
+                  {t('fontAdd')}
+                </button>
+              </div>
+            ) : null}
+          </section>
           <div className="grid grid-cols-2 gap-3">
             {(['textColor', 'accentColor'] as const).map((k) => (
               <label key={k} className="text-sm font-medium">
                 {t(k)}
-                <input
-                  type="color"
-                  value={design[k]}
-                  onChange={(e) => set(k, e.target.value)}
-                  className="mt-1 block h-10 w-full rounded-md border border-ink/20"
-                />
+                <span className="mt-1 block">
+                  <ColourInput
+                    label={t(k)}
+                    value={design[k]}
+                    onChange={(c) => set(k, c)}
+                    className="h-10 w-24 rounded-md"
+                  />
+                </span>
               </label>
             ))}
           </div>

@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { COMPARE_MAX } from '../lib/compare-limit';
 
 // The products a buyer picked to compare, kept in their browser per shop (like the cart). Only
 // product addresses (slugs); the comparison page reads everything else from the shop.
 
-export const COMPARE_MAX = 4;
 const EVENT = 'dq-store-compare';
 const key = (slug: string) => `dq-store-compare:${slug}`;
 const memory = new Map<string, string>();

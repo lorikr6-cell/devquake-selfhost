@@ -331,6 +331,7 @@ export const screensIt: MessagesOf<typeof screensEn> = {
     from: 'da {price}',
     onSale: 'Saldi',
     soldOut: 'Esaurito',
+    visit: 'Apri',
     was: 'prima {price}',
     fewLeft: {
       one: 'Ne resta solo {count}',

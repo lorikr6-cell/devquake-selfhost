@@ -68,12 +68,12 @@ export const tips = defineMessages(
         edit: 'Change or remove a field; products of the type show the change.',
       },
       packages: {
-        see: 'The NPS point packages DevQuake gives as prizes and rewards; never shown in the shop.',
+        see: 'The Quakes point packages DevQuake gives as prizes and rewards; never shown in the shop.',
         create: 'Add a package with a name and 1 to 100 points.',
         edit: 'Remove a package; claims already made keep its name and points.',
       },
       claim: {
-        see: 'What you can claim and how many NPS points it gives.',
+        see: 'What you can claim and how many Quakes points it gives.',
         create: 'Sign in to DevQuake as yourself, then type the secret code from the email.',
         edit: 'Five wrong codes lock the claim; write to DevQuake to have it reopened.',
       },
@@ -265,12 +265,12 @@ export const tips = defineMessages(
           edit: 'Ändere oder entferne ein Feld; die Produkte des Typs zeigen die Änderung.',
         },
         packages: {
-          see: 'Die NPS-Punktepakete, die DevQuake als Preise und Belohnungen vergibt; nie im Shop sichtbar.',
+          see: 'Die Quakes-Punktepakete, die DevQuake als Preise und Belohnungen vergibt; nie im Shop sichtbar.',
           create: 'Füge ein Paket mit Namen und 1 bis 100 Punkten hinzu.',
           edit: 'Entferne ein Paket; bereits erstellte Einlösungen behalten Namen und Punkte.',
         },
         claim: {
-          see: 'Was du einlösen kannst und wie viele NPS-Punkte es bringt.',
+          see: 'Was du einlösen kannst und wie viele Quakes-Punkte es bringt.',
           create:
             'Melde dich als du selbst bei DevQuake an und gib den geheimen Code aus der E-Mail ein.',
           edit: 'Fünf falsche Codes sperren die Einlösung; schreib DevQuake, damit sie wieder geöffnet wird.',
@@ -467,12 +467,12 @@ export const tips = defineMessages(
           edit: 'Modifică sau scoate un câmp; produsele tipului arată schimbarea.',
         },
         packages: {
-          see: 'Pachetele de puncte NPS pe care DevQuake le dă ca premii și recompense; nu apar niciodată în magazin.',
+          see: 'Pachetele de puncte Quakes pe care DevQuake le dă ca premii și recompense; nu apar niciodată în magazin.',
           create: 'Adaugă un pachet cu un nume și 1–100 de puncte.',
           edit: 'Elimină un pachet; revendicările deja făcute își păstrează numele și punctele.',
         },
         claim: {
-          see: 'Ce poți revendica și câte puncte NPS îți aduce.',
+          see: 'Ce poți revendica și câte puncte Quakes îți aduce.',
           create: 'Conectează-te la DevQuake cu contul tău, apoi scrie codul secret din e-mail.',
           edit: 'Cinci coduri greșite blochează revendicarea; scrie-i lui DevQuake ca s-o redeschidă.',
         },
@@ -664,12 +664,12 @@ export const tips = defineMessages(
           edit: 'Módosíts vagy távolíts el egy mezőt; a típus termékei mutatják a változást.',
         },
         packages: {
-          see: 'Az NPS-pontcsomagok, amelyeket a DevQuake díjként és jutalomként ad; a boltban soha nem látszanak.',
+          see: 'A Quakes-pontcsomagok, amelyeket a DevQuake díjként és jutalomként ad; a boltban soha nem látszanak.',
           create: 'Adj hozzá egy csomagot névvel és 1–100 ponttal.',
           edit: 'Távolíts el egy csomagot; a már elkészült beváltások megtartják a nevét és a pontjait.',
         },
         claim: {
-          see: 'Mit válthatsz be, és hány NPS-pontot ad.',
+          see: 'Mit válthatsz be, és hány Quakes-pontot ad.',
           create:
             'Jelentkezz be a DevQuake-be a saját fiókoddal, majd írd be az e-mailben kapott titkos kódot.',
           edit: 'Öt rossz kód zárolja a beváltást; írj a DevQuake-nek, hogy újranyissák.',
@@ -863,12 +863,12 @@ export const tips = defineMessages(
           edit: 'Cambia o togli un campo; i prodotti del tipo mostrano la modifica.',
         },
         packages: {
-          see: 'I pacchetti di punti NPS che DevQuake assegna come premi e ricompense; mai visibili nel negozio.',
+          see: 'I pacchetti di punti Quakes che DevQuake assegna come premi e ricompense; mai visibili nel negozio.',
           create: 'Aggiungi un pacchetto con un nome e da 1 a 100 punti.',
           edit: 'Rimuovi un pacchetto; i riscatti già creati ne mantengono nome e punti.',
         },
         claim: {
-          see: 'Cosa puoi riscattare e quanti punti NPS ti dà.',
+          see: 'Cosa puoi riscattare e quanti punti Quakes ti dà.',
           create: 'Accedi a DevQuake con il tuo account, poi scrivi il codice segreto dell’e-mail.',
           edit: 'Cinque codici sbagliati bloccano il riscatto; scrivi a DevQuake per farlo riaprire.',
         },
@@ -1061,12 +1061,12 @@ export const tips = defineMessages(
           edit: 'Cambia o quita un campo; los productos del tipo muestran el cambio.',
         },
         packages: {
-          see: 'Los paquetes de puntos NPS que DevQuake da como premios y recompensas; nunca se muestran en la tienda.',
+          see: 'Los paquetes de puntos Quakes que DevQuake da como premios y recompensas; nunca se muestran en la tienda.',
           create: 'Añade un paquete con un nombre y de 1 a 100 puntos.',
           edit: 'Quita un paquete; los canjes ya creados conservan su nombre y sus puntos.',
         },
         claim: {
-          see: 'Lo que puedes canjear y cuántos puntos NPS te da.',
+          see: 'Lo que puedes canjear y cuántos puntos Quakes te da.',
           create: 'Inicia sesión en DevQuake con tu cuenta y escribe el código secreto del correo.',
           edit: 'Cinco códigos erróneos bloquean el canje; escribe a DevQuake para que lo reabran.',
         },

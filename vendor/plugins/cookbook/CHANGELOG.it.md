@@ -1,5 +1,33 @@
 # Registro delle modifiche — Ricettario
 
+## 0.14.1
+
+- I punti ora si chiamano Quakes: dove l’app parlava di punti NPS, ora c’è scritto punti Quakes. Il tuo saldo e ciò che puoi farci non cambiano.
+
+## 0.14.0
+
+- I campi colore aprono un selettore di colore avanzato. Clic destro su un blocco di colore per cambiarlo, oppure trascina un colore su un blocco per tenerlo lì; i tuoi blocchi vengono ricordati su questo dispositivo.
+
+## 0.13.0
+
+- Le app Ricettario ora possono aggiungere una foto alle tue ricette e mostrano le foto delle ricette nell’elenco e nella pagina della ricetta.
+
+## 0.12.0
+
+- Le app Ricettario per telefono e computer ora possono accedere con il tuo account DevQuake: le tue ricette, quelle condivise con te e i preferiti sono gli stessi nell’app e sul sito, e le ricette create in un’app vengono salvate qui.
+
+## 0.11.0
+
+- 12 nuove ricette tradizionali nella libreria: spaghetti alla carbonara, risotto ai funghi, tortilla spagnola, gazpacho, paella di pollo, zuppa romena con polpettine, crema di melanzane, lecsó, túrós csusza, cotoletta di maiale, spätzle al formaggio e ratatouille.
+
+## 0.10.2
+
+- La rimozione di un account funziona di nuovo: un confronto di testo nella pulizia non fallisce più.
+
+## 0.10.1
+
+- La rimozione di un account non si ferma più quando una parte dei dati dell'app non è mai stata creata.
+
 ## 0.10.0
 
 - Una nuova ricetta nella raccolta: pollo alla paprika con gnocchetti.

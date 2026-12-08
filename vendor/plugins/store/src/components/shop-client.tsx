@@ -9,7 +9,8 @@ import { errorMessage } from './call-api';
 import { useAppRouter } from './use-app-router';
 import { useCart, type CartItem } from './cart';
 import { useApprox } from './currency-client';
-import { COMPARE_MAX, useCompare } from './compare';
+import { COMPARE_MAX } from '../lib/compare-limit';
+import { useCompare } from './compare';
 import { useFeedback } from './feedback';
 import { S } from './shop-style';
 

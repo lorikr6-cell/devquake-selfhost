@@ -1,5 +1,33 @@
 # Änderungen — Kochbuch
 
+## 0.14.1
+
+- Die Punkte heißen jetzt Quakes: Wo die App NPS-Punkte erwähnte, steht jetzt Quakes-Punkte. Dein Guthaben und was du damit tun kannst, bleiben unverändert.
+
+## 0.14.0
+
+- Farbfelder öffnen einen erweiterten Farbwähler. Mit Rechtsklick auf einen Farbblock änderst du ihn, oder ziehe eine Farbe auf einen Block, um sie dort zu behalten; deine Blöcke werden auf diesem Gerät gespeichert.
+
+## 0.13.0
+
+- Die Kochbuch-Apps können jetzt ein Foto zu deinen eigenen Rezepten hinzufügen und zeigen die Fotos der Rezepte in der Liste und auf der Rezeptseite.
+
+## 0.12.0
+
+- Die Kochbuch-Apps für Handy und Computer können sich jetzt mit deinem DevQuake-Konto anmelden: Deine eigenen Rezepte, die mit dir geteilten und deine Favoriten sind in der App und auf der Website dieselben, und in einer App erstellte Rezepte werden hier gespeichert.
+
+## 0.11.0
+
+- 12 neue traditionelle Rezepte in der Bibliothek: Spaghetti Carbonara, Pilzrisotto, spanische Kartoffeltortilla, Gazpacho, Paella mit Huhn, rumänische saure Suppe mit Fleischbällchen, Auberginenaufstrich, Letscho, Túrós csusza, Schweineschnitzel, Käsespätzle und Ratatouille.
+
+## 0.10.2
+
+- Das Entfernen eines Kontos funktioniert wieder: Ein Textvergleich beim Aufräumen schlägt nicht mehr fehl.
+
+## 0.10.1
+
+- Das Entfernen eines Kontos bricht nicht mehr ab, wenn ein Teil der Daten der App nie eingerichtet wurde.
+
 ## 0.10.0
 
 - Neues Rezept in der Bibliothek: Paprikahuhn mit Nockerln.

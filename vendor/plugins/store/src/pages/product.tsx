@@ -82,6 +82,7 @@ export default async function ProductPage({ ctx, params }: PluginPageProps) {
       seoTitle: product.seoTitle ?? '',
       seoDescription: product.seoDescription ?? '',
       gtin: product.gtin ?? '',
+      linkUrl: product.linkUrl ?? '',
       category: product.category ?? '',
       typeId: product.typeId ? String(product.typeId) : '',
       vendorId: product.vendorId ? String(product.vendorId) : '',

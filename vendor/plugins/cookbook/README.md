@@ -17,7 +17,7 @@ private; a **share link** (`/s/CODE`) lets signed-in members who open it see the
 checks of `lib/guide.ts` pass) is for every member of the app (Community tab): members
 **recommend** it (one per member, not the author) and **comment** on it. The scheduled hook
 tells the author about each comment (notification and message on devquake.com, no email,
-ADR 0037) and awards **one NPS point per 100 recommendations** (`ctx.nps`, key
+ADR 0037) and awards **one Quakes point per 100 recommendations** (`ctx.nps`, key
 `recipe:<id>:<hundreds>`, `recipes.nps_milestones`).
 
 Recipes are written to be followed: steps have a **stage** (prepare, cook, serve) and the
@@ -45,41 +45,42 @@ deleting theirs). The drawn thumbnail always stays and returns with "Back to the
 
 ## Routes
 
-| Type | Pattern                            | File                          | Purpose                                                                                                               |
-| ---- | ---------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Page | `/`                                | `src/pages/home.tsx`          | Library, own, shared and favourite recipes (`?tab`, `?q`, `?tag`, `?max`)                                             |
-| Page | `/new`                             | `src/pages/new.tsx`           | Write a recipe                                                                                                        |
-| Page | `/r/:id`                           | `src/pages/recipe.tsx`        | The recipe: servings, units, nutrition, tags, steps, actions                                                          |
-| Page | `/r/:id/cook`                      | `src/pages/cook.tsx`          | Cooking mode                                                                                                          |
-| Page | `/r/:id/edit`                      | `src/pages/edit.tsx`          | Change an own recipe (author only)                                                                                    |
-| Page | `/comments`                        | `src/pages/comments.tsx`      | Comments others wrote on my public recipes                                                                            |
-| Page | `/s/:code`                         | `src/pages/share.tsx`         | Opens a share link: records access, goes to the recipe                                                                |
-| Page | `/p/:code`                         | `src/pages/public.tsx`        | A recipe its author shared with a public link: open to everyone, signed in or not (open route, ADR 0047), not indexed |
-| Page | `/help`                            | `src/pages/help.tsx`          | User manual; **public** (ADR 0009), in the sitemap                                                                    |
-| Page | `/admin/foods`                     | `src/pages/admin-foods.tsx`   | Food catalogue (DevQuake staff only, 404 otherwise; `?q`, `?kind`)                                                    |
-| Page | `/admin/foods/:id`                 | `src/pages/admin-food.tsx`    | Change a food: names, kind, thumbnail, nutrition, weights, allergens (staff)                                          |
-| Page | `/admin/new-food`                  | `src/pages/admin-food.tsx`    | Add a food (staff)                                                                                                    |
-| API  | `/health`                          | `src/api/health.ts`           | Liveness                                                                                                              |
-| API  | `/recipes`                         | `src/api/recipes.ts`          | POST a new own recipe                                                                                                 |
-| API  | `/recipes/:id`                     | `src/api/recipe.ts`           | PUT (ingredients and steps replaced), DELETE (author)                                                                 |
-| API  | `/recipes/:id/photo`               | `src/api/photo.ts`            | GET (who may see it), PUT/DELETE (author); JPEG/PNG/WebP ≤ 2 MB                                                       |
-| API  | `/recipes/:id/share`               | `src/api/share.ts`            | POST a share link, DELETE stops sharing (author)                                                                      |
-| API  | `/recipes/:id/public-link`         | `src/api/public-link.ts`      | POST a public link, DELETE stops it (author)                                                                          |
-| API  | `/p/:code/photo`                   | `src/api/public-photo.ts`     | GET the photo of a publicly linked recipe, for anyone (open route)                                                    |
-| API  | `/recipes/:id/publish`             | `src/api/publish.ts`          | POST make public (required checks), DELETE private again (author)                                                     |
-| API  | `/recipes/:id/recommend`           | `src/api/recommend.ts`        | POST { on }: recommend a public recipe of someone else                                                                |
-| API  | `/recipes/:id/comments`            | `src/api/comments.ts`         | POST { body }: comment on a public recipe                                                                             |
-| API  | `/recipes/:id/comments/:commentId` | `src/api/comment.ts`          | DELETE (writer or author)                                                                                             |
-| API  | `/plan`                            | `src/api/plan.ts`             | POST { ref, householdId, day, slot, servings }: to the meal planner (`meal.add`)                                      |
-| API  | `/copy`                            | `src/api/copy.ts`             | POST { ref }: a library or shared recipe as an own copy                                                               |
-| API  | `/favourites`                      | `src/api/favourites.ts`       | POST { ref, on }                                                                                                      |
-| API  | `/foods`                           | `src/api/foods.ts`            | GET ?q=: active foods by name in the page language, with thumbnail and colour                                         |
-| API  | `/foods/:id/my-photo`              | `src/api/food-my-photo.ts`    | PUT image / DELETE: the member's own picture of a food (only they see it); answers { thumb }                          |
-| API  | `/food-photos/:photoId`            | `src/api/food-photo.ts`       | GET a food picture: chosen ones for all, own ones, every one for staff                                                |
-| API  | `/admin/foods`                     | `src/api/admin-foods.ts`      | POST a new food (staff)                                                                                               |
-| API  | `/admin/foods/:id`                 | `src/api/admin-food.ts`       | PUT a food (staff); the id never changes                                                                              |
-| API  | `/admin/foods/:id/photo`           | `src/api/admin-food-photo.ts` | PUT { photoId }: show a member's picture to everyone; DELETE: back to the drawing (staff)                             |
-| API  | `/shopping`                        | `src/api/shopping.ts`         | POST { ref, servings, listId, skip? }: ingredients to a shopping list                                                 |
+| Type | Pattern                            | File                          | Purpose                                                                                                                                    |
+| ---- | ---------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page | `/`                                | `src/pages/home.tsx`          | Library, own, shared and favourite recipes (`?tab`, `?q`, `?tag`, `?max`)                                                                  |
+| Page | `/new`                             | `src/pages/new.tsx`           | Write a recipe                                                                                                                             |
+| Page | `/r/:id`                           | `src/pages/recipe.tsx`        | The recipe: servings, units, nutrition, tags, steps, actions                                                                               |
+| Page | `/r/:id/cook`                      | `src/pages/cook.tsx`          | Cooking mode                                                                                                                               |
+| Page | `/r/:id/edit`                      | `src/pages/edit.tsx`          | Change an own recipe (author only)                                                                                                         |
+| Page | `/comments`                        | `src/pages/comments.tsx`      | Comments others wrote on my public recipes                                                                                                 |
+| Page | `/s/:code`                         | `src/pages/share.tsx`         | Opens a share link: records access, goes to the recipe                                                                                     |
+| Page | `/p/:code`                         | `src/pages/public.tsx`        | A recipe its author shared with a public link: open to everyone, signed in or not (open route, ADR 0047), not indexed                      |
+| Page | `/help`                            | `src/pages/help.tsx`          | User manual; **public** (ADR 0009), in the sitemap                                                                                         |
+| Page | `/admin/foods`                     | `src/pages/admin-foods.tsx`   | Food catalogue (DevQuake staff only, 404 otherwise; `?q`, `?kind`)                                                                         |
+| Page | `/admin/foods/:id`                 | `src/pages/admin-food.tsx`    | Change a food: names, kind, thumbnail, nutrition, weights, allergens (staff)                                                               |
+| Page | `/admin/new-food`                  | `src/pages/admin-food.tsx`    | Add a food (staff)                                                                                                                         |
+| API  | `/health`                          | `src/api/health.ts`           | Liveness                                                                                                                                   |
+| API  | `/app/state`                       | `src/api/app-state.ts`        | GET for the native apps (device session): own and shared recipes (with their `photo` version) and favourites (`lib/app-view.ts`, format 1) |
+| API  | `/recipes`                         | `src/api/recipes.ts`          | POST a new own recipe                                                                                                                      |
+| API  | `/recipes/:id`                     | `src/api/recipe.ts`           | PUT (ingredients and steps replaced), DELETE (author)                                                                                      |
+| API  | `/recipes/:id/photo`               | `src/api/photo.ts`            | GET (who may see it; `?size=thumb`), PUT/DELETE (author; the apps too); JPEG/PNG/WebP ≤ 2 MB                                               |
+| API  | `/recipes/:id/share`               | `src/api/share.ts`            | POST a share link, DELETE stops sharing (author)                                                                                           |
+| API  | `/recipes/:id/public-link`         | `src/api/public-link.ts`      | POST a public link, DELETE stops it (author)                                                                                               |
+| API  | `/p/:code/photo`                   | `src/api/public-photo.ts`     | GET the photo of a publicly linked recipe, for anyone (open route)                                                                         |
+| API  | `/recipes/:id/publish`             | `src/api/publish.ts`          | POST make public (required checks), DELETE private again (author)                                                                          |
+| API  | `/recipes/:id/recommend`           | `src/api/recommend.ts`        | POST { on }: recommend a public recipe of someone else                                                                                     |
+| API  | `/recipes/:id/comments`            | `src/api/comments.ts`         | POST { body }: comment on a public recipe                                                                                                  |
+| API  | `/recipes/:id/comments/:commentId` | `src/api/comment.ts`          | DELETE (writer or author)                                                                                                                  |
+| API  | `/plan`                            | `src/api/plan.ts`             | POST { ref, householdId, day, slot, servings }: to the meal planner (`meal.add`)                                                           |
+| API  | `/copy`                            | `src/api/copy.ts`             | POST { ref }: a library or shared recipe as an own copy                                                                                    |
+| API  | `/favourites`                      | `src/api/favourites.ts`       | POST { ref, on }                                                                                                                           |
+| API  | `/foods`                           | `src/api/foods.ts`            | GET ?q=: active foods by name in the page language, with thumbnail and colour                                                              |
+| API  | `/foods/:id/my-photo`              | `src/api/food-my-photo.ts`    | PUT image / DELETE: the member's own picture of a food (only they see it); answers { thumb }                                               |
+| API  | `/food-photos/:photoId`            | `src/api/food-photo.ts`       | GET a food picture: chosen ones for all, own ones, every one for staff                                                                     |
+| API  | `/admin/foods`                     | `src/api/admin-foods.ts`      | POST a new food (staff)                                                                                                                    |
+| API  | `/admin/foods/:id`                 | `src/api/admin-food.ts`       | PUT a food (staff); the id never changes                                                                                                   |
+| API  | `/admin/foods/:id/photo`           | `src/api/admin-food-photo.ts` | PUT { photoId }: show a member's picture to everyone; DELETE: back to the drawing (staff)                                                  |
+| API  | `/shopping`                        | `src/api/shopping.ts`         | POST { ref, servings, listId, skip? }: ingredients to a shopping list                                                                      |
 
 ## Link points (ADR 0035)
 

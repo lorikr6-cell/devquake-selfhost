@@ -1,5 +1,33 @@
 # Változások — Szakácskönyv
 
+## 0.14.1
+
+- A pontok neve mostantól Quakes: ahol az alkalmazás NPS-pontokat említett, ott most Quakes-pontok áll. Az egyenleged és az, amit vele tehetsz, nem változott.
+
+## 0.14.0
+
+- A színmezők fejlett színválasztót nyitnak. Jobb kattintással módosíthatod a színblokkokat, vagy húzz egy színt egy blokkra, hogy ott maradjon; a blokkjaidat az eszköz megjegyzi.
+
+## 0.13.0
+
+- A Szakácskönyv alkalmazásai most már fényképet adhatnak a saját receptjeidhez, és megjelenítik a receptek fotóit a listában és a recept oldalán.
+
+## 0.12.0
+
+- A Szakácskönyv telefonos és számítógépes alkalmazásai most már bejelentkezhetnek a DevQuake-fiókoddal: a saját receptjeid, a veled megosztottak és a kedvenceid ugyanazok az alkalmazásban és a weboldalon, az alkalmazásban készített receptek itt mentődnek.
+
+## 0.11.0
+
+- 12 új hagyományos recept a könyvtárban: spagetti carbonara, gombás rizottó, spanyol burgonyás omlett, gazpacho, csirkés paella, román savanyú húsgombócleves, padlizsánkrém, lecsó, túrós csusza, rántott sertésszelet, sajtos nokedli és ratatouille.
+
+## 0.10.2
+
+- A fiók eltávolítása újra működik: a takarítás egyik szövegösszehasonlítása már nem hiúsul meg.
+
+## 0.10.1
+
+- Egy fiók eltávolítása már nem áll le, ha az alkalmazás adatainak egy része sosem lett létrehozva.
+
 ## 0.10.0
 
 - Új recept a könyvtárban: paprikás csirke nokedlivel.

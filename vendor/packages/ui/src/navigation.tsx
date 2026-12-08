@@ -124,6 +124,15 @@ export function NavTracker() {
 }
 
 /**
+ * Whether this tab has a page to go back to: the page before the current one in the visit list (another path), as
+ * `BackLink` uses it. Read after `NavTracker` has recorded the current page (it runs last in the root layout).
+ */
+export function hasPreviousVisit(): boolean {
+  const before = read().at(-2);
+  return !!before && pathOf(before.u) !== window.location.pathname;
+}
+
+/**
  * A "← Back" link: to the page the person came from in this site (with its filters and scroll
  * position), or to `href` when they did not come from one. `href` is root-relative and gets the
  * page language like Link.
@@ -273,15 +282,18 @@ export function ReturnLink({
     setTarget(remembered);
   }, [section]);
   if (!target) return null;
+  // The tooltip names the DevQuake page the buyer came from. A path on this very host (a page of the shop
+  // itself, "/s/shop/favorites") says nothing, so then the tooltip is just "Back".
   const page = (() => {
     try {
       const u = new URL(target);
+      if (u.host === window.location.host) return null;
       return `${u.host.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
     } catch {
-      return target;
+      return null;
     }
   })();
-  const tip = `${label}: ${page}`;
+  const tip = page ? `${label}: ${page}` : label;
   return (
     <a
       href={target}

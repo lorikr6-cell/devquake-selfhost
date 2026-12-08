@@ -334,6 +334,15 @@ export default async function ProductPage(props: PluginPageProps) {
             ) : null}
           </div>
           {product.description ? <Paragraphs text={product.description} /> : null}
+          {product.linkUrl ? (
+            <a
+              href={product.linkUrl}
+              rel="noopener"
+              className="mt-3 inline-block rounded-md border px-4 py-2 text-sm font-medium [border-color:var(--shop-accent)] [color:var(--shop-accent)]"
+            >
+              {t('visit')} →
+            </a>
+          ) : null}
         </div>
       </article>
 

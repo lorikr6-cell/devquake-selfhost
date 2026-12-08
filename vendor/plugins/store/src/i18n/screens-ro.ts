@@ -325,6 +325,7 @@ export const screensRo: MessagesOf<typeof screensEn> = {
     from: 'de la {price}',
     onSale: 'Reducere',
     soldOut: 'Epuizat',
+    visit: 'Deschide',
     was: 'înainte {price}',
     fewLeft: {
       one: 'A mai rămas {count}',

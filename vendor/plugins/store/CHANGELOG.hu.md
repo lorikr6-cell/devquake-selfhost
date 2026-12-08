@@ -1,5 +1,18 @@
 # Változásnapló — Bolt
 
+## 0.18.0
+
+- Javítva: a hivatkozásból megnyitott egymás melletti összehasonlítás hibát mutatott a termékek helyett. Újra működik.
+- A terméknek mostantól lehet hivatkozása (digitális termékek): a boltbeli kártyáján és az oldalán egy „Megnyitás” gomb vezet oda.
+
+## 0.17.1
+
+- A pontok neve mostantól Quakes: ahol az alkalmazás NPS-pontokat említett, ott most Quakes-pontok áll. Az egyenleged és az, amit vele tehetsz, nem változott.
+
+## 0.17.0
+
+- A színmezők fejlett színválasztót nyitnak. Jobb kattintással módosíthatod a színblokkokat, vagy húzz egy színt egy blokkra, hogy ott maradjon; a blokkjaidat az eszköz megjegyzi.
+
 ## 0.16.1
 
 - A DevQuake csapata a Marketing alatt találja az NPS-pontcsomagokat, az Akciók és a Hírlevelek mellett.

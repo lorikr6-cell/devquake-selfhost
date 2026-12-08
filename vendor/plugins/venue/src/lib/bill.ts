@@ -12,7 +12,11 @@ export interface BillLine {
 }
 
 export interface BillTotals {
-  /** What the guest pays for the items, VAT included. */
+  /** The items before any discount, VAT included. */
+  subtotal: number;
+  /** The discount given (owner's or manager's), VAT included. */
+  discount: number;
+  /** What the guest pays for the items after the discount, VAT included. */
   gross: number;
   /** The same without VAT. */
   net: number;
@@ -41,23 +45,78 @@ export function tipFor(net: number, tips: TipSettings, choice: TipChoice): numbe
   return Math.round((net * choice.percent) / 10000);
 }
 
-export function billTotals(lines: BillLine[], tips: TipSettings, choice: TipChoice): BillTotals {
+/**
+ * A discount on a bill: a percentage (basis points, 1 to 10000) or a fixed amount, never both.
+ * It is given by the owner or a manager, before the tip, and lowers every VAT rate's share.
+ */
+export interface Discount {
+  percent: number | null;
+  fixedMinor: number;
+}
+export const NO_DISCOUNT: Discount = { percent: null, fixedMinor: 0 };
+export const DISCOUNT_PERCENT_MAX = 10000;
+
+/** The discount as the form sends it (null when invalid): a percentage or a fixed amount. */
+export function checkDiscount(raw: { percent?: unknown; fixedMinor?: unknown }): Discount | null {
+  const hasPercent = raw.percent !== undefined && raw.percent !== null;
+  const hasFixed = raw.fixedMinor !== undefined && raw.fixedMinor !== null;
+  if (hasPercent === hasFixed) return hasPercent ? null : NO_DISCOUNT;
+  if (hasPercent) {
+    const p = raw.percent;
+    return typeof p === 'number' && Number.isInteger(p) && p >= 1 && p <= DISCOUNT_PERCENT_MAX
+      ? { percent: p, fixedMinor: 0 }
+      : null;
+  }
+  const f = raw.fixedMinor;
+  return typeof f === 'number' && Number.isSafeInteger(f) && f >= 1
+    ? { percent: null, fixedMinor: f }
+    : null;
+}
+
+/** How much each VAT group's gross goes down (same order as `grosses`); a fixed amount is shared by size. */
+export function discountShares(grosses: number[], d: Discount): number[] {
+  const total = grosses.reduce((a, b) => a + b, 0);
+  if (total <= 0) return grosses.map(() => 0);
+  if (d.percent !== null)
+    return grosses.map((g) => Math.min(g, Math.round((g * d.percent!) / 10000)));
+  const fixed = Math.min(Math.max(0, d.fixedMinor), total);
+  if (!fixed) return grosses.map(() => 0);
+  const shares = grosses.map((g) => Math.floor((fixed * g) / total));
+  // The rounding left-over goes to the largest group, so the shares add up to the amount.
+  const left = fixed - shares.reduce((a, b) => a + b, 0);
+  const biggest = grosses.indexOf(Math.max(...grosses));
+  shares[biggest] = shares[biggest]! + left;
+  return shares;
+}
+
+export function billTotals(
+  lines: BillLine[],
+  tips: TipSettings,
+  choice: TipChoice,
+  discountOf: Discount = NO_DISCOUNT,
+): BillTotals {
   const byRate = new Map<number, number>();
   let pending = 0;
   for (const l of lines) {
     byRate.set(l.vatRate, (byRate.get(l.vatRate) ?? 0) + l.priceMinor * l.qty);
     pending += Math.max(0, l.qty - l.delivered);
   }
-  const vat = [...byRate.entries()]
-    .sort((a, b) => b[0] - a[0])
-    .map(([rate, gross]) => {
-      const net = netOf(gross, rate);
-      return { rate, net, vat: gross - net };
-    });
-  const gross = [...byRate.values()].reduce((a, b) => a + b, 0);
+  const groups = [...byRate.entries()].sort((a, b) => b[0] - a[0]);
+  const shares = discountShares(
+    groups.map((g) => g[1]),
+    discountOf,
+  );
+  const vat = groups.map(([rate, before], i) => {
+    const gross = before - shares[i]!;
+    const net = netOf(gross, rate);
+    return { rate, net, vat: gross - net };
+  });
+  const subtotal = groups.reduce((a, g) => a + g[1], 0);
+  const discount = shares.reduce((a, b) => a + b, 0);
+  const gross = subtotal - discount;
   const net = vat.reduce((a, v) => a + v.net, 0);
   const tip = tipFor(net, tips, choice);
-  return { gross, net, vat, tip, total: gross + tip, pending };
+  return { subtotal, discount, gross, net, vat, tip, total: gross + tip, pending };
 }
 
 /** A random code of `length` letters and digits without look-alikes (0/O, 1/l/I). */
@@ -81,4 +140,8 @@ export const PIN_WAIT_MINUTES = 15;
 export const PAYMENTS = ['cash', 'card', 'other'] as const;
 export type Payment = (typeof PAYMENTS)[number];
 export const QTY_MAX = 99;
+/** A void's reason, at most this long. */
+export const VOID_REASON_MAX = 80;
+/** Voids are kept this long for the closing reports, then deleted. */
+export const VOID_KEEP_DAYS = 400;
 export const NOTE_MAX = 120;

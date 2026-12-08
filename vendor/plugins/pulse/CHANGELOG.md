@@ -1,5 +1,9 @@
 # Changelog — Pulse
 
+## 0.9.1
+
+- The copy button of code and values is now a small copy icon in the top-right corner of the box; it shows a check mark once copied.
+
 ## 0.9.0
 
 - Tips on every page: how to see the details, how to add and how to change. Turn them on or off with 💡 at the top; the choice is kept on this device. On the live demo they start switched on.

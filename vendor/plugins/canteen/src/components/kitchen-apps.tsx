@@ -11,7 +11,7 @@ import { useAction } from './use-action';
 export interface AppLink {
   state: 'connected' | 'available' | 'needs-access';
   connectUrl: string;
-  /** NPS points connecting costs (ADR 0082). */
+  /** Quakes points connecting costs (ADR 0082). */
   npsCost?: number;
   affordable?: boolean;
 }

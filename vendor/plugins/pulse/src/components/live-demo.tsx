@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, buttonClass, cn, useT } from '@devquake/ui';
+import { Button, CodeCopyBox, buttonClass, cn, useT } from '@devquake/ui';
 import {
   STAMP_FROM,
   STAMP_SENT_AT,
@@ -64,7 +64,6 @@ export function LiveDemo({ pageUrl }: { pageUrl: string }) {
   const [json, setJson] = useState(SAMPLE_JSON);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const token = useRef<string | null>(null);
   const offset = useRef(0);
@@ -302,26 +301,11 @@ export function LiveDemo({ pageUrl }: { pageUrl: string }) {
           <li>{t('how2')}</li>
           <li>{t('how3')}</li>
         </ol>
-        <div className="flex flex-wrap items-center gap-2">
-          <code className="rounded-md bg-white px-2 py-1 text-sm break-all dark:bg-ink">
+        <CodeCopyBox text={pageUrl} label={t('copy')} copiedLabel={t('copied')}>
+          <code className="block rounded-md bg-white py-2 pr-11 pl-3 text-sm break-all dark:bg-ink">
             {pageUrl}
           </code>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(pageUrl);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              } catch {
-                setCopied(false);
-              }
-            }}
-          >
-            {copied ? t('copied') : t('copy')}
-          </Button>
-        </div>
+        </CodeCopyBox>
       </section>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">

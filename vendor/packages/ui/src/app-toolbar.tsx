@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AppBackBar } from './app-back-bar';
 import { AddToHomeScreenButton } from './add-to-home';
 import { FullscreenButton } from './fullscreen';
 import { LanguagePicker, Link } from './i18n-react';
@@ -12,7 +13,7 @@ import { NotificationBell } from './notification-bell';
  * and the DevQuake mark. Signed-in people choose
  * their language and theme in their DevQuake account, so the language picker is only here for
  * visitors who are not signed in. On phones and tablets it also offers "Add to Home Screen"
- * (ADR 0026). The manual and the version notes are in the app's footer.
+ * (ADR 0026). Below the title row, on every page but the start page, a back bar (`AppBackBar`: "← Back" to the page the person came from, the page's name and its route) stays in view. The manual and the version notes are in the app's footer.
  * `children` is an optional second row (for example the app's sections). It sticks right under
  * DevQuake's announcements bar when one is shown (ADR 0024).
  */
@@ -66,6 +67,7 @@ export function AppToolbar({
           <DevQuakeMark size={22} title="" />
         </a>
       </nav>
+      <AppBackBar appTitle={title} />
       {children}
     </header>
   );

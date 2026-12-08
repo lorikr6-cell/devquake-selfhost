@@ -30,7 +30,7 @@ export function commentEmail(
   };
 }
 
-/** The NPS point for a recipe's next hundred recommendations (ADR 0037). */
+/** The Quakes point for a recipe's next hundred recommendations (ADR 0037). */
 export function pointEmail(
   r: { recipeId: number; title: string; recommendations: number },
   locale: PluginLocale,

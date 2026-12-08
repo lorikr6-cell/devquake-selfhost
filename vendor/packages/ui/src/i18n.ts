@@ -28,6 +28,12 @@ export const LOCALE_TAGS: Record<Locale, string> = {
 /** Cookie with the visitor's language, shared by devquake.com and every app (1 year). */
 export const LOCALE_COOKIE = 'dq_lang';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+/**
+ * Set to "auto" next to dq_lang while that language is only a guess from the browser's
+ * Accept-Language (never an explicit choice). A signed-in member's saved account language then
+ * wins over it.
+ */
+export const LOCALE_SOURCE_COOKIE = 'dq_lang_src';
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);

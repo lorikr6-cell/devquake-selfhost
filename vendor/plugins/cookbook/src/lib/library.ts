@@ -6,6 +6,7 @@
 import type { Locale } from '@devquake/ui';
 import type { Allergen } from './foods';
 import { foodById } from './foods';
+import { WORLD_RECIPES } from './library-world';
 import {
   defaultScaling,
   type Difficulty,
@@ -1033,6 +1034,8 @@ export const LIBRARY: LibraryRecipe[] = [
     ],
   },
 ];
+
+LIBRARY.push(...WORLD_RECIPES);
 
 const BY_ID = new Map(LIBRARY.map((r) => [r.id, r]));
 export const libraryRecipe = (id: string) => BY_ID.get(id);

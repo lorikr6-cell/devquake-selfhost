@@ -10,7 +10,7 @@ import {
   type ClaimState,
 } from './claims';
 
-// Claims and NPS point packages in the store's database (ADR 0079, migration 0006).
+// Claims and Quakes point packages in the store's database (ADR 0079, migration 0006).
 
 type Db = Omit<PluginDatabase, 'transaction'>;
 

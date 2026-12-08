@@ -65,6 +65,8 @@ export default async function Floor({ ctx }: PluginPageProps) {
         decimals={found.venue.decimals}
         actorName={found.actor.name}
         onTablet={found.tabletId !== null}
+        canBook={['owner', 'manager', 'waiter'].includes(found.actor.role)}
+        canClose={found.actor.role === 'owner' || found.actor.role === 'manager'}
       />
     </div>
   );

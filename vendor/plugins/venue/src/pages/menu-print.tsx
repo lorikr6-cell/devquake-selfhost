@@ -1,8 +1,11 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
-import { MenuSheet } from '../components/menu-sheet';
+import { PagedMenu } from '../components/paged-menu';
 import { PrintButton } from '../components/print-button';
 import { localeOf, translator } from '../i18n';
-import { designOf, formatPage, formatSize } from '../lib/design';
+import { designOf, formatMm, formatPage } from '../lib/design';
+import { fontFaceCss } from '../lib/menu-fonts';
+import { ownFonts } from '../lib/menu-fonts-data';
+import { PAGE_W } from '../lib/paginate';
 import { ownVenue } from '../lib/page';
 import { publicMenu } from './public-menu';
 
@@ -11,29 +14,36 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
 }
 
 /**
- * The menu to print on A4, in the owner's design. The background repeats on every printed page
- * (a fixed element) and the texts flow across pages.
+ * The menu to print, in the owner's design and format: one sheet per page, with the background on
+ * every page, and the items that do not fit moved to an additional page. The page is drawn at a
+ * fixed width and scaled to the paper's width (millimetres) when printing.
  */
 export default async function MenuPrint({ ctx }: PluginPageProps) {
   const t = translator(localeOf(ctx));
   const own = await ownVenue(ctx);
   if ('blocked' in own) return own.blocked;
-  const [design, menu] = await Promise.all([
+  const [design, menu, fonts] = await Promise.all([
     designOf(own.db, own.venue.id),
     publicMenu(own.db, own.venue),
+    ownFonts(own.db, own.venue.id),
   ]);
   const bg =
     design.background !== null ? `/api/menu/design/background?v=${design.background}` : null;
-  const size = formatSize(design.format);
+  const mm = formatMm(design.format);
+  const printScale = ((mm.w / 25.4) * 96) / PAGE_W;
+  const fontCss = fontFaceCss(
+    [design.font],
+    { bundled: (f) => `/api/menu-font/${f}`, custom: (id) => `/api/menu/fonts/${id}` },
+    fonts,
+  );
   return (
     <div>
       <style>{`@page { size: ${formatPage(design.format)}; margin: 0; }
 @media print {
   header, footer, nav, .dq-tips, .no-print { display: none !important; }
   main { max-width: none !important; padding: 0 !important; }
-  .menu-print { box-shadow: none !important; padding: 18mm 16mm !important;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .menu-print-bg { position: fixed !important; inset: 0; z-index: -1; }
+  .paged-root { --s: ${printScale} !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paged-frame * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`}</style>
       <p className="no-print mb-4 flex flex-wrap gap-3 text-sm">
         <PrintButton label={t('design.printNow')} />
@@ -41,21 +51,13 @@ export default async function MenuPrint({ ctx }: PluginPageProps) {
           {t('design.edit')}
         </a>
       </p>
-      {bg ? (
-        <div
-          aria-hidden="true"
-          className="menu-print-bg hidden print:block"
-          style={{ backgroundImage: `url(${bg})`, backgroundSize: 'cover' }}
-        />
-      ) : null}
-      <MenuSheet
+      <PagedMenu
         menu={menu}
         design={design}
         backgroundUrl={bg}
         allergenName={(a) => t(`menu.allergens.${a}`)}
         soldOut={t('menu.soldOut')}
-        className="menu-print mx-auto w-full max-w-[210mm] p-10 shadow-lg"
-        style={{ aspectRatio: `${size.width} / ${size.height}`, overflow: 'hidden' }}
+        fontCss={fontCss}
       />
     </div>
   );

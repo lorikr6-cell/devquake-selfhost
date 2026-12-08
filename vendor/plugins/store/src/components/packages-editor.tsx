@@ -9,7 +9,7 @@ interface Pkg {
   points: number;
 }
 
-/** Adds and removes NPS point packages (ADR 0079); each change says whether it was saved. */
+/** Adds and removes Quakes point packages (ADR 0079); each change says whether it was saved. */
 export function PackagesEditor({ initial }: { initial: Pkg[] }) {
   const t = useT('claims.packages');
   const [packages, setPackages] = useState(initial);

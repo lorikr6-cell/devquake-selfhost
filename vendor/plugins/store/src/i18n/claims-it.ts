@@ -13,7 +13,7 @@ export const claimsIt: MessagesOf<typeof claimsEn> = {
     },
     page: {
       title: 'Riscatta la tua ricompensa',
-      what: '{title}: {points} punti NPS DevQuake',
+      what: '{title}: {points} punti Quakes DevQuake',
       signIn:
         'Accedi a DevQuake con l’account del membro a cui è destinato, poi riapri questo link.',
       signInButton: 'Accedi',
@@ -26,14 +26,14 @@ export const claimsIt: MessagesOf<typeof claimsEn> = {
       expired: 'Questo riscatto è scaduto.',
       cancelled: 'Questo riscatto è stato ritirato.',
       claimed: 'È già stato riscattato.',
-      done: 'Fatto: {points} punti NPS sono stati aggiunti al tuo account DevQuake.',
+      done: 'Fatto: {points} punti Quakes sono stati aggiunti al tuo account DevQuake.',
       unknown: 'Questo link non è valido.',
       failed: 'Al momento non è stato possibile riscattarlo. Riprova più tardi.',
     },
     packages: {
-      title: 'Pacchetti di punti NPS',
+      title: 'Pacchetti di punti Quakes',
       intro:
-        'Pacchetti di punti NPS DevQuake che DevQuake assegna come premi e ricompense tramite riscatti. Non compaiono mai nel negozio e non si vendono: i punti NPS non si possono comprare.',
+        'Pacchetti di punti Quakes DevQuake che DevQuake assegna come premi e ricompense tramite riscatti. Non compaiono mai nel negozio e non si vendono: i punti Quakes non si possono comprare.',
       name: 'Nome',
       points: 'Punti',
       add: 'Aggiungi il pacchetto',
@@ -49,5 +49,5 @@ export const claimsIt: MessagesOf<typeof claimsEn> = {
     packageName: 'Dagli un nome di 2–120 caratteri.',
     packagePoints: 'Scegli da 1 a 100 punti.',
   },
-  subNav: { packages: 'Pacchetti di punti NPS' },
+  subNav: { packages: 'Pacchetti di punti Quakes' },
 };

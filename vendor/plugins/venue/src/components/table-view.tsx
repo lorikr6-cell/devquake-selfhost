@@ -7,6 +7,7 @@ import type { BillView } from '../lib/bill-view';
 import { formatMinor, type TipSettings } from '../lib/model';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
+import { DiscountPanel, MovePanel, SplitPanel, VoidButton } from './bill-actions';
 import { Status } from './status';
 import { WaiterHandover } from './waiter-handover';
 
@@ -32,6 +33,7 @@ export function TableView({
   decimals,
   tips,
   baseUrl,
+  canAdjust,
 }: {
   table: { id: number; name: string };
   initial: BillView | null;
@@ -40,14 +42,21 @@ export function TableView({
   decimals: number;
   tips: TipSettings;
   baseUrl: string;
+  /** The owner or a manager: may give discounts and void brought lines. */
+  canAdjust: boolean;
 }) {
   const t = useT('table');
+  const tm = useT('move');
+  const ts = useT('split');
+  const td = useT('discount');
   const [bill, setBill] = useState<BillView | null>(initial);
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [paying, setPaying] = useState(false);
+  const [panel, setPanel] = useState<'split' | 'move' | 'discount' | null>(null);
+  const [moved, setMoved] = useState<{ name: string; code: string } | null>(null);
   const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
 
   const reload = useCallback(async () => {
@@ -93,6 +102,23 @@ export function TableView({
     () => (billUrl ? plainQrSvg(billUrl, { title: t('guestQr') }) : ''),
     [billUrl],
   );
+
+  if (moved)
+    return (
+      <div className="space-y-4">
+        <p className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
+          ✓ {tm('done', { table: moved.name })}
+        </p>
+        <p className="flex flex-wrap gap-4 text-sm">
+          <Link href={`/t/${moved.code}`} className="underline">
+            {moved.name} →
+          </Link>
+          <Link href="/floor" className="underline">
+            ← {t('backToFloor')}
+          </Link>
+        </p>
+      </div>
+    );
 
   if (!bill || bill.status === 'final')
     return (
@@ -244,6 +270,16 @@ export function TableView({
                           {t('markBrought')}
                         </button>
                       ) : null}
+                      {l.delivered > 0 && canAdjust ? (
+                        <VoidButton
+                          lineId={l.id}
+                          billId={bill.id}
+                          onBill={(b) => {
+                            if (b) setBill(b);
+                            else void reload();
+                          }}
+                        />
+                      ) : null}
                       {l.delivered === 0 ? (
                         <button
                           type="button"
@@ -275,6 +311,15 @@ export function TableView({
               <span className="tabular-nums">{money(v.vat)}</span>
             </p>
           ))}
+          {tot.discount ? (
+            <p className="flex justify-between text-green-700 dark:text-green-400">
+              <span>
+                {td('line')}
+                {bill.discount.percent !== null ? ` (${bill.discount.percent / 100} %)` : ''}
+              </span>
+              <span className="tabular-nums">−{money(tot.discount)}</span>
+            </p>
+          ) : null}
           {tot.tip ? (
             <p className="flex justify-between">
               <span>{t('tip')}</span>
@@ -337,10 +382,65 @@ export function TableView({
             ) : null}
           </section>
         ) : (
-          <button type="button" className={primaryButton} onClick={() => setPaying(true)}>
-            {t('finalize')}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className={primaryButton} onClick={() => setPaying(true)}>
+              {t('finalize')}
+            </button>
+            {bill.lines.length ? (
+              <button type="button" className="text-sm underline" onClick={() => setPanel('split')}>
+                {ts('open')}
+              </button>
+            ) : null}
+            <button type="button" className="text-sm underline" onClick={() => setPanel('move')}>
+              {tm('open')}
+            </button>
+            {canAdjust && bill.lines.length ? (
+              <button
+                type="button"
+                className="text-sm underline"
+                onClick={() => setPanel('discount')}
+              >
+                {td('title')}
+              </button>
+            ) : null}
+          </div>
         )}
+        {panel === 'split' ? (
+          <SplitPanel
+            bill={bill}
+            tips={tips}
+            currency={currency}
+            decimals={decimals}
+            onClose={() => setPanel(null)}
+            onDone={(rest, paid) => {
+              setPanel(null);
+              if (rest) {
+                setBill(rest);
+                setMessage({
+                  text: ts('paid', { amount: money(paid.totals.total) }),
+                  ok: true,
+                });
+              } else setBill(paid);
+            }}
+          />
+        ) : null}
+        {panel === 'discount' ? (
+          <DiscountPanel
+            bill={bill}
+            currency={currency}
+            decimals={decimals}
+            onBill={setBill}
+            onClose={() => setPanel(null)}
+          />
+        ) : null}
+        {panel === 'move' ? (
+          <MovePanel
+            billId={bill.id}
+            tableId={table.id}
+            onClose={() => setPanel(null)}
+            onMoved={(to) => setMoved(to)}
+          />
+        ) : null}
         <Status message={message} />
         <p className="text-sm">
           <Link href="/floor" className="underline">

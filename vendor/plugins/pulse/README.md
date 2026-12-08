@@ -155,6 +155,6 @@ deleted after an hour. Timings use each browser's clock offset to the server (`/
    `db/migrations/0001_pulse.sql` (`pnpm db:migrate --plugin pulse` or phpMyAdmin).
 4. Restart the app subdomains: touch `hbuilds/current/nodejs/tmp/restart.txt`.
 5. `/admin-cp/projects`: create the project with plugin id `pulse`, tick **Public** and
-   **Online**, set the **NPS cost**.
+   **Online**, set the **Quakes cost**.
 6. Check `https://pulse.devquake.com/api/health`, then run the live test on two devices (see
    "Hosting check").

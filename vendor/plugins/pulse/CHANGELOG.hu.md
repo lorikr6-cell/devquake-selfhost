@@ -1,5 +1,9 @@
 # Változások — Pulse
 
+## 0.9.1
+
+- A kód és az értékek másolás gombja mostantól egy kis másolás ikon a doboz jobb felső sarkában; másolás után pipa jelenik meg.
+
 ## 0.9.0
 
 - Tippek minden oldalon: hogyan látod a részleteket, hogyan adsz hozzá és hogyan módosítasz. Felül a 💡 gombbal kapcsolhatod be vagy ki; a választás ezen az eszközön marad. Az élő bemutatóban kezdetben be vannak kapcsolva.

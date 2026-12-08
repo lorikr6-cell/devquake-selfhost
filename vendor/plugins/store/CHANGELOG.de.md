@@ -1,5 +1,18 @@
 # Änderungsprotokoll — Shop
 
+## 0.18.0
+
+- Behoben: Der Produktvergleich, der über einen Link geöffnet wurde, zeigte einen Fehler statt der Produkte. Er funktioniert wieder.
+- Ein Produkt kann jetzt einen Link haben (digitale Produkte): Seine Karte im Shop und seine Seite zeigen eine Schaltfläche „Öffnen“, die dorthin führt.
+
+## 0.17.1
+
+- Die Punkte heißen jetzt Quakes: Wo die App NPS-Punkte erwähnte, steht jetzt Quakes-Punkte. Dein Guthaben und was du damit tun kannst, bleiben unverändert.
+
+## 0.17.0
+
+- Farbfelder öffnen einen erweiterten Farbwähler. Mit Rechtsklick auf einen Farbblock änderst du ihn, oder ziehe eine Farbe auf einen Block, um sie dort zu behalten; deine Blöcke werden auf diesem Gerät gespeichert.
+
 ## 0.16.1
 
 - Das DevQuake-Team findet die NPS-Punktepakete unter Marketing, neben Aktionen und Newslettern.

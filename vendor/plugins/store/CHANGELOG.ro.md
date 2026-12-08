@@ -1,5 +1,18 @@
 # Jurnal de modificări — Magazin
 
+## 0.18.0
+
+- Remediat: comparația alăturată deschisă dintr-un link arăta o eroare în loc de produse. Funcționează din nou.
+- Un produs poate avea acum un link (produse digitale): cardul lui din magazin și pagina lui arată un buton „Deschide” care duce acolo.
+
+## 0.17.1
+
+- Punctele se numesc acum Quakes: acolo unde aplicația menționa punctele NPS, scrie acum puncte Quakes. Soldul tău și ce poți face cu el rămân neschimbate.
+
+## 0.17.0
+
+- Câmpurile de culoare deschid un selector de culoare avansat. Click dreapta pe un bloc de culoare ca să-l schimbi sau trage o culoare peste un bloc ca s-o păstrezi acolo; blocurile tale sunt reținute pe acest dispozitiv.
+
 ## 0.16.1
 
 - Echipa DevQuake găsește pachetele de puncte NPS la Marketing, lângă Promoții și Newslettere.

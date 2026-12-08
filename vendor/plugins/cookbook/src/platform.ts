@@ -30,7 +30,7 @@ export const getStats: PluginPlatformModule['getStats'] = async ({ db }) => {
  * who opened them, recommendations and comments (the database cascades); their favourites, their
  * recommendations and comments on others' recipes, their ingredient pictures and the shared
  * recipes they opened are
- * forgotten, and favourites others had of their recipes are removed. NPS points already earned
+ * forgotten, and favourites others had of their recipes are removed. Quakes points already earned
  * stay on DevQuake.
  */
 export const deleteUserData: PluginPlatformModule['deleteUserData'] = async (userId, { db }) => {
@@ -40,19 +40,34 @@ export const deleteUserData: PluginPlatformModule['deleteUserData'] = async (use
     return;
   }
   await db.transaction(async (tx) => {
-    await tx.execute(
-      `DELETE f FROM favourites f JOIN recipes r ON f.recipe_ref = CAST(r.id AS CHAR)
+    // A table made by a later migration may not exist in this database yet (the owner imports them
+    // one by one): then there is nothing in it to remove, and that must not stop the removal.
+    const run = async (sql: string) => {
+      try {
+        await tx.execute(sql, [userId]);
+      } catch (err) {
+        const e = err as { code?: string; errno?: number; message?: string };
+        if (
+          e.code === 'ER_NO_SUCH_TABLE' ||
+          e.errno === 1146 ||
+          /doesn't exist/i.test(e.message ?? '')
+        )
+          return;
+        throw err;
+      }
+    };
+    await run(
+      `DELETE f FROM favourites f JOIN recipes r ON f.recipe_ref = CAST(r.id AS CHAR CHARACTER SET ascii)
         WHERE r.owner_user_id = ?`,
-      [userId],
     );
-    await tx.execute('DELETE FROM recipes WHERE owner_user_id = ?', [userId]);
-    await tx.execute('DELETE FROM recipe_access WHERE user_id = ?', [userId]);
-    await tx.execute('DELETE FROM favourites WHERE user_id = ?', [userId]);
+    await run('DELETE FROM recipes WHERE owner_user_id = ?');
+    await run('DELETE FROM recipe_access WHERE user_id = ?');
+    await run('DELETE FROM favourites WHERE user_id = ?');
     // Their recommendations and comments on other members' public recipes (migration 0002).
-    await tx.execute('DELETE FROM recipe_recommendations WHERE user_id = ?', [userId]);
-    await tx.execute('DELETE FROM recipe_comments WHERE user_id = ?', [userId]);
+    await run('DELETE FROM recipe_recommendations WHERE user_id = ?');
+    await run('DELETE FROM recipe_comments WHERE user_id = ?');
     // Their own pictures of ingredients (migration 0004); a copy staff chose for everyone stays.
-    await tx.execute('DELETE FROM food_photos WHERE user_id = ?', [userId]);
+    await run('DELETE FROM food_photos WHERE user_id = ?');
   });
 };
 
@@ -63,7 +78,7 @@ const NOTICES_PER_RUN = 50;
  * Background work (ADR 0014, 0037):
  * - a comment on a member's public recipe reaches them as a notification and in their messages
  *   on devquake.com (no email); each comment is claimed (notified_at) before it is sent;
- * - every 100 recommendations of a recipe earn its author one NPS point, once per hundred (the
+ * - every 100 recommendations of a recipe earn its author one Quakes point, once per hundred (the
  *   host's award key "recipe:<id>:<hundreds>" makes it idempotent), with a notification.
  */
 export const scheduled: PluginPlatformModule['scheduled'] = async ({ db, mail, baseUrl, nps }) => {
@@ -191,7 +206,7 @@ export const anonymizeUserData: PluginPlatformModule['anonymizeUserData'] = asyn
   }
   await db.transaction(async (tx) => {
     await tx.execute(
-      `DELETE f FROM favourites f JOIN recipes r ON f.recipe_ref = CAST(r.id AS CHAR)
+      `DELETE f FROM favourites f JOIN recipes r ON f.recipe_ref = CAST(r.id AS CHAR CHARACTER SET ascii)
         WHERE r.owner_user_id = ?`,
       [userId],
     );

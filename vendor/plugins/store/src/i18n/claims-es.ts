@@ -13,7 +13,7 @@ export const claimsEs: MessagesOf<typeof claimsEn> = {
     },
     page: {
       title: 'Canjea tu recompensa',
-      what: '{title}: {points} puntos NPS de DevQuake',
+      what: '{title}: {points} puntos Quakes de DevQuake',
       signIn:
         'Inicia sesión en DevQuake con la cuenta del miembro para quien se hizo y vuelve a abrir este enlace.',
       signInButton: 'Iniciar sesión',
@@ -26,14 +26,14 @@ export const claimsEs: MessagesOf<typeof claimsEn> = {
       expired: 'Este canje ha caducado.',
       cancelled: 'Este canje fue retirado.',
       claimed: 'Ya se canjeó.',
-      done: 'Hecho: se añadieron {points} puntos NPS a tu cuenta de DevQuake.',
+      done: 'Hecho: se añadieron {points} puntos Quakes a tu cuenta de DevQuake.',
       unknown: 'Este enlace no es válido.',
       failed: 'No se pudo canjear ahora. Inténtalo de nuevo más tarde.',
     },
     packages: {
-      title: 'Paquetes de puntos NPS',
+      title: 'Paquetes de puntos Quakes',
       intro:
-        'Paquetes de puntos NPS de DevQuake que DevQuake da como premios y recompensas mediante canjes. Nunca se muestran en la tienda ni se venden: los puntos NPS no se pueden comprar.',
+        'Paquetes de puntos Quakes de DevQuake que DevQuake da como premios y recompensas mediante canjes. Nunca se muestran en la tienda ni se venden: los puntos Quakes no se pueden comprar.',
       name: 'Nombre',
       points: 'Puntos',
       add: 'Añadir el paquete',
@@ -49,5 +49,5 @@ export const claimsEs: MessagesOf<typeof claimsEn> = {
     packageName: 'Dale un nombre de 2 a 120 caracteres.',
     packagePoints: 'Elige de 1 a 100 puntos.',
   },
-  subNav: { packages: 'Paquetes de puntos NPS' },
+  subNav: { packages: 'Paquetes de puntos Quakes' },
 };

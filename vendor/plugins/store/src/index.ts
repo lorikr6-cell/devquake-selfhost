@@ -5,13 +5,13 @@ export default definePlugin({
   manifest: {
     id: 'store',
     name: 'Store',
-    version: '0.16.1',
+    version: '0.18.0',
     description:
       'A lightweight shop: products of any type with their own fields, vendors, campaigns, vouchers, announcements and newsletters, reviews, product comparison, QR codes and sharing, the shop’s own design, automatic discounts, a team with several roles per member and a task board, maintenance mode, the shop in any language, buyer accounts with messages and order history, statistics, card (Stripe), PayPal, bank transfer or cash on delivery, and pages search engines can index.',
     status: 'active',
     // Own MySQL database from STORE_DB_* (ADR 0007).
     database: true,
-    // Claims the platform asks for, e.g. a challenge prize of NPS points (ADR 0079); their
+    // Claims the platform asks for, e.g. a challenge prize of Quakes points (ADR 0079); their
     // email goes to winners who need not use the store.
     claims: true,
     mailWithoutAccess: true,

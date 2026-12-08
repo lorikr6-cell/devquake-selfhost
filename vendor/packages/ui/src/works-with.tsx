@@ -13,7 +13,7 @@ export interface WorksWithApp {
   state: 'connected' | 'available' | 'needs-access';
   openUrl: string;
   connectUrl: string;
-  /** NPS points connecting costs (ADR 0082); the button shows them. */
+  /** Quakes points connecting costs (ADR 0082); the button shows them. */
   npsCost?: number;
   affordable?: boolean;
 }

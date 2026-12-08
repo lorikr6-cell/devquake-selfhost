@@ -1,7 +1,7 @@
 /**
- * Connecting another app may cost NPS points (ADR 0082): connecting subscribes the member to it.
- * "NPS" reads the same in every language, so the button shows the points without new texts:
- * "Connect · 3 NPS" when they have enough, a disabled "🔒 3 NPS" when they do not.
+ * Connecting another app may cost Quakes points (ADR 0082): connecting subscribes the member to it.
+ * "Quakes" reads the same in every language, so the button shows the points without new texts:
+ * "Connect · 3 Quakes" when they have enough, a disabled "🔒 3 Quakes" when they do not.
  */
 export interface ConnectCost {
   state: 'connected' | 'available' | 'needs-access';
@@ -13,8 +13,8 @@ export interface ConnectCost {
 export function connectLabel(app: ConnectCost, connect: string): string | null {
   const cost = app.npsCost ?? 0;
   if (cost <= 0 || app.state === 'connected') return null;
-  if (app.state === 'available') return `${connect} · ${cost} NPS`;
-  return app.affordable === false ? `🔒 ${cost} NPS` : null;
+  if (app.state === 'available') return `${connect} · ${cost} Quakes`;
+  return app.affordable === false ? `🔒 ${cost} Quakes` : null;
 }
 
 /** True when the button must be disabled: the points are not enough. */

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from 'react';
-import { Button, Link, cn, photoUpload, trackEvent, useT } from '@devquake/ui';
+import { Button, Link, cn, photoUpload, trackEvent, useT, ColourInput } from '@devquake/ui';
 import {
   CARD_STYLES,
   FONT_IDS,
@@ -133,13 +133,7 @@ function ColorField({
   return (
     <Field label={label}>
       <span className="flex items-center gap-2">
-        <input
-          type="color"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="h-10 w-14 cursor-pointer rounded border border-ink/15 dark:border-paper/15"
-          aria-label={label}
-        />
+        <ColourInput value={value} onChange={onChange} label={label} className="h-10 w-14" />
         <input
           value={value}
           onChange={(e) =>

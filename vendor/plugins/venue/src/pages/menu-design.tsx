@@ -3,6 +3,7 @@ import { MenuDesigner } from '../components/menu-designer';
 import { localeOf, translator } from '../i18n';
 import { designOf } from '../lib/design';
 import { ownVenue } from '../lib/page';
+import { ownFonts } from '../lib/menu-fonts-data';
 import { publicMenu } from './public-menu';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -14,9 +15,10 @@ export default async function MenuDesignPage({ ctx }: PluginPageProps) {
   const t = translator(localeOf(ctx));
   const own = await ownVenue(ctx);
   if ('blocked' in own) return own.blocked;
-  const [design, menu] = await Promise.all([
+  const [design, menu, fonts] = await Promise.all([
     designOf(own.db, own.venue.id),
     publicMenu(own.db, own.venue),
+    ownFonts(own.db, own.venue.id),
   ]);
   return (
     <div className="space-y-6">
@@ -30,6 +32,7 @@ export default async function MenuDesignPage({ ctx }: PluginPageProps) {
           design.background !== null ? `/api/menu/design/background?v=${design.background}` : null
         }
         menu={menu}
+        fonts={fonts}
       />
     </div>
   );

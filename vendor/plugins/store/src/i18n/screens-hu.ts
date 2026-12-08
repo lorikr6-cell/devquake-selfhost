@@ -324,6 +324,7 @@ export const screensHu: MessagesOf<typeof screensEn> = {
     from: '{price}-tól',
     onSale: 'Akció',
     soldOut: 'Elfogyott',
+    visit: 'Megnyitás',
     was: 'korábban {price}',
     fewLeft: { one: 'Már csak {count} van', other: 'Már csak {count} van' },
     option: 'Változat',

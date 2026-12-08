@@ -16,7 +16,7 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
 }
 
 /**
- * NPS point packages (ADR 0079): what DevQuake gives as prizes and rewards through claims.
+ * Quakes point packages (ADR 0079): what DevQuake gives as prizes and rewards through claims.
  * DevQuake staff only, in their shop; reached from the prizes in /admin-cp, not the menu.
  */
 export default async function PackagesPage({ ctx }: PluginPageProps) {

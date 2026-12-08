@@ -4,7 +4,7 @@
 -- recipes.is_public        1 = every member of the app sees it (Community), may recommend and
 --                          comment; published_at = when it was made public.
 -- recipes.equipment        what to have ready (pan, oven…), one per line.
--- recipes.nps_milestones   how many 100-recommendation milestones earned the author an NPS
+-- recipes.nps_milestones   how many 100-recommendation milestones earned the author a Quakes
 --                          point (ADR 0037); the scheduled hook awards the missing ones.
 -- recipe_steps.stage       prepare / cook / serve (the view groups steps by stage).
 -- recipe_steps.uses        the ingredients a step uses: positions, comma-separated ("0,2").

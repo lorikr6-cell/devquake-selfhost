@@ -5,7 +5,7 @@ import { can, type Area, type Role } from '../lib/roles';
 // Tabs inside a section (Products · Types · Vendors; Settings · Payments · …), for the roles
 // that may open each one.
 
-/** `adminOnly`: DevQuake staff only (ctx.user.isAdmin), e.g. the NPS point packages (ADR 0079). */
+/** `adminOnly`: DevQuake staff only (ctx.user.isAdmin), e.g. the Quakes point packages (ADR 0079). */
 type Tab = { href: string; key: string; area: Area; adminOnly?: boolean };
 
 const GROUPS = {

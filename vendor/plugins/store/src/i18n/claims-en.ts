@@ -1,5 +1,5 @@
 // Texts of claims (ADR 0079) in English: the email with the link and the secret code, the claim
-// page, and the NPS point packages DevQuake staff keep in the shop. The source the other languages
+// page, and the Quakes point packages DevQuake staff keep in the shop. The source the other languages
 // follow (claims.ts).
 
 export const claimsEn = {
@@ -14,7 +14,7 @@ export const claimsEn = {
     },
     page: {
       title: 'Claim your reward',
-      what: '{title}: {points} DevQuake NPS points',
+      what: '{title}: {points} DevQuake Quakes points',
       signIn: 'Sign in to DevQuake as the member this was made for, then open this link again.',
       signInButton: 'Sign in',
       notYours: 'This was made for another DevQuake member.',
@@ -25,14 +25,14 @@ export const claimsEn = {
       expired: 'This claim has expired.',
       cancelled: 'This claim was withdrawn.',
       claimed: 'This was already claimed.',
-      done: 'Done: {points} NPS points were added to your DevQuake account.',
+      done: 'Done: {points} Quakes points were added to your DevQuake account.',
       unknown: 'This link is not valid.',
       failed: 'It could not be claimed right now. Please try again later.',
     },
     packages: {
-      title: 'NPS point packages',
+      title: 'Quakes point packages',
       intro:
-        'Packages of DevQuake NPS points that DevQuake gives as prizes and rewards through claims. They are never shown in the shop or sold: NPS points cannot be bought.',
+        'Packages of DevQuake Quakes points that DevQuake gives as prizes and rewards through claims. They are never shown in the shop or sold: Quakes points cannot be bought.',
       name: 'Name',
       points: 'Points',
       add: 'Add the package',
@@ -48,5 +48,5 @@ export const claimsEn = {
     packageName: 'Give it a name of 2 to 120 characters.',
     packagePoints: 'Choose 1 to 100 points.',
   },
-  subNav: { packages: 'NPS point packages' },
+  subNav: { packages: 'Quakes point packages' },
 };

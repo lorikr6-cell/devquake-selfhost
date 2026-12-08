@@ -19,6 +19,7 @@ import {
 } from './data';
 import { addDays, type IsoDate } from './dates';
 import { saveDesign, DEFAULT_DESIGN } from './design';
+import { dayReport, saveClosing } from './closing-data';
 import {
   addLine,
   addTable,
@@ -26,8 +27,12 @@ import {
   listTables,
   openBill,
   setDelivered,
+  setDiscount,
   setTip,
+  voidLine,
 } from './floor';
+import { addPoint, addPreset, listPoints, recordCheck } from './haccp-data';
+import { addReservation, setReservationStatus } from './reservations-data';
 import { checkOrder, placeOrder } from './guest-orders';
 import { allergenMask, type Station } from './model';
 import { markReady } from './station';
@@ -278,6 +283,9 @@ export async function createDemoVenue(
       if (random() < 0.5) {
         await setTip(db, bill.id, { percent: 1500, fixed: false });
       }
+      // Now and then the manager gives a discount (a regular, a complaint).
+      if (random() < 0.12)
+        await setDiscount(db, venue.id, bill.id, { percent: 1000, fixedMinor: 0 }, 'Lena');
       const payment = PAYMENTS[Math.floor(random() * 3) % PAYMENTS.length]!;
       await finalizeBill(db, venue, bill.id, payment, me, day);
       const hour = 8 + Math.floor(random() * 10);
@@ -373,6 +381,174 @@ export async function createDemoVenue(
   );
   if (lines)
     await placeOrder(db, venue.id, { id: tableId('Table 2'), name: 'Table 2' }, lines, menu.items);
+
+  // A dish sent back on Table 1 today: brought, then voided by the manager with the reason.
+  const t1 = (await listTables(db, venue.id)).find((t) => t.name === 'Table 1')?.bill;
+  if (t1) {
+    await addLine(db, venue.id, t1.id, items.get('Espresso')!.id, 1, null, me);
+    const sentBack = (
+      await db.query<{ id: number }>(
+        "SELECT id FROM bill_lines WHERE bill_id = ? AND name = 'Espresso' ORDER BY id DESC LIMIT 1",
+        [t1.id],
+      )
+    )[0];
+    if (sentBack) {
+      await setDelivered(db, venue.id, Number(sentBack.id), 1);
+      await voidLine(db, venue.id, Number(sentBack.id), 'Too cold, sent back', 'Lena', today);
+    }
+  }
+
+  // Reservations: a couple earlier (seated, did not come), tonight's and the next days'.
+  const book = async (
+    day: IsoDate,
+    time: string,
+    partySize: number,
+    table: string | null,
+    guestName: string,
+    note: string | null = null,
+    phone: string | null = null,
+  ) => {
+    await addReservation(
+      db,
+      venue.id,
+      { day, time, partySize, tableId: table ? tableId(table) : null, guestName, phone, note },
+      'Lena',
+    );
+    const [row] = await db.query<{ id: number }>(
+      'SELECT id FROM reservations WHERE venue_id = ? ORDER BY id DESC LIMIT 1',
+      [venue.id],
+    );
+    return Number(row!.id);
+  };
+  const seated = await book(today, '09:00', 2, 'Table 1', 'Ms Berger');
+  await setReservationStatus(db, venue.id, seated, 'seated');
+  const noShow = await book(today, '10:30', 4, 'Table 3', 'Mr Novak', null, '+43 660 000 0000');
+  await setReservationStatus(db, venue.id, noShow, 'no_show');
+  await book(
+    today,
+    '18:30',
+    4,
+    'Table 5',
+    'The Santos family',
+    'A birthday: a candle on the cake, please',
+  );
+  await book(today, '19:30', 2, 'Terrace 1', 'Ms Keller', 'Gluten-free for one');
+  await book(addDays(today, 1), '12:30', 6, 'Table 5', 'Meier & friends', 'One high chair');
+  await book(addDays(today, 1), '17:00', 3, null, 'Mr Horvat');
+  const cancelled = await book(addDays(today, 2), '13:00', 2, 'Window bar', 'Ms Rossi');
+  await setReservationStatus(db, venue.id, cancelled, 'cancelled');
+
+  // The daily closings of the last days: the cash counted against float + cash payments.
+  const differences = [0, -250, 0, 120, 0];
+  for (let back = 1; back <= differences.length; back++) {
+    const day = addDays(today, -back);
+    const { totals } = await dayReport(db, venue.id, day);
+    if (!totals.bills) continue;
+    const diff = differences[back - 1]!;
+    await saveClosing(db, venue.id, day, 'Lena', {
+      floatMinor: 15000,
+      countedMinor: 15000 + totals.cash + diff,
+      note: diff < 0 ? 'Short: change given twice at the terrace' : '',
+    });
+    await db.execute(
+      'UPDATE day_closings SET closed_at = ? + INTERVAL 22 HOUR WHERE venue_id = ? AND day = ?',
+      [day, venue.id, day],
+    );
+  }
+
+  // Hygiene: the usual points plus two, a week of temperatures and cleaning, deliveries and one
+  // fridge out of range with its corrective action.
+  await addPreset(db, venue.id, {
+    fridge: 'Kitchen fridge',
+    freezer: 'Freezer',
+    opening: 'Opening cleaning',
+    closing: 'Closing cleaning',
+  });
+  await addPoint(db, venue.id, 'fridge', 'Bar fridge', null);
+  await addPoint(db, venue.id, 'fridge', 'Cake display', { min: 20, max: 80 });
+  const points = await listPoints(db, venue.id);
+  const slot = async (day: IsoDate, hour: number, past: boolean, evening: boolean) => {
+    const [last] = await db.query<{ id: number | null }>(
+      'SELECT MAX(id) AS id FROM haccp_checks WHERE venue_id = ?',
+      [venue.id],
+    );
+    for (const p of points) {
+      if (p.kind === 'cleaning') {
+        if ((p.name.startsWith('Opening') && !evening) || (p.name.startsWith('Closing') && evening))
+          await recordCheck(
+            db,
+            venue.id,
+            p,
+            { valueTenths: null, ok: true, note: null, name: null },
+            evening ? 'Sofia' : 'Tomás',
+            day,
+          );
+        continue;
+      }
+      const base = p.kind === 'freezer' ? -200 : 35;
+      const spread = Math.floor(random() * 11) - 5;
+      const bad = past && day === addDays(today, -3) && evening && p.name === 'Bar fridge';
+      const value = bad ? 78 : base + spread;
+      await recordCheck(
+        db,
+        venue.id,
+        p,
+        {
+          valueTenths: value,
+          ok: !bad,
+          note: bad
+            ? 'Door was left open; food moved to the kitchen fridge, checked again after an hour: 4.0'
+            : null,
+          name: null,
+        },
+        evening ? 'Sofia' : 'Tomás',
+        day,
+      );
+    }
+    if (past)
+      await db.execute(
+        'UPDATE haccp_checks SET at = ? + INTERVAL ? HOUR WHERE venue_id = ? AND id > ?',
+        [day, hour, venue.id, Number(last?.id ?? 0)],
+      );
+  };
+  for (let back = 6; back >= 1; back--) {
+    const day = addDays(today, -back);
+    await slot(day, 8, true, false);
+    await slot(day, 17, true, true);
+  }
+  await slot(today, 8, false, false); // this morning only: the evening is still due
+  const delivery = async (
+    day: IsoDate,
+    supplier: string,
+    value: number | null,
+    ok: boolean,
+    note: string | null,
+    hour: number,
+  ) => {
+    await recordCheck(
+      db,
+      venue.id,
+      null,
+      { valueTenths: value, ok, note, name: supplier },
+      'Tomás',
+      day,
+    );
+    if (day !== today)
+      await db.execute(
+        'UPDATE haccp_checks SET at = ? + INTERVAL ? HOUR WHERE venue_id = ? AND day = ? AND kind = ? AND name = ?',
+        [day, hour, venue.id, day, 'delivery', supplier],
+      );
+  };
+  await delivery(addDays(today, -2), 'Fresh Dairy Ltd', 35, true, null, 7);
+  await delivery(
+    addDays(today, -3),
+    'Greenfield Produce',
+    110,
+    false,
+    'Lettuce arrived warm, sent back',
+    7,
+  );
+  await delivery(today, 'Café Beans Co', null, true, null, 7);
 
   return venue;
 }
