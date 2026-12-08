@@ -1,5 +1,18 @@
 # Changelog — Store
 
+## 0.19.0
+
+- Digital goods (DevQuake’s apps) are priced in Quakes, with a gold Quakes coin, or shown as free. Their card no longer has a compare button, and their page has the buttons to open the app and, for a paid one, to give it to someone.
+- Signed in, you see your Quakes in the header and on the product page.
+- The shop reminds you how to get Quakes.
+- Goods paid with Quakes can only be added to the cart (and the quantity raised) while you have enough Quakes; the gift button waits for enough too.
+- Digital goods have an Order button, on the card and on their page: it leads to a simple form where you name up to 5 friends or family members, pick the language of each email and write your own words.
+- The grey “← Back” row with the page name and its address under the top bar is gone: the shop has its own Back button and path above each product.
+
+## 0.18.1
+
+- The path above a product (shop › category › product) is clearer: each step is a link that takes you there, and the product you are on is marked.
+
 ## 0.18.0
 
 - Fixed: the side-by-side comparison opened from a link showed an error instead of the products. It works again.

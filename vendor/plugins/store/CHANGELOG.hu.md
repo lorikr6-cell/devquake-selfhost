@@ -1,5 +1,18 @@
 # Változásnapló — Bolt
 
+## 0.19.0
+
+- A digitális termékek (a DevQuake alkalmazásai) ára Quakesben van, arany Quakes-érmével, vagy ingyenesek. A kártyájukon nincs többé összehasonlítás gomb, az oldalukon pedig gombok vannak az alkalmazás megnyitásához és – fizetős esetén – az ajándékozáshoz.
+- Bejelentkezve látod a Quakes egyenlegedet a fejlécben és a termékoldalon.
+- A bolt emlékeztet, hogyan szerezhetsz Quakest.
+- A Quakesszel fizetett termékeket csak addig teheted a kosárba (és növelheted a mennyiséget), amíg elég Quakesed van; az ajándékozás gomb is megvárja ezt.
+- A digitális termékeknek van Megrendelés gombja, a kártyán és az oldalukon: egy egyszerű űrlapra visz, ahol legfeljebb 5 barátot vagy családtagot adhatsz meg, kiválaszthatod az egyes e-mailek nyelvét, és megírhatod a saját szavaidat.
+- Megszűnt a felső sáv alatti szürke „← Vissza” sor az oldal nevével és címével: az üzletnek saját Vissza gombja és útvonala van minden termék fölött.
+
+## 0.18.1
+
+- A termék feletti útvonal (bolt › kategória › termék) érthetőbb: minden lépés hivatkozás, amely oda visz, és az aktuális termék ki van emelve.
+
 ## 0.18.0
 
 - Javítva: a hivatkozásból megnyitott egymás melletti összehasonlítás hibát mutatott a termékek helyett. Újra működik.

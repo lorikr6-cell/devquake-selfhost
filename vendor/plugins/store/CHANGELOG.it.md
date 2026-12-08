@@ -1,5 +1,18 @@
 # Registro delle modifiche — Negozio
 
+## 0.19.0
+
+- I prodotti digitali (le app di DevQuake) hanno il prezzo in Quakes, con una moneta Quakes dorata, oppure sono gratis. La loro scheda non ha più il pulsante di confronto e la loro pagina ha i pulsanti per aprire l’app e, se è a pagamento, per regalarla a qualcuno.
+- Dopo l’accesso vedi i tuoi Quakes nell’intestazione e nella pagina del prodotto.
+- Il negozio ti ricorda come ottenere Quakes.
+- I prodotti pagati con i Quakes si possono aggiungere al carrello (e la quantità aumentare) solo finché hai Quakes sufficienti; anche il pulsante per regalare aspetta.
+- I prodotti digitali hanno un pulsante Ordina, sulla scheda e sulla loro pagina: porta a un modulo semplice dove indichi fino a 5 amici o familiari, scegli la lingua di ogni email e scrivi le tue parole.
+- La riga grigia “← Indietro” con il nome della pagina e il suo indirizzo sotto la barra in alto non c’è più: il negozio ha il suo pulsante Indietro e il suo percorso sopra ogni prodotto.
+
+## 0.18.1
+
+- Il percorso sopra un prodotto (negozio › categoria › prodotto) è più chiaro: ogni passo è un link che porta lì e il prodotto in cui ti trovi è evidenziato.
+
 ## 0.18.0
 
 - Corretto: il confronto affiancato aperto da un link mostrava un errore invece dei prodotti. Ora funziona di nuovo.

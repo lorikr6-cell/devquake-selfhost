@@ -51,6 +51,7 @@ export default async function Layout({ children, ctx }: PluginLayoutProps) {
       <FeedbackProvider>
         <div className="min-h-screen bg-paper text-ink dark:bg-ink dark:text-paper">
           <AppToolbar
+            backBar={false}
             title={appName}
             iconUrl={ctx.app?.iconUrl}
             hostUrl={ctx.hostUrl}

@@ -1,3 +1,5 @@
+import { DigitalGood } from '../components/digital-good';
+import { QuakesInfo, appIdOf, isDigital } from '../components/quakes';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
@@ -69,6 +71,7 @@ export default async function ProductPage(props: PluginPageProps) {
   if (!scope.ok) return scope.notice;
   if (!product) notFound();
   const { store, preview, team, locale, timeZone, db } = scope;
+  const digital = isDigital(product);
   const t = translator(locale, 'shop');
   const tReviews = translator(locale, 'reviewsShop');
   const tag = LOCALE_TAGS[locale];
@@ -217,21 +220,36 @@ export default async function ProductPage(props: PluginPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <nav aria-label={t('breadcrumbs')} className={cn('flex flex-wrap gap-1 text-sm', S.muted)}>
-        <Link href={`/s/${store.slug}`} className="underline">
-          {store.name}
-        </Link>
-        {product.category ? (
-          <>
-            <span aria-hidden>/</span>
-            <Link
-              href={`/s/${store.slug}?category=${encodeURIComponent(product.category)}`}
-              className="underline"
-            >
-              {product.category}
+      <nav aria-label={t('breadcrumbs')} className={cn('text-sm', S.muted)}>
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <li>
+            <Link href={`/s/${store.slug}`} className="underline-offset-2 hover:underline">
+              {store.name}
             </Link>
-          </>
-        ) : null}
+          </li>
+          {product.category ? (
+            <li className="flex items-center gap-2">
+              <span aria-hidden>›</span>
+              <Link
+                href={`/s/${store.slug}?category=${encodeURIComponent(product.category)}`}
+                className="underline-offset-2 hover:underline"
+              >
+                {product.category}
+              </Link>
+            </li>
+          ) : null}
+          <li className="flex min-w-0 items-center gap-2">
+            <span aria-hidden>›</span>
+            {/* The page itself: still a link (back to its top), marked as the current one. */}
+            <Link
+              href={`/s/${store.slug}/p/${product.slug}`}
+              aria-current="page"
+              className="truncate font-medium underline-offset-2 hover:underline"
+            >
+              {product.name}
+            </Link>
+          </li>
+        </ol>
       </nav>
       <article className="grid gap-8 md:grid-cols-2">
         <div className="space-y-3">
@@ -293,7 +311,17 @@ export default async function ProductPage(props: PluginPageProps) {
               <span>{product.campaign.name}</span>
             </p>
           ) : null}
-          {interest ? (
+          {digital ? (
+            <DigitalGood
+              name={product.name}
+              linkUrl={product.linkUrl!}
+              cost={product.quakesCost}
+              quakes={scope.viewer?.quakes}
+              appId={appIdOf(product.linkUrl!, props.ctx.hostUrl)}
+              backUrl={url}
+              locale={locale}
+            />
+          ) : interest ? (
             <InterestVote
               slug={store.slug}
               product={product.slug}
@@ -305,7 +333,13 @@ export default async function ProductPage(props: PluginPageProps) {
             />
           ) : (
             <>
-              <AddToCart slug={store.slug} currency={store.currency} options={options} />
+              <AddToCart
+                slug={store.slug}
+                currency={store.currency}
+                options={options}
+                quakesCost={product.quakesCost}
+                quakes={scope.viewer?.quakes}
+              />
               <p className={cn('text-xs', S.muted)}>
                 {t('vatRate', { rate: vatRate.toLocaleString(tag) })}
                 {saleEnds
@@ -323,7 +357,7 @@ export default async function ProductPage(props: PluginPageProps) {
                 canSave={favoriteBy !== null}
               />
             ) : null}
-            <CompareToggle slug={store.slug} product={product.slug} withLabel />
+            {digital ? null : <CompareToggle slug={store.slug} product={product.slug} withLabel />}
             {product.published && !preview ? (
               <ProductShare
                 url={url}
@@ -334,17 +368,9 @@ export default async function ProductPage(props: PluginPageProps) {
             ) : null}
           </div>
           {product.description ? <Paragraphs text={product.description} /> : null}
-          {product.linkUrl ? (
-            <a
-              href={product.linkUrl}
-              rel="noopener"
-              className="mt-3 inline-block rounded-md border px-4 py-2 text-sm font-medium [border-color:var(--shop-accent)] [color:var(--shop-accent)]"
-            >
-              {t('visit')} →
-            </a>
-          ) : null}
         </div>
       </article>
+      {digital ? <QuakesInfo locale={locale} /> : null}
 
       {specs.length > 0 || product.gtin ? (
         <section className="space-y-3">

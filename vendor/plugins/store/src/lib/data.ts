@@ -565,8 +565,10 @@ export interface ProductSummary {
   campaign: ProductCampaign | null;
   /** Shown with an interest vote instead of a price, never sold (ADR 0060). */
   interest: boolean;
-  /** Where a digital good's card and page send visitors (https:// or a path), when set. */
+  /** Where a digital good's page sends visitors (https:// or a path), when set: a digital good. */
   linkUrl: string | null;
+  /** A digital good's price in Quakes (0 = free), null for other products. */
+  quakesCost: number | null;
 }
 
 export interface Product extends Omit<
@@ -695,6 +697,7 @@ export async function listProducts(
     published: number;
     interest_only: number;
     link_url: string | null;
+    quakes_cost: number | null;
     updated_at: Date;
     created_at: Date;
     photo_id: number | null;
@@ -706,7 +709,7 @@ export async function listProducts(
     rating_count: number | string;
   }>(
     // sql-safe: whereSql, orderSql — fixed fragments above; every value is a ? parameter
-    `SELECT p.id, p.slug, p.name, p.summary, p.category, p.published, p.interest_only, p.link_url, p.updated_at, p.created_at, p.type_id, p.vendor_id,
+    `SELECT p.id, p.slug, p.name, p.summary, p.category, p.published, p.interest_only, p.link_url, p.quakes_cost, p.updated_at, p.created_at, p.type_id, p.vendor_id,
             ven.name AS vendor_name, ven.is_brand AS vendor_brand,
             (SELECT ph.id FROM product_photos ph WHERE ph.product_id = p.id ORDER BY ph.position, ph.id LIMIT 1) AS photo_id,
             (SELECT AVG(rv.rating) FROM reviews rv WHERE rv.product_id = p.id AND rv.status = 'published') AS rating_avg,
@@ -735,6 +738,7 @@ export async function listProducts(
       published: Boolean(r.published),
       interest: Boolean(num(r.interest_only)),
       linkUrl: r.link_url ?? null,
+      quakesCost: r.quakes_cost == null ? null : num(r.quakes_cost),
       photoId: r.photo_id === null ? null : num(r.photo_id),
       updatedAt: iso(r.updated_at),
       createdAt: iso(r.created_at),
@@ -827,6 +831,7 @@ async function loadProduct(db: Db, storeId: number, column: 'id' | 'slug', value
     values: Object.fromEntries(values.map((v) => [num(v.field_id), v.value])),
     interest: Boolean(num(r.interest_only)),
     linkUrl: (r.link_url as string | null) ?? null,
+    quakesCost: r.quakes_cost == null ? null : num(r.quakes_cost),
     unitCostCents: r.unit_cost_cents == null ? null : num(r.unit_cost_cents),
     setupCostCents: r.setup_cost_cents == null ? null : num(r.setup_cost_cents),
   };
@@ -860,6 +865,7 @@ export interface ProductInput {
   seoDescription: string | null;
   gtin: string | null;
   linkUrl: string | null;
+  quakesCost: number | null;
   category: string | null;
   typeId: number | null;
   vendorId: number | null;
@@ -979,8 +985,8 @@ export async function createProduct(
       [storeId],
     );
     const res = await tx.execute(
-      `INSERT INTO products (store_id, slug, name, summary, description, seo_title, seo_description, gtin, link_url, category, type_id, vendor_id, vat_rate, published, position)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO products (store_id, slug, name, summary, description, seo_title, seo_description, gtin, link_url, quakes_cost, category, type_id, vendor_id, vat_rate, published, position)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         storeId,
         input.slug,
@@ -991,6 +997,7 @@ export async function createProduct(
         input.seoDescription,
         input.gtin,
         input.linkUrl,
+        input.quakesCost,
         input.category,
         input.typeId,
         input.vendorId,
@@ -1021,7 +1028,7 @@ export async function updateProduct(
     );
     if (!found) throw new HttpError(404, 'productNotFound');
     await tx.execute(
-      `UPDATE products SET slug = ?, name = ?, summary = ?, description = ?, seo_title = ?, seo_description = ?, gtin = ?, link_url = ?,
+      `UPDATE products SET slug = ?, name = ?, summary = ?, description = ?, seo_title = ?, seo_description = ?, gtin = ?, link_url = ?, quakes_cost = ?,
          category = ?, type_id = ?, vendor_id = ?, vat_rate = ?, published = ?
        WHERE id = ? AND store_id = ?`,
       [
@@ -1033,6 +1040,7 @@ export async function updateProduct(
         input.seoDescription,
         input.gtin,
         input.linkUrl,
+        input.quakesCost,
         input.category,
         input.typeId,
         input.vendorId,
@@ -1093,6 +1101,7 @@ export async function duplicateProduct(
     seoDescription: product.seoDescription,
     gtin: null,
     linkUrl: product.linkUrl,
+    quakesCost: product.quakesCost,
     category: product.category,
     typeId: product.typeId,
     vendorId: product.vendorId,

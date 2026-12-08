@@ -22,6 +22,8 @@ export interface ProductValue {
   seoDescription: string;
   gtin: string;
   linkUrl: string;
+  /** '' for none, else Quakes (0 is free). */
+  quakesCost: string;
   category: string;
   /** '' for none. */
   typeId: string;
@@ -54,6 +56,7 @@ export const emptyProduct = (): ProductValue => ({
   seoDescription: '',
   gtin: '',
   linkUrl: '',
+  quakesCost: '',
   category: '',
   typeId: '',
   vendorId: '',

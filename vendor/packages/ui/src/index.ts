@@ -4,6 +4,7 @@ export { cn } from './cn';
 export { useDaySelection } from './day-selection';
 export { DevQuakeLogo, DevQuakeMark, type DevQuakeLogoProps, type DevQuakeMarkProps } from './logo';
 export { BRAND_COLORS, MARK } from './mark';
+export { QuakeCoin, QuakesAmount } from './quake-coin';
 export { ReleaseNotes, type ReleaseNotesEntry } from './release-notes';
 export { trackEvent } from './analytics';
 export {

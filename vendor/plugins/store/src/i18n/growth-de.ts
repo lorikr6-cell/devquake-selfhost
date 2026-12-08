@@ -98,7 +98,10 @@ export const growthDe: MessagesOf<typeof growthEn> = {
     gtinHint: 'Suchmaschinen und Preisvergleiche nutzen ihn.',
     linkUrl: 'Link (digitale Produkte)',
     linkUrlHint:
-      'Wohin Karte und Seite Besucher schicken, zum Beispiel zu einer App. Nur https://.',
+      'Wohin die Produktseite Besucher schickt, zum Beispiel zu einer App. Nur https://.',
+    quakesCost: 'Quakes',
+    quakesCostHint:
+      'Der Preis eines digitalen Produkts in Quakes (0 ist kostenlos). Für andere Produkte leer lassen.',
     typeNoFields: 'Dieser Typ hat noch keine Felder.',
     notSet: 'Nicht angegeben',
     yes: 'Ja',

@@ -70,6 +70,7 @@ export function ProductForm({
       seoDescription: p.seoDescription,
       gtin: p.gtin,
       linkUrl: p.linkUrl,
+      quakesCost: p.quakesCost,
       category: p.category,
       typeId: p.typeId || null,
       vendorId: p.vendorId || null,
@@ -263,6 +264,16 @@ export function ProductForm({
               onChange={(e) => set('linkUrl', e.target.value)}
               maxLength={500}
               placeholder="https://"
+            />
+          </Field>
+          <Field label={t('quakesCost')} hint={t('quakesCostHint')}>
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={1000}
+              value={p.quakesCost}
+              onChange={(e) => set('quakesCost', e.target.value)}
             />
           </Field>
         </div>

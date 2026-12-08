@@ -240,22 +240,44 @@ export function AddToCart({
   slug,
   currency,
   options,
+  quakesCost = null,
+  quakes,
 }: {
   slug: string;
   currency: string;
   options: BuyableOption[];
+  /** The price of one piece in Quakes, when the product is paid for with them. */
+  quakesCost?: number | null;
+  /** The signed-in member's Quakes (undefined: not signed in or unknown). */
+  quakes?: number;
 }) {
   const t = useT('shop');
   const money = useMoney(currency);
   const { toast } = useFeedback();
-  const { add } = useCart(slug);
+  const { add, lines } = useCart(slug);
   const firstInStock = options.find((o) => o.stock === null || o.stock > 0) ?? options[0];
   const [optionId, setOptionId] = useState(firstInStock?.id ?? 0);
   const [quantity, setQuantity] = useState(1);
   const option = options.find((o) => o.id === optionId) ?? options[0];
   if (!option) return null;
   const soldOut = option.stock !== null && option.stock <= 0;
-  const max = Math.min(LIMITS.quantity, option.stock ?? LIMITS.quantity);
+  // Paid with Quakes: what is already in the cart counts, and no more can be added than the balance covers.
+  const perPiece = quakesCost && quakesCost > 0 ? quakesCost : 0;
+  const inCart = lines
+    .filter((l) => options.some((o) => o.id === l.variantId))
+    .reduce((sum, l) => sum + l.quantity, 0);
+  const affordable =
+    perPiece > 0 ? Math.max(0, Math.floor((quakes ?? 0) / perPiece) - inCart) : Infinity;
+  const max = Math.max(
+    1,
+    Math.min(
+      LIMITS.quantity,
+      option.stock ?? LIMITS.quantity,
+      Number.isFinite(affordable) ? affordable : LIMITS.quantity,
+    ),
+  );
+  const needed = (quantity + inCart) * perPiece;
+  const short = perPiece > 0 && (quakes === undefined || needed > quakes);
 
   return (
     <div className="space-y-4">
@@ -317,8 +339,9 @@ export function AddToCart({
         <button
           type="button"
           className={S.button}
-          disabled={soldOut}
+          disabled={soldOut || short}
           onClick={() => {
+            if (short) return;
             add(option.id, quantity);
             trackEvent('store_add_to_cart');
             toast(t('added'));
@@ -327,6 +350,13 @@ export function AddToCart({
           {soldOut ? t('soldOut') : t('addToCart')}
         </button>
       </div>
+      {short ? (
+        <p role="status" className={cn('text-sm font-medium', S.accent)}>
+          {quakes === undefined
+            ? t('quakesSignIn')
+            : t('quakesNeed', { need: needed, have: quakes })}
+        </p>
+      ) : null}
     </div>
   );
 }

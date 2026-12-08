@@ -24,6 +24,7 @@ export function AppToolbar({
   signedIn,
   labels,
   actions,
+  backBar = true,
   children,
 }: {
   title: string;
@@ -35,6 +36,8 @@ export function AppToolbar({
   labels: { fullscreen: string; exitFullscreen: string; language: string; devquake: string };
   /** The app's own buttons, before the DevQuake mark (e.g. its notification bell). */
   actions?: ReactNode;
+  /** The "← Back" row under the toolbar (default on). An app with its own back link and path, such as the Store's shop, turns it off. */
+  backBar?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -67,7 +70,7 @@ export function AppToolbar({
           <DevQuakeMark size={22} title="" />
         </a>
       </nav>
-      <AppBackBar appTitle={title} />
+      {backBar ? <AppBackBar appTitle={title} /> : null}
       {children}
     </header>
   );

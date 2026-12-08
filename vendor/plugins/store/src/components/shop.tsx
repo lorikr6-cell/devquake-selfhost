@@ -1,3 +1,4 @@
+import { QuakesBadge, QuakesPrice, isDigital } from './quakes';
 import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
@@ -156,6 +157,9 @@ export async function ShopFrame({
           <Link href={`/s/${store.slug}/favorites`} className={S.buttonSecondary}>
             {t('favorites')}
           </Link>
+          {viewer?.quakes !== undefined ? (
+            <QuakesBadge count={viewer.quakes} locale={locale} />
+          ) : null}
           <CompareLink slug={store.slug} label={t('compare')} />
           <CartLink slug={store.slug} label={t('cart')} />
           {/* In the corner: back to the DevQuake page (the platform, an app, the blog) the buyer
@@ -339,7 +343,8 @@ export function ProductCard({
 }) {
   const t = translator(locale, 'shop');
   const tInterest = translator(locale, 'interest');
-  const soldOut = product.stock === 0 && !product.interest;
+  const digital = isDigital(product);
+  const soldOut = product.stock === 0 && !product.interest && !digital;
   const badge = product.interest
     ? tInterest('badge')
     : soldOut
@@ -400,7 +405,15 @@ export function ProductCard({
           {product.summary ? (
             <span className={cn('line-clamp-2 text-xs', S.muted)}>{product.summary}</span>
           ) : null}
-          {product.interest ? (
+          {digital ? (
+            // A digital good: its price is in Quakes (or free); its page leads to it.
+            <span className="mt-auto flex items-center justify-between gap-2 pt-1">
+              <QuakesPrice cost={product.quakesCost ?? 0} locale={locale} size={20} />
+              {(product.quakesCost ?? 0) > 0 ? (
+                <span className={cn('px-3 py-1.5 text-sm', S.button)}>{t('order')}</span>
+              ) : null}
+            </span>
+          ) : product.interest ? (
             // Not sold yet (ADR 0060): buyers vote on its page.
             <span className="mt-auto pt-1 text-sm font-medium">{tInterest('cardHint')}</span>
           ) : (
@@ -416,17 +429,13 @@ export function ProductCard({
           )}
         </span>
       </Link>
-      {product.linkUrl ? (
-        // A digital good: its card also leads straight to it (not inside the other link: no nested links).
-        <a
-          href={product.linkUrl}
-          rel="noopener"
-          className="mx-3 mb-3 rounded-md border px-3 py-1.5 text-center text-sm font-medium [border-color:var(--shop-accent)] [color:var(--shop-accent)] focus-visible:outline-2"
-        >
-          {t('visit')} →
-        </a>
-      ) : null}
-      <CompareToggle slug={store.slug} product={product.slug} className="absolute top-2 right-2" />
+      {digital ? null : (
+        <CompareToggle
+          slug={store.slug}
+          product={product.slug}
+          className="absolute top-2 right-2"
+        />
+      )}
     </div>
   );
 }

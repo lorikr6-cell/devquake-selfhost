@@ -4,6 +4,7 @@ import { Link, cn, type Locale } from '@devquake/ui';
 import { translator } from '../i18n';
 import { AnnouncementView } from '../components/announcement-view';
 import { shopScope, shopViewer } from '../components/guard';
+import { QuakesInfo, isDigital } from '../components/quakes';
 import { assetUrl, Paragraphs, ProductCard, ShopFrame, shopIcons } from '../components/shop';
 import { SortSelect } from '../components/shop-browse';
 import { S } from '../components/shop-style';
@@ -180,6 +181,7 @@ export async function StoreFront({
           ))}
         </ul>
       )}
+      {products.some(isDigital) ? <QuakesInfo locale={locale} /> : null}
     </ShopFrame>
   );
 }

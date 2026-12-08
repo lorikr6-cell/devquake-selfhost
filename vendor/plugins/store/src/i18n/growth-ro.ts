@@ -115,7 +115,10 @@ export const growthRo: MessagesOf<typeof growthEn> = {
     gtinHint: 'Îl folosesc motoarele de căutare și site-urile de comparat prețuri.',
     linkUrl: 'Link (produse digitale)',
     linkUrlHint:
-      'Unde trimit cardul și pagina vizitatorii, de exemplu la o aplicație. Doar https://.',
+      'Unde trimite pagina produsului vizitatorii, de exemplu la o aplicație. Doar https://.',
+    quakesCost: 'Quakes',
+    quakesCostHint:
+      'Prețul unui produs digital în Quakes (0 înseamnă gratuit). Lasă gol pentru alte produse.',
     typeNoFields: 'Acest tip nu are încă câmpuri.',
     notSet: 'Necompletat',
     yes: 'Da',

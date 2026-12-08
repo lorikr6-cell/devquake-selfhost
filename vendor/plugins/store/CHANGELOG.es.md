@@ -1,5 +1,18 @@
 # Registro de cambios — Tienda
 
+## 0.19.0
+
+- Los productos digitales (las apps de DevQuake) tienen su precio en Quakes, con una moneda Quakes dorada, o son gratis. Su tarjeta ya no tiene botón de comparar y su página tiene botones para abrir la app y, si es de pago, para regalarla a alguien.
+- Con la sesión iniciada ves tus Quakes en la cabecera y en la página del producto.
+- La tienda te recuerda cómo conseguir Quakes.
+- Los productos pagados con Quakes solo se pueden añadir al carrito (y subir la cantidad) mientras tengas Quakes suficientes; el botón de regalar también espera.
+- Los productos digitales tienen un botón Pedir, en la tarjeta y en su página: lleva a un formulario sencillo donde indicas hasta 5 amigos o familiares, eliges el idioma de cada correo y escribes tus palabras.
+- Ya no aparece la fila gris “← Atrás” con el nombre de la página y su dirección bajo la barra superior: la tienda tiene su propio botón Atrás y su ruta sobre cada producto.
+
+## 0.18.1
+
+- La ruta sobre un producto (tienda › categoría › producto) es más clara: cada paso es un enlace que lleva allí y el producto actual está marcado.
+
 ## 0.18.0
 
 - Corregido: la comparación lado a lado abierta desde un enlace mostraba un error en lugar de los productos. Vuelve a funcionar.

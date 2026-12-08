@@ -98,7 +98,10 @@ export const growthHu: MessagesOf<typeof growthEn> = {
     gtinHint: 'A keresőmotorok és az árösszehasonlító oldalak használják.',
     linkUrl: 'Hivatkozás (digitális termékek)',
     linkUrlHint:
-      'Ide viszi a látogatókat a kártya és az oldal, például egy alkalmazásra. Csak https://.',
+      'Ide viszi a látogatókat a termék oldala, például egy alkalmazásra. Csak https://.',
+    quakesCost: 'Quakes',
+    quakesCostHint:
+      'A digitális termék ára Quakesben (0 az ingyenes). Más termékeknél hagyd üresen.',
     typeNoFields: 'Ennek a típusnak még nincsenek mezői.',
     notSet: 'Nincs megadva',
     yes: 'Igen',

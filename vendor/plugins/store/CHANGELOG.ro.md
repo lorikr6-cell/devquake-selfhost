@@ -1,5 +1,18 @@
 # Jurnal de modificări — Magazin
 
+## 0.19.0
+
+- Produsele digitale (aplicațiile DevQuake) au prețul în Quakes, cu o monedă Quakes aurie, sau sunt gratuite. Cardul lor nu mai are buton de comparare, iar pagina lor are butoane pentru a deschide aplicația și, la una cu plată, pentru a o dărui cuiva.
+- Autentificat, îți vezi Quakes în antet și pe pagina produsului.
+- Magazinul îți amintește cum obții Quakes.
+- Produsele plătite cu Quakes pot fi adăugate în coș (și cantitatea mărită) doar cât timp ai destui Quakes; butonul de dăruit așteaptă la fel.
+- Produsele digitale au un buton Comandă, pe card și pe pagina lor: duce la un formular simplu în care treci până la 5 prieteni sau membri ai familiei, alegi limba fiecărui email și îți scrii cuvintele.
+- Rândul gri „← Înapoi” cu numele paginii și adresa ei de sub bara de sus a dispărut: magazinul are propriul buton Înapoi și propriul traseu deasupra fiecărui produs.
+
+## 0.18.1
+
+- Calea de deasupra unui produs (magazin › categorie › produs) este mai clară: fiecare pas este un link care te duce acolo, iar produsul curent este marcat.
+
 ## 0.18.0
 
 - Remediat: comparația alăturată deschisă dintr-un link arăta o eroare în loc de produse. Funcționează din nou.

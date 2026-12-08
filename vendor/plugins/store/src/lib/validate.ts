@@ -324,6 +324,7 @@ export function productInput(
     seoDescription: optionalText(body.seoDescription, 'seoDescription', SEO_LIMITS.description),
     gtin,
     linkUrl: link(body.linkUrl, 'linkUrl'),
+    quakesCost: quakesCost(body.quakesCost),
     typeId: optionalId(body.typeId),
     vendorId: optionalId(body.vendorId),
     rawValues: rawValues(body.values),
@@ -418,6 +419,14 @@ export function seoInput(body: Body) {
     seoTitle: optionalText(body.seoTitle, 'seoTitle', SEO_LIMITS.title),
     seoDescription: optionalText(body.seoDescription, 'seoDescription', SEO_LIMITS.description),
   };
+}
+
+/** A digital good's price in Quakes: empty for none, else a whole number 0 to 1000 (0 is free). */
+function quakesCost(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0 || n > 1000) throw bad('invalidRequest');
+  return n;
 }
 
 /** An https:// link, or a path in the app ("/s/shop?category=…"). */

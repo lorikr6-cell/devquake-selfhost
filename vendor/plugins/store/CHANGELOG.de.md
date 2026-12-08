@@ -1,5 +1,18 @@
 # Änderungsprotokoll — Shop
 
+## 0.19.0
+
+- Digitale Produkte (die Apps von DevQuake) haben ihren Preis in Quakes, mit einer goldenen Quakes-Münze, oder sind kostenlos. Ihre Karte hat keinen Vergleichsknopf mehr, und ihre Seite hat Schaltflächen, um die App zu öffnen und, bei einer kostenpflichtigen, sie jemandem zu schenken.
+- Angemeldet siehst du deine Quakes in der Kopfzeile und auf der Produktseite.
+- Der Shop erinnert dich daran, wie du Quakes bekommst.
+- Mit Quakes bezahlte Artikel lassen sich nur in den Warenkorb legen (und die Menge erhöhen), solange deine Quakes reichen; auch der Schenken-Knopf wartet darauf.
+- Digitale Produkte haben einen Bestellen-Knopf, auf der Karte und auf ihrer Seite: er führt zu einem einfachen Formular, in dem du bis zu 5 Freunde oder Familienmitglieder angibst, die Sprache jeder E-Mail wählst und deine eigenen Worte schreibst.
+- Die graue Zeile „← Zurück“ mit Seitenname und Adresse unter der oberen Leiste ist entfallen: der Shop hat über jedem Produkt seinen eigenen Zurück-Knopf und Pfad.
+
+## 0.18.1
+
+- Der Pfad über einem Produkt (Shop › Kategorie › Produkt) ist klarer: Jeder Schritt ist ein Link, der dorthin führt, und das aktuelle Produkt ist markiert.
+
 ## 0.18.0
 
 - Behoben: Der Produktvergleich, der über einen Link geöffnet wurde, zeigte einen Fehler statt der Produkte. Er funktioniert wieder.

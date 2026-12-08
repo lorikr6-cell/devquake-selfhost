@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'store',
     name: 'Store',
-    version: '0.18.0',
+    version: '0.19.0',
     description:
       'A lightweight shop: products of any type with their own fields, vendors, campaigns, vouchers, announcements and newsletters, reviews, product comparison, QR codes and sharing, the shop’s own design, automatic discounts, a team with several roles per member and a task board, maintenance mode, the shop in any language, buyer accounts with messages and order history, statistics, card (Stripe), PayPal, bank transfer or cash on delivery, and pages search engines can index.',
     status: 'active',
@@ -14,6 +14,9 @@ export default definePlugin({
     // Claims the platform asks for, e.g. a challenge prize of Quakes points (ADR 0079); their
     // email goes to winners who need not use the store.
     claims: true,
+    // Only to read the signed-in member's Quakes balance (`ctx.npsWallet.balance()`) for digital goods;
+    // the shop never gives points itself.
+    npsGifts: true,
     mailWithoutAccess: true,
     publicPages: [{ path: '/help', title: 'User manual' }],
     about,

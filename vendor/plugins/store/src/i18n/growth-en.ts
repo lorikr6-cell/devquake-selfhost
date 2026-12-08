@@ -95,7 +95,9 @@ export const growthEn = {
     gtinHint: 'Search engines and price comparison sites use it.',
     linkUrl: 'Link (digital goods)',
     linkUrlHint:
-      'Where the card and the page send visitors, for example to an app of yours. https:// only.',
+      'Where the product’s page sends visitors, for example to an app of yours. https:// only.',
+    quakesCost: 'Quakes',
+    quakesCostHint: 'A digital good’s price in Quakes (0 is free). Leave empty for other products.',
     typeNoFields: 'This type has no fields yet.',
     notSet: 'Not set',
     yes: 'Yes',

@@ -1,3 +1,4 @@
+import { prepareQuakes } from './quakes';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { PluginContext, PluginDatabase, PluginUser } from '@devquake/plugin-sdk';
@@ -136,6 +137,8 @@ export interface ShopViewer {
    * the newsletter, and their address, so a checkbox replaces typing it again. Null otherwise.
    */
   newsletter: { on: boolean; email: string } | null;
+  /** The member's Quakes (DevQuake's currency), when the host gives the app their wallet. */
+  quakes?: number;
 }
 
 /** The member's account page on DevQuake, at its email settings (the profile). */
@@ -143,6 +146,13 @@ export const devquakeAccountUrl = (ctx: PluginContext) =>
   `${ctx.hostUrl}${localizePath('/account', localeOf(ctx))}#profile`;
 
 export async function shopViewer(ctx: PluginContext, store: Store): Promise<ShopViewer | null> {
+  const viewer = await baseViewer(ctx, store);
+  if (!viewer || !ctx.user || !ctx.npsWallet) return viewer;
+  const quakes = await ctx.npsWallet.balance().catch(() => null);
+  return quakes === null ? viewer : { ...viewer, quakes };
+}
+
+async function baseViewer(ctx: PluginContext, store: Store): Promise<ShopViewer | null> {
   if (!ctx.db) return null;
   const buyer = await currentBuyer(ctx.db, store, ctx.user).catch(() => null);
   if (buyer) {
@@ -173,6 +183,7 @@ export async function shopScope(ctx: PluginContext, slug: string | undefined): P
   if (!store) notFound();
   await chooseShopLanguage(ctx.db, store, localeOf(ctx));
   await Promise.all([preparePromo(ctx), prepareArtPromo(ctx)]);
+  prepareQuakes(ctx);
   await prepareCurrency(ctx, store.currency, localeOf(ctx));
   const team = ctx.user
     ? ctx.user.id === store.ownerUserId ||
