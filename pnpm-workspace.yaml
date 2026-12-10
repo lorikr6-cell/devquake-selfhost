@@ -5,3 +5,5 @@ packages:
 allowBuilds:
   esbuild: true
   tesseract.js: false
+overrides:
+  vite: '^8.3.3'

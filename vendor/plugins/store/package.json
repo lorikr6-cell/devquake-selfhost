@@ -18,7 +18,7 @@
   "dependencies": {
     "@devquake/plugin-sdk": "workspace:*",
     "@devquake/ui": "workspace:*",
-    "nodemailer": "^10.2.1"
+    "nodemailer": "^10.3.1"
   },
   "peerDependencies": {
     "next": ">=16",
@@ -34,6 +34,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.6.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }
