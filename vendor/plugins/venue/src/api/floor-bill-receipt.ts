@@ -1,0 +1,63 @@
+import { formatDateTime, isLocale } from '@devquake/ui';
+import { billTotals } from '../lib/bill';
+import { billOfVenue } from '../lib/floor';
+import { floorApi, mayBook } from '../lib/floor-api';
+import { zoneOf } from '../lib/happy-data';
+import { HttpError } from '../lib/http';
+import { translator, localeOf } from '../i18n';
+import { formatMinor } from '../lib/model';
+import { receiptLines, serialOf } from '../lib/receipt';
+import { receiptText } from '../lib/receipt-text';
+
+// GET /api/floor/bills/:id/receipt?lang=de: the bill (or the payment note once paid) as 32-column plain text for the
+// waiter's phone to share or print. Owner, managers and waiters (never kitchen or bar). `lang` is the app's language.
+export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
+  if (!mayBook(actor)) throw new HttpError(403, 'notWaiter');
+  const bill = await billOfVenue(db, venue.id, Number(params.id));
+  if (!bill) throw new HttpError(404, 'notFound');
+  const asked = new URL(request.url).searchParams.get('lang');
+  const locale = isLocale(asked) ? asked : localeOf(ctx);
+  const t = translator(locale, 'receipt');
+  const tz = (await zoneOf(db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
+  const totals = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
+  const money = (m: number) => `${formatMinor(m, venue.decimals)} ${venue.currency}`;
+  const inMoney = totals.total - bill.giftMinor;
+  const payments = (
+    bill.pay
+      ? (['cash', 'card', 'other'] as const).map((m) => ({ method: m, amount: bill.pay![m] }))
+      : bill.payment && inMoney > 0
+        ? [{ method: bill.payment, amount: inMoney }]
+        : []
+  ).filter((p) => p.amount > 0);
+  const paid = bill.status === 'final';
+  const text = receiptText(
+    {
+      venueName: venue.name,
+      country: venue.country,
+      legal: venue.legal,
+      paid,
+      serial: paid && bill.receiptNo !== null ? serialOf(venue.legal.prefix, bill.receiptNo) : null,
+      date: formatDateTime(bill.finalizedAt ?? new Date(), tz, 'datetime', locale),
+      table: bill.tableName,
+      waiter: bill.waiterName,
+      reservation: bill.reservation,
+      lines: receiptLines(bill.lines),
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      net: totals.net,
+      vat: totals.vat,
+      gross: totals.gross,
+      tip: totals.tip,
+      total: totals.total,
+      gift:
+        bill.giftMinor > 0
+          ? { amount: bill.giftMinor, tail: bill.giftCode ? bill.giftCode.slice(-4) : null }
+          : null,
+      payments,
+    },
+    t,
+    money,
+    (m) => formatMinor(m, venue.decimals),
+  );
+  return { text, paid };
+});

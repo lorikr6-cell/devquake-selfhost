@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.39.0
+
+- Waiters can share or print the bill from their phone: in the Venue app (Android 0.3.2, iPhone 0.3.2), a table has “Share the bill” and “Print the bill”. It sends the bill as plain text in the app's language: your venue's details, the items with and without VAT, the VAT, the tip and the total, and the serial number once the bill is paid. Paying still happens on the tablet.
+
 ## 0.38.0
 
 - A tidier top bar for the owner: the pages used once to set things up (Menu, Stock, Suppliers, Tables, Staff, Tablets) moved under Settings, which now has its own tabs (General, Menu, Stock, Suppliers, Tables, Staff, Tablets). The top bar keeps what is used every day: Overview, Floor, Kitchen, Reservations, Hygiene, Clock, Rota, Gift cards, Closing, Reports and Settings. Only the owner sees these pages; staff on a tablet reach their pages from the floor as before.

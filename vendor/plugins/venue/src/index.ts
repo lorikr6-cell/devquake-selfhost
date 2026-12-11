@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.38.0',
+    version: '0.39.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -63,6 +63,7 @@ export default definePlugin({
       '/floor/hours-csv',
       '/floor/rota',
       '/floor/rota/:id',
+      '/floor/bills/:id/receipt',
       '/floor/gift-cards',
       '/floor/gift-cards/:code',
       '/book/:slug',
@@ -236,6 +237,7 @@ export default definePlugin({
     '/floor/hours': () => import('./api/floor-hours'),
     '/floor/hours/:id': () => import('./api/floor-hour'),
     '/floor/hours-csv': () => import('./api/floor-hours-csv'),
+    '/floor/bills/:id/receipt': () => import('./api/floor-bill-receipt'),
     '/floor/gift-cards': () => import('./api/floor-gift-cards'),
     '/floor/gift-cards/:code': () => import('./api/floor-gift-card'),
     '/floor/rota': () => import('./api/floor-rota'),
