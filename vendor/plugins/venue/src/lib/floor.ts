@@ -573,7 +573,7 @@ export async function finalizeBill(
       if (settings.on) {
         const card = cleanCardCode(loyaltyCode);
         const gross = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).gross;
-        if (!card || (await stampCard(tx, venue.id, card, settings, gross)) === 'unknown')
+        if (!card || (await stampCard(tx, venue.id, card, settings, gross, day)) === 'unknown')
           return 'loyaltyBad';
       }
     }
@@ -769,6 +769,7 @@ export async function splitAndPay(
           card,
           settings,
           billTotals(paid.lines, venue.tips, paid.tip, paid.discount).gross,
+          day,
         );
     };
     if (plan.everything) {

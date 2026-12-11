@@ -75,8 +75,55 @@ export async function setLoyalty(db: Db, venueId: number, s: LoyaltySettings) {
   );
 }
 
+/** What the report counts (migration 0032): one more of this on the venue's calendar `day`; no card, no guest. */
+const TALLY = {
+  cards: `INSERT INTO loyalty_days (venue_id, day, cards_made) VALUES (?, ?, 1)
+          ON DUPLICATE KEY UPDATE cards_made = cards_made + 1`,
+  stamps: `INSERT INTO loyalty_days (venue_id, day, stamps) VALUES (?, ?, 1)
+           ON DUPLICATE KEY UPDATE stamps = stamps + 1`,
+  rewards: `INSERT INTO loyalty_days (venue_id, day, rewards) VALUES (?, ?, 1)
+            ON DUPLICATE KEY UPDATE rewards = rewards + 1`,
+} as const;
+
+async function tally(db: Db, venueId: number, day: string, what: keyof typeof TALLY) {
+  // The report must never stop a card, a stamp or a reward: a missing table (migration not yet applied) is ignored.
+  await db.execute(TALLY[what], [venueId, day]).catch(() => undefined);
+}
+
+/** The month's (or any period's) totals for the report; null when the table is missing. */
+export async function loyaltyTotals(
+  db: Db,
+  venueId: number,
+  from: string,
+  to: string,
+): Promise<{ cards: number; stamps: number; rewards: number } | null> {
+  try {
+    const [r] = await db.query<{
+      cards: number | string | null;
+      stamps: number | string | null;
+      rewards: number | string | null;
+    }>(
+      `SELECT SUM(cards_made) AS cards, SUM(stamps) AS stamps, SUM(rewards) AS rewards
+         FROM loyalty_days WHERE venue_id = ? AND day BETWEEN ? AND ?`,
+      [venueId, from, to],
+    );
+    return {
+      cards: Number(r?.cards ?? 0),
+      stamps: Number(r?.stamps ?? 0),
+      rewards: Number(r?.rewards ?? 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** A new empty card with a random code (a clash, never expected, tries another). */
-export async function createCard(db: Db, venueId: number, by: string): Promise<LoyaltyCard | null> {
+export async function createCard(
+  db: Db,
+  venueId: number,
+  by: string,
+  day: string,
+): Promise<LoyaltyCard | null> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = makeCardCode((n) => randomInt(n));
     try {
@@ -87,6 +134,7 @@ export async function createCard(db: Db, venueId: number, by: string): Promise<L
       const [row] = await db.query<Row>(`SELECT ${COLUMNS} FROM loyalty_cards WHERE id = ?`, [
         made.insertId,
       ]);
+      if (row) await tally(db, venueId, day, 'cards');
       return row ? toCard(row) : null;
     } catch {
       // try another code
@@ -129,6 +177,7 @@ export async function stampCard(
   code: string,
   settings: LoyaltySettings,
   grossMinor: number,
+  day: string,
 ): Promise<'unknown' | 'stamped' | 'small'> {
   const card = await cardByCode(tx, venueId, code);
   if (!card) return 'unknown';
@@ -137,6 +186,7 @@ export async function stampCard(
     'UPDATE loyalty_cards SET stamps = stamps + 1, last_stamp_at = UTC_TIMESTAMP() WHERE id = ? AND venue_id = ?',
     [card.id, venueId],
   );
+  await tally(tx, venueId, day, 'stamps');
   return 'stamped';
 }
 
@@ -151,13 +201,16 @@ export async function redeemCard(
   venueId: number,
   code: string,
   needed: number,
+  day: string,
 ): Promise<boolean> {
   const done = await db.execute(
     `UPDATE loyalty_cards SET stamps = stamps - ?, rewards_given = rewards_given + 1
       WHERE venue_id = ? AND code = ? AND stamps >= ?`,
     [needed, venueId, code, needed],
   );
-  return done.affectedRows === 1;
+  if (done.affectedRows !== 1) return false;
+  await tally(db, venueId, day, 'rewards');
+  return true;
 }
 
 /** The scheduled run: cards nobody has stamped or made for LOYALTY_KEEP_DAYS go. */
@@ -167,4 +220,10 @@ export async function deleteOldCards(db: Db) {
       WHERE COALESCE(last_stamp_at, created_at) < UTC_TIMESTAMP() - INTERVAL ? DAY LIMIT 5000`,
     [LOYALTY_KEEP_DAYS],
   );
+  // The daily totals have no card or guest in them, and are kept as long as the cards could have been.
+  await db
+    .execute('DELETE FROM loyalty_days WHERE day < UTC_DATE() - INTERVAL ? DAY LIMIT 5000', [
+      LOYALTY_KEEP_DAYS,
+    ])
+    .catch(() => undefined);
 }

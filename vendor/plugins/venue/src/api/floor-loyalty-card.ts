@@ -1,3 +1,4 @@
+import { localDayOf } from '@devquake/plugin-sdk';
 import { floorApi } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
 import { cleanCardCode } from '../lib/loyalty';
@@ -16,12 +17,20 @@ export const GET = floorApi(async ({ params, db, venue, actor }) => {
 });
 
 // POST /api/floor/loyalty/:code: the reward is given; the stamps for it come off (once, even if two tablets press it).
-export const POST = floorApi(async ({ params, db, venue, actor }) => {
+export const POST = floorApi(async ({ params, db, ctx, venue, actor }) => {
   if (notStaff(actor.role)) throw new HttpError(403, 'notWaiter');
   const settings = await loyaltyOf(db, venue.id);
   const code = cleanCardCode(params.code);
   if (!settings.on || !code) throw new HttpError(404, 'loyaltyBad');
-  if (!(await redeemCard(db, venue.id, code, settings.stamps)))
+  if (
+    !(await redeemCard(
+      db,
+      venue.id,
+      code,
+      settings.stamps,
+      localDayOf(new Date(), ctx.timeZone || 'UTC'),
+    ))
+  )
     throw new HttpError(409, 'loyaltyNotReady');
   const card = await cardByCode(db, venue.id, code);
   return { card, status: card ? cardStatus(card, settings) : null, reward: settings.reward };

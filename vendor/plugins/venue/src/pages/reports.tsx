@@ -7,6 +7,7 @@ import { formatMinor } from '../lib/model';
 import { BookButton } from '../components/link-pickers';
 import { byCurrency, idsOf, purchases, topPurchases, utilityBills, venueLink } from '../lib/links';
 import { ownVenue } from '../lib/page';
+import { loyaltyOf, loyaltyTotals } from '../lib/loyalty-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx))('nav.reports'), robots: { index: false } };
@@ -30,6 +31,11 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
   const nextFirst = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
   const last = addDays(nextFirst, -1);
   const q = typeof searchParams.q === 'string' ? searchParams.q.trim().slice(0, 60) : '';
+  const tl = translator(locale, 'loyalty');
+  const [loyalty, loyaltyMonth] = await Promise.all([
+    loyaltyOf(db, venue.id).catch(() => null),
+    loyaltyTotals(db, venue.id, first, last),
+  ]);
   const [days, items, bills, list] = await Promise.all([
     salesDays(db, venue.id, first, last),
     topItems(db, venue.id, month, month),
@@ -104,6 +110,26 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           <p className="text-lg font-semibold tabular-nums">{sum('bills')}</p>
         </div>
       </section>
+      {loyaltyMonth &&
+      (loyalty?.on || loyaltyMonth.cards + loyaltyMonth.stamps + loyaltyMonth.rewards > 0) ? (
+        <section className="space-y-2">
+          <h2 className="font-semibold">{tl('reportTitle')}</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {(
+              [
+                ['reportCards', loyaltyMonth.cards],
+                ['reportStamps', loyaltyMonth.stamps],
+                ['reportRewards', loyaltyMonth.rewards],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="rounded-lg border border-ink/10 p-3 dark:border-paper/10">
+                <p className="text-xs text-ink/60 dark:text-paper/60">{tl(k)}</p>
+                <p className="text-lg font-semibold tabular-nums">{v}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
       {list ? (
         <section className="space-y-2 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
           <h2 className="font-semibold">{t('reports.costsTitle', { name: list.name })}</h2>

@@ -1,5 +1,11 @@
 # Changelog — Venue
 
+## 0.43.0
+
+- Reports now show how the loyalty cards do: for the month, the cards made, the stamps given and the rewards given.
+- Only the daily totals are counted (numbers, no card codes, no guests), and they are deleted after 2 years.
+- Migration `0032_venue_loyalty_days.sql` (import it in phpMyAdmin). Counting starts from the day it is imported.
+
 ## 0.42.0
 
 - A bill printed before it is paid now has its own number, “Pre-bill no.” (for example P000012), given the first time it is printed or shared from a phone; every reprint shows the same number. The numbers are a separate series, so the payment notes’ serial numbers stay without gaps.

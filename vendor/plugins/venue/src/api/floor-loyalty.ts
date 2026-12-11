@@ -1,3 +1,4 @@
+import { localDayOf } from '@devquake/plugin-sdk';
 import { jsonBody } from '../lib/api';
 import { floorApi } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
@@ -12,11 +13,16 @@ export const GET = floorApi(async ({ request, db, venue, actor }) => {
 });
 
 // POST /api/floor/loyalty {}: a new empty card for a guest (owner, manager or waiter); its code is handed over.
-export const POST = floorApi(async ({ request, db, venue, actor }) => {
+export const POST = floorApi(async ({ request, db, ctx, venue, actor }) => {
   if (actor.role === 'kitchen' || actor.role === 'bar') throw new HttpError(403, 'notWaiter');
   await jsonBody(request).catch(() => ({}));
   if (!(await loyaltyOf(db, venue.id)).on) throw new HttpError(409, 'loyaltyOff');
-  const card = await createCard(db, venue.id, actor.name);
+  const card = await createCard(
+    db,
+    venue.id,
+    actor.name,
+    localDayOf(new Date(), ctx.timeZone || 'UTC'),
+  );
   if (!card) throw new HttpError(503, 'generic');
   return { card };
 });
