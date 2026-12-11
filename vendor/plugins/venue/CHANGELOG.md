@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.30.3
+
+- Accepting or declining a guest's online request in the owner's Windows or Linux app now emails the guest too, like on the website (before, only the website did).
+
 ## 0.30.2
 
 - Guests who open the public menu from their table (the address of the menu followed by `?t=` and the table sticker's code) now also get the “Call the waiter” button, as on the sticker page. Without a table there is no button, so nobody can ring a table from afar.
