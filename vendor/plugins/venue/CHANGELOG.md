@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.39.1
+
+- The floor now has buttons for the Kitchen, Bar and Coffee machine screens, so staff on a tablet can open them without typing an address.
+
 ## 0.39.0
 
 - Waiters can share or print the bill from their phone: in the Venue app (Android 0.3.2, iPhone 0.3.2), a table has “Share the bill” and “Print the bill”. It sends the bill as plain text in the app's language: your venue's details, the items with and without VAT, the VAT, the tip and the total, and the serial number once the bill is paid. Paying still happens on the tablet.

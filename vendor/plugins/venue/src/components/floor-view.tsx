@@ -168,6 +168,7 @@ export function FloorView({
   const tc = useT('clock');
   const tr = useT('rota');
   const tgift = useT('gift');
+  const tmenu = useT('menu');
   const [tables, setTables] = useState(initial);
   const [calls, setCalls] = useState(initialCalls);
   const [orders, setOrders] = useState(initialOrders);
@@ -208,6 +209,11 @@ export function FloorView({
           {t('on', { name: actorName })}
         </span>
         <PushToggle />
+        {(['kitchen', 'bar', 'coffee'] as const).map((s) => (
+          <Link key={s} href={`/station/${s}`} className={navButton}>
+            {tmenu(`stations.${s}`)}
+          </Link>
+        ))}
         <Link href="/calls" className={navButton}>
           {t('history')}
         </Link>
