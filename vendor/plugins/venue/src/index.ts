@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.35.0',
+    version: '0.36.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -246,6 +246,7 @@ export default definePlugin({
     '/venue/hours': () => import('./api/venue-hours'),
     '/venue/courses': () => import('./api/venue-courses'),
     '/venue/legal': () => import('./api/venue-legal'),
+    '/venue/logo': () => import('./api/venue-logo'),
     '/venue/happy-hours': () => import('./api/venue-happy-hours'),
     '/floor/bills/:id/course': () => import('./api/floor-bill-course'),
     '/venue/booking-mail': () => import('./api/venue-booking-mail'),

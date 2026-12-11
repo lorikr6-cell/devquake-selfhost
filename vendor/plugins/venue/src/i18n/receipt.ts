@@ -4,6 +4,14 @@ import { defineMessages } from './define';
 
 const en = {
   receipt: {
+    logoTitle: 'Logo',
+    logoHint:
+      'A picture printed at the top of the payment note (PNG, JPEG or WebP). It is shrunk here before it is saved; prefer a simple black-and-white logo for a receipt printer.',
+    logoChoose: 'Choose a logo',
+    logoRemove: 'Remove the logo',
+    logoSaved: 'The logo is saved.',
+    logoRemoved: 'The logo is removed.',
+    logoBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
     printBill: 'Print the bill',
     title: 'Payment note',
     staffOnly: 'The payment note is for the owner and the staff on the venue’s tablet.',
@@ -57,12 +65,21 @@ const en = {
   },
   errors: {
     legalPrefix: 'The serial prefix may only have letters, digits and - / .',
+    logoBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
   },
 };
 
 export const receiptTexts = defineMessages(en, {
   de: {
     receipt: {
+      logoTitle: 'Logo',
+      logoHint:
+        'Ein Bild, das oben auf dem Zahlungsbeleg gedruckt wird (PNG, JPEG oder WebP). Es wird hier vor dem Speichern verkleinert; für einen Bondrucker eignet sich ein einfaches Schwarz-Weiß-Logo.',
+      logoChoose: 'Logo wählen',
+      logoRemove: 'Logo entfernen',
+      logoSaved: 'Das Logo ist gespeichert.',
+      logoRemoved: 'Das Logo ist entfernt.',
+      logoBad: 'Dieses Bild konnte nicht verwendet werden. Wähle ein anderes PNG, JPEG oder WebP.',
       printBill: 'Rechnung drucken',
       title: 'Zahlungsbeleg',
       staffOnly: 'Der Zahlungsbeleg ist für den Inhaber und das Personal am Tablet des Lokals.',
@@ -116,10 +133,19 @@ export const receiptTexts = defineMessages(en, {
     },
     errors: {
       legalPrefix: 'Das Präfix darf nur Buchstaben, Ziffern und - / . enthalten.',
+      logoBad: 'Dieses Bild konnte nicht verwendet werden. Wähle ein anderes PNG, JPEG oder WebP.',
     },
   },
   ro: {
     receipt: {
+      logoTitle: 'Logo',
+      logoHint:
+        'O imagine tipărită în partea de sus a notei de plată (PNG, JPEG sau WebP). Este micșorată aici înainte de salvare; pentru o imprimantă de bonuri e mai bun un logo simplu alb-negru.',
+      logoChoose: 'Alege un logo',
+      logoRemove: 'Elimină logoul',
+      logoSaved: 'Logoul este salvat.',
+      logoRemoved: 'Logoul a fost eliminat.',
+      logoBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
       printBill: 'Tipărește nota',
       title: 'Notă de plată',
       staffOnly: 'Nota de plată este pentru proprietar și personalul de la tableta localului.',
@@ -173,10 +199,19 @@ export const receiptTexts = defineMessages(en, {
     },
     errors: {
       legalPrefix: 'Prefixul poate avea doar litere, cifre și - / .',
+      logoBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
     },
   },
   hu: {
     receipt: {
+      logoTitle: 'Logó',
+      logoHint:
+        'Egy kép, amely a fizetési összesítő tetején nyomtatódik (PNG, JPEG vagy WebP). Mentés előtt itt kicsinyítjük; blokknyomtatóhoz egy egyszerű fekete-fehér logó való.',
+      logoChoose: 'Logó kiválasztása',
+      logoRemove: 'Logó törlése',
+      logoSaved: 'A logó elmentve.',
+      logoRemoved: 'A logó törölve.',
+      logoBad: 'Ezt a képet nem lehetett használni. Válassz másik PNG, JPEG vagy WebP képet.',
       printBill: 'Számla nyomtatása',
       title: 'Fizetési összesítő',
       staffOnly:
@@ -231,10 +266,19 @@ export const receiptTexts = defineMessages(en, {
     },
     errors: {
       legalPrefix: 'Az előtag csak betűket, számjegyeket és - / . jeleket tartalmazhat.',
+      logoBad: 'Ezt a képet nem lehetett használni. Válassz másik PNG, JPEG vagy WebP képet.',
     },
   },
   it: {
     receipt: {
+      logoTitle: 'Logo',
+      logoHint:
+        'Un’immagine stampata in cima al conto di pagamento (PNG, JPEG o WebP). Viene ridotta qui prima di salvarla; per una stampante di scontrini è meglio un logo semplice in bianco e nero.',
+      logoChoose: 'Scegli un logo',
+      logoRemove: 'Rimuovi il logo',
+      logoSaved: 'Il logo è salvato.',
+      logoRemoved: 'Il logo è stato rimosso.',
+      logoBad: 'Questa immagine non si può usare. Scegline un’altra PNG, JPEG o WebP.',
       printBill: 'Stampa il conto',
       title: 'Conto di pagamento',
       staffOnly: 'Il conto di pagamento è per il titolare e il personale sul tablet del locale.',
@@ -288,10 +332,19 @@ export const receiptTexts = defineMessages(en, {
     },
     errors: {
       legalPrefix: 'Il prefisso può contenere solo lettere, cifre e - / .',
+      logoBad: 'Questa immagine non si può usare. Scegline un’altra PNG, JPEG o WebP.',
     },
   },
   es: {
     receipt: {
+      logoTitle: 'Logo',
+      logoHint:
+        'Una imagen impresa en la parte superior de la nota de pago (PNG, JPEG o WebP). Se reduce aquí antes de guardarla; para una impresora de tickets conviene un logo sencillo en blanco y negro.',
+      logoChoose: 'Elegir un logo',
+      logoRemove: 'Quitar el logo',
+      logoSaved: 'El logo se ha guardado.',
+      logoRemoved: 'El logo se ha quitado.',
+      logoBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
       printBill: 'Imprimir la cuenta',
       title: 'Nota de pago',
       staffOnly: 'La nota de pago es para el propietario y el personal de la tableta del local.',
@@ -345,6 +398,7 @@ export const receiptTexts = defineMessages(en, {
     },
     errors: {
       legalPrefix: 'El prefijo solo puede tener letras, dígitos y - / .',
+      logoBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
     },
   },
 });

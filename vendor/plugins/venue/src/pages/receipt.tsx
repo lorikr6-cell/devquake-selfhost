@@ -7,6 +7,7 @@ import { billTotals } from '../lib/bill';
 import { billOfVenue } from '../lib/floor';
 import { floorActor, mayBook } from '../lib/floor-api';
 import { zoneOf } from '../lib/happy-data';
+import { logoOf } from '../lib/logo-data';
 import { formatMinor } from '../lib/model';
 import { missingLegal, receiptLines, regLabelKey, serialOf, taxLabelKey } from '../lib/receipt';
 import { TABLET_COOKIE } from '../lib/secure';
@@ -30,6 +31,7 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
   const bill = Number.isSafeInteger(id) ? await billOfVenue(ctx.db, venue.id, id) : null;
   if (!bill) return <p>{t('gone')}</p>;
 
+  const logo = await logoOf(ctx.db, venue.id).catch(() => null);
   const tz = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
   const totals = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
   const lines = receiptLines(bill.lines);
@@ -44,7 +46,7 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
   const mayFix = actor.role === 'owner' || actor.role === 'manager';
 
   return (
-    <div className="mx-auto max-w-[80mm] space-y-3 font-mono text-xs leading-snug text-black">
+    <div className="mx-auto max-w-[80mm] space-y-3">
       <style>{`@page { size: 80mm auto; margin: 4mm; } @media print { header, footer, nav, .dq-tips, .no-print { display: none !important; } body { background: #fff !important; } }`}</style>
 
       <div className="no-print space-y-2 font-sans text-sm">
@@ -80,137 +82,151 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
         ) : null}
       </div>
 
-      <header className="space-y-0.5 text-center">
-        <p className="text-sm font-bold">{l.legalName || venue.name}</p>
-        {l.legalName && l.legalName !== venue.name ? <p>{venue.name}</p> : null}
-        {l.address ? <p>{l.address}</p> : null}
-        {l.taxId ? (
-          <p>
-            {t(taxLabelKey(venue.country))}: {l.taxId}
-          </p>
-        ) : null}
-        {l.regNo ? (
-          <p>
-            {t(regLabelKey(venue.country))}: {l.regNo}
-          </p>
-        ) : null}
-        {l.phone ? <p>{l.phone}</p> : null}
-      </header>
-
-      <div className="border-y border-dashed border-black py-1.5 text-center">
-        <p className="text-sm font-bold uppercase">{paid ? t('titlePaid') : t('titleOpen')}</p>
-        {paid && bill.receiptNo !== null ? (
-          <p>
-            {t('serial')}: {serialOf(l.prefix, bill.receiptNo)}
-          </p>
-        ) : null}
-        <p>
-          {t('date')}: {formatDateTime(at, tz, 'datetime', locale)}
-        </p>
-      </div>
-
-      <div className="space-y-0.5">
-        {bill.tableName ? (
-          <p>
-            {t('table')}: {bill.tableName}
-          </p>
-        ) : null}
-        {bill.waiterName ? (
-          <p>
-            {t('waiter')}: {bill.waiterName}
-          </p>
-        ) : null}
-        {bill.reservation ? (
-          <p>{t('reservation', { time: bill.reservation.time, party: bill.reservation.party })}</p>
-        ) : null}
-      </div>
-
-      <ul className="space-y-1.5 border-t border-dashed border-black pt-1.5">
-        {lines.map((x, i) => (
-          <li key={i}>
-            <div className={`${row} font-bold`}>
-              <span>{x.name}</span>
-              <span className="whitespace-nowrap">{money(x.gross)}</span>
-            </div>
-            <div className={`${row} opacity-80`}>
-              <span>
-                {x.qty} × {formatMinor(x.unitGross, venue.decimals)}
-              </span>
-              <span className="whitespace-nowrap">
-                {t('net')} {formatMinor(x.net, venue.decimals)} · {t('vat')} {rate(x.vatRate)}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div className="space-y-0.5 border-t border-dashed border-black pt-1.5">
-        {totals.discount > 0 ? (
-          <>
-            <p className={row}>
-              <span>{t('subtotal')}</span>
-              <span>{money(totals.subtotal)}</span>
-            </p>
-            <p className={row}>
-              <span>{t('discount')}</span>
-              <span>−{money(totals.discount)}</span>
-            </p>
-          </>
-        ) : null}
-        <p className={row}>
-          <span>{t('netTotal')}</span>
-          <span>{money(totals.net)}</span>
-        </p>
-        {totals.vat.map((v) => (
-          <p key={v.rate} className={row}>
-            <span>
-              {t('vat')} {rate(v.rate)} ({t('on')} {formatMinor(v.net, venue.decimals)})
-            </span>
-            <span>{money(v.vat)}</span>
-          </p>
-        ))}
-        <p className={row}>
-          <span>{t('grossTotal')}</span>
-          <span>{money(totals.gross)}</span>
-        </p>
-        {totals.tip > 0 ? (
-          <p className={row}>
-            <span>{t('tip')}</span>
-            <span>{money(totals.tip)}</span>
-          </p>
-        ) : null}
-      </div>
-
-      <p className={`${row} border-y border-black py-1 text-sm font-bold`}>
-        <span>{t('grand')}</span>
-        <span>{money(totals.total)}</span>
-      </p>
-
-      {paid ? (
-        <div className="space-y-0.5">
-          {bill.giftMinor > 0 ? (
-            <p className={row}>
-              <span>
-                {t('giftCard')}
-                {bill.giftCode ? ` …${bill.giftCode.slice(-4)}` : ''}
-              </span>
-              <span>{money(bill.giftMinor)}</span>
+      {/* The sheet is white paper with black text on screen too, whatever the page theme (dark mode). */}
+      <div className="space-y-3 bg-white p-3 font-mono text-xs leading-snug text-black shadow print:p-0 print:shadow-none">
+        <header className="space-y-0.5 text-center">
+          {logo ? (
+            // The owner's own small picture (a data address): printed in black and white for a receipt printer.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logo}
+              alt=""
+              className="mx-auto mb-1.5 max-h-16 w-auto grayscale contrast-125"
+            />
+          ) : null}
+          <p className="text-sm font-bold">{l.legalName || venue.name}</p>
+          {l.legalName && l.legalName !== venue.name ? <p>{venue.name}</p> : null}
+          {l.address ? <p>{l.address}</p> : null}
+          {l.taxId ? (
+            <p>
+              {t(taxLabelKey(venue.country))}: {l.taxId}
             </p>
           ) : null}
-          {inMoney > 0 && bill.payment ? (
-            <p className={row}>
-              <span>{t(bill.payment)}</span>
-              <span>{money(inMoney)}</span>
+          {l.regNo ? (
+            <p>
+              {t(regLabelKey(venue.country))}: {l.regNo}
+            </p>
+          ) : null}
+          {l.phone ? <p>{l.phone}</p> : null}
+        </header>
+
+        <div className="border-y border-dashed border-black py-1.5 text-center">
+          <p className="text-sm font-bold uppercase">{paid ? t('titlePaid') : t('titleOpen')}</p>
+          {paid && bill.receiptNo !== null ? (
+            <p>
+              {t('serial')}: {serialOf(l.prefix, bill.receiptNo)}
+            </p>
+          ) : null}
+          <p>
+            {t('date')}: {formatDateTime(at, tz, 'datetime', locale)}
+          </p>
+        </div>
+
+        <div className="space-y-0.5">
+          {bill.tableName ? (
+            <p>
+              {t('table')}: {bill.tableName}
+            </p>
+          ) : null}
+          {bill.waiterName ? (
+            <p>
+              {t('waiter')}: {bill.waiterName}
+            </p>
+          ) : null}
+          {bill.reservation ? (
+            <p>
+              {t('reservation', { time: bill.reservation.time, party: bill.reservation.party })}
             </p>
           ) : null}
         </div>
-      ) : null}
 
-      <footer className="space-y-1 border-t border-dashed border-black pt-1.5 text-center">
-        <p>{t('notFiscal')}</p>
-        {l.footer ? <p>{l.footer}</p> : null}
-        <p>{t('thanks')}</p>
-      </footer>
+        <ul className="space-y-1.5 border-t border-dashed border-black pt-1.5">
+          {lines.map((x, i) => (
+            <li key={i}>
+              <div className={`${row} font-bold`}>
+                <span>{x.name}</span>
+                <span className="whitespace-nowrap">{money(x.gross)}</span>
+              </div>
+              <div className={`${row} opacity-80`}>
+                <span>
+                  {x.qty} × {formatMinor(x.unitGross, venue.decimals)}
+                </span>
+                <span className="whitespace-nowrap">
+                  {t('net')} {formatMinor(x.net, venue.decimals)} · {t('vat')} {rate(x.vatRate)}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="space-y-0.5 border-t border-dashed border-black pt-1.5">
+          {totals.discount > 0 ? (
+            <>
+              <p className={row}>
+                <span>{t('subtotal')}</span>
+                <span>{money(totals.subtotal)}</span>
+              </p>
+              <p className={row}>
+                <span>{t('discount')}</span>
+                <span>−{money(totals.discount)}</span>
+              </p>
+            </>
+          ) : null}
+          <p className={row}>
+            <span>{t('netTotal')}</span>
+            <span>{money(totals.net)}</span>
+          </p>
+          {totals.vat.map((v) => (
+            <p key={v.rate} className={row}>
+              <span>
+                {t('vat')} {rate(v.rate)} ({t('on')} {formatMinor(v.net, venue.decimals)})
+              </span>
+              <span>{money(v.vat)}</span>
+            </p>
+          ))}
+          <p className={row}>
+            <span>{t('grossTotal')}</span>
+            <span>{money(totals.gross)}</span>
+          </p>
+          {totals.tip > 0 ? (
+            <p className={row}>
+              <span>{t('tip')}</span>
+              <span>{money(totals.tip)}</span>
+            </p>
+          ) : null}
+        </div>
+
+        <p className={`${row} border-y border-black py-1 text-sm font-bold`}>
+          <span>{t('grand')}</span>
+          <span>{money(totals.total)}</span>
+        </p>
+
+        {paid ? (
+          <div className="space-y-0.5">
+            {bill.giftMinor > 0 ? (
+              <p className={row}>
+                <span>
+                  {t('giftCard')}
+                  {bill.giftCode ? ` …${bill.giftCode.slice(-4)}` : ''}
+                </span>
+                <span>{money(bill.giftMinor)}</span>
+              </p>
+            ) : null}
+            {inMoney > 0 && bill.payment ? (
+              <p className={row}>
+                <span>{t(bill.payment)}</span>
+                <span>{money(inMoney)}</span>
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <footer className="space-y-1 border-t border-dashed border-black pt-1.5 text-center">
+          <p>{t('notFiscal')}</p>
+          {l.footer ? <p>{l.footer}</p> : null}
+          <p>{t('thanks')}</p>
+        </footer>
+      </div>
     </div>
   );
 }

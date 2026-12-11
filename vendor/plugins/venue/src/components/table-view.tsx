@@ -136,9 +136,7 @@ export function TableView({
         {bill?.status === 'final' ? (
           <p className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
             ✓ {t('finalized', { total: money(bill.totals.total) })}{' '}
-            <Link href={`/receipt/${bill.id}`} className="underline">
-              {tr('printBill')}
-            </Link>
+            <PrintButton label={tr('printBill')} href={`/receipt/${bill.id}`} />
           </p>
         ) : null}
         <p>{t('free')}</p>
@@ -558,14 +556,7 @@ export function TableView({
         />
         <p className="text-xs break-all">{billUrl}</p>
         <p className="text-xs text-ink/60 dark:text-paper/60">{t('guestQrHint')}</p>
-        <PrintButton label={t('print')} />
-        {bill ? (
-          <p>
-            <Link href={`/receipt/${bill.id}`} className={navButton}>
-              {tr('printBill')}
-            </Link>
-          </p>
-        ) : null}
+        {bill ? <PrintButton label={tr('printBill')} href={`/receipt/${bill.id}`} /> : null}
       </aside>
     </div>
   );

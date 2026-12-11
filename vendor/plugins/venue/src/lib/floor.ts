@@ -82,8 +82,8 @@ export async function listTables(db: Db, venueId: number): Promise<VenueTable[]>
       gross: number | null;
     }>(
       `SELECT b.id, b.table_id, b.code, b.opened_at, b.opened_by, b.waiter_name,
-              SUM(GREATEST(l.qty - l.delivered, 0)) AS pending,
-              SUM(GREATEST(LEAST(l.ready, l.qty) - l.delivered, 0)) AS ready,
+              SUM(GREATEST(CAST(l.qty AS SIGNED) - CAST(l.delivered AS SIGNED), 0)) AS pending,
+              SUM(GREATEST(CAST(LEAST(l.ready, l.qty) AS SIGNED) - CAST(l.delivered AS SIGNED), 0)) AS ready,
               SUM(l.price_minor * l.qty) AS gross
          FROM bills b LEFT JOIN bill_lines l ON l.bill_id = b.id
         WHERE b.venue_id = ? AND b.status = 'open'

@@ -1,5 +1,22 @@
 # Changelog — Venue
 
+## 0.36.0
+
+- Your logo on the payment note: in Settings, under the payment note details, choose a picture (PNG, JPEG or WebP); it is shrunk in your browser and printed at the top of the note, in black and white. You can remove it again.
+- On a table there is now a single printer button for the bill (hover it to read “Print the bill”); the second print button that printed the whole page is gone.
+
+## 0.35.3
+
+- The payment note is shown as white paper with black text on the screen, also in dark mode, so it is easy to read before printing.
+
+## 0.35.2
+
+- Fixed the floor and the tablet not opening (“Temporarily unavailable”) when a table had an item marked as brought that the kitchen or bar had not marked as made. They open again and count it as brought.
+
+## 0.35.1
+
+- If the floor cannot load, it now says what went wrong instead of only “Temporarily unavailable”, so the problem can be found and fixed.
+
 ## 0.35.0
 
 - A proper bill to print: on a table, “Print the bill” now prints only the payment note, not the web page. It shows your venue's details, the date and time, the table and waiter, the booking that sat at the table (time and guests), every item with its quantity and its price with and without VAT, the VAT by rate, a discount, the tip, a gift card if one paid, how the rest was paid and the grand total. A paid bill gets a serial number that counts up by one for every bill. Narrow printer rolls (80 mm) and A4 both work. It says plainly that it is a payment note, not a fiscal receipt: the fiscal receipt still comes from your certified till.

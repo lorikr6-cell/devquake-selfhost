@@ -102,3 +102,27 @@ export function receiptLines(lines: ReceiptLineIn[]): ReceiptLine[] {
       };
     });
 }
+
+/** The most characters of a logo's data address we keep (about 45 KB of picture; the browser shrinks it to fit). */
+export const LOGO_MAX_CHARS = 60_000;
+
+/**
+ * The logo as the browser sends it: a PNG, JPEG or WebP data address whose bytes really are that picture
+ * (checked by its first bytes, never by what the sender says it is). Returns the address, or null when not valid.
+ */
+export function checkLogo(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length > LOGO_MAX_CHARS) return null;
+  const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(raw);
+  if (!m) return null;
+  const head = Buffer.from(m[2]!.slice(0, 24), 'base64');
+  const png = head.length >= 4 && head.readUInt32BE(0) === 0x89504e47;
+  const jpeg = head.length >= 3 && head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+  const webp =
+    head.length >= 12 &&
+    head.subarray(0, 4).toString('latin1') === 'RIFF' &&
+    head.subarray(8, 12).toString('latin1') === 'WEBP';
+  const kind = m[1];
+  return (kind === 'png' && png) || (kind === 'jpeg' && jpeg) || (kind === 'webp' && webp)
+    ? raw
+    : null;
+}

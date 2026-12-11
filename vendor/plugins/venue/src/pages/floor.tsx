@@ -21,7 +21,28 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
  */
 export default async function Floor({ ctx }: PluginPageProps) {
   const t = translator(localeOf(ctx));
-  const found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
+  // Diagnostics (0.35.1): production hides a server error behind a generic page, so a failure is shown here
+  // with its stage. Before we know who is asking only the error's name is shown; after, its message too.
+  const fail = (stage: string, err: unknown, staff: boolean) => {
+    console.error(`[venue] floor failed at ${stage}:`, err);
+    const e = err instanceof Error ? err : new Error(String(err));
+    return (
+      <section className="space-y-3">
+        <h1 className="font-display text-3xl font-bold">{t('floor.title')}</h1>
+        <p>{t('errors.unavailable')}</p>
+        <pre className="overflow-x-auto rounded-md bg-ink/5 p-3 text-xs whitespace-pre-wrap dark:bg-paper/10">
+          {stage}: {e.name}
+          {staff ? `: ${e.message}\n${(e.stack ?? '').split('\n').slice(1, 4).join('\n')}` : ''}
+        </pre>
+      </section>
+    );
+  };
+  let found;
+  try {
+    found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
+  } catch (err) {
+    return fail('sign-in', err, false);
+  }
   if (!found || !ctx.db)
     return (
       <section className="space-y-3">
@@ -36,12 +57,18 @@ export default async function Floor({ ctx }: PluginPageProps) {
         <TabletStaff staff={await staffList(ctx.db, found.venue.id)} />
       </section>
     );
-  const [tables, calls, orders, requests] = await Promise.all([
-    listTables(ctx.db, found.venue.id),
-    openCalls(ctx.db, found.venue.id),
-    waitingOrders(ctx.db, found.venue.id),
-    requestCount(ctx.db, found.venue.id, todayIn(ctx.timeZone || 'UTC')),
-  ]);
+  let loaded;
+  try {
+    loaded = await Promise.all([
+      listTables(ctx.db, found.venue.id),
+      openCalls(ctx.db, found.venue.id),
+      waitingOrders(ctx.db, found.venue.id),
+      requestCount(ctx.db, found.venue.id, todayIn(ctx.timeZone || 'UTC')),
+    ]);
+  } catch (err) {
+    return fail('data', err, true);
+  }
+  const [tables, calls, orders, requests] = loaded;
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl font-bold">

@@ -67,3 +67,29 @@ describe('receiptLines', () => {
     expect(receiptLines([{ name: 'x', qty: 0, priceMinor: 1, vatRate: 0 }])).toEqual([]);
   });
 });
+
+import { LOGO_MAX_CHARS, checkLogo } from './receipt';
+
+describe('checkLogo', () => {
+  const png =
+    'data:image/png;base64,' +
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4, 5, 6, 7, 8]).toString('base64');
+  it('accepts a picture whose bytes match its type', () => {
+    expect(checkLogo(png)).toBe(png);
+    const jpg =
+      'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]).toString('base64');
+    expect(checkLogo(jpg)).toBe(jpg);
+    const webp =
+      'data:image/webp;base64,' +
+      Buffer.from('RIFF\u0001\u0002\u0003\u0004WEBPVP8 ', 'latin1').toString('base64');
+    expect(checkLogo(webp)).toBe(webp);
+  });
+  it('refuses a mismatch, other types, svg, odd characters and big ones', () => {
+    expect(checkLogo(png.replace('image/png', 'image/jpeg'))).toBeNull();
+    expect(checkLogo('data:image/svg+xml;base64,PHN2Zz4=')).toBeNull();
+    expect(checkLogo('data:image/png;base64,<script>')).toBeNull();
+    expect(checkLogo('https://example.com/a.png')).toBeNull();
+    expect(checkLogo(5)).toBeNull();
+    expect(checkLogo('data:image/png;base64,' + 'A'.repeat(LOGO_MAX_CHARS))).toBeNull();
+  });
+});
