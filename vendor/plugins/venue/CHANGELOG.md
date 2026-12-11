@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.41.1
+
+- A sold-out item on a table's menu (the waiter's order list and the guest's menu at the table) showed a code (“table.soldOut”) instead of “Sold out”; it now reads correctly, in all six languages.
+
 ## 0.41.0
 
 - Managers can now open Stock and Suppliers (with the purchase orders) from the tablet: the floor shows both buttons to managers, next to “Closing”. They count stock, add ingredients, and make and receive orders like the owner.

@@ -86,7 +86,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
               priceMinor: i.priceMinor,
               wasMinor: i.wasMinor,
               why: !i.available
-                ? t('table.soldOut')
+                ? t('menu.soldOut')
                 : i.short.length
                   ? t('table.outOfStock', { names: i.short.join(', ') })
                   : null,

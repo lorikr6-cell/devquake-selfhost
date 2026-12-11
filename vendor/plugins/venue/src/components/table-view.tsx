@@ -69,6 +69,7 @@ export function TableView({
   const tg = useT('gift');
   const tr = useT('receipt');
   const tl = useT('loyalty');
+  const tmenu = useT('menu');
   const [cardCode, setCardCode] = useState('');
   const [cardInfo, setCardInfo] = useState<string | null>(null);
   const [cardMessage, setCardMessage] = useState<string | null>(null);
@@ -256,7 +257,7 @@ export function TableView({
                           <span className="block text-xs font-normal text-red-700 dark:text-red-400">
                             {m.short?.length
                               ? t('outOfStock', { names: m.short.join(', ') })
-                              : t('soldOut')}
+                              : tmenu('soldOut')}
                           </span>
                         )}
                       </span>
