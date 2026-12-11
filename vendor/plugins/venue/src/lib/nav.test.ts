@@ -34,7 +34,7 @@ describe('navigation', () => {
   });
 
   it('puts each page in one place only, apart from Settings itself', () => {
-    const top = new Set(TOP_LINKS.map(([h]) => h));
+    const top = new Set<string>(TOP_LINKS.map(([h]) => h));
     const both = SETTINGS_LINKS.map(([h]) => h).filter((h) => top.has(h));
     expect(both).toEqual(['/settings']);
   });
