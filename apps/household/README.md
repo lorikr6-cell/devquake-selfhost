@@ -99,6 +99,7 @@ docker compose pull && docker compose up -d
 Updates run their database changes by themselves. Back up the `db-data` volume (or a
 `mysqldump`) and the `app-data` volume, which holds the generated secrets.
 
+
 ## Without Docker
 
 On a server with Node.js 22 and MySQL 8: clone the repository, then

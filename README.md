@@ -75,6 +75,15 @@ stack, checks the first run and publishes the images to GHCR.
 `selfhost.json` holds the repository, the image registry and the Hostinger referral code used by
 the Deploy buttons.
 
+## Several apps on one server
+
+Each app's `docker-compose.yml` starts its own Caddy on ports 80 and 443, so a second app on the same
+server fails with `address already in use`. For several apps on one server, deploy the shared
+proxy once ([proxy/docker-compose.yml](proxy/docker-compose.yml), with `SITES` set to
+`name=app` pairs such as `pulse.example.com=pulse`) and run each app from its
+`docker-compose.shared.yml` (no Caddy, no ports). The Household bundle already serves its own apps
+by name and needs a server of its own.
+
 ## The DevQuake footer
 
 Every app shows a small footer at the bottom of each page: "Self-hosted <app> · Powered by" and

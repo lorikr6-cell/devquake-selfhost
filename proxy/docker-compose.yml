@@ -1,0 +1,44 @@
+# One proxy for several DevQuake apps on the same server (DevQuake self-hosted).
+# Every app's own compose file starts a Caddy that wants ports 80 and 443; on a server that runs more
+# than one app only the first can have them. Run THIS stack once, and run each app from its
+# docker-compose.shared.yml (no Caddy, no ports): this proxy gets the HTTPS certificates and sends each
+# name to its app.
+#
+# Set SITES to a space-separated list of  name=app  pairs, where the name is the domain (its DNS
+# A record must point at this server) and the app is the app's id:
+#   SITES="pulse.example.com=pulse canteen.example.com=canteen venue.example.com=venue"
+# Restart this stack after a change:  docker compose up -d
+name: devquake-proxy
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    environment:
+      SITES: ${SITES:-}
+    command:
+      - sh
+      - -c
+      - |
+        : > /etc/caddy/Caddyfile
+        for pair in $$SITES; do
+          host="$${pair%%=*}"; app="$${pair#*=}"
+          printf '%s {\n\treverse_proxy %s:3000\n}\n' "$$host" "$$app" >> /etc/caddy/Caddyfile
+        done
+        printf ':80 {\n\trespond "DevQuake proxy: set SITES (name=app pairs) and restart." 200\n}\n' >> /etc/caddy/Caddyfile
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    ports:
+      - '${HTTP_PORT:-80}:80'
+      - '${HTTPS_PORT:-443}:443'
+    volumes:
+      - caddy-data:/data
+    networks:
+      - proxy
+
+volumes:
+  caddy-data:
+
+# The apps join this network (see their docker-compose.shared.yml).
+networks:
+  proxy:
+    name: devquake-proxy
