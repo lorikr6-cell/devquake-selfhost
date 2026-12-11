@@ -1,20 +1,27 @@
 import { formatDateTime, isLocale } from '@devquake/ui';
 import { billTotals } from '../lib/bill';
-import { billOfVenue } from '../lib/floor';
+import { billOfVenue, issuePrebill } from '../lib/floor';
 import { floorApi, mayBook } from '../lib/floor-api';
 import { zoneOf } from '../lib/happy-data';
 import { HttpError } from '../lib/http';
 import { translator, localeOf } from '../i18n';
 import { formatMinor } from '../lib/model';
-import { receiptLines, serialOf } from '../lib/receipt';
+import { prebillOf, receiptLines, serialOf } from '../lib/receipt';
 import { receiptText } from '../lib/receipt-text';
 
 // GET /api/floor/bills/:id/receipt?lang=de: the bill (or the payment note once paid) as 32-column plain text for the
 // waiter's phone to share or print. Owner, managers and waiters (never kitchen or bar). `lang` is the app's language.
 export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
   if (!mayBook(actor)) throw new HttpError(403, 'notWaiter');
-  const bill = await billOfVenue(db, venue.id, Number(params.id));
+  let bill = await billOfVenue(db, venue.id, Number(params.id));
   if (!bill) throw new HttpError(404, 'notFound');
+  // An unpaid bill gets its number the first time it is shared or printed.
+  if (
+    bill.status === 'open' &&
+    bill.prebillNo === null &&
+    (await issuePrebill(db, venue.id, bill.id))
+  )
+    bill = (await billOfVenue(db, venue.id, bill.id)) ?? bill;
   const asked = new URL(request.url).searchParams.get('lang');
   const locale = isLocale(asked) ? asked : localeOf(ctx);
   const t = translator(locale, 'receipt');
@@ -37,6 +44,7 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
       legal: venue.legal,
       paid,
       serial: paid && bill.receiptNo !== null ? serialOf(venue.legal.prefix, bill.receiptNo) : null,
+      prebill: bill.prebillNo === null ? null : prebillOf(venue.legal.prefix, bill.prebillNo),
       date: formatDateTime(bill.finalizedAt ?? new Date(), tz, 'datetime', locale),
       table: bill.tableName,
       waiter: bill.waiterName,

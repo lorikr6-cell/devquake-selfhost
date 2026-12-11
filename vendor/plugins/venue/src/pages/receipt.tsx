@@ -1,16 +1,23 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { formatDateTime, Link } from '@devquake/ui';
 import { PrintButton } from '../components/print-button';
 import { ReceiptPaper } from '../components/receipt-paper';
 import { localeOf, translator } from '../i18n';
 import { billTotals } from '../lib/bill';
-import { billOfVenue } from '../lib/floor';
+import { billOfVenue, issuePrebill } from '../lib/floor';
 import { floorActor, mayBook } from '../lib/floor-api';
 import { zoneOf } from '../lib/happy-data';
 import { logoOf } from '../lib/logo-data';
 import { formatMinor } from '../lib/model';
-import { missingLegal, receiptLines, regLabelKey, serialOf, taxLabelKey } from '../lib/receipt';
+import {
+  missingLegal,
+  prebillOf,
+  receiptLines,
+  regLabelKey,
+  serialOf,
+  taxLabelKey,
+} from '../lib/receipt';
 import { TABLET_COOKIE } from '../lib/secure';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -29,8 +36,15 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
   const id = Number(params.id);
   if (!found || !ctx.db || !found.actor || !mayBook(found.actor)) return <p>{t('staffOnly')}</p>;
   const { venue, actor } = found;
-  const bill = Number.isSafeInteger(id) ? await billOfVenue(ctx.db, venue.id, id) : null;
+  let bill = Number.isSafeInteger(id) ? await billOfVenue(ctx.db, venue.id, id) : null;
   if (!bill) return <p>{t('gone')}</p>;
+  // An unpaid bill gets its own number the first time it is opened to print (the same on every reprint); a
+  // browser's prefetch of the link does not count, or numbers would be used up by nobody printing.
+  const h = await headers();
+  const prefetch = h.has('next-router-prefetch') || /prefetch/i.test(h.get('sec-purpose') ?? '');
+  if (bill.status === 'open' && bill.prebillNo === null && !prefetch)
+    if (await issuePrebill(ctx.db, venue.id, bill.id))
+      bill = (await billOfVenue(ctx.db, venue.id, bill.id)) ?? bill;
 
   const logo = await logoOf(ctx.db, venue.id).catch(() => null);
   const tz = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
@@ -126,6 +140,11 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
           {paid && bill.receiptNo !== null ? (
             <p>
               {t('serial')}: {serialOf(l.prefix, bill.receiptNo)}
+            </p>
+          ) : null}
+          {bill.prebillNo !== null ? (
+            <p>
+              {t('prebill')}: {prebillOf(l.prefix, bill.prebillNo)}
             </p>
           ) : null}
           <p>

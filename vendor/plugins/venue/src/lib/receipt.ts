@@ -64,6 +64,9 @@ export function checkLegal(raw: Record<string, unknown>): LegalDetails | null {
 /** A serial number as printed: the venue's prefix and the counter padded to 6 digits ("A-000042"). */
 export const serialOf = (prefix: string, n: number) => `${prefix}${String(n).padStart(6, '0')}`;
 
+/** The number of a bill printed before payment: its own series, marked with a P after the venue's prefix. */
+export const prebillOf = (prefix: string, n: number) => serialOf(`${prefix}P`, n);
+
 export interface ReceiptLineIn {
   name: string;
   qty: number;

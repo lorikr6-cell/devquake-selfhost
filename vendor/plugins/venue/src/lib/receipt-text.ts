@@ -13,6 +13,8 @@ export interface ReceiptDoc {
   paid: boolean;
   /** The printed serial number (prefix and digits); null while unpaid. */
   serial: string | null;
+  /** The number the bill got when it was first printed unpaid; shown on the unpaid bill and, as a reference, on the paid note. */
+  prebill?: string | null;
   date: string;
   table: string | null;
   waiter: string | null;
@@ -79,6 +81,7 @@ export function receiptText(
   if (l.phone) out.push(center(l.phone));
   out.push(rule, center((d.paid ? label('titlePaid') : label('titleOpen')).toUpperCase()));
   if (d.paid && d.serial) out.push(center(`${label('serial')}: ${d.serial}`));
+  if (d.prebill) out.push(center(`${label('prebill')}: ${d.prebill}`));
   out.push(center(`${label('date')}: ${d.date}`), rule);
   if (d.table) out.push(`${label('table')}: ${d.table}`);
   if (d.waiter) out.push(`${label('waiter')}: ${d.waiter}`);

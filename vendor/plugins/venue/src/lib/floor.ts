@@ -212,6 +212,8 @@ export interface Bill {
   coursesFired: number;
   /** The serial number given when it was paid (migration 0027); null while open. */
   receiptNo: number | null;
+  /** The number given when the bill was first printed unpaid (migration 0031); null if it never was. */
+  prebillNo: number | null;
   /** What was paid in each method (migration 0029); null on bills paid before it. */
   pay: PayParts | null;
   /** What a gift card paid of it, and the card's code (migration 0026). */
@@ -244,6 +246,7 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     payment: Payment | null;
     courses_fired: number;
     receipt_no: number | null;
+    prebill_no: number | null;
     pay_cash_minor: number | string | null;
     pay_card_minor: number | string | null;
     pay_other_minor: number | string | null;
@@ -256,7 +259,7 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     `SELECT id, venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id,
             waiter_name, opened_at, tip_percent,
             tip_fixed, discount_percent, discount_minor, discounted_by, finalized_at, finalized_by,
-            payment, courses_fired, receipt_no, pay_cash_minor, pay_card_minor, pay_other_minor, gift_minor,
+            payment, courses_fired, receipt_no, prebill_no, pay_cash_minor, pay_card_minor, pay_other_minor, gift_minor,
             (SELECT g.code FROM gift_cards g WHERE g.id = bills.gift_card_id) AS gift_code,
             TIME_FORMAT(res_time, '%H:%i') AS res_time, res_party
        FROM bills WHERE ${where}`,
@@ -306,6 +309,7 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     payment: b.payment,
     coursesFired: Number(b.courses_fired),
     receiptNo: b.receipt_no === null ? null : Number(b.receipt_no),
+    prebillNo: b.prebill_no === null ? null : Number(b.prebill_no),
     pay:
       b.pay_cash_minor === null
         ? null
@@ -576,6 +580,38 @@ export async function finalizeBill(
     await recordPayment(tx, venue, bill, mixed?.main ?? payment, by, day, gift, mixed?.parts);
     await freeTableOfBooking(tx, venue.id, bill.tableId, day);
     return true;
+  });
+}
+
+/**
+ * The number of a bill printed before it is paid: given the first time it is printed (the same number on every
+ * reprint) from the venue's own series, apart from the payment notes' gapless serial. Null when the bill is
+ * not open. The bill's row is locked, so two tablets printing together give one number.
+ */
+export async function issuePrebill(
+  db: PluginDatabase,
+  venueId: number,
+  billId: number,
+): Promise<number | null> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx.query<{ status: string; prebill_no: number | string | null }>(
+      'SELECT status, prebill_no FROM bills WHERE id = ? AND venue_id = ? FOR UPDATE',
+      [billId, venueId],
+    );
+    if (!row || row.status !== 'open') return null;
+    if (row.prebill_no !== null) return Number(row.prebill_no);
+    await tx.execute('UPDATE venues SET prebill_seq = prebill_seq + 1 WHERE id = ?', [venueId]);
+    const [seq] = await tx.query<{ prebill_seq: number | string }>(
+      'SELECT prebill_seq FROM venues WHERE id = ?',
+      [venueId],
+    );
+    const no = Number(seq?.prebill_seq);
+    await tx.execute('UPDATE bills SET prebill_no = ? WHERE id = ? AND venue_id = ?', [
+      no,
+      billId,
+      venueId,
+    ]);
+    return no;
   });
 }
 

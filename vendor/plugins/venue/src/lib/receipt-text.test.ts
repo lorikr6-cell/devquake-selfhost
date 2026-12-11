@@ -69,4 +69,18 @@ describe('receiptText', () => {
     expect(text).not.toContain('giftCard');
     expect(text).not.toMatch(/cash\s/);
   });
+  it('shows the number of the unpaid bill, and on the paid note as a reference', () => {
+    const open = receiptText(
+      { ...doc, paid: false, serial: null, prebill: 'A-P000007' },
+      label,
+      money,
+      plain,
+    );
+    expect(open).toContain('prebill: A-P000007');
+    expect(open).not.toContain('serial');
+    const paid = receiptText({ ...doc, prebill: 'A-P000007' }, label, money, plain);
+    expect(paid).toContain('serial: A-000042');
+    expect(paid).toContain('prebill: A-P000007');
+    expect(receiptText({ ...doc, prebill: null }, label, money, plain)).not.toContain('prebill');
+  });
 });

@@ -5,6 +5,7 @@ import {
   missingLegal,
   receiptLines,
   regLabelKey,
+  prebillOf,
   serialOf,
   taxLabelKey,
 } from './receipt';
@@ -14,6 +15,14 @@ describe('serialOf', () => {
     expect(serialOf('', 7)).toBe('000007');
     expect(serialOf('A-', 42)).toBe('A-000042');
     expect(serialOf('', 1234567)).toBe('1234567');
+  });
+});
+
+describe('prebillOf', () => {
+  it('is its own series, marked with a P after the prefix', () => {
+    expect(prebillOf('', 7)).toBe('P000007');
+    expect(prebillOf('A-', 42)).toBe('A-P000042');
+    expect(prebillOf('A-', 42)).not.toBe(serialOf('A-', 42));
   });
 });
 

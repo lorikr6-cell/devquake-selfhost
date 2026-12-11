@@ -1,5 +1,11 @@
 # Changelog — Venue
 
+## 0.42.0
+
+- A bill printed before it is paid now has its own number, “Pre-bill no.” (for example P000012), given the first time it is printed or shared from a phone; every reprint shows the same number. The numbers are a separate series, so the payment notes’ serial numbers stay without gaps.
+- When the bill is paid, the payment note shows its serial number and, as a reference, the pre-bill number that was printed for the guest.
+- Migration `0031_venue_prebill.sql` (import it in phpMyAdmin).
+
 ## 0.41.1
 
 - A sold-out item on a table's menu (the waiter's order list and the guest's menu at the table) showed a code (“table.soldOut”) instead of “Sold out”; it now reads correctly, in all six languages.
