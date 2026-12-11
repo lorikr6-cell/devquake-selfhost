@@ -1,4 +1,7 @@
 import { cookies } from 'next/headers';
+import { BookingRequests } from '../components/booking-requests';
+import { openRequests } from '../lib/booking-data';
+import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { ReservationsView } from '../components/reservations-view';
@@ -23,7 +26,7 @@ export default async function Reservations({ ctx, searchParams }: PluginPageProp
       <section className="space-y-3">
         <h1 className="font-display text-3xl font-bold">{t('reservations.title')}</h1>
         <p>{t('reservations.staffOnly')}</p>
-        <Link href="/floor" className="underline">
+        <Link href="/floor" className={navButton}>
           ← {t('reservations.backToFloor')}
         </Link>
       </section>
@@ -31,15 +34,17 @@ export default async function Reservations({ ctx, searchParams }: PluginPageProp
   const today = todayIn(ctx.timeZone || 'UTC');
   const raw = typeof searchParams.day === 'string' ? searchParams.day : '';
   const day = isIsoDate(raw) ? raw : today;
-  const [reservations, tables] = await Promise.all([
+  const [reservations, tables, requests] = await Promise.all([
     reservationsOfDay(ctx.db, found.venue.id, day),
     listTables(ctx.db, found.venue.id),
+    openRequests(ctx.db, found.venue.id, today),
   ]);
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl font-bold">
         {t('reservations.title')} · {found.venue.name}
       </h1>
+      <BookingRequests requests={requests} />
       <ReservationsView
         key={day}
         day={day}

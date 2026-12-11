@@ -1,9 +1,14 @@
 import type { Metadata } from 'next';
+import { Link } from '@devquake/ui';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
+import { GuestCall } from '../components/guest-call';
 import { MenuBrowser, type PublicMenuData } from '../components/menu-browser';
 import { panelStyle, sheetStyle } from '../components/menu-sheet';
 import { localeOf, translator } from '../i18n';
+import { TABLE_CODE } from '../lib/bill';
+import { lastCallOfTable } from '../lib/calls';
 import { menuOf, venueBySlug, type Venue } from '../lib/data';
+import { tableByCode } from '../lib/floor';
 import { designOf } from '../lib/design';
 import { fontFaceCss } from '../lib/menu-fonts';
 import { ownFonts } from '../lib/menu-fonts-data';
@@ -150,5 +155,33 @@ export default async function PublicMenu(props: PluginPageProps) {
         <p>{t('publicMenu.goneBody')}</p>
       </section>
     );
-  return <DesignedMenu db={db} venue={venue} t={t} />;
+  // A guest who came from a table (/m/<venue>?t=<the sticker's code>) can call that table's waiter,
+  // as on the sticker page; without the code there is no table, so no call button (nobody can ring
+  // a table from afar).
+  const code = typeof props.searchParams.t === 'string' ? props.searchParams.t : '';
+  const found = TABLE_CODE.test(code) ? await tableByCode(db, code) : null;
+  const table = found && found.venueId === venue.id ? found : null;
+  const last = table ? await lastCallOfTable(db, venue.id, table.id) : null;
+  return (
+    <>
+      {venue.booking.online ? (
+        <p className="mb-4">
+          <Link
+            href={`/book/${venue.slug}`}
+            className="inline-flex min-h-10 items-center rounded-md bg-quake px-4 py-2 font-medium text-white"
+          >
+            {t('booking.bookLink')}
+          </Link>
+        </p>
+      ) : null}
+      <DesignedMenu db={db} venue={venue} t={t} />
+      {table ? (
+        <GuestCall
+          code={code}
+          waiterName={null}
+          initial={last ? { status: last.status, at: last.createdAt, by: last.answeredBy } : null}
+        />
+      ) : null}
+    </>
+  );
 }

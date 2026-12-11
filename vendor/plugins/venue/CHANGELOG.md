@@ -1,5 +1,93 @@
 # Changelog — Venue
 
+## 0.30.2
+
+- Guests who open the public menu from their table (the address of the menu followed by `?t=` and the table sticker's code) now also get the “Call the waiter” button, as on the sticker page. Without a table there is no button, so nobody can ring a table from afar.
+
+## 0.30.1
+
+- When you accept or decline an online booking request, the screen now tells you what happened to the guest's email: sent, no email address given, the address already got its emails for today, or the email could not be sent. When the guest was not emailed, the message asks you to call them.
+
+## 0.30.0
+
+- **A notification for every new booking request.** When a guest sends a request on the booking page, the waiters and managers (and the owner's browser) with notifications turned on get a notice: “New booking request”, with the number of guests, the day and the time. Tap it to open the Reservations page. Only this venue's staff are told; never the kitchen or bar.
+
+## 0.29.0
+
+- **Courses.** In Settings the owner can switch on “The waiter sends each course”. Each dish in the menu editor then gets a course: no course (goes at once, e.g. drinks), starters, main courses or desserts.
+- At the table the waiter taps **Send next course**. Until then the kitchen and bar do not see that course's dishes: their screens list them as held, so the cooks know what is coming. Each dish on the bill shows its course and whether it is held.
+- With courses off nothing changes: everything goes to the kitchen and bar at once.
+
+## 0.28.0
+
+- **The guest gets an email with your answer.** The online booking form now asks for an email address. When you accept or decline a request on the Reservations page, the guest gets a friendly email in their own language with a link to their booking page. The address is used only for that one email and then removed.
+- **Your own words.** In Settings you can write the text of the “accepted” and “declined” emails (leave a text empty to keep the friendly default). You can use the guest's name, the day, the time, the number of guests and your venue's name in it.
+- The default “declined” email is kind: it says the venue cannot honour the request at that time and invites the guest to try another day or time.
+
+## 0.27.0
+
+- **Opening hours.** In Settings the owner sets the opening and closing time of each weekday (or marks a day closed). They are shown on the booking page.
+- **Guests see only times that are really free.** On the booking page the time is now chosen from buttons: only times inside the opening hours (the last one an hour before closing), after the notice you set, and with a table of enough seats that nobody else holds around that time. If a day or group size has no free time, the page says so.
+- A request now holds a table right away (the smallest one that fits), so two guests cannot ask for the same table. The table shows on the request in Reservations.
+- **A paid bill frees the table.** When the bill of a table whose booking was marked “seated” is paid, the booking is marked done and that time is open for other guests again.
+
+## 0.26.1
+
+- Guests without an account (the public menu, a table's page, the booking pages) no longer see the “← Back” bar with the page name and address at the top; they see just the page and its actions.
+
+## 0.26.0
+
+- **Online booking.** In Settings the owner can switch on a public booking page (`/book/<your venue>`), also linked from the public menu. Guests choose a day, a time, how many people, give a name and a phone number, and send a request. The owner sets the largest group, how many days ahead and how many hours of notice.
+- A request is not a booking yet: it shows on the Reservations page (with a count on the floor screen) where the owner, a manager or a waiter accepts or declines it. The guest follows the answer on their own booking page and can cancel it there.
+- Guests' details are kept like other bookings: deleted 30 days after the day. Online requests are limited per venue and per phone number against abuse.
+
+## 0.25.0
+
+- New page **Rota** (`/rota`, also linked on the floor screen): the week's planned shifts for the whole team. The owner and managers add, change and delete shifts (also ones that end after midnight) or copy last week's rota onto an empty week; everyone on the tablet sees the team, with their own shifts highlighted, and the planned hours per person.
+- The Hours page now shows each person's planned hours next to the hours they worked.
+- Everything you can print now shows a printer icon; its name appears when you hold the pointer over it.
+- Planned shifts are deleted 400 days after their day.
+- The row of admin links at the top (Overview, Floor, Menu, Stock, …) is now shown only to the owner of a venue, no longer to every signed-in member.
+
+## 0.24.1
+
+- When “Get notifications on this device” cannot register (the browser could not reach its push service), the page now says what to check instead of showing the browser's own error. In Brave it names the setting to switch on (Use Google services for push messaging).
+- The notification button now shows its state: turned on (🔔, highlighted), blocked in the browser (🚫), allowed but not registered with a way to try again (⚠️), or off (🔕).
+- On the floor screen, Calls, Reservations, Hygiene, Hours, Closing and Switch person are real buttons, and every “Back to the floor” link is a button too, so they are easier to tap.
+
+## 0.24.0
+
+- New page **Hours** (`/clock`, also linked on the floor screen): staff clock in when their shift starts and clock out when it ends, on the venue's tablet with their PIN, and everyone sees who is on shift now.
+- Each person sees their own hours of the month; the owner and managers see everyone's, can correct the times of a shift, add a forgotten one or delete a wrong one, and export the month as a CSV file for payroll.
+- Someone who forgets to clock out is closed automatically at the next clock-in and shown as “to fix” (counting 0 hours) until a manager corrects it.
+- Clock entries are kept for 3 years and then deleted.
+
+## 0.23.0
+
+- On the Suppliers page you can now build an order by hand: “Empty order” starts a draft for a supplier, and inside any draft “Add ingredient” puts any ingredient on the order with a quantity, also one that is not below its level or that the supplier does not deliver yet. Save keeps the lines.
+- “New order” now opens the new draft right away, as it was meant to.
+- An order with no lines can no longer be marked as sent or received.
+
+## 0.22.3
+
+- “Write an email” opens in a small window beside the page, so the order page stays where it is: in your mail program, in the webmail your browser uses for email links, or in Gmail when neither answers. When that window closes, the page asks “Did you send the email?”, and one tap on Yes marks the order as sent.
+
+## 0.22.2
+
+- On the Suppliers page the Save button now has its text in your language.
+- A saved order closes and stays in the Orders list as one line (supplier, status, date and what is in it); tap Open to see it again. A new order opens by itself so you can set the quantities, and received or cancelled orders close too.
+- “Write an email” opens the mail program of your computer or phone first. If none answers, the message opens in Gmail in a new tab, and that tab closes when you mark the order as sent.
+
+## 0.22.1
+
+- The Suppliers page now always shows your current suppliers and orders when you come back to it, instead of the list it had the first time it opened.
+
+## 0.22.0
+
+- New page Suppliers: add the suppliers you buy from (a name and, if you like, a phone, an email address and a note) and tick the ingredients each one delivers.
+- Make an order for a supplier with one tap: it lists what that supplier delivers that is below your daily or weekly stock level. Change the quantities, copy the message or write an email, and mark it as sent.
+- When the delivery arrives, type what really came and put it on the stock in one step. Orders are kept for two years.
+
 ## 0.21.0
 
 - Colour fields open an advanced colour picker. Right-click one of the colour blocks to change it, or drag a colour onto a block to keep it there; your blocks are remembered on this device.

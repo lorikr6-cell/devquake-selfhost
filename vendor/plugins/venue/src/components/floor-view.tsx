@@ -1,5 +1,6 @@
 'use client';
 
+import { navButton } from '../lib/ui-classes';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useT } from '@devquake/ui';
 import { formatMinor } from '../lib/model';
@@ -140,6 +141,7 @@ export function FloorView({
   initial,
   initialCalls = [],
   initialOrders = [],
+  initialRequests = 0,
   currency,
   decimals,
   actorName,
@@ -152,6 +154,8 @@ export function FloorView({
   initialCalls?: Call[];
   /** Guests' orders waiting for a waiter. */
   initialOrders?: GuestOrder[];
+  /** Booking requests from the public page waiting for an answer. */
+  initialRequests?: number;
   currency: string;
   decimals: number;
   actorName: string;
@@ -161,9 +165,12 @@ export function FloorView({
   onTablet: boolean;
 }) {
   const t = useT('floor');
+  const tc = useT('clock');
+  const tr = useT('rota');
   const [tables, setTables] = useState(initial);
   const [calls, setCalls] = useState(initialCalls);
   const [orders, setOrders] = useState(initialOrders);
+  const [requests, setRequests] = useState(initialRequests);
   const [q, setQ] = useState('');
   const refresh = useCallback(async () => {
     const res = await fetch('/api/floor/tables', { cache: 'no-store' }).catch(() => null);
@@ -172,10 +179,12 @@ export function FloorView({
       tables: FloorTable[];
       calls?: Call[];
       orders?: GuestOrder[];
+      requests?: number;
     };
     setTables(data.tables);
     if (data.calls) setCalls(data.calls);
     if (data.orders) setOrders(data.orders);
+    if (typeof data.requests === 'number') setRequests(data.requests);
   }, []);
   useVisibleInterval(refresh, 10_000);
   const query = q.trim().toLowerCase();
@@ -198,26 +207,35 @@ export function FloorView({
           {t('on', { name: actorName })}
         </span>
         <PushToggle />
-        <Link href="/calls" className="text-sm underline">
+        <Link href="/calls" className={navButton}>
           {t('history')}
         </Link>
         {canBook ? (
-          <Link href="/reservations" className="text-sm underline">
+          <Link href="/reservations" className={navButton}>
             {t('reservationsLink')}
+            {requests > 0 ? (
+              <span className="ml-1 rounded-full bg-quake px-2 text-xs text-white">{requests}</span>
+            ) : null}
           </Link>
         ) : null}
-        <Link href="/hygiene" className="text-sm underline">
+        <Link href="/hygiene" className={navButton}>
           {t('hygieneLink')}
         </Link>
+        <Link href="/clock" className={navButton}>
+          {tc('floorLink')}
+        </Link>
+        <Link href="/rota" className={navButton}>
+          {tr('floorLink')}
+        </Link>
         {canClose ? (
-          <Link href="/closing" className="text-sm underline">
+          <Link href="/closing" className={navButton}>
             {t('closingLink')}
           </Link>
         ) : null}
         {onTablet ? (
           <button
             type="button"
-            className="text-sm underline"
+            className={navButton}
             onClick={async () => {
               await call('/api/floor/session', 'DELETE', undefined, t('failed')).catch(() => null);
               window.location.reload();

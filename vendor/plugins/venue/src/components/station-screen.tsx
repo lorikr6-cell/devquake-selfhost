@@ -23,6 +23,7 @@ export function StationScreen({
   initial: StationTicket[];
 }) {
   const t = useT('station');
+  const tc = useT('courses');
   const [tickets, setTickets] = useState(initial);
   const [now, setNow] = useState(() => Date.now());
   const [q, setQ] = useState('');
@@ -75,19 +76,22 @@ export function StationScreen({
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((x) => {
             const age = minutesSince(x.since, now);
-            const late = age >= 15;
+            const idle = x.lines.length === 0;
+            const late = !idle && age >= 15;
             return (
               <li
                 key={x.billId}
-                className={`rounded-xl border-2 p-4 ${late ? 'border-red-600 bg-red-50 dark:bg-red-950/30' : age >= 8 ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30' : 'border-ink/15 dark:border-paper/20'}`}
+                className={`rounded-xl border-2 p-4 ${idle ? 'border-dashed border-ink/20 opacity-70 dark:border-paper/25' : ''} ${late ? 'border-red-600 bg-red-50 dark:bg-red-950/30' : age >= 8 ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30' : 'border-ink/15 dark:border-paper/20'}`}
               >
                 <div className="mb-2 flex items-baseline justify-between gap-3">
                   <span className="text-xl font-bold">{x.tableName ?? t('counter')}</span>
-                  <span
-                    className={`tabular-nums ${late ? 'font-bold text-red-700 dark:text-red-400' : ''}`}
-                  >
-                    {t('minutes', { count: age })}
-                  </span>
+                  {idle ? null : (
+                    <span
+                      className={`tabular-nums ${late ? 'font-bold text-red-700 dark:text-red-400' : ''}`}
+                    >
+                      {t('minutes', { count: age })}
+                    </span>
+                  )}
                 </div>
                 <ul className="space-y-2">
                   {x.lines.map((l) => (
@@ -106,13 +110,25 @@ export function StationScreen({
                     </li>
                   ))}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => void made({ billId: x.billId })}
-                  className="mt-3 w-full rounded-md bg-quake px-4 py-2 font-medium text-white"
-                >
-                  ✓ {t('allReady')}
-                </button>
+                {idle ? <p className="text-sm">{tc('heldOnly')}</p> : null}
+                {x.held.length ? (
+                  <ul className="mt-2 space-y-1 border-t border-dashed border-ink/20 pt-2 text-sm opacity-70 dark:border-paper/25">
+                    {x.held.map((h) => (
+                      <li key={h.id}>
+                        {tc('heldFor', { course: tc(`course${h.course}`) })}: {h.qty}× {h.name}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {idle ? null : (
+                  <button
+                    type="button"
+                    onClick={() => void made({ billId: x.billId })}
+                    className="mt-3 w-full rounded-md bg-quake px-4 py-2 font-medium text-white"
+                  >
+                    ✓ {t('allReady')}
+                  </button>
+                )}
               </li>
             );
           })}

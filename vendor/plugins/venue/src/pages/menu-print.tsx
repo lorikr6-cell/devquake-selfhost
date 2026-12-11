@@ -46,7 +46,7 @@ export default async function MenuPrint({ ctx }: PluginPageProps) {
   .paged-frame * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }`}</style>
       <p className="no-print mb-4 flex flex-wrap gap-3 text-sm">
-        <PrintButton label={t('design.printNow')} />
+        <PrintButton primary label={t('design.printNow')} />
         <a href="/menu/design" className="underline">
           {t('design.edit')}
         </a>

@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { ClosingView } from '../components/closing-view';
@@ -25,7 +26,7 @@ export default async function Closing({ ctx, searchParams }: PluginPageProps) {
       <section className="space-y-3">
         <h1 className="font-display text-3xl font-bold">{t('closing.title')}</h1>
         <p>{t('closing.managersOnly')}</p>
-        <Link href="/floor" className="underline">
+        <Link href="/floor" className={navButton}>
           ← {t('closing.backToFloor')}
         </Link>
       </section>

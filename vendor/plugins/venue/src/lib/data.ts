@@ -1,4 +1,5 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
+import type { BookingSettings } from './booking';
 import type { ItemInput, Station, StaffRole, TipMode, TipSettings, VenueInput } from './model';
 import { hashPin, newTabletToken, tokenHash } from './secure';
 import { shortNow } from './stock';
@@ -23,6 +24,10 @@ export interface Venue {
   isDemo: boolean;
   /** Guests may order from the sticker's page; the waiter confirms (migration 0012). */
   guestOrders: boolean;
+  /** Online booking requests from the public page (migration 0021). */
+  booking: BookingSettings;
+  /** The waiter sends each course to the stations (migration 0024). */
+  coursesOn: boolean;
 }
 
 interface VenueRow {
@@ -40,6 +45,11 @@ interface VenueRow {
   tip_fixed_minor: number | string;
   is_demo: number;
   guest_orders: number;
+  booking_online: number;
+  booking_max_party: number;
+  booking_days_ahead: number;
+  booking_notice_hours: number;
+  courses_on: number;
 }
 
 const toVenue = (r: VenueRow): Venue => ({
@@ -59,10 +69,18 @@ const toVenue = (r: VenueRow): Venue => ({
   },
   isDemo: Number(r.is_demo) === 1,
   guestOrders: Number(r.guest_orders) === 1,
+  booking: {
+    online: Number(r.booking_online) === 1,
+    maxParty: Number(r.booking_max_party),
+    daysAhead: Number(r.booking_days_ahead),
+    noticeHours: Number(r.booking_notice_hours),
+  },
+  coursesOn: Number(r.courses_on) === 1,
 });
 
 const VENUE_COLS = `id, owner_user_id, slug, name, country, currency, vat_rates, decimals, menu_public,
-  tip_mode, tip_percents, tip_fixed_minor, is_demo, guest_orders`;
+  tip_mode, tip_percents, tip_fixed_minor, is_demo, guest_orders,
+  booking_online, booking_max_party, booking_days_ahead, booking_notice_hours, courses_on`;
 
 /**
  * The venue the owner works in now: their own, or their demo venue while they look at it
@@ -166,6 +184,20 @@ export async function updateVenue(db: Db, venueId: number, v: VenueInput, menuPu
 /** The owner's setting: guests may order from the table (the waiter confirms). */
 export async function setGuestOrders(db: Db, venueId: number, on: boolean) {
   await db.execute('UPDATE venues SET guest_orders = ? WHERE id = ?', [on ? 1 : 0, venueId]);
+}
+
+/** The owner's online-booking settings (migration 0021). */
+export async function setBooking(db: Db, venueId: number, b: BookingSettings) {
+  await db.execute(
+    `UPDATE venues SET booking_online = ?, booking_max_party = ?, booking_days_ahead = ?,
+            booking_notice_hours = ? WHERE id = ?`,
+    [b.online ? 1 : 0, b.maxParty, b.daysAhead, b.noticeHours, venueId],
+  );
+}
+
+/** The owner switches courses on or off (migration 0024). */
+export async function setCoursesOn(db: Db, venueId: number, on: boolean) {
+  await db.execute('UPDATE venues SET courses_on = ? WHERE id = ?', [on ? 1 : 0, venueId]);
 }
 
 export async function updateTips(db: Db, venueId: number, tips: TipSettings) {
@@ -310,6 +342,7 @@ export interface Item {
   priceMinor: number;
   vatRate: number;
   station: Station;
+  course: number;
   allergens: number;
   available: boolean;
   /** Ingredients of its recipe that are short now (empty: it can be made). */
@@ -333,10 +366,11 @@ export async function menuOf(
       price_minor: number | string;
       vat_rate: number;
       station: Station;
+      course: number;
       allergens: number;
       available: number;
     }>(
-      `SELECT id, category_id, name, description, price_minor, vat_rate, station, allergens, available
+      `SELECT id, category_id, name, description, price_minor, vat_rate, station, course, allergens, available
          FROM menu_items WHERE venue_id = ? ORDER BY sort_order, id`,
       [venueId],
     ),
@@ -353,6 +387,7 @@ export async function menuOf(
       priceMinor: Number(r.price_minor),
       vatRate: Number(r.vat_rate),
       station: r.station,
+      course: Number(r.course),
       allergens: Number(r.allergens),
       available: r.available === 1,
       short: short.get(Number(r.id)) ?? [],
@@ -401,8 +436,8 @@ export async function addItem(db: Db, venueId: number, i: ItemInput): Promise<nu
   if (!(await ownsCategory(db, venueId, i.categoryId))) return null;
   const r = await db.execute(
     `INSERT INTO menu_items (venue_id, category_id, name, description, price_minor, vat_rate,
-                             station, allergens, available)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                             station, course, allergens, available)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       venueId,
       i.categoryId,
@@ -411,6 +446,7 @@ export async function addItem(db: Db, venueId: number, i: ItemInput): Promise<nu
       i.priceMinor,
       i.vatRate,
       i.station,
+      i.course,
       i.allergens,
       i.available ? 1 : 0,
     ],
@@ -427,7 +463,7 @@ export async function updateItem(
   if (!(await ownsCategory(db, venueId, i.categoryId))) return false;
   const r = await db.execute(
     `UPDATE menu_items SET category_id = ?, name = ?, description = ?, price_minor = ?, vat_rate = ?,
-            station = ?, allergens = ?, available = ? WHERE id = ? AND venue_id = ?`,
+            station = ?, course = ?, allergens = ?, available = ? WHERE id = ? AND venue_id = ?`,
     [
       i.categoryId,
       i.name,
@@ -435,6 +471,7 @@ export async function updateItem(
       i.priceMinor,
       i.vatRate,
       i.station,
+      i.course,
       i.allergens,
       i.available ? 1 : 0,
       id,

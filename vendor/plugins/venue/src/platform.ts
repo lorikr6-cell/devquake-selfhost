@@ -64,8 +64,14 @@ export const scheduled: PluginPlatformModule['scheduled'] = async ({ db }) => {
   await deleteOldBills(db);
   const { deleteOldChecks } = await import('./lib/haccp-data');
   await deleteOldChecks(db);
+  const { deleteOldEntries } = await import('./lib/clock-data');
+  await deleteOldEntries(db);
+  const { deleteOldShifts } = await import('./lib/rota-data');
+  await deleteOldShifts(db);
   const { deleteOldReservations } = await import('./lib/reservations-data');
   await deleteOldReservations(db);
+  const { deleteOldOrders: deleteOldPurchaseOrders } = await import('./lib/purchasing-data');
+  await deleteOldPurchaseOrders(db);
   await deleteOldCalls(db);
   await deleteOldMoves(db);
   const { deleteOldOrders } = await import('./lib/guest-orders');

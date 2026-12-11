@@ -1,5 +1,6 @@
 'use client';
 
+import { navButton, navButtonOn } from '../lib/ui-classes';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@devquake/ui';
 import type { Call } from '../lib/calls';
@@ -35,7 +36,7 @@ const b64ToBytes = (b64: string) => {
 /** "Notifications on this device": the browser's push for the waiter switched in here. */
 export function PushToggle() {
   const t = useT('call');
-  const [state, setState] = useState<'unsupported' | 'off' | 'on' | 'denied'>('off');
+  const [state, setState] = useState<'unsupported' | 'off' | 'on' | 'denied' | 'failed'>('off');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   useEffect(() => {
@@ -72,12 +73,27 @@ export function PushToggle() {
       const { publicKey } = (await (await fetch('/api/floor/push')).json()) as {
         publicKey: string;
       };
-      const sub =
-        existing ??
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: b64ToBytes(publicKey),
-        }));
+      let sub = existing;
+      if (!sub) {
+        try {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: b64ToBytes(publicKey),
+          });
+        } catch {
+          // The browser could not reach its push service (Brave: "Use Google services for push messaging"
+          // is off by default; some Linux builds of Chromium have no push keys; a network may block it).
+          const brave = await (
+            navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } }
+          ).brave
+            ?.isBrave?.()
+            .catch(() => false);
+          // Allowed in the browser, but not registered: the button says so and offers another try.
+          setState('failed');
+          setMessage(t(brave ? 'pushServiceBrave' : 'pushServiceError'));
+          return;
+        }
+      }
       await api('/api/floor/push', 'POST', sub.toJSON(), t('failed'));
       setState('on');
       setMessage(t('pushOn'));
@@ -94,9 +110,16 @@ export function PushToggle() {
         type="button"
         disabled={busy || state === 'denied'}
         onClick={() => void toggle()}
-        className="underline disabled:opacity-50"
+        className={state === 'on' ? navButtonOn : navButton}
+        aria-pressed={state === 'on'}
       >
-        {state === 'on' ? `🔔 ${t('pushStop')}` : `🔕 ${t('pushStart')}`}
+        {state === 'on'
+          ? `🔔 ${t('pushStop')}`
+          : state === 'denied'
+            ? `🚫 ${t('pushBlocked')}`
+            : state === 'failed'
+              ? `⚠️ ${t('pushRetry')}`
+              : `🔕 ${t('pushStart')}`}
       </button>
       {message ? <span role="status">{message}</span> : null}
     </span>

@@ -6,14 +6,48 @@ import {
   type Messages,
   type Translate,
 } from '@devquake/ui';
+import { clockTexts } from './clock';
+import { rotaTexts } from './rota';
+import { bookingTexts } from './booking';
+import { coursesTexts } from './courses';
 import { screens } from './screens';
+import { supplierTexts } from './suppliers';
 import { tips } from './tips';
 
 // The app's texts in every language (ADR 0011). The host gives each page and API call the
 // visitor's language in ctx.locale; the layout hands the catalog to client components.
 
+// The suppliers' and clocking error texts join the app's `errors`.
+const catalogOf = (l: Locale): Messages => {
+  const reservations = screens[l].reservations as Messages;
+  const added = bookingTexts[l].reservations as Messages;
+  return {
+    ...screens[l],
+    ...tips[l],
+    ...supplierTexts[l],
+    ...clockTexts[l],
+    ...rotaTexts[l],
+    courses: coursesTexts[l].courses as Messages,
+    booking: bookingTexts[l].booking as Messages,
+    // Online booking adds texts to the reservations page: its namespace and its `status` merge.
+    reservations: {
+      ...reservations,
+      ...added,
+      status: { ...(reservations.status as Messages), ...(added.status as Messages) },
+    },
+    errors: {
+      ...(screens[l].errors as Messages),
+      ...(supplierTexts[l].errors as Messages),
+      ...(clockTexts[l].errors as Messages),
+      ...(rotaTexts[l].errors as Messages),
+      ...(bookingTexts[l].errors as Messages),
+      ...(coursesTexts[l].errors as Messages),
+    },
+  };
+};
+
 const CATALOGS = Object.fromEntries(
-  (Object.keys(screens) as Locale[]).map((l) => [l, { ...screens[l], ...tips[l] }]),
+  (Object.keys(screens) as Locale[]).map((l) => [l, catalogOf(l)]),
 ) as Record<Locale, Messages>;
 
 /** Every text of the app in one language (for the layout's I18nProvider). */

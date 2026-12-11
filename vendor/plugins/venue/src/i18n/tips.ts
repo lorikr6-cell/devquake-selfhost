@@ -25,6 +25,11 @@ export const TIPS_PAGES: Record<string, string> = {
   '/station/:station': 'station',
   '/calls': 'calls',
   '/stock': 'stock',
+  '/suppliers': 'suppliers',
+  '/clock': 'clock',
+  '/rota': 'rota',
+  '/book/:slug': 'book',
+  '/r/:code': 'bookingStatus',
 };
 
 /** How-to tips for each page: how to see the details, how to add, how to change. */
@@ -140,6 +145,32 @@ export const tips = defineMessages(
         see: 'Every ingredient with what is on hand and its daily and weekly level.',
         create: 'Add an ingredient below; give items a recipe in the menu editor.',
         edit: 'Note deliveries and waste, count daily or weekly, send what to buy to Shopping.',
+      },
+      suppliers: {
+        see: 'The suppliers you buy from, what each delivers, and the orders made, sent and received.',
+        create:
+          'Add a supplier and tick what it delivers; “New order” makes a draft from what is below the stock level.',
+        edit: 'Change the quantities, “Copy the message” or write an email, “Mark as sent”; when it arrives, “The delivery arrived” puts it on the stock.',
+      },
+      clock: {
+        see: 'The shift you are on, who is on shift now, and the hours of the month.',
+        create: 'Tap “Clock in” when your shift starts and “Clock out” when it ends.',
+        edit: 'Managers: use “Change” on a shift to fix the times, “Add a shift” for a forgotten one, and the CSV export for payroll.',
+      },
+      rota: {
+        see: "The team's planned shifts for the week; yours are highlighted.",
+        create: 'Managers: “Add a shift” on a day, choose the person and the times.',
+        edit: "Change or delete a shift, or copy last week's rota onto an empty week.",
+      },
+      book: {
+        see: 'Book a table: a request the venue confirms.',
+        create: 'Pick the day, time and number of guests, then your name and a phone number.',
+        edit: "After sending, keep the page you land on: it shows the venue's answer.",
+      },
+      bookingStatus: {
+        see: "Your booking and the venue's answer.",
+        create: 'The venue confirms or declines your request here.',
+        edit: 'You can cancel while the booking is still to come.',
       },
     },
   },
@@ -258,6 +289,33 @@ export const tips = defineMessages(
           create: 'Füge unten eine Zutat hinzu; Rezepte gibst du Einträgen im Karten-Editor.',
           edit: 'Trage Lieferungen und Verluste ein, zähle täglich oder wöchentlich, sende den Einkauf an Einkaufen.',
         },
+        suppliers: {
+          see: 'Die Lieferanten, bei denen du einkaufst, was jeder liefert, und die erstellten, gesendeten und erhaltenen Bestellungen.',
+          create:
+            'Füge einen Lieferanten hinzu und hake an, was er liefert; „Neue Bestellung“ macht einen Entwurf aus dem, was unter dem Bestandsniveau liegt.',
+          edit: 'Ändere die Mengen, „Nachricht kopieren“ oder eine E-Mail schreiben, „Als gesendet markieren“; bei Ankunft bucht „Die Lieferung ist angekommen“ sie in den Bestand.',
+        },
+        clock: {
+          see: 'Deine Schicht, wer jetzt im Dienst ist und die Stunden des Monats.',
+          create:
+            'Tippe „Einstempeln“, wenn deine Schicht beginnt, und „Ausstempeln“, wenn sie endet.',
+          edit: 'Manager: „Ändern“ korrigiert die Zeiten einer Schicht, „Schicht hinzufügen“ trägt eine vergessene nach, der CSV-Export ist für die Lohnabrechnung.',
+        },
+        rota: {
+          see: 'Die geplanten Schichten des Teams für die Woche; deine sind hervorgehoben.',
+          create: 'Manager: „Schicht hinzufügen“ an einem Tag, Person und Zeiten wählen.',
+          edit: 'Eine Schicht ändern oder löschen, oder den Dienstplan der letzten Woche auf eine leere Woche kopieren.',
+        },
+        book: {
+          see: 'Tisch reservieren: eine Anfrage, die das Lokal bestätigt.',
+          create: 'Wähle Tag, Uhrzeit und Gästezahl, dann deinen Namen und eine Telefonnummer.',
+          edit: 'Behalte nach dem Senden die Seite, auf der du landest: Sie zeigt die Antwort des Lokals.',
+        },
+        bookingStatus: {
+          see: 'Deine Reservierung und die Antwort des Lokals.',
+          create: 'Das Lokal bestätigt oder lehnt deine Anfrage hier ab.',
+          edit: 'Du kannst stornieren, solange die Reservierung noch bevorsteht.',
+        },
       },
     },
     ro: {
@@ -372,6 +430,33 @@ export const tips = defineMessages(
           see: 'Fiecare ingredient cu stocul și nivelurile zilnic și săptămânal.',
           create: 'Adaugă un ingredient mai jos; rețetele le dai produselor în editorul de meniu.',
           edit: 'Notează livrări și pierderi, fă inventar, trimite ce trebuie cumpărat în Cumpărături.',
+        },
+        suppliers: {
+          see: 'Furnizorii de la care cumperi, ce livrează fiecare și comenzile făcute, trimise și primite.',
+          create:
+            'Adaugă un furnizor și bifează ce livrează; „Comandă nouă” face o ciornă din ce e sub nivelul stocului.',
+          edit: 'Schimbă cantitățile, „Copiază mesajul” sau scrie un e-mail, „Marchează ca trimisă”; când sosește, „Livrarea a sosit” o pune în stoc.',
+        },
+        clock: {
+          see: 'Tura ta, cine este în tură acum și orele lunii.',
+          create:
+            'Atinge „Pontează intrarea” când începe tura și „Pontează ieșirea” când se termină.',
+          edit: 'Manageri: „Modifică” corectează orele unei ture, „Adaugă o tură” completează una uitată, iar exportul CSV este pentru salarii.',
+        },
+        rota: {
+          see: 'Turele planificate ale echipei pentru săptămână; ale tale sunt evidențiate.',
+          create: 'Manageri: „Adaugă o tură” într-o zi, alege persoana și orele.',
+          edit: 'Modifică sau șterge o tură ori copiază programul săptămânii trecute pe o săptămână goală.',
+        },
+        book: {
+          see: 'Rezervă o masă: o cerere pe care localul o confirmă.',
+          create: 'Alege ziua, ora și numărul de persoane, apoi numele tău și un număr de telefon.',
+          edit: 'După trimitere, păstrează pagina pe care ajungi: arată răspunsul localului.',
+        },
+        bookingStatus: {
+          see: 'Rezervarea ta și răspunsul localului.',
+          create: 'Localul îți confirmă sau îți refuză cererea aici.',
+          edit: 'Poți anula cât timp rezervarea este încă în viitor.',
         },
       },
     },
@@ -488,6 +573,35 @@ export const tips = defineMessages(
           create: 'Adj hozzá lent egy hozzávalót; a receptet az étlapszerkesztőben adod meg.',
           edit: 'Rögzítsd a szállítást és a selejtet, leltározz, küldd a vásárlást a Bevásárlásba.',
         },
+        suppliers: {
+          see: 'A beszállítóid, hogy ki mit szállít, és a megrendelt, elküldött és megérkezett rendelések.',
+          create:
+            'Adj hozzá egy beszállítót, és pipáld ki, mit szállít; az „Új rendelés” vázlatot készít abból, ami a készletszint alatt van.',
+          edit: 'Módosítsd a mennyiségeket, „Üzenet másolása” vagy e-mail írása, „Megjelölés elküldöttként”; ha megérkezik, a „Megérkezett a szállítmány” a készletbe veszi.',
+        },
+        clock: {
+          see: 'A műszakod, ki van most műszakban, és a hónap órái.',
+          create:
+            'Koppints a „Bélyegzés be” gombra, amikor a műszakod kezdődik, és a „Bélyegzés ki” gombra, amikor véget ér.',
+          edit: 'Vezetők: a „Módosítás” javítja egy műszak időpontjait, a „Műszak hozzáadása” pótol egy elfelejtettet, a CSV-export a bérszámfejtéshez való.',
+        },
+        rota: {
+          see: 'A csapat tervezett műszakjai a hétre; a tieid ki vannak emelve.',
+          create:
+            'Vezetők: a „Műszak hozzáadása” egy napnál, válaszd ki a személyt és az időpontokat.',
+          edit: 'Műszak módosítása vagy törlése, vagy a múlt heti beosztás másolása egy üres hétre.',
+        },
+        book: {
+          see: 'Asztalfoglalás: egy kérés, amelyet a hely megerősít.',
+          create:
+            'Válaszd ki a napot, az időpontot és a vendégek számát, majd add meg a neved és egy telefonszámot.',
+          edit: 'Küldés után őrizd meg az oldalt, ahová érkezel: ott látod a hely válaszát.',
+        },
+        bookingStatus: {
+          see: 'A foglalásod és a hely válasza.',
+          create: 'A hely itt erősíti meg vagy utasítja el a kérésed.',
+          edit: 'Lemondhatod, amíg a foglalás még előttünk áll.',
+        },
       },
     },
     it: {
@@ -603,6 +717,33 @@ export const tips = defineMessages(
             'Aggiungi un ingrediente qui sotto; le ricette si danno alle voci nell’editor del menu.',
           edit: 'Registra consegne e scarti, conta, invia cosa comprare a Spesa.',
         },
+        suppliers: {
+          see: 'I fornitori da cui compri, cosa consegna ciascuno e gli ordini fatti, inviati e ricevuti.',
+          create:
+            'Aggiungi un fornitore e spunta cosa consegna; «Nuovo ordine» fa una bozza con ciò che è sotto il livello di scorta.',
+          edit: 'Cambia le quantità, «Copia il messaggio» o scrivi un’email, «Segna come inviato»; quando arriva, «La consegna è arrivata» la mette in scorta.',
+        },
+        clock: {
+          see: 'Il tuo turno, chi è in turno ora e le ore del mese.',
+          create: 'Tocca “Timbra entrata” quando inizia il turno e “Timbra uscita” quando finisce.',
+          edit: 'Responsabili: “Modifica” corregge gli orari di un turno, “Aggiungi un turno” inserisce uno dimenticato, l’esportazione CSV serve per le paghe.',
+        },
+        rota: {
+          see: 'I turni pianificati della squadra per la settimana; i tuoi sono evidenziati.',
+          create: 'Responsabili: “Aggiungi un turno” in un giorno, scegli la persona e gli orari.',
+          edit: 'Modifica o elimina un turno, oppure copia i turni della settimana scorsa su una settimana vuota.',
+        },
+        book: {
+          see: 'Prenota un tavolo: una richiesta che il locale conferma.',
+          create:
+            'Scegli giorno, orario e numero di persone, poi il tuo nome e un numero di telefono.',
+          edit: 'Dopo l’invio, conserva la pagina in cui arrivi: mostra la risposta del locale.',
+        },
+        bookingStatus: {
+          see: 'La tua prenotazione e la risposta del locale.',
+          create: 'Il locale conferma o rifiuta qui la tua richiesta.',
+          edit: 'Puoi annullare finché la prenotazione è ancora da venire.',
+        },
       },
     },
     es: {
@@ -717,6 +858,32 @@ export const tips = defineMessages(
           create:
             'Añade un ingrediente abajo; las recetas se dan a los productos en el editor de la carta.',
           edit: 'Anota entregas y mermas, haz recuento, envía lo que comprar a Compras.',
+        },
+        suppliers: {
+          see: 'Los proveedores a los que compras, lo que entrega cada uno y los pedidos hechos, enviados y recibidos.',
+          create:
+            'Añade un proveedor y marca lo que entrega; «Nuevo pedido» hace un borrador con lo que está por debajo del nivel de existencias.',
+          edit: 'Cambia las cantidades, «Copiar el mensaje» o escribe un correo, «Marcar como enviado»; cuando llegue, «Llegó la entrega» la pasa a las existencias.',
+        },
+        clock: {
+          see: 'Tu turno, quién está en turno ahora y las horas del mes.',
+          create: 'Toca “Fichar entrada” cuando empiece tu turno y “Fichar salida” cuando termine.',
+          edit: 'Responsables: “Cambiar” corrige las horas de un turno, “Añadir un turno” añade uno olvidado y la exportación CSV sirve para la nómina.',
+        },
+        rota: {
+          see: 'Los turnos planificados del equipo para la semana; los tuyos están resaltados.',
+          create: 'Responsables: «Añadir un turno» en un día, elige la persona y las horas.',
+          edit: 'Cambia o elimina un turno, o copia los turnos de la semana pasada a una semana vacía.',
+        },
+        book: {
+          see: 'Reserva una mesa: una solicitud que el local confirma.',
+          create: 'Elige el día, la hora y el número de personas, y luego tu nombre y un teléfono.',
+          edit: 'Tras enviar, guarda la página a la que llegas: muestra la respuesta del local.',
+        },
+        bookingStatus: {
+          see: 'Tu reserva y la respuesta del local.',
+          create: 'El local confirma o rechaza aquí tu solicitud.',
+          edit: 'Puedes cancelar mientras la reserva aún esté por venir.',
         },
       },
     },

@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { CallHistory } from '../components/call-history';
@@ -29,7 +30,7 @@ export default async function Calls({ ctx }: PluginPageProps) {
     <div className="space-y-4">
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{t('call.historyTitle')}</h1>
-        <Link href={found.tabletId !== null ? '/tablet' : '/floor'} className="text-sm underline">
+        <Link href={found.tabletId !== null ? '/tablet' : '/floor'} className={navButton}>
           {t('nav.floor')}
         </Link>
       </header>

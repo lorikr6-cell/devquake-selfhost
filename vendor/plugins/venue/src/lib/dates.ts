@@ -15,6 +15,26 @@ export function todayIn(timeZone: string | undefined, now: Date = new Date()): I
   }
 }
 
+/** Minutes since midnight now in an IANA time zone (invalid zones → UTC). */
+export function minutesNowIn(timeZone: string | undefined, now: Date = new Date()): number {
+  const parts = (zone: string) =>
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(now)
+      .reduce<Record<string, number>>((o, p) => ({ ...o, [p.type]: Number(p.value) }), {});
+  let p: Record<string, number>;
+  try {
+    p = parts(timeZone || 'UTC');
+  } catch {
+    p = parts('UTC');
+  }
+  return (p.hour ?? 0) * 60 + (p.minute ?? 0);
+}
+
 /** True for a real calendar day between 2000 and 2100, e.g. rejects 2026-02-30. */
 export function isIsoDate(value: unknown): value is IsoDate {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

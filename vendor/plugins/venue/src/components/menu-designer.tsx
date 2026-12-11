@@ -1,5 +1,6 @@
 'use client';
 
+import { PrintButton } from './print-button';
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Link, useT, ColourInput } from '@devquake/ui';
@@ -572,9 +573,7 @@ export function MenuDesigner({
           >
             {busy ? t('saving') : t('save')}
           </button>
-          <Link href="/menu/print" className="text-sm underline">
-            🖨️ {t('print')}
-          </Link>
+          <PrintButton href="/menu/print" label={t('print')} />
         </div>
         <Status message={message} />
       </aside>

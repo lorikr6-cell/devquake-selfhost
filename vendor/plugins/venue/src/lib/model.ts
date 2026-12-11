@@ -2,6 +2,8 @@
 // in whole minor units (cents/bani/fillér), VAT rates in basis points, menu items and staff with
 // PINs (ADR 0080). Pure and tested.
 
+import { isCourse } from './courses';
+
 /** The EU's 14 allergens (Regulation 1169/2011, Annex II), as bits of an item's mask. */
 export const ALLERGENS = [
   'gluten',
@@ -113,6 +115,8 @@ export interface ItemInput {
   priceMinor: number;
   vatRate: number;
   station: Station;
+  /** 0 no course, 1 starters, 2 mains, 3 desserts (used when the venue has courses on). */
+  course: number;
   allergens: number;
   available: boolean;
 }
@@ -142,6 +146,7 @@ export function checkItem(
       priceMinor,
       vatRate,
       station,
+      course: isCourse(Number(raw.course)) ? Number(raw.course) : 0,
       allergens: allergenMask(list),
       available: raw.available !== false,
     },

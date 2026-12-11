@@ -256,7 +256,7 @@ export async function pushCall(
   db: Db,
   venueId: number,
   call: Pick<Call, 'tableId' | 'waiterStaffId'>,
-  message: { title: string; body: string; url: string },
+  message: { title: string; body: string; url: string; tag?: string },
 ) {
   // Only who has something to do with it (owner's rule), in this venue only: the table's waiter
   // when it has one; otherwise every waiter and manager of the venue, and the owner.
@@ -275,7 +275,10 @@ export async function pushCall(
   const keys = await vapidKeys(db);
   await Promise.all(
     rows.map(async (r) => {
-      const result = await sendPush(keys, r, { ...message, tag: `call-${call.tableId}` });
+      const result = await sendPush(keys, r, {
+        ...message,
+        tag: message.tag ?? `call-${call.tableId}`,
+      });
       if (result === 'gone') await removeSubscription(db, venueId, r.endpoint);
     }),
   );

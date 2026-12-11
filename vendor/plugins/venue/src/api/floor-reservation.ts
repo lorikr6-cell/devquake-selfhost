@@ -1,5 +1,6 @@
 import { localDayOf } from '@devquake/plugin-sdk';
 import { jsonBody } from '../lib/api';
+import { answerTarget, sendAnswer } from '../lib/booking-mail-data';
 import { daysBetween } from '../lib/dates';
 import { floorApi, mayBook } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
@@ -25,8 +26,21 @@ export const PUT = floorApi(async ({ request, params, db, ctx, venue, actor }) =
   if (body.status !== undefined) {
     if (!RESERVATION_STATUSES.includes(body.status as ReservationStatus))
       throw new HttpError(400, 'reservationBad');
+    const before = await answerTarget(db, venue.id, id);
     if (!(await setReservationStatus(db, venue.id, id, body.status as ReservationStatus)))
       throw new HttpError(404, 'notFound');
+    // The guest's request is answered by email (accepted or declined), once, with the venue's own text.
+    if (before && (body.status === 'booked' || body.status === 'declined'))
+      return {
+        mail: await sendAnswer(
+          db,
+          ctx,
+          venue,
+          id,
+          before,
+          body.status === 'booked' ? 'accepted' : 'declined',
+        ),
+      };
     return;
   }
   const today = localDayOf(new Date(), ctx.timeZone || 'UTC');

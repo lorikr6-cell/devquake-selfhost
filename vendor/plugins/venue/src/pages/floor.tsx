@@ -1,4 +1,6 @@
 import { cookies } from 'next/headers';
+import { requestCount } from '../lib/booking-data';
+import { todayIn } from '../lib/dates';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { FloorView } from '../components/floor-view';
 import { TabletStaff } from '../components/tablet-staff';
@@ -34,10 +36,11 @@ export default async function Floor({ ctx }: PluginPageProps) {
         <TabletStaff staff={await staffList(ctx.db, found.venue.id)} />
       </section>
     );
-  const [tables, calls, orders] = await Promise.all([
+  const [tables, calls, orders, requests] = await Promise.all([
     listTables(ctx.db, found.venue.id),
     openCalls(ctx.db, found.venue.id),
     waitingOrders(ctx.db, found.venue.id),
+    requestCount(ctx.db, found.venue.id, todayIn(ctx.timeZone || 'UTC')),
   ]);
   return (
     <div className="space-y-6">
@@ -61,6 +64,7 @@ export default async function Floor({ ctx }: PluginPageProps) {
         }))}
         initialCalls={calls}
         initialOrders={orders}
+        initialRequests={requests}
         currency={found.venue.currency}
         decimals={found.venue.decimals}
         actorName={found.actor.name}

@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { StationScreen } from '../components/station-screen';
@@ -42,7 +43,7 @@ export default async function StationPage({ ctx, params }: PluginPageProps) {
               {t(`menu.stations.${s}`)}
             </Link>
           ))}
-          <Link href={found.tabletId !== null ? '/tablet' : '/floor'} className="underline">
+          <Link href={found.tabletId !== null ? '/tablet' : '/floor'} className={navButton}>
             {t('nav.floor')}
           </Link>
         </nav>

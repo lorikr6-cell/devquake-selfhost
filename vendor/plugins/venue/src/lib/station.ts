@@ -1,4 +1,5 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
+import { isHeld } from './courses';
 import type { Station } from './model';
 
 // The kitchen, bar and coffee screens (venue migration 0007): what is still to make at a station,
@@ -23,6 +24,8 @@ export interface StationTicket {
     addedBy: string;
     addedAt: string;
   }[];
+  /** Lines of a course the waiter has not sent yet (courses, migration 0024): listed, not to make yet. */
+  held: { id: number; name: string; qty: number; course: number }[];
   /** The oldest line's time (the ticket's age). */
   since: string;
 }
@@ -43,8 +46,11 @@ export async function stationTickets(
     note: string | null;
     added_by: string;
     added_at: Date;
+    course: number;
+    fired: number;
   }>(
-    `SELECT l.id, l.bill_id, b.table_name, l.name, l.qty, l.ready, l.note, l.added_by, l.added_at
+    `SELECT l.id, l.bill_id, b.table_name, l.name, l.qty, l.ready, l.note, l.added_by, l.added_at,
+            l.course, b.courses_fired AS fired
        FROM bill_lines l JOIN bills b ON b.id = l.bill_id
       WHERE b.venue_id = ? AND b.status = 'open' AND l.station = ? AND l.ready < l.qty
       ORDER BY l.added_at, l.id LIMIT 300`,
@@ -57,8 +63,14 @@ export async function stationTickets(
       billId: Number(r.bill_id),
       tableName: r.table_name,
       lines: [],
+      held: [],
       since: at,
     };
+    if (isHeld(Number(r.course), Number(r.fired))) {
+      t.held.push({ id: Number(r.id), name: r.name, qty: Number(r.qty), course: Number(r.course) });
+      tickets.set(t.billId, t);
+      continue;
+    }
     t.lines.push({
       id: Number(r.id),
       name: r.name,
@@ -70,6 +82,8 @@ export async function stationTickets(
     });
     tickets.set(t.billId, t);
   }
+  // The ticket's age is its oldest line the stations can make now, not a held one.
+  for (const t of tickets.values()) if (t.lines.length) t.since = t.lines[0]!.addedAt;
   return [...tickets.values()].sort((a, b) => a.since.localeCompare(b.since));
 }
 
@@ -91,7 +105,8 @@ export async function markReady(
   await db.execute(
     `UPDATE bill_lines l JOIN bills b ON b.id = l.bill_id
         SET l.ready = l.qty, l.ready_at = UTC_TIMESTAMP()
-      WHERE b.id = ? AND b.venue_id = ? AND b.status = 'open' AND l.station = ? AND l.ready < l.qty`,
+      WHERE b.id = ? AND b.venue_id = ? AND b.status = 'open' AND l.station = ? AND l.ready < l.qty
+        AND (l.course = 0 OR l.course <= b.courses_fired)`,
     [target.billId, venueId, target.station],
   );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { PrintButton } from './print-button';
+import { navButton } from '../lib/ui-classes';
 import { useState } from 'react';
 import { Link, formatDateTime, useLocale, useT } from '@devquake/ui';
 import { formatMinor, parsePrice } from '../lib/model';
@@ -277,9 +279,7 @@ export function ClosingView({
           >
             {report.closing ? t('closeAgain') : t('close')}
           </button>
-          <button type="button" className="text-sm underline" onClick={() => window.print()}>
-            {t('print')}
-          </button>
+          <PrintButton label={t('print')} />
           <Status message={message} />
         </div>
       </section>
@@ -306,7 +306,7 @@ export function ClosingView({
       ) : null}
 
       <p className="text-sm print:hidden">
-        <Link href="/floor" className="underline">
+        <Link href="/floor" className={navButton}>
           ← {t('backToFloor')}
         </Link>
       </p>

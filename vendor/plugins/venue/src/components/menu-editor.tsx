@@ -21,6 +21,7 @@ interface Item {
   priceMinor: number;
   vatRate: number;
   station: Station;
+  course: number;
   allergens: number;
   available: boolean;
   /** Ingredients that are short now (the stock cannot make it). */
@@ -271,6 +272,8 @@ function ItemForm({
   const [price, setPrice] = useState(item ? formatMinor(item.priceMinor, venue.decimals) : '');
   const [vatRate, setVatRate] = useState(item?.vatRate ?? venue.vatRates[0] ?? 0);
   const [station, setStation] = useState<Station>(item?.station ?? 'kitchen');
+  const [course, setCourse] = useState(item?.course ?? 0);
+  const tc = useT('courses');
   const [allergens, setAllergens] = useState<string[]>(
     item ? allergensOf(item.allergens) : prefill ? allergensOf(prefill.allergens) : [],
   );
@@ -280,7 +283,17 @@ function ItemForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSave({ categoryId, name, description, price, vatRate, station, allergens, available });
+        onSave({
+          categoryId,
+          name,
+          description,
+          price,
+          vatRate,
+          station,
+          course,
+          allergens,
+          available,
+        });
       }}
       className="grid gap-3 sm:grid-cols-2"
     >
@@ -355,6 +368,21 @@ function ItemForm({
             </option>
           ))}
         </select>
+      </label>
+      <label className="text-sm font-medium">
+        {tc('itemCourse')}
+        <select
+          value={course}
+          onChange={(e) => setCourse(Number(e.target.value))}
+          className={fieldClass}
+        >
+          {[0, 1, 2, 3].map((c) => (
+            <option key={c} value={c}>
+              {tc(`course${c}`)}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs font-normal opacity-70">{tc('itemCourseHint')}</span>
       </label>
       <label className="flex items-center gap-2 self-end text-sm">
         <input

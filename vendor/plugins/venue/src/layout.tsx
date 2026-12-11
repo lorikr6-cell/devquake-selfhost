@@ -20,18 +20,21 @@ const ADMIN_LINKS = [
   ['/station/kitchen', 'nav.kitchen'],
   ['/menu', 'nav.menu'],
   ['/stock', 'nav.stock'],
+  ['/suppliers', 'suppliers.nav'],
   ['/tables', 'nav.tables'],
   ['/reports', 'nav.reports'],
   ['/reservations', 'reservations.nav'],
   ['/hygiene', 'hygiene.nav'],
+  ['/clock', 'clock.nav'],
+  ['/rota', 'rota.nav'],
   ['/closing', 'closing.nav'],
   ['/staff', 'nav.staff'],
   ['/tablets', 'nav.tablets'],
   ['/settings', 'nav.settings'],
 ] as const;
 
-// The toolbar is shared by every app (AppToolbar). The admin links show only to signed-in
-// members; each page still checks that the venue is theirs (ADR 0080).
+// The toolbar is shared by every app (AppToolbar). The admin links show only to the member who owns a
+// venue (a signed-in member without one, or a guest, sees none); each page still checks that the venue is theirs (ADR 0080).
 export default async function Layout({ children, ctx }: PluginLayoutProps) {
   const locale = localeOf(ctx);
   const t = translator(locale);
@@ -49,6 +52,8 @@ export default async function Layout({ children, ctx }: PluginLayoutProps) {
           iconUrl={ctx.app?.iconUrl}
           hostUrl={ctx.hostUrl}
           signedIn={Boolean(ctx.user)}
+          // The "← Back" row is for signed-in members; guests (the public menu, a table's page, a booking) see only the page.
+          backBar={Boolean(ctx.user)}
           labels={{
             fullscreen: t('nav.fullscreen'),
             exitFullscreen: t('nav.exitFullscreen'),
@@ -57,7 +62,7 @@ export default async function Layout({ children, ctx }: PluginLayoutProps) {
           }}
           actions={<TipsToggle />}
         >
-          {ctx.user ? (
+          {ctx.user && venue ? (
             <nav className="mx-auto flex max-w-4xl flex-wrap gap-x-4 gap-y-1 px-4 pb-2 text-sm sm:px-6">
               {ADMIN_LINKS.map(([href, key]) => (
                 <Link key={href} href={href} className="underline-offset-4 hover:underline">

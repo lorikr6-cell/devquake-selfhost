@@ -3,7 +3,15 @@
 
 import { isIsoDate } from './dates';
 
-export const RESERVATION_STATUSES = ['booked', 'seated', 'cancelled', 'no_show'] as const;
+export const RESERVATION_STATUSES = [
+  'requested',
+  'booked',
+  'seated',
+  'cancelled',
+  'no_show',
+  'declined',
+  'done',
+] as const;
 export type ReservationStatus = (typeof RESERVATION_STATUSES)[number];
 
 export const PARTY_MAX = 50;
@@ -87,7 +95,13 @@ export function tableBusy(
   if (at === null) return false;
   return others.some((o) => {
     if (o.id === self.id || o.tableId !== self.tableId) return false;
-    if (o.status === 'cancelled' || o.status === 'no_show') return false;
+    if (
+      o.status === 'cancelled' ||
+      o.status === 'no_show' ||
+      o.status === 'declined' ||
+      o.status === 'done'
+    )
+      return false;
     const t = minutesOf(o.time);
     return t !== null && Math.abs(t - at) < TABLE_HOLD_MINUTES;
   });

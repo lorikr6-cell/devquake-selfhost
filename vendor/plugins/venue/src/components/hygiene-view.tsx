@@ -1,5 +1,7 @@
 'use client';
 
+import { PrintButton } from './print-button';
+import { navButton } from '../lib/ui-classes';
 import { useMemo, useState } from 'react';
 import { Link, formatDateTime, useLocale, useT } from '@devquake/ui';
 import {
@@ -97,15 +99,11 @@ export function HygieneView({
           {t('show')}
         </button>
         {!live ? (
-          <Link href="/hygiene" className="text-sm underline">
+          <Link href="/hygiene" className={navButton}>
             {t('today')}
           </Link>
         ) : null}
-        {manager ? (
-          <Link href="/hygiene/print" className="text-sm underline">
-            {t('inspector')}
-          </Link>
-        ) : null}
+        {manager ? <PrintButton href="/hygiene/print" label={t('inspector')} /> : null}
       </form>
       {!live ? <p className="text-sm text-ink/70 dark:text-paper/70">{t('pastDay')}</p> : null}
       <Status message={message} />
@@ -224,7 +222,7 @@ export function HygieneView({
       </section>
 
       <p className="text-sm print:hidden">
-        <Link href="/floor" className="underline">
+        <Link href="/floor" className={navButton}>
           ← {t('backToFloor')}
         </Link>
       </p>

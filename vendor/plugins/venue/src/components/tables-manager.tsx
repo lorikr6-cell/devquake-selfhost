@@ -1,5 +1,7 @@
 'use client';
 
+import { PrintButton } from './print-button';
+import { navButton } from '../lib/ui-classes';
 import { useState } from 'react';
 import { Link, useT } from '@devquake/ui';
 import { call, dangerLink, errorText, fieldClass, primaryButton } from './client';
@@ -87,10 +89,8 @@ export function TablesManager({
         <button type="submit" disabled={busy} className={primaryButton}>
           {t('add')}
         </button>
-        <button type="button" onClick={() => window.print()} className="text-sm underline">
-          🖨️ {t('printStickers')}
-        </button>
-        <Link href="/floor" className="text-sm underline">
+        <PrintButton label={t('printStickers')} />
+        <Link href="/floor" className={navButton}>
           {t('toFloor')}
         </Link>
       </form>

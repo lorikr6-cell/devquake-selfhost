@@ -59,7 +59,7 @@ export default async function HygienePrint({ ctx, searchParams }: PluginPageProp
         <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
           {t('hygiene.show')}
         </button>
-        <PrintButton label={t('hygiene.print')} />
+        <PrintButton primary label={t('hygiene.print')} />
       </form>
       <p className="text-sm">
         {from} – {to} · {t('hygiene.count', { count: checks.length })}

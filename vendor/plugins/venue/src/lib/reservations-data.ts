@@ -21,9 +21,11 @@ export interface Reservation {
   note: string | null;
   status: ReservationStatus;
   createdBy: string;
+  /** Made by the venue's staff, or requested by the guest on the public page. */
+  source: 'staff' | 'online';
 }
 
-interface Row {
+export interface Row {
   id: number;
   day: string;
   time: string;
@@ -35,12 +37,13 @@ interface Row {
   note: string | null;
   status: ReservationStatus;
   created_by: string;
+  source: 'staff' | 'online';
 }
 
-const COLUMNS = `id, DATE_FORMAT(day, '%Y-%m-%d') AS day, TIME_FORMAT(at_time, '%H:%i') AS time,
-  party_size, table_id, table_name, guest_name, phone, note, status, created_by`;
+export const COLUMNS = `id, DATE_FORMAT(day, '%Y-%m-%d') AS day, TIME_FORMAT(at_time, '%H:%i') AS time,
+  party_size, table_id, table_name, guest_name, phone, note, status, created_by, source`;
 
-const toReservation = (r: Row): Reservation => ({
+export const toReservation = (r: Row): Reservation => ({
   id: Number(r.id),
   day: r.day,
   time: r.time,
@@ -52,6 +55,7 @@ const toReservation = (r: Row): Reservation => ({
   note: r.note,
   status: r.status,
   createdBy: r.created_by,
+  source: r.source,
 });
 
 export async function reservationsOfDay(db: Db, venueId: number, day: string) {

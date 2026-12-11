@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { lineCourse, nextCourse } from './courses';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import {
   BILL_KEEP_DAYS,
@@ -179,6 +180,8 @@ export interface Line {
   delivered: number;
   note: string | null;
   addedBy: string;
+  /** 0 no course; else the course that must be sent before the stations see it (migration 0024). */
+  course: number;
 }
 
 export interface Bill {
@@ -199,6 +202,8 @@ export interface Bill {
   finalizedAt: Date | null;
   finalizedBy: string | null;
   payment: Payment | null;
+  /** The highest course sent to the stations so far. */
+  coursesFired: number;
   lines: Line[];
 }
 
@@ -222,12 +227,13 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     finalized_at: Date | null;
     finalized_by: string | null;
     payment: Payment | null;
+    courses_fired: number;
   }>(
     // sql-safe: where — fixed conditions written in this file (billOfVenue, billByCode, …)
     `SELECT id, venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id,
             waiter_name, opened_at, tip_percent,
             tip_fixed, discount_percent, discount_minor, discounted_by, finalized_at, finalized_by,
-            payment
+            payment, courses_fired
        FROM bills WHERE ${where}`,
     args,
   );
@@ -244,8 +250,9 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     delivered: number;
     note: string | null;
     added_by: string;
+    course: number;
   }>(
-    `SELECT id, item_id, name, price_minor, vat_rate, station, qty, ready, delivered, note, added_by
+    `SELECT id, item_id, name, price_minor, vat_rate, station, qty, ready, delivered, note, added_by, course
        FROM bill_lines WHERE bill_id = ? ORDER BY id`,
     [b.id],
   );
@@ -272,6 +279,7 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     finalizedAt: b.finalized_at ? new Date(b.finalized_at) : null,
     finalizedBy: b.finalized_by,
     payment: b.payment,
+    coursesFired: Number(b.courses_fired),
     lines: lines.map((l) => ({
       id: Number(l.id),
       itemId: l.item_id === null ? null : Number(l.item_id),
@@ -284,6 +292,7 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
       delivered: Number(l.delivered),
       note: l.note,
       addedBy: l.added_by,
+      course: Number(l.course),
     })),
   };
 }
@@ -350,16 +359,20 @@ export async function addLine(
     price_minor: number | string;
     vat_rate: number;
     station: Station;
+    course: number;
+    courses_on: number;
   }>(
-    `SELECT i.name, i.price_minor, i.vat_rate, i.station FROM menu_items i
+    `SELECT i.name, i.price_minor, i.vat_rate, i.station, i.course,
+            (SELECT courses_on FROM venues WHERE venues.id = i.venue_id) AS courses_on
+       FROM menu_items i
        JOIN bills b ON b.venue_id = i.venue_id
       WHERE i.id = ? AND i.venue_id = ? AND b.id = ? AND b.status = 'open'`,
     [itemId, venueId, billId],
   );
   if (!item) return false;
   await db.execute(
-    `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, note, added_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, note, added_by, course)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       billId,
       itemId,
@@ -370,6 +383,8 @@ export async function addLine(
       Math.min(QTY_MAX, Math.max(1, qty)),
       note ? note.slice(0, NOTE_MAX) : null,
       by,
+      // Items that go to no station (nothing to make) are never held.
+      item.station === 'none' ? 0 : lineCourse(Number(item.courses_on) === 1, Number(item.course)),
     ],
   );
   await applyRecipe(
@@ -382,6 +397,30 @@ export async function addLine(
     `bill:${billId}`,
   );
   return true;
+}
+
+/**
+ * The waiter sends the next course to the stations: the lowest course that still has held lines on the open
+ * bill. Guarded by the course number, so two taps send it once. Returns the course sent, or null when nothing
+ * is held.
+ */
+export async function fireNextCourse(
+  db: Db,
+  venueId: number,
+  billId: number,
+): Promise<number | null> {
+  const bill = await billWhere(db, "id = ? AND venue_id = ? AND status = 'open'", [
+    billId,
+    venueId,
+  ]);
+  if (!bill) return null;
+  const next = nextCourse(bill.lines, bill.coursesFired);
+  if (next === null) return null;
+  const r = await db.execute(
+    "UPDATE bills SET courses_fired = ? WHERE id = ? AND venue_id = ? AND status = 'open' AND courses_fired < ?",
+    [next, billId, venueId, next],
+  );
+  return r.affectedRows === 1 ? next : null;
 }
 
 /** How many of a line were brought to the table (0 to its quantity), on an open bill. */
@@ -447,8 +486,27 @@ export async function finalizeBill(
     ]);
     if (!bill) return false;
     await recordPayment(tx, venue, bill, payment, by, day);
+    await freeTableOfBooking(tx, venue.id, bill.tableId, day);
     return true;
   });
+}
+
+/**
+ * The party that sat at this table has paid: its booking is done, so the table is free for the next
+ * booking right away (online booking offers its times again). Only bookings marked `seated` today.
+ */
+async function freeTableOfBooking(
+  tx: Db,
+  venueId: number,
+  tableId: number | null,
+  day: string,
+): Promise<void> {
+  if (tableId === null) return;
+  await tx.execute(
+    `UPDATE reservations SET status = 'done'
+      WHERE venue_id = ? AND table_id = ? AND day = ? AND status = 'seated'`,
+    [venueId, tableId, day],
+  );
 }
 
 /** Fixes an open bill's totals and adds them to the day's numbers (inside a transaction). */
@@ -535,6 +593,7 @@ export async function splitAndPay(
     if (!plan.ok) return plan;
     if (plan.everything) {
       await recordPayment(tx, venue, bill, payment, by, day);
+      await freeTableOfBooking(tx, venue.id, bill.tableId, day);
       return { ok: true, paidBillId: bill.id, billOpen: false };
     }
     const created = await tx.execute(

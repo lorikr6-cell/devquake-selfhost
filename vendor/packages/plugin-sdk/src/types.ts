@@ -63,6 +63,12 @@ export interface PluginManifest {
    */
   invitationEmails?: { perMemberPerDay?: number };
   /**
+   * The app may email a guest at an address the guest typed themselves, to answer something they
+   * asked for (ADR 0118), e.g. "your table is booked". Works with no sign-in (open routes). The host
+   * owns the layout and the limits; `perAppPerDay` defaults to 30 (at most 60).
+   */
+  guestEmails?: { perAppPerDay?: number };
+  /**
    * People a member with access invites into something they share (a family, a list…) get the
    * app free of Quakes points (ADR 0043): the app calls `ctx.grantInvitedAccess(inviterId)` when
    * the invited person joins. The invite pages must be in `signedInRoutes`.
@@ -261,6 +267,12 @@ export interface PluginContext {
    * signed-in member with full access (not a trial). Undefined otherwise and on older hosts.
    */
   invitations?: PluginInvitations;
+  /**
+   * Answers by email to a guest who typed their own address (ADR 0118), for apps with
+   * `manifest.guestEmails`, also in open routes (no sign-in). Undefined otherwise and on older hosts:
+   * an app must work without it.
+   */
+  guestMail?: PluginGuestMail;
   /**
    * The signed-in member's Quakes points (ADR 0046), for apps with `manifest.npsGifts`. Undefined
    * when signed out, for other apps and on older hosts.
@@ -928,4 +940,45 @@ export interface PluginInvitations {
   send(
     request: PluginInvitationRequest,
   ): Promise<{ ok: true; sent: boolean } | { ok: false; error: PluginInvitationError }>;
+}
+
+/** An answer to a guest, plain texts in the guest's language; the host escapes and lays them out. */
+export interface PluginGuestEmail {
+  /** ≤ 120 characters. */
+  subject: string;
+  /** ≤ 120. */
+  heading: string;
+  /** 1–4, each ≤ 600, no web addresses (refused: the host adds the only link). */
+  paragraphs: string[];
+  /** ≤ 300, no web addresses. */
+  footer?: string;
+}
+
+/** One email to a guest (ADR 0118). */
+export interface PluginGuestRequest {
+  /** The address the guest typed; the host keeps only a one-way code of it. */
+  to: string;
+  /** Language of the email (the guest's). */
+  locale: PluginLocale;
+  content: PluginGuestEmail;
+  /** An optional button to a page of this app's own subdomain (absolute URL), e.g. the guest's booking page. */
+  link?: { label: string; url: string };
+  /** 1–80 of a–z 0–9 `:._-`, e.g. "booking:42:accepted": the same key and address within 24 h send once. */
+  key: string;
+  /** Where replies go: an address the app's organisation published. Default contact@devquake.com. */
+  replyTo?: string;
+}
+
+/**
+ * 'invalid': bad address, texts too long or with web addresses, a link off this app; 'rate-limited':
+ * a limit was reached (an address gets at most 3 a day); 'unavailable': mail is not configured or
+ * the send failed.
+ */
+export type PluginGuestMailError = 'invalid' | 'rate-limited' | 'unavailable';
+
+export interface PluginGuestMail {
+  /** `sent: false`: the same key and address were already sent within 24 hours. */
+  send(
+    request: PluginGuestRequest,
+  ): Promise<{ ok: true; sent: boolean } | { ok: false; error: PluginGuestMailError }>;
 }

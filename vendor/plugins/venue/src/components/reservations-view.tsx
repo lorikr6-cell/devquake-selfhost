@@ -1,11 +1,14 @@
 'use client';
 
+import { PrintButton } from './print-button';
+import { navButton } from '../lib/ui-classes';
 import { useMemo, useState } from 'react';
 import { Link, useT } from '@devquake/ui';
 import type { Reservation } from '../lib/reservations-data';
 import type { ReservationStatus } from '../lib/reservations';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { Status } from './status';
+import { mailOutcomeText } from './booking-requests';
 
 interface Table {
   id: number;
@@ -15,10 +18,13 @@ interface Table {
 }
 
 const STATUS_STYLE: Record<ReservationStatus, string> = {
+  requested: 'text-quake',
+  declined: 'text-ink/50 line-through dark:text-paper/50',
   booked: '',
   seated: 'text-green-700 dark:text-green-400',
   cancelled: 'text-ink/50 line-through dark:text-paper/50',
   no_show: 'text-red-700 dark:text-red-400',
+  done: 'text-ink/50 dark:text-paper/50',
 };
 
 /** The day's bookings with a search bar, a form to add or change one, and the guests' arrival. */
@@ -106,8 +112,10 @@ export function ReservationsView({
     setBusy(true);
     setMessage(null);
     try {
-      await fn();
+      const done = (await fn()) as { mail?: string } | undefined;
       await reload();
+      const text = mailOutcomeText(t, done?.mail);
+      if (text) setMessage({ text, ok: done?.mail === 'sent' });
     } catch (err) {
       setMessage({ text: errorText(err, t('failed')), ok: false });
     } finally {
@@ -136,7 +144,7 @@ export function ReservationsView({
           {t('show')}
         </button>
         {day !== today ? (
-          <Link href="/reservations" className="text-sm underline">
+          <Link href="/reservations" className={navButton}>
             {t('today')}
           </Link>
         ) : null}
@@ -335,10 +343,8 @@ export function ReservationsView({
           <p className="text-ink/70 dark:text-paper/70">{q ? t('noMatch') : t('none')}</p>
         )}
         <p className="flex flex-wrap gap-4 text-sm print:hidden">
-          <button type="button" className="underline" onClick={() => window.print()}>
-            {t('print')}
-          </button>
-          <Link href="/floor" className="underline">
+          <PrintButton label={t('print')} />
+          <Link href="/floor" className={navButton}>
             ← {t('backToFloor')}
           </Link>
         </p>

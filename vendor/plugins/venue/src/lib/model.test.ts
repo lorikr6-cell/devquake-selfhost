@@ -91,6 +91,7 @@ describe('the venue', () => {
         priceMinor: 1400,
         vatRate: 1100,
         station: 'coffee',
+        course: 0,
         allergens: allergenMask(['milk']),
         available: true,
       },

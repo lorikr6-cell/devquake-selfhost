@@ -1,10 +1,16 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
+import { BookingSettingsForm } from '../components/booking-settings';
+import { BookingMailForm } from '../components/booking-mail-form';
+import { OpeningHoursForm } from '../components/opening-hours-form';
+import { CoursesSwitch } from '../components/courses-switch';
 import { Connections } from '../components/connections';
 import { GuestOrdersSwitch } from '../components/guest-orders-switch';
 import { TipSettingsForm } from '../components/tip-settings';
 import { VenueForm } from '../components/venue-form';
 import { localeOf, translator } from '../i18n';
 import { syncDarts, venueLink } from '../lib/links';
+import { mailTextsOf } from '../lib/booking-mail-data';
+import { weekHoursOf } from '../lib/hours-data';
 import { ownVenue } from '../lib/page';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -19,6 +25,11 @@ export default async function Settings({ ctx }: PluginPageProps) {
   const { venue } = own;
   // The darts copy for the public menu, refreshed while the owner uses Venue (ADR 0035).
   await syncDarts(own.db, venue.id, ctx.links).catch(() => undefined);
+  const week = await weekHoursOf(own.db, venue.id);
+  const mailTexts = await mailTextsOf(own.db, venue.id);
+  // The default texts, with the placeholders left in, shown as the hint of an empty field.
+  const tb = translator(localeOf(ctx), 'booking');
+  const keep = { name: '{name}', day: '{day}', time: '{time}', party: '{party}', venue: '{venue}' };
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl font-bold">{t('nav.settings')}</h1>
@@ -35,6 +46,18 @@ export default async function Settings({ ctx }: PluginPageProps) {
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <h2 className="font-semibold">{t('order.settingTitle')}</h2>
         <GuestOrdersSwitch on={venue.guestOrders} />
+        <CoursesSwitch on={venue.coursesOn} />
+        <BookingSettingsForm initial={venue.booking} url={`${ctx.baseUrl}/book/${venue.slug}`} />
+        <OpeningHoursForm initial={week} />
+        {ctx.guestMail ? (
+          <BookingMailForm
+            initial={mailTexts}
+            defaults={{
+              accept: tb('mailAcceptedBody', keep),
+              decline: tb('mailDeclinedBody', keep),
+            }}
+          />
+        ) : null}
       </section>
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <h2 className="font-semibold">{t('tipsForm.title')}</h2>

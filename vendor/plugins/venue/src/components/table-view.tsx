@@ -1,5 +1,7 @@
 'use client';
 
+import { PrintButton } from './print-button';
+import { navButton } from '../lib/ui-classes';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useT } from '@devquake/ui';
 import { plainQrSvg } from '@devquake/ui/qr';
@@ -46,6 +48,7 @@ export function TableView({
   canAdjust: boolean;
 }) {
   const t = useT('table');
+  const tcourse = useT('courses');
   const tm = useT('move');
   const ts = useT('split');
   const td = useT('discount');
@@ -113,7 +116,7 @@ export function TableView({
           <Link href={`/t/${moved.code}`} className="underline">
             {moved.name} →
           </Link>
-          <Link href="/floor" className="underline">
+          <Link href="/floor" className={navButton}>
             ← {t('backToFloor')}
           </Link>
         </p>
@@ -147,7 +150,7 @@ export function TableView({
           {t('open')}
         </button>
         <p className="text-sm">
-          <Link href="/floor" className="underline">
+          <Link href="/floor" className={navButton}>
             ← {t('backToFloor')}
           </Link>
         </p>
@@ -224,6 +227,30 @@ export function TableView({
 
         <section>
           <h2 className="mb-2 font-semibold">{t('order')}</h2>
+          {bill.courses.on && bill.courses.next !== null ? (
+            <button
+              type="button"
+              disabled={busy}
+              className={`${primaryButton} mb-3 w-full`}
+              onClick={() =>
+                void run(async () => {
+                  const r = await call<{ course: number }>(
+                    `/api/floor/bills/${bill.id}/course`,
+                    'POST',
+                    {},
+                    t('failed'),
+                  );
+                  await reload();
+                  return void setMessage({
+                    text: tcourse('sent', { course: tcourse(`course${r.course}`) }),
+                    ok: true,
+                  });
+                })
+              }
+            >
+              {tcourse('sendNext', { course: tcourse(`course${bill.courses.next}`) })}
+            </button>
+          ) : null}
           {bill.lines.length ? (
             <ul className="divide-y divide-ink/10 rounded-lg border border-ink/10 dark:divide-paper/10 dark:border-paper/10">
               {bill.lines.map((l) => {
@@ -233,6 +260,12 @@ export function TableView({
                     <span className={done ? 'opacity-60' : 'font-medium'}>
                       {l.qty}× {l.name}
                     </span>
+                    {bill.courses.on && l.course > 0 ? (
+                      <span className="rounded-full bg-ink/10 px-2 py-0.5 text-xs dark:bg-paper/15">
+                        {tcourse(`course${l.course}`)}
+                        {l.course > bill.courses.fired ? ` · ${tcourse('lineHeld')}` : ''}
+                      </span>
+                    ) : null}
                     {l.note ? <span className="text-sm italic">“{l.note}”</span> : null}
                     <span className="ml-auto text-sm tabular-nums">
                       {money(l.priceMinor * l.qty)}
@@ -443,7 +476,7 @@ export function TableView({
         ) : null}
         <Status message={message} />
         <p className="text-sm">
-          <Link href="/floor" className="underline">
+          <Link href="/floor" className={navButton}>
             ← {t('backToFloor')}
           </Link>
         </p>
@@ -458,9 +491,7 @@ export function TableView({
         />
         <p className="text-xs break-all">{billUrl}</p>
         <p className="text-xs text-ink/60 dark:text-paper/60">{t('guestQrHint')}</p>
-        <button type="button" className="text-sm underline" onClick={() => window.print()}>
-          {t('print')}
-        </button>
+        <PrintButton label={t('print')} />
       </aside>
     </div>
   );

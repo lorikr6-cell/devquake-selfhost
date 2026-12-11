@@ -204,6 +204,7 @@ export async function createDemoVenue(
       priceMinor: price,
       vatRate: vat,
       station,
+      course: 0,
       allergens: allergenMask(allergens),
       // One dish is off the menu today, to show the switch.
       available: name !== 'Shakshuka',

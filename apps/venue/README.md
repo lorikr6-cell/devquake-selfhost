@@ -1,6 +1,6 @@
 # Venue — self-hosted
 
-Your café, bistro, fast food or bar on its own server: the menu with VAT rates and the 14 allergens, staff with PINs on a shared tablet, and a public menu for your guests.
+Your café, bistro, fast food or bar on its own server: the menu with VAT rates and the 14 allergens, staff with PINs on a shared tablet, tables and bills, a kitchen and bar, online booking, and a public menu for your guests.
 
 > **Prefer not to run a server?** Venue is free on DevQuake, hosted for you:
 > [venue.devquake.com](https://venue.devquake.com/?utm_source=selfhost&utm_medium=readme&utm_campaign=venue)
@@ -16,6 +16,10 @@ For: Cafés, bistros, fast food places, small restaurants and bars.
 - Staff with a role and a PIN for the shared tablet, without accounts of their own
 - Tablets enabled by the owner and disabled at once when one is lost
 - A public menu for guests, for a QR code on the tables
+- Tables with QR stickers, bills, split and move, discounts, stock and the day's closing
+- Online table booking with opening hours: guests only see free times, and you accept or decline each request
+- Courses: the waiter sends each course to the kitchen and bar
+- Staff clocking with the month's hours, a weekly rota, suppliers and purchase orders, hygiene logs
 
 ## Deploy
 
@@ -103,6 +107,6 @@ only asks that the licence and copyright notice stay with copies of the code.
 
 ## About
 
-Venue is a [DevQuake](https://devquake.com/?utm_source=selfhost&utm_medium=readme&utm_campaign=venue) app (venue 0.21.0),
+Venue is a [DevQuake](https://devquake.com/?utm_source=selfhost&utm_medium=readme&utm_campaign=venue) app (venue 0.30.2),
 packaged to run on its own. Licence: [MIT](../../LICENSE). Problems and ideas:
 [GitHub issues](https://github.com/lorikr6-cell/devquake-selfhost/issues).
