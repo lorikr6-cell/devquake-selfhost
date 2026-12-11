@@ -9,6 +9,7 @@ import { localeOf, translator } from '../i18n';
 import { TABLE_CODE } from '../lib/bill';
 import { billView } from '../lib/bill-view';
 import { menuOf, venueById } from '../lib/data';
+import { withHappyPrices } from '../lib/happy-data';
 import { lastCallOfTable, waiterFor } from '../lib/calls';
 import { openBill, openBillOfTable, staffList, tableByCode } from '../lib/floor';
 import { floorActor } from '../lib/floor-api';
@@ -66,6 +67,10 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
     const ordering = venue.guestOrders
       ? await Promise.all([menuOf(ctx.db, venue.id), lastOrderOfTable(ctx.db, venue.id, table.id)])
       : null;
+    // What the guest pays now (happy hours).
+    const orderItems = ordering
+      ? await withHappyPrices(ctx.db, venue.id, ordering[0].items).catch(() => ordering[0].items)
+      : [];
     return (
       <>
         <DesignedMenu db={ctx.db} venue={venue} intro={t('table.guestIntro')} t={t} />
@@ -74,7 +79,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
             code={code}
             currency={venue.currency}
             decimals={venue.decimals}
-            items={ordering[0].items.map((i) => ({
+            items={orderItems.map((i) => ({
               id: i.id,
               name: i.name,
               category: ordering[0].categories.find((c) => c.id === i.categoryId)?.name ?? '',
@@ -111,6 +116,8 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
     menuOf(ctx.db, venue.id),
   ]);
   const categories = new Map(menu.categories.map((c) => [c.id, c.name]));
+  // What the waiter adds is charged at the price now (happy hours).
+  const menuItems = await withHappyPrices(ctx.db, venue.id, menu.items).catch(() => menu.items);
   return (
     <div className="space-y-4">
       <h1 className="font-display text-3xl font-bold">
@@ -122,7 +129,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
       <TableView
         table={{ id: table.id, name: table.name }}
         initial={bill ? billView(bill, venue) : null}
-        menu={menu.items.map((i) => ({
+        menu={menuItems.map((i) => ({
           id: i.id,
           name: i.name,
           category: categories.get(i.categoryId) ?? '',

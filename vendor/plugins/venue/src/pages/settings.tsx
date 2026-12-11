@@ -3,6 +3,7 @@ import { BookingSettingsForm } from '../components/booking-settings';
 import { BookingMailForm } from '../components/booking-mail-form';
 import { OpeningHoursForm } from '../components/opening-hours-form';
 import { CoursesSwitch } from '../components/courses-switch';
+import { HappyHoursForm } from '../components/happy-hours-form';
 import { Connections } from '../components/connections';
 import { GuestOrdersSwitch } from '../components/guest-orders-switch';
 import { TipSettingsForm } from '../components/tip-settings';
@@ -11,6 +12,8 @@ import { localeOf, translator } from '../i18n';
 import { syncDarts, venueLink } from '../lib/links';
 import { mailTextsOf } from '../lib/booking-mail-data';
 import { weekHoursOf } from '../lib/hours-data';
+import { menuOf } from '../lib/data';
+import { rulesOf, zoneOf } from '../lib/happy-data';
 import { ownVenue } from '../lib/page';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -27,6 +30,11 @@ export default async function Settings({ ctx }: PluginPageProps) {
   await syncDarts(own.db, venue.id, ctx.links).catch(() => undefined);
   const week = await weekHoursOf(own.db, venue.id);
   const mailTexts = await mailTextsOf(own.db, venue.id);
+  const [happyRules, happyZone, menu] = await Promise.all([
+    rulesOf(own.db, venue.id).catch(() => []),
+    zoneOf(own.db, venue.id).catch(() => null),
+    menuOf(own.db, venue.id),
+  ]);
   // The default texts, with the placeholders left in, shown as the hint of an empty field.
   const tb = translator(localeOf(ctx), 'booking');
   const keep = { name: '{name}', day: '{day}', time: '{time}', party: '{party}', venue: '{venue}' };
@@ -58,6 +66,9 @@ export default async function Settings({ ctx }: PluginPageProps) {
             }}
           />
         ) : null}
+      </section>
+      <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+        <HappyHoursForm initial={happyRules} timeZone={happyZone} categories={menu.categories} />
       </section>
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <h2 className="font-semibold">{t('tipsForm.title')}</h2>

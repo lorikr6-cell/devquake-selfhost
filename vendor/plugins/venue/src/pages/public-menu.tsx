@@ -8,6 +8,7 @@ import { localeOf, translator } from '../i18n';
 import { TABLE_CODE } from '../lib/bill';
 import { lastCallOfTable } from '../lib/calls';
 import { menuOf, venueBySlug, type Venue } from '../lib/data';
+import { withHappyPrices } from '../lib/happy-data';
 import { tableByCode } from '../lib/floor';
 import { designOf } from '../lib/design';
 import { fontFaceCss } from '../lib/menu-fonts';
@@ -19,12 +20,14 @@ type Db = NonNullable<PluginPageProps['ctx']['db']>;
 /** A venue's public menu data (only what guests see). */
 export async function publicMenu(db: Db, venue: Venue): Promise<PublicMenuData> {
   const menu = await menuOf(db, venue.id);
+  // The price guests pay now: happy hours take their percentage off while they run.
+  const priced = await withHappyPrices(db, venue.id, menu.items).catch(() => menu.items);
   return {
     name: venue.name,
     currency: venue.currency,
     decimals: venue.decimals,
     categories: menu.categories,
-    items: menu.items.map((i) => ({
+    items: priced.map((i) => ({
       id: i.id,
       categoryId: i.categoryId,
       name: i.name,

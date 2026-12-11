@@ -23,6 +23,8 @@ import type { Venue } from './data';
 import { planSplit, remainder, type SplitChoice } from './split';
 import { pinMatches } from './secure';
 import { applyRecipe } from './stock';
+import { happyOf } from './happy-data';
+import { priceNow } from './happy-hours';
 
 // Tables, bills and the staff on tablets (venue migration 0003). Every function takes the venue
 // from its caller (the owner's own venue, or the venue of the tablet in use): nothing reaches
@@ -361,8 +363,9 @@ export async function addLine(
     station: Station;
     course: number;
     courses_on: number;
+    category_id: number;
   }>(
-    `SELECT i.name, i.price_minor, i.vat_rate, i.station, i.course,
+    `SELECT i.name, i.price_minor, i.vat_rate, i.station, i.course, i.category_id,
             (SELECT courses_on FROM venues WHERE venues.id = i.venue_id) AS courses_on
        FROM menu_items i
        JOIN bills b ON b.venue_id = i.venue_id
@@ -370,6 +373,13 @@ export async function addLine(
     [itemId, venueId, billId],
   );
   if (!item) return false;
+  // Happy hours: the price is fixed now, in the venue's own clock (migration 0025).
+  const happy = await happyOf(db, venueId).catch(() => ({ rules: [], zone: null }));
+  const price = priceNow(
+    happy.rules,
+    { priceMinor: Number(item.price_minor), categoryId: Number(item.category_id) },
+    happy.zone,
+  ).priceMinor;
   await db.execute(
     `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, note, added_by, course)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -377,7 +387,7 @@ export async function addLine(
       billId,
       itemId,
       item.name,
-      Number(item.price_minor),
+      price,
       item.vat_rate,
       item.station,
       Math.min(QTY_MAX, Math.max(1, qty)),
