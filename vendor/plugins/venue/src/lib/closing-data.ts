@@ -16,6 +16,10 @@ export interface DayTotals {
   other: number;
   /** Discounts given on the day's bills, VAT included. */
   discount: number;
+  /** What the day's gift card sales took in (already inside cash, card and other: it is in the drawer). */
+  giftSold: number;
+  /** What gift cards paid of the day's bills (inside gross; not in cash, card or other). */
+  giftUsed: number;
 }
 
 export interface VoidedLine {
@@ -99,9 +103,14 @@ export async function dayReport(db: Db, venueId: number, day: string): Promise<D
       card_minor: number | string;
       other_minor: number | string;
       discount_minor: number | string;
+      gift_used_minor: number | string;
+      gift_sold_cash_minor: number | string;
+      gift_sold_card_minor: number | string;
+      gift_sold_other_minor: number | string;
     }>(
       `SELECT bills, gross_minor, net_minor, tip_minor, cash_minor, card_minor, other_minor,
-              discount_minor
+              discount_minor, gift_used_minor, gift_sold_cash_minor, gift_sold_card_minor,
+              gift_sold_other_minor
          FROM sales_days WHERE venue_id = ? AND day = ?`,
       [venueId, day],
     ),
@@ -137,10 +146,16 @@ export async function dayReport(db: Db, venueId: number, day: string): Promise<D
       gross: Number(t?.gross_minor ?? 0),
       net: Number(t?.net_minor ?? 0),
       tip: Number(t?.tip_minor ?? 0),
-      cash: Number(t?.cash_minor ?? 0),
-      card: Number(t?.card_minor ?? 0),
-      other: Number(t?.other_minor ?? 0),
+      // The drawer also holds what the day's gift card sales took in (they are not sales yet).
+      cash: Number(t?.cash_minor ?? 0) + Number(t?.gift_sold_cash_minor ?? 0),
+      card: Number(t?.card_minor ?? 0) + Number(t?.gift_sold_card_minor ?? 0),
+      other: Number(t?.other_minor ?? 0) + Number(t?.gift_sold_other_minor ?? 0),
       discount: Number(t?.discount_minor ?? 0),
+      giftSold:
+        Number(t?.gift_sold_cash_minor ?? 0) +
+        Number(t?.gift_sold_card_minor ?? 0) +
+        Number(t?.gift_sold_other_minor ?? 0),
+      giftUsed: Number(t?.gift_used_minor ?? 0),
     },
     vat: vat.map((v) => ({
       rate: Number(v.vat_rate),

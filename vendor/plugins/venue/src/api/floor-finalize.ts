@@ -6,7 +6,8 @@ import { billOfVenue, finalizeBill, setTip } from '../lib/floor';
 import { floorApi } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
 
-// POST /api/floor/bills/:id/finalize { payment, tipPercent?, tipFixed? }: the guests paid. The
+// POST /api/floor/bills/:id/finalize { payment, tipPercent?, tipFixed?, giftCode? }: the guests paid (a gift card
+// code pays up to its balance first; `payment` covers the rest). The
 // bill's numbers go into the day's sales, the table is free, and the bill's code is retired.
 export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
   const body = await jsonBody(request);
@@ -21,7 +22,10 @@ export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) 
     });
   }
   const day = localDayOf(new Date(), ctx.timeZone || 'UTC');
-  if (!(await finalizeBill(db, venue, id, payment, actor.name, day)))
-    throw new HttpError(409, 'billClosed');
+  const gift =
+    typeof body.giftCode === 'string' && body.giftCode.trim() ? body.giftCode : undefined;
+  const done = await finalizeBill(db, venue, id, payment, actor.name, day, gift);
+  if (done === 'giftBad') throw new HttpError(400, 'giftBad');
+  if (!done) throw new HttpError(409, 'billClosed');
   return { bill: billView((await billOfVenue(db, venue.id, id))!, venue) };
 });

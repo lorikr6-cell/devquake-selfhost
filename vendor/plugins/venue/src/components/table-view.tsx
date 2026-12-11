@@ -53,6 +53,10 @@ export function TableView({
   const tcourse = useT('courses');
   const tm = useT('move');
   const ts = useT('split');
+  const tg = useT('gift');
+  const [giftCode, setGiftCode] = useState('');
+  const [giftBalance, setGiftBalance] = useState<number | null>(null);
+  const [giftMessage, setGiftMessage] = useState<string | null>(null);
   const td = useT('discount');
   const [bill, setBill] = useState<BillView | null>(initial);
   const [q, setQ] = useState('');
@@ -388,6 +392,55 @@ export function TableView({
                 ))}
               </div>
             ) : null}
+            <div className="space-y-1 text-sm">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-2">
+                  {tg('code')}
+                  <input
+                    className={`${fieldClass} !mt-0 !w-44 uppercase`}
+                    value={giftCode}
+                    maxLength={14}
+                    autoComplete="off"
+                    onChange={(e) => {
+                      setGiftCode(e.target.value);
+                      setGiftBalance(null);
+                      setGiftMessage(null);
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="underline"
+                  disabled={!giftCode.trim()}
+                  onClick={async () => {
+                    try {
+                      const r = await call<{ balance: number }>(
+                        `/api/floor/gift-cards/${encodeURIComponent(giftCode.trim())}`,
+                        'GET',
+                        undefined,
+                        tg('failed'),
+                      );
+                      setGiftBalance(r.balance);
+                      setGiftMessage(null);
+                    } catch (err) {
+                      setGiftBalance(null);
+                      setGiftMessage(errorText(err, tg('failed')));
+                    }
+                  }}
+                >
+                  {tg('check')}
+                </button>
+              </div>
+              {giftBalance !== null ? (
+                <p>
+                  {tg('balance', { amount: money(giftBalance) })}{' '}
+                  {giftBalance >= tot.total
+                    ? tg('covers')
+                    : tg('rest', { amount: money(tot.total - giftBalance) })}
+                </p>
+              ) : null}
+              {giftMessage ? <p className="text-red-700 dark:text-red-400">{giftMessage}</p> : null}
+            </div>
             <div className="flex flex-wrap gap-2">
               {(['cash', 'card', 'other'] as const).map((p) => (
                 <button
@@ -401,7 +454,12 @@ export function TableView({
                         call<{ bill: BillView }>(
                           `/api/floor/bills/${bill.id}/finalize`,
                           'POST',
-                          { payment: p, tipPercent: bill.tip.percent, tipFixed: bill.tip.fixed },
+                          {
+                            payment: p,
+                            tipPercent: bill.tip.percent,
+                            tipFixed: bill.tip.fixed,
+                            giftCode: giftBalance !== null ? giftCode : undefined,
+                          },
                           t('failed'),
                         ),
                       t('done'),

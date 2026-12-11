@@ -24,6 +24,7 @@ import { planSplit, remainder, type SplitChoice } from './split';
 import { pinMatches } from './secure';
 import { applyRecipe } from './stock';
 import { happyOf } from './happy-data';
+import { appliedAmount, cleanCode, split } from './gift-cards';
 import { priceNow } from './happy-hours';
 
 // Tables, bills and the staff on tablets (venue migration 0003). Every function takes the venue
@@ -488,14 +489,37 @@ export async function finalizeBill(
   payment: Payment,
   by: string,
   day: string,
-): Promise<boolean> {
+  /** A gift card that pays all or part of the bill (migration 0026); what is left is paid by `payment`. */
+  giftCode?: string,
+): Promise<boolean | 'giftBad'> {
   return db.transaction(async (tx) => {
     const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
       billId,
       venue.id,
     ]);
     if (!bill) return false;
-    await recordPayment(tx, venue, bill, payment, by, day);
+    let gift: { cardId: number; amount: number } | undefined;
+    if (giftCode) {
+      const code = cleanCode(giftCode);
+      const [card] = code
+        ? await tx.query<{ id: number; balance_minor: number | string }>(
+            `SELECT id, balance_minor FROM gift_cards
+              WHERE venue_id = ? AND code = ? AND voided_at IS NULL FOR UPDATE`,
+            [venue.id, code],
+          )
+        : [];
+      const due = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+      const amount = card ? appliedAmount(Number(card.balance_minor), due) : 0;
+      if (!card || amount <= 0) return 'giftBad';
+      const used = await tx.execute(
+        `UPDATE gift_cards SET balance_minor = balance_minor - ?, last_used_at = UTC_TIMESTAMP()
+          WHERE id = ? AND venue_id = ? AND balance_minor >= ?`,
+        [amount, card.id, venue.id, amount],
+      );
+      if (used.affectedRows !== 1) return 'giftBad';
+      gift = { cardId: Number(card.id), amount };
+    }
+    await recordPayment(tx, venue, bill, payment, by, day, gift);
     await freeTableOfBooking(tx, venue.id, bill.tableId, day);
     return true;
   });
@@ -527,33 +551,38 @@ async function recordPayment(
   payment: Payment,
   by: string,
   day: string,
+  gift?: { cardId: number; amount: number },
 ) {
   const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
   await tx.execute(
     `UPDATE bills SET status = 'final', finalized_at = UTC_TIMESTAMP(), finalized_by = ?,
-            payment = ?, gross_minor = ?, tip_minor = ? WHERE id = ?`,
-    [by, payment, t.gross, t.tip, bill.id],
+            payment = ?, gross_minor = ?, tip_minor = ?, gift_minor = ?, gift_card_id = ? WHERE id = ?`,
+    [by, payment, t.gross, t.tip, gift?.amount ?? 0, gift?.cardId ?? null, bill.id],
   );
-  const paid = t.total;
+  // What a gift card paid is not cash, card or other: those numbers only hold what was paid in money.
+  const paid = t.total - (gift?.amount ?? 0);
+  const by_method = split(paid, payment);
   await tx.execute(
     `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, tip_minor,
-                             cash_minor, card_minor, other_minor, discount_minor)
-     VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?)
+                             cash_minor, card_minor, other_minor, discount_minor, gift_used_minor)
+     VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE bills = bills + 1, gross_minor = gross_minor + VALUES(gross_minor),
        net_minor = net_minor + VALUES(net_minor), tip_minor = tip_minor + VALUES(tip_minor),
        cash_minor = cash_minor + VALUES(cash_minor), card_minor = card_minor + VALUES(card_minor),
        other_minor = other_minor + VALUES(other_minor),
-       discount_minor = discount_minor + VALUES(discount_minor)`,
+       discount_minor = discount_minor + VALUES(discount_minor),
+       gift_used_minor = gift_used_minor + VALUES(gift_used_minor)`,
     [
       venue.id,
       day,
       t.gross,
       t.net,
       t.tip,
-      payment === 'cash' ? paid : 0,
-      payment === 'card' ? paid : 0,
-      payment === 'other' ? paid : 0,
+      by_method.cash,
+      by_method.card,
+      by_method.other,
       t.discount,
+      gift?.amount ?? 0,
     ],
   );
   // The day's takings by VAT rate (the closing report; they outlive the bill like the rest).

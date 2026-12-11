@@ -167,6 +167,7 @@ export function FloorView({
   const t = useT('floor');
   const tc = useT('clock');
   const tr = useT('rota');
+  const tgift = useT('gift');
   const [tables, setTables] = useState(initial);
   const [calls, setCalls] = useState(initialCalls);
   const [orders, setOrders] = useState(initialOrders);
@@ -226,6 +227,9 @@ export function FloorView({
         </Link>
         <Link href="/rota" className={navButton}>
           {tr('floorLink')}
+        </Link>
+        <Link href="/gift-cards" className={navButton}>
+          {tgift('floorLink')}
         </Link>
         {canClose ? (
           <Link href="/closing" className={navButton}>

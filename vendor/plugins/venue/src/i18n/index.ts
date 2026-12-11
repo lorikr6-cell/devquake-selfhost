@@ -11,6 +11,7 @@ import { rotaTexts } from './rota';
 import { bookingTexts } from './booking';
 import { coursesTexts } from './courses';
 import { happyTexts } from './happy';
+import { giftTexts } from './gift';
 import { screens } from './screens';
 import { supplierTexts } from './suppliers';
 import { tips } from './tips';
@@ -30,6 +31,7 @@ const catalogOf = (l: Locale): Messages => {
     ...rotaTexts[l],
     courses: coursesTexts[l].courses as Messages,
     happy: happyTexts[l].happy as Messages,
+    gift: giftTexts[l].gift as Messages,
     booking: bookingTexts[l].booking as Messages,
     // Online booking adds texts to the reservations page: its namespace and its `status` merge.
     reservations: {
@@ -45,6 +47,7 @@ const catalogOf = (l: Locale): Messages => {
       ...(bookingTexts[l].errors as Messages),
       ...(coursesTexts[l].errors as Messages),
       ...(happyTexts[l].errors as Messages),
+      ...(giftTexts[l].errors as Messages),
     },
   };
 };

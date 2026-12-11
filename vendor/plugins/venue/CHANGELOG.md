@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.34.0
+
+- Gift cards: sell a card for an amount (cash, card or other) on the new Gift cards page; it gets a code to hand to the guest. At the end of a bill, type the code under “Finish bill”, tap “Check” to see the balance, and the card pays up to its balance first; the rest is paid as usual. Managers see every card with what is left on it and can cancel one. The day's closing lists what the day's gift card sales took in (it is in the drawer) and what gift cards paid. Cards that are used up are deleted after two years; cards with money left stay.
+
 ## 0.33.1
 
 - While a happy hour runs, the normal price is shown crossed out next to the lower one on the public menu, when guests order from the table and on the tablet's menu.

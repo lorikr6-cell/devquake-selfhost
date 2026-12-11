@@ -28,6 +28,7 @@ export const TIPS_PAGES: Record<string, string> = {
   '/suppliers': 'suppliers',
   '/clock': 'clock',
   '/rota': 'rota',
+  '/gift-cards': 'gift',
   '/book/:slug': 'book',
   '/r/:code': 'bookingStatus',
 };
@@ -161,6 +162,12 @@ export const tips = defineMessages(
         see: "The team's planned shifts for the week; yours are highlighted.",
         create: 'Managers: “Add a shift” on a day, choose the person and the times.',
         edit: "Change or delete a shift, or copy last week's rota onto an empty week.",
+      },
+      gift: {
+        see: 'Sell gift cards and, as a manager, see every card with what is left on it.',
+        create:
+          'Enter the amount and how it was paid, then “Sell”; the code appears for the guest.',
+        edit: 'At the till, type the code under “Finish bill” and tap “Check”; managers can cancel a card in the list.',
       },
       book: {
         see: 'Book a table: a request the venue confirms.',
@@ -306,6 +313,12 @@ export const tips = defineMessages(
           create: 'Manager: „Schicht hinzufügen“ an einem Tag, Person und Zeiten wählen.',
           edit: 'Eine Schicht ändern oder löschen, oder den Dienstplan der letzten Woche auf eine leere Woche kopieren.',
         },
+        gift: {
+          see: 'Verkaufe Geschenkkarten und sieh als Manager jede Karte mit dem Restguthaben.',
+          create:
+            'Gib Betrag und Zahlungsart ein, dann „Verkaufen“; der Code erscheint für den Gast.',
+          edit: 'An der Kasse gibst du den Code unter „Rechnung abschließen“ ein und tippst „Prüfen“; Manager können eine Karte in der Liste stornieren.',
+        },
         book: {
           see: 'Tisch reservieren: eine Anfrage, die das Lokal bestätigt.',
           create: 'Wähle Tag, Uhrzeit und Gästezahl, dann deinen Namen und eine Telefonnummer.',
@@ -447,6 +460,11 @@ export const tips = defineMessages(
           see: 'Turele planificate ale echipei pentru săptămână; ale tale sunt evidențiate.',
           create: 'Manageri: „Adaugă o tură” într-o zi, alege persoana și orele.',
           edit: 'Modifică sau șterge o tură ori copiază programul săptămânii trecute pe o săptămână goală.',
+        },
+        gift: {
+          see: 'Vinde carduri cadou și, ca manager, vezi fiecare card cu ce a mai rămas pe el.',
+          create: 'Introdu suma și cum a fost plătit, apoi „Vinde”; codul apare pentru oaspete.',
+          edit: 'La casă, scrie codul sub „Încheie nota” și apasă „Verifică”; managerii pot anula un card în listă.',
         },
         book: {
           see: 'Rezervă o masă: o cerere pe care localul o confirmă.',
@@ -591,6 +609,12 @@ export const tips = defineMessages(
             'Vezetők: a „Műszak hozzáadása” egy napnál, válaszd ki a személyt és az időpontokat.',
           edit: 'Műszak módosítása vagy törlése, vagy a múlt heti beosztás másolása egy üres hétre.',
         },
+        gift: {
+          see: 'Adj el ajándékkártyákat, és vezetőként lásd mindegyiket a megmaradt összeggel.',
+          create:
+            'Add meg az összeget és a fizetés módját, majd „Eladás”; a kód megjelenik a vendégnek.',
+          edit: 'A pénztárnál írd be a kódot a „Számla lezárása” alatt, és koppints az „Ellenőrzés”-re; a vezetők a listában érvényteleníthetnek egy kártyát.',
+        },
         book: {
           see: 'Asztalfoglalás: egy kérés, amelyet a hely megerősít.',
           create:
@@ -733,6 +757,12 @@ export const tips = defineMessages(
           create: 'Responsabili: “Aggiungi un turno” in un giorno, scegli la persona e gli orari.',
           edit: 'Modifica o elimina un turno, oppure copia i turni della settimana scorsa su una settimana vuota.',
         },
+        gift: {
+          see: 'Vendi carte regalo e, da responsabile, vedi ogni carta con quanto resta.',
+          create:
+            "Inserisci l'importo e come è stato pagato, poi «Vendi»; il codice compare per l'ospite.",
+          edit: "In cassa scrivi il codice sotto «Chiudi il conto» e tocca «Verifica»; i responsabili possono annullare una carta nell'elenco.",
+        },
         book: {
           see: 'Prenota un tavolo: una richiesta che il locale conferma.',
           create:
@@ -874,6 +904,12 @@ export const tips = defineMessages(
           see: 'Los turnos planificados del equipo para la semana; los tuyos están resaltados.',
           create: 'Responsables: «Añadir un turno» en un día, elige la persona y las horas.',
           edit: 'Cambia o elimina un turno, o copia los turnos de la semana pasada a una semana vacía.',
+        },
+        gift: {
+          see: 'Vende tarjetas regalo y, como encargado, ve cada tarjeta con lo que queda.',
+          create:
+            'Introduce el importe y cómo se pagó, luego «Vender»; el código aparece para el cliente.',
+          edit: 'En caja escribe el código bajo «Cerrar la cuenta» y toca «Comprobar»; los encargados pueden anular una tarjeta en la lista.',
         },
         book: {
           see: 'Reserva una mesa: una solicitud que el local confirma.',

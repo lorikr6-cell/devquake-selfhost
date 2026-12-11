@@ -27,6 +27,7 @@ const ADMIN_LINKS = [
   ['/hygiene', 'hygiene.nav'],
   ['/clock', 'clock.nav'],
   ['/rota', 'rota.nav'],
+  ['/gift-cards', 'gift.nav'],
   ['/closing', 'closing.nav'],
   ['/staff', 'nav.staff'],
   ['/tablets', 'nav.tablets'],

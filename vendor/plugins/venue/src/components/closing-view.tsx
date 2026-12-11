@@ -35,6 +35,8 @@ interface Report {
     card: number;
     other: number;
     discount: number;
+    giftSold: number;
+    giftUsed: number;
   };
   voids: {
     tableName: string | null;
@@ -69,6 +71,7 @@ export function ClosingView({
   timeZone: string;
 }) {
   const t = useT('closing');
+  const tg = useT('gift');
   const locale = useLocale();
   const [data, setData] = useState(initial);
   const { report } = data;
@@ -150,6 +153,20 @@ export function ClosingView({
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
           {t('openBills', { count: report.openBills })}
         </p>
+      ) : null}
+
+      {report.totals.giftSold > 0 || report.totals.giftUsed > 0 ? (
+        <section className="space-y-1">
+          <h2 className="font-semibold">{tg('closingTitle')}</h2>
+          <p className={`${row} text-sm`}>
+            <span>{tg('closingSold')}</span>
+            <span className="tabular-nums">{money(report.totals.giftSold)}</span>
+          </p>
+          <p className={`${row} text-sm`}>
+            <span>{tg('closingUsed')}</span>
+            <span className="tabular-nums">{money(report.totals.giftUsed)}</span>
+          </p>
+        </section>
       ) : null}
 
       <section className="space-y-1">

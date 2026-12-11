@@ -3,7 +3,7 @@
 /** Calls the venue's API; the error in the visitor's language (or `fallback`) when it fails. */
 export async function call<T = unknown>(
   url: string,
-  method: 'POST' | 'PUT' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
   body: unknown,
   fallback: string,
 ): Promise<T> {
