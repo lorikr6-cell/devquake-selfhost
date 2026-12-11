@@ -111,7 +111,11 @@ const common = (app) => [
   {
     group: 'Instance',
     vars: [
-      { name: 'DEFAULT_LOCALE', default: 'en', help: 'Language of emails: en, de, ro, hu, it or es.' },
+      {
+        name: 'DEFAULT_LOCALE',
+        default: 'en',
+        help: 'Language of emails: en, de, ro, hu, it or es.',
+      },
       {
         name: 'SHOW_POWERED_BY',
         default: 'true',
@@ -244,16 +248,16 @@ ${dbEnv}
       start_period: 30s
 
 ${
-    shared
-      ? ''
-      : `${caddy}
+  shared
+    ? ''
+    : `${caddy}
       - '\${HTTP_PORT:-80}:80'
       - '\${HTTPS_PORT:-443}:443'
     volumes:
       - caddy-data:/data
 
 `
-  }volumes:
+}volumes:
   app-data:
   db-data:${shared ? '' : '\n  caddy-data:'}
 ${
@@ -462,7 +466,8 @@ for (const id of apps) {
   const dir = path.join(root, 'apps', id);
   fs.writeFileSync(path.join(dir, 'docker-compose.yml'), compose(app));
   // One app per server uses its own Caddy; for several apps on one server there is a variant without it.
-  if (!isMulti(app)) fs.writeFileSync(path.join(dir, 'docker-compose.shared.yml'), compose(app, true));
+  if (!isMulti(app))
+    fs.writeFileSync(path.join(dir, 'docker-compose.shared.yml'), compose(app, true));
   fs.writeFileSync(path.join(dir, '.env.example'), envExample(app));
   fs.writeFileSync(path.join(dir, 'README.md'), readme(app));
   console.log(`[apps] ${id}: docker-compose.yml, .env.example, README.md`);
