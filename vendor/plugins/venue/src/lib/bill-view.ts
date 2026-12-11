@@ -16,6 +16,8 @@ export function billView(bill: Bill, venue: Venue) {
     finalizedAt: bill.finalizedAt?.toISOString() ?? null,
     finalizedBy: bill.finalizedBy,
     payment: bill.payment,
+    /** What was paid in each method (null on bills paid before migration 0029). */
+    paid: bill.pay,
     tip: bill.tip,
     discount: bill.discount,
     discountedBy: bill.discountedBy,

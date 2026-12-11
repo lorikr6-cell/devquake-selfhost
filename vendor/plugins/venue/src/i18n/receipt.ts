@@ -4,6 +4,12 @@ import { defineMessages } from './define';
 
 const en = {
   receipt: {
+    mixedOpen: 'Pay with more than one method',
+    mixedHint: 'Enter what each method paid; together they must make {amount}.',
+    mixedLeft: 'Still to enter: {amount}',
+    mixedOver: 'Too much: {amount}',
+    mixedPay: 'Pay',
+    mixedBack: 'Pay with one method',
     logoTitle: 'Logo',
     logoHint:
       'A picture printed at the top of the payment note (PNG, JPEG or WebP). It is shrunk here before it is saved; prefer a simple black-and-white logo for a receipt printer.',
@@ -66,12 +72,19 @@ const en = {
   errors: {
     legalPrefix: 'The serial prefix may only have letters, digits and - / .',
     logoBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
+    partsBad: 'The amounts must add up to what is still due.',
   },
 };
 
 export const receiptTexts = defineMessages(en, {
   de: {
     receipt: {
+      mixedOpen: 'Mit mehreren Zahlungsarten bezahlen',
+      mixedHint: 'Gib ein, was jede Zahlungsart bezahlt hat; zusammen müssen es {amount} sein.',
+      mixedLeft: 'Noch einzugeben: {amount}',
+      mixedOver: 'Zu viel: {amount}',
+      mixedPay: 'Bezahlen',
+      mixedBack: 'Mit einer Zahlungsart bezahlen',
       logoTitle: 'Logo',
       logoHint:
         'Ein Bild, das oben auf dem Zahlungsbeleg gedruckt wird (PNG, JPEG oder WebP). Es wird hier vor dem Speichern verkleinert; für einen Bondrucker eignet sich ein einfaches Schwarz-Weiß-Logo.',
@@ -134,10 +147,17 @@ export const receiptTexts = defineMessages(en, {
     errors: {
       legalPrefix: 'Das Präfix darf nur Buchstaben, Ziffern und - / . enthalten.',
       logoBad: 'Dieses Bild konnte nicht verwendet werden. Wähle ein anderes PNG, JPEG oder WebP.',
+      partsBad: 'Die Beträge müssen zusammen den offenen Betrag ergeben.',
     },
   },
   ro: {
     receipt: {
+      mixedOpen: 'Plătește cu mai multe metode',
+      mixedHint: 'Introdu cât a plătit fiecare metodă; împreună trebuie să facă {amount}.',
+      mixedLeft: 'Mai de introdus: {amount}',
+      mixedOver: 'Prea mult: {amount}',
+      mixedPay: 'Plătește',
+      mixedBack: 'Plătește cu o singură metodă',
       logoTitle: 'Logo',
       logoHint:
         'O imagine tipărită în partea de sus a notei de plată (PNG, JPEG sau WebP). Este micșorată aici înainte de salvare; pentru o imprimantă de bonuri e mai bun un logo simplu alb-negru.',
@@ -200,10 +220,17 @@ export const receiptTexts = defineMessages(en, {
     errors: {
       legalPrefix: 'Prefixul poate avea doar litere, cifre și - / .',
       logoBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
+      partsBad: 'Sumele trebuie să facă împreună ce mai este de plată.',
     },
   },
   hu: {
     receipt: {
+      mixedOpen: 'Fizetés többféle módon',
+      mixedHint: 'Add meg, mennyit fizetett az egyes mód; együtt {amount} kell legyen.',
+      mixedLeft: 'Még megadandó: {amount}',
+      mixedOver: 'Túl sok: {amount}',
+      mixedPay: 'Fizetés',
+      mixedBack: 'Fizetés egyféle módon',
       logoTitle: 'Logó',
       logoHint:
         'Egy kép, amely a fizetési összesítő tetején nyomtatódik (PNG, JPEG vagy WebP). Mentés előtt itt kicsinyítjük; blokknyomtatóhoz egy egyszerű fekete-fehér logó való.',
@@ -267,10 +294,17 @@ export const receiptTexts = defineMessages(en, {
     errors: {
       legalPrefix: 'Az előtag csak betűket, számjegyeket és - / . jeleket tartalmazhat.',
       logoBad: 'Ezt a képet nem lehetett használni. Válassz másik PNG, JPEG vagy WebP képet.',
+      partsBad: 'Az összegeknek ki kell adniuk a még fizetendő összeget.',
     },
   },
   it: {
     receipt: {
+      mixedOpen: 'Paga con più metodi',
+      mixedHint: 'Inserisci quanto ha pagato ogni metodo; insieme devono fare {amount}.',
+      mixedLeft: 'Ancora da inserire: {amount}',
+      mixedOver: 'Troppo: {amount}',
+      mixedPay: 'Paga',
+      mixedBack: 'Paga con un solo metodo',
       logoTitle: 'Logo',
       logoHint:
         'Un’immagine stampata in cima al conto di pagamento (PNG, JPEG o WebP). Viene ridotta qui prima di salvarla; per una stampante di scontrini è meglio un logo semplice in bianco e nero.',
@@ -333,10 +367,17 @@ export const receiptTexts = defineMessages(en, {
     errors: {
       legalPrefix: 'Il prefisso può contenere solo lettere, cifre e - / .',
       logoBad: 'Questa immagine non si può usare. Scegline un’altra PNG, JPEG o WebP.',
+      partsBad: 'Gli importi devono sommarsi a quanto resta da pagare.',
     },
   },
   es: {
     receipt: {
+      mixedOpen: 'Pagar con más de un método',
+      mixedHint: 'Introduce lo que pagó cada método; juntos deben sumar {amount}.',
+      mixedLeft: 'Falta por introducir: {amount}',
+      mixedOver: 'Demasiado: {amount}',
+      mixedPay: 'Pagar',
+      mixedBack: 'Pagar con un solo método',
       logoTitle: 'Logo',
       logoHint:
         'Una imagen impresa en la parte superior de la nota de pago (PNG, JPEG o WebP). Se reduce aquí antes de guardarla; para una impresora de tickets conviene un logo sencillo en blanco y negro.',
@@ -399,6 +440,7 @@ export const receiptTexts = defineMessages(en, {
     errors: {
       legalPrefix: 'El prefijo solo puede tener letras, dígitos y - / .',
       logoBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
+      partsBad: 'Los importes deben sumar lo que queda por pagar.',
     },
   },
 });

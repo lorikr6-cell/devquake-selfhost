@@ -1,5 +1,13 @@
 # Changelog — Venue
 
+## 0.37.0
+
+- Paying one bill with more than one method: under “Finish bill”, choose “Pay with more than one method”, enter how much was paid in cash, by card and in another way, and pay once the amounts add up to what is due (a gift card's part is already taken off). The day's closing counts each part in its own method, and the payment note lists each part.
+
+## 0.36.1
+
+- Printing the payment note now prints only the note: no site header, banners or menus. The paper is set to 80 mm wide and as long as the note, in the print preview and on the printer. The venue's name and details at the top and the closing text, which were missing from the printout, are back.
+
 ## 0.36.0
 
 - Your logo on the payment note: in Settings, under the payment note details, choose a picture (PNG, JPEG or WebP); it is shrunk in your browser and printed at the top of the note, in black and white. You can remove it again.

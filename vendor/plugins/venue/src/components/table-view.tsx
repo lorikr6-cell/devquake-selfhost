@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link, useT } from '@devquake/ui';
 import { plainQrSvg } from '@devquake/ui/qr';
 import type { BillView } from '../lib/bill-view';
-import { formatMinor, type TipSettings } from '../lib/model';
+import { formatMinor, parsePrice, type TipSettings } from '../lib/model';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
 import { DiscountPanel, MovePanel, SplitPanel, VoidButton } from './bill-actions';
@@ -56,6 +56,7 @@ export function TableView({
   const tg = useT('gift');
   const tr = useT('receipt');
   const [giftCode, setGiftCode] = useState('');
+  const [mixed, setMixed] = useState<Record<'cash' | 'card' | 'other', string> | null>(null);
   const [giftBalance, setGiftBalance] = useState<number | null>(null);
   const [giftMessage, setGiftMessage] = useState<string | null>(null);
   const td = useT('discount');
@@ -443,6 +444,42 @@ export function TableView({
               ) : null}
               {giftMessage ? <p className="text-red-700 dark:text-red-400">{giftMessage}</p> : null}
             </div>
+            {mixed ? (
+              <MixedPay
+                due={tot.total - (giftBalance !== null ? Math.min(giftBalance, tot.total) : 0)}
+                values={mixed}
+                onChange={setMixed}
+                busy={busy}
+                decimals={decimals}
+                money={money}
+                onPay={(parts) =>
+                  void run(
+                    () =>
+                      call<{ bill: BillView }>(
+                        `/api/floor/bills/${bill.id}/finalize`,
+                        'POST',
+                        {
+                          parts,
+                          tipPercent: bill.tip.percent,
+                          tipFixed: bill.tip.fixed,
+                          giftCode: giftBalance !== null ? giftCode : undefined,
+                        },
+                        t('failed'),
+                      ),
+                    t('done'),
+                  )
+                }
+                onClose={() => setMixed(null)}
+              />
+            ) : (
+              <button
+                type="button"
+                className="text-sm underline"
+                onClick={() => setMixed({ cash: '', card: '', other: '' })}
+              >
+                {tr('mixedOpen')}
+              </button>
+            )}
             <div className="flex flex-wrap gap-2">
               {(['cash', 'card', 'other'] as const).map((p) => (
                 <button
@@ -558,6 +595,77 @@ export function TableView({
         <p className="text-xs text-ink/60 dark:text-paper/60">{t('guestQrHint')}</p>
         {bill ? <PrintButton label={tr('printBill')} href={`/receipt/${bill.id}`} /> : null}
       </aside>
+    </div>
+  );
+}
+
+/** Paying with more than one method: an amount per method that must add up to what is due. */
+function MixedPay({
+  due,
+  values,
+  onChange,
+  busy,
+  decimals,
+  money,
+  onPay,
+  onClose,
+}: {
+  due: number;
+  values: Record<'cash' | 'card' | 'other', string>;
+  onChange: (v: Record<'cash' | 'card' | 'other', string>) => void;
+  busy: boolean;
+  decimals: number;
+  money: (m: number) => string;
+  onPay: (parts: Record<'cash' | 'card' | 'other', number>) => void;
+  onClose: () => void;
+}) {
+  const t = useT('table');
+  const tr = useT('receipt');
+  const methods = ['cash', 'card', 'other'] as const;
+  const parts = { cash: 0, card: 0, other: 0 };
+  let valid = true;
+  for (const m of methods) {
+    const raw = values[m].trim();
+    if (!raw) continue;
+    const minor = parsePrice(raw, decimals);
+    if (minor === null) valid = false;
+    else parts[m] = minor;
+  }
+  const entered = parts.cash + parts.card + parts.other;
+  const diff = due - entered;
+  return (
+    <div className="space-y-2 rounded-md border border-ink/10 p-3 text-sm dark:border-paper/10">
+      <p>{tr('mixedHint', { amount: money(due) })}</p>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {methods.map((m) => (
+          <label key={m} className="block">
+            {t(`pay.${m}`)}
+            <input
+              className={fieldClass}
+              inputMode="decimal"
+              value={values[m]}
+              onChange={(e) => onChange({ ...values, [m]: e.target.value })}
+            />
+          </label>
+        ))}
+      </div>
+      <p className={diff === 0 && valid ? 'text-green-700 dark:text-green-400' : 'text-amber-700'}>
+        {diff > 0 ? tr('mixedLeft', { amount: money(diff) }) : null}
+        {diff < 0 ? tr('mixedOver', { amount: money(-diff) }) : null}
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className={primaryButton}
+          disabled={busy || !valid || diff !== 0}
+          onClick={() => onPay(parts)}
+        >
+          {tr('mixedPay')}
+        </button>
+        <button type="button" className="underline" onClick={onClose}>
+          {tr('mixedBack')}
+        </button>
+      </div>
     </div>
   );
 }

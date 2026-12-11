@@ -26,6 +26,7 @@ import { applyRecipe } from './stock';
 import { happyOf } from './happy-data';
 import { appliedAmount, cleanCode, split } from './gift-cards';
 import { priceNow } from './happy-hours';
+import { checkParts, type PayParts } from './pay-parts';
 
 // Tables, bills and the staff on tablets (venue migration 0003). Every function takes the venue
 // from its caller (the owner's own venue, or the venue of the tablet in use): nothing reaches
@@ -209,6 +210,8 @@ export interface Bill {
   coursesFired: number;
   /** The serial number given when it was paid (migration 0027); null while open. */
   receiptNo: number | null;
+  /** What was paid in each method (migration 0029); null on bills paid before it. */
+  pay: PayParts | null;
   /** What a gift card paid of it, and the card's code (migration 0026). */
   giftMinor: number;
   giftCode: string | null;
@@ -239,6 +242,9 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     payment: Payment | null;
     courses_fired: number;
     receipt_no: number | null;
+    pay_cash_minor: number | string | null;
+    pay_card_minor: number | string | null;
+    pay_other_minor: number | string | null;
     gift_minor: number | string;
     gift_code: string | null;
     res_time: string | null;
@@ -248,7 +254,7 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     `SELECT id, venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id,
             waiter_name, opened_at, tip_percent,
             tip_fixed, discount_percent, discount_minor, discounted_by, finalized_at, finalized_by,
-            payment, courses_fired, receipt_no, gift_minor,
+            payment, courses_fired, receipt_no, pay_cash_minor, pay_card_minor, pay_other_minor, gift_minor,
             (SELECT g.code FROM gift_cards g WHERE g.id = bills.gift_card_id) AS gift_code,
             TIME_FORMAT(res_time, '%H:%i') AS res_time, res_party
        FROM bills WHERE ${where}`,
@@ -298,6 +304,14 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     payment: b.payment,
     coursesFired: Number(b.courses_fired),
     receiptNo: b.receipt_no === null ? null : Number(b.receipt_no),
+    pay:
+      b.pay_cash_minor === null
+        ? null
+        : {
+            cash: Number(b.pay_cash_minor),
+            card: Number(b.pay_card_minor ?? 0),
+            other: Number(b.pay_other_minor ?? 0),
+          },
     giftMinor: Number(b.gift_minor),
     giftCode: b.gift_code,
     reservation:
@@ -510,7 +524,9 @@ export async function finalizeBill(
   day: string,
   /** A gift card that pays all or part of the bill (migration 0026); what is left is paid by `payment`. */
   giftCode?: string,
-): Promise<boolean | 'giftBad'> {
+  /** Paid with more than one method (migration 0029): the amounts per method, which must add up to what is left. */
+  rawParts?: unknown,
+): Promise<boolean | 'giftBad' | 'partsBad'> {
   return db.transaction(async (tx) => {
     const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
       billId,
@@ -538,7 +554,13 @@ export async function finalizeBill(
       if (used.affectedRows !== 1) return 'giftBad';
       gift = { cardId: Number(card.id), amount };
     }
-    await recordPayment(tx, venue, bill, payment, by, day, gift);
+    let mixed: { parts: PayParts; main: Payment } | undefined;
+    if (rawParts !== undefined) {
+      const due = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+      mixed = checkParts(rawParts, due - (gift?.amount ?? 0)) ?? undefined;
+      if (!mixed) return 'partsBad';
+    }
+    await recordPayment(tx, venue, bill, mixed?.main ?? payment, by, day, gift, mixed?.parts);
     await freeTableOfBooking(tx, venue.id, bill.tableId, day);
     return true;
   });
@@ -571,8 +593,12 @@ async function recordPayment(
   by: string,
   day: string,
   gift?: { cardId: number; amount: number },
+  parts?: PayParts,
 ) {
   const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
+  // What a gift card paid is not cash, card or other: those numbers only hold what was paid in money.
+  const paid = t.total - (gift?.amount ?? 0);
+  const by_method = parts ?? split(paid, payment);
   // The serial number of the payment note: one gapless counter per venue (the UPDATE locks the venue's
   // row until the transaction ends, so two tills never get the same number).
   await tx.execute('UPDATE venues SET receipt_seq = receipt_seq + 1 WHERE id = ?', [venue.id]);
@@ -593,7 +619,8 @@ async function recordPayment(
   await tx.execute(
     `UPDATE bills SET status = 'final', finalized_at = UTC_TIMESTAMP(), finalized_by = ?,
             payment = ?, gross_minor = ?, tip_minor = ?, gift_minor = ?, gift_card_id = ?,
-            receipt_no = ?, res_time = ?, res_party = ? WHERE id = ?`,
+            receipt_no = ?, res_time = ?, res_party = ?,
+            pay_cash_minor = ?, pay_card_minor = ?, pay_other_minor = ? WHERE id = ?`,
     [
       by,
       payment,
@@ -604,12 +631,12 @@ async function recordPayment(
       Number(seq?.receipt_seq),
       booked?.at ?? null,
       booked ? Number(booked.party_size) : null,
+      by_method.cash,
+      by_method.card,
+      by_method.other,
       bill.id,
     ],
   );
-  // What a gift card paid is not cash, card or other: those numbers only hold what was paid in money.
-  const paid = t.total - (gift?.amount ?? 0);
-  const by_method = split(paid, payment);
   await tx.execute(
     `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, tip_minor,
                              cash_minor, card_minor, other_minor, discount_minor, gift_used_minor)

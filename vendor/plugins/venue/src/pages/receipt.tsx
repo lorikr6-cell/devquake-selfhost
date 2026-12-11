@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { formatDateTime, Link } from '@devquake/ui';
 import { PrintButton } from '../components/print-button';
+import { ReceiptPaper } from '../components/receipt-paper';
 import { localeOf, translator } from '../i18n';
 import { billTotals } from '../lib/bill';
 import { billOfVenue } from '../lib/floor';
@@ -46,8 +47,18 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
   const mayFix = actor.role === 'owner' || actor.role === 'manager';
 
   return (
-    <div className="mx-auto max-w-[80mm] space-y-3">
-      <style>{`@page { size: 80mm auto; margin: 4mm; } @media print { header, footer, nav, .dq-tips, .no-print { display: none !important; } body { background: #fff !important; } }`}</style>
+    <div className="mx-auto w-[80mm] max-w-full space-y-3">
+      <style>{`
+        @page { size: 80mm auto; margin: 0; }
+        @media print {
+          html, body { width: 80mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+          /* Print the sheet and nothing else: hide every element that is neither the sheet, inside it, nor around it. */
+          body *:not(.receipt-sheet):not(.receipt-sheet *):not(:has(.receipt-sheet)) { display: none !important; }
+          body *:has(.receipt-sheet) { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; width: auto !important; max-width: none !important; box-shadow: none !important; }
+          .receipt-sheet { width: 80mm !important; padding: 3mm !important; box-shadow: none !important; }
+        }
+      `}</style>
+      <ReceiptPaper />
 
       <div className="no-print space-y-2 font-sans text-sm">
         <div className="flex items-center gap-3">
@@ -83,7 +94,7 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
       </div>
 
       {/* The sheet is white paper with black text on screen too, whatever the page theme (dark mode). */}
-      <div className="space-y-3 bg-white p-3 font-mono text-xs leading-snug text-black shadow print:p-0 print:shadow-none">
+      <div className="receipt-sheet space-y-3 bg-white p-3 font-mono text-xs leading-snug text-black shadow print:p-0 print:shadow-none">
         <header className="space-y-0.5 text-center">
           {logo ? (
             // The owner's own small picture (a data address): printed in black and white for a receipt printer.
@@ -212,12 +223,19 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
                 <span>{money(bill.giftMinor)}</span>
               </p>
             ) : null}
-            {inMoney > 0 && bill.payment ? (
-              <p className={row}>
-                <span>{t(bill.payment)}</span>
-                <span>{money(inMoney)}</span>
-              </p>
-            ) : null}
+            {(bill.pay
+              ? (['cash', 'card', 'other'] as const).map((m) => [m, bill.pay![m]] as const)
+              : bill.payment && inMoney > 0
+                ? ([[bill.payment, inMoney]] as const)
+                : []
+            )
+              .filter(([, amount]) => amount > 0)
+              .map(([m, amount]) => (
+                <p key={m} className={row}>
+                  <span>{t(m)}</span>
+                  <span>{money(amount)}</span>
+                </p>
+              ))}
           </div>
         ) : null}
 
