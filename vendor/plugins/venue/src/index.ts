@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.34.0',
+    version: '0.35.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -32,6 +32,7 @@ export default definePlugin({
         '/clock',
         '/rota',
         '/gift-cards',
+        '/receipt/:id',
         '/book/:slug',
         '/r/:code',
       ],
@@ -178,6 +179,7 @@ export default definePlugin({
     '/clock': () => import('./pages/clock'),
     '/rota': () => import('./pages/rota'),
     '/gift-cards': () => import('./pages/gift-cards'),
+    '/receipt/:id': () => import('./pages/receipt'),
     '/book/:slug': () => import('./pages/book'),
     '/r/:code': () => import('./pages/booking'),
     '/stock': () => import('./pages/stock'),
@@ -243,6 +245,7 @@ export default definePlugin({
     '/venue/booking': () => import('./api/venue-booking'),
     '/venue/hours': () => import('./api/venue-hours'),
     '/venue/courses': () => import('./api/venue-courses'),
+    '/venue/legal': () => import('./api/venue-legal'),
     '/venue/happy-hours': () => import('./api/venue-happy-hours'),
     '/floor/bills/:id/course': () => import('./api/floor-bill-course'),
     '/venue/booking-mail': () => import('./api/venue-booking-mail'),

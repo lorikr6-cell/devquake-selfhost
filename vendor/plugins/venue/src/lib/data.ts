@@ -1,5 +1,6 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import type { BookingSettings } from './booking';
+import type { LegalDetails } from './receipt';
 import type { ItemInput, Station, StaffRole, TipMode, TipSettings, VenueInput } from './model';
 import { hashPin, newTabletToken, tokenHash } from './secure';
 import { shortNow } from './stock';
@@ -28,6 +29,8 @@ export interface Venue {
   booking: BookingSettings;
   /** The waiter sends each course to the stations (migration 0024). */
   coursesOn: boolean;
+  /** Who the seller is, for the printed payment note (migration 0027). */
+  legal: LegalDetails;
 }
 
 interface VenueRow {
@@ -50,6 +53,13 @@ interface VenueRow {
   booking_days_ahead: number;
   booking_notice_hours: number;
   courses_on: number;
+  legal_name: string;
+  legal_address: string;
+  tax_id: string;
+  reg_no: string;
+  phone: string;
+  receipt_prefix: string;
+  receipt_footer: string;
 }
 
 const toVenue = (r: VenueRow): Venue => ({
@@ -76,11 +86,21 @@ const toVenue = (r: VenueRow): Venue => ({
     noticeHours: Number(r.booking_notice_hours),
   },
   coursesOn: Number(r.courses_on) === 1,
+  legal: {
+    legalName: r.legal_name,
+    address: r.legal_address,
+    taxId: r.tax_id,
+    regNo: r.reg_no,
+    phone: r.phone,
+    prefix: r.receipt_prefix,
+    footer: r.receipt_footer,
+  },
 });
 
 const VENUE_COLS = `id, owner_user_id, slug, name, country, currency, vat_rates, decimals, menu_public,
   tip_mode, tip_percents, tip_fixed_minor, is_demo, guest_orders,
-  booking_online, booking_max_party, booking_days_ahead, booking_notice_hours, courses_on`;
+  booking_online, booking_max_party, booking_days_ahead, booking_notice_hours, courses_on,
+  legal_name, legal_address, tax_id, reg_no, phone, receipt_prefix, receipt_footer`;
 
 /**
  * The venue the owner works in now: their own, or their demo venue while they look at it
@@ -192,6 +212,15 @@ export async function setBooking(db: Db, venueId: number, b: BookingSettings) {
     `UPDATE venues SET booking_online = ?, booking_max_party = ?, booking_days_ahead = ?,
             booking_notice_hours = ? WHERE id = ?`,
     [b.online ? 1 : 0, b.maxParty, b.daysAhead, b.noticeHours, venueId],
+  );
+}
+
+/** The owner's legal details for the printed payment note (migration 0027). */
+export async function setLegal(db: Db, venueId: number, l: LegalDetails) {
+  await db.execute(
+    `UPDATE venues SET legal_name = ?, legal_address = ?, tax_id = ?, reg_no = ?, phone = ?,
+            receipt_prefix = ?, receipt_footer = ? WHERE id = ?`,
+    [l.legalName, l.address, l.taxId, l.regNo, l.phone, l.prefix, l.footer, venueId],
   );
 }
 

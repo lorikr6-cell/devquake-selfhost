@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.35.0
+
+- A proper bill to print: on a table, “Print the bill” now prints only the payment note, not the web page. It shows your venue's details, the date and time, the table and waiter, the booking that sat at the table (time and guests), every item with its quantity and its price with and without VAT, the VAT by rate, a discount, the tip, a gift card if one paid, how the rest was paid and the grand total. A paid bill gets a serial number that counts up by one for every bill. Narrow printer rolls (80 mm) and A4 both work. It says plainly that it is a payment note, not a fiscal receipt: the fiscal receipt still comes from your certified till.
+- New in Settings: “Details on the printed payment note”. Enter the company's legal name, registered address and VAT or tax number (the EU's minimum for an invoice; in Hungary the adószám, in Romania the CUI), and optionally the registration number, phone, a prefix for the serial number and a closing line. The print page tells you what is still missing.
+
 ## 0.34.0
 
 - Gift cards: sell a card for an amount (cash, card or other) on the new Gift cards page; it gets a code to hand to the guest. At the end of a bill, type the code under “Finish bill”, tap “Check” to see the balance, and the card pays up to its balance first; the rest is paid as usual. Managers see every card with what is left on it and can cancel one. The day's closing lists what the day's gift card sales took in (it is in the drawer) and what gift cards paid. Cards that are used up are deleted after two years; cards with money left stay.

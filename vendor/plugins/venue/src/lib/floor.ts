@@ -207,6 +207,13 @@ export interface Bill {
   payment: Payment | null;
   /** The highest course sent to the stations so far. */
   coursesFired: number;
+  /** The serial number given when it was paid (migration 0027); null while open. */
+  receiptNo: number | null;
+  /** What a gift card paid of it, and the card's code (migration 0026). */
+  giftMinor: number;
+  giftCode: string | null;
+  /** The booking that sat at the table: its time (HH:MM) and number of guests. */
+  reservation: { time: string; party: number } | null;
   lines: Line[];
 }
 
@@ -231,12 +238,19 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     finalized_by: string | null;
     payment: Payment | null;
     courses_fired: number;
+    receipt_no: number | null;
+    gift_minor: number | string;
+    gift_code: string | null;
+    res_time: string | null;
+    res_party: number | null;
   }>(
     // sql-safe: where — fixed conditions written in this file (billOfVenue, billByCode, …)
     `SELECT id, venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id,
             waiter_name, opened_at, tip_percent,
             tip_fixed, discount_percent, discount_minor, discounted_by, finalized_at, finalized_by,
-            payment, courses_fired
+            payment, courses_fired, receipt_no, gift_minor,
+            (SELECT g.code FROM gift_cards g WHERE g.id = bills.gift_card_id) AS gift_code,
+            TIME_FORMAT(res_time, '%H:%i') AS res_time, res_party
        FROM bills WHERE ${where}`,
     args,
   );
@@ -283,6 +297,11 @@ async function billWhere(db: Db, where: string, args: unknown[]): Promise<Bill |
     finalizedBy: b.finalized_by,
     payment: b.payment,
     coursesFired: Number(b.courses_fired),
+    receiptNo: b.receipt_no === null ? null : Number(b.receipt_no),
+    giftMinor: Number(b.gift_minor),
+    giftCode: b.gift_code,
+    reservation:
+      b.res_time && b.res_party !== null ? { time: b.res_time, party: Number(b.res_party) } : null,
     lines: lines.map((l) => ({
       id: Number(l.id),
       itemId: l.item_id === null ? null : Number(l.item_id),
@@ -554,10 +573,39 @@ async function recordPayment(
   gift?: { cardId: number; amount: number },
 ) {
   const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
+  // The serial number of the payment note: one gapless counter per venue (the UPDATE locks the venue's
+  // row until the transaction ends, so two tills never get the same number).
+  await tx.execute('UPDATE venues SET receipt_seq = receipt_seq + 1 WHERE id = ?', [venue.id]);
+  const [seq] = await tx.query<{ receipt_seq: number | string }>(
+    'SELECT receipt_seq FROM venues WHERE id = ?',
+    [venue.id],
+  );
+  // The booking that sat at the table today (time and guests only; the guest's data is not copied).
+  const [booked] =
+    bill.tableId === null
+      ? []
+      : await tx.query<{ at: string; party_size: number }>(
+          `SELECT TIME_FORMAT(at_time, '%H:%i') AS at, party_size FROM reservations
+            WHERE venue_id = ? AND table_id = ? AND day = ? AND status = 'seated'
+            ORDER BY at_time LIMIT 1`,
+          [venue.id, bill.tableId, day],
+        );
   await tx.execute(
     `UPDATE bills SET status = 'final', finalized_at = UTC_TIMESTAMP(), finalized_by = ?,
-            payment = ?, gross_minor = ?, tip_minor = ?, gift_minor = ?, gift_card_id = ? WHERE id = ?`,
-    [by, payment, t.gross, t.tip, gift?.amount ?? 0, gift?.cardId ?? null, bill.id],
+            payment = ?, gross_minor = ?, tip_minor = ?, gift_minor = ?, gift_card_id = ?,
+            receipt_no = ?, res_time = ?, res_party = ? WHERE id = ?`,
+    [
+      by,
+      payment,
+      t.gross,
+      t.tip,
+      gift?.amount ?? 0,
+      gift?.cardId ?? null,
+      Number(seq?.receipt_seq),
+      booked?.at ?? null,
+      booked ? Number(booked.party_size) : null,
+      bill.id,
+    ],
   );
   // What a gift card paid is not cash, card or other: those numbers only hold what was paid in money.
   const paid = t.total - (gift?.amount ?? 0);

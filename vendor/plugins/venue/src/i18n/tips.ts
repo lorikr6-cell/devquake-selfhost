@@ -29,6 +29,7 @@ export const TIPS_PAGES: Record<string, string> = {
   '/clock': 'clock',
   '/rota': 'rota',
   '/gift-cards': 'gift',
+  '/receipt/:id': 'receipt',
   '/book/:slug': 'book',
   '/r/:code': 'bookingStatus',
 };
@@ -168,6 +169,11 @@ export const tips = defineMessages(
         create:
           'Enter the amount and how it was paid, then “Sell”; the code appears for the guest.',
         edit: 'At the till, type the code under “Finish bill” and tap “Check”; managers can cancel a card in the list.',
+      },
+      receipt: {
+        see: 'The bill to print for the guest: venue, time, items with and without VAT, tip and the total.',
+        create: 'Nothing to add here: the serial number is given when the bill is paid.',
+        edit: 'Fill in the company details in Settings; then press the printer icon.',
       },
       book: {
         see: 'Book a table: a request the venue confirms.',
@@ -319,6 +325,11 @@ export const tips = defineMessages(
             'Gib Betrag und Zahlungsart ein, dann „Verkaufen“; der Code erscheint für den Gast.',
           edit: 'An der Kasse gibst du den Code unter „Rechnung abschließen“ ein und tippst „Prüfen“; Manager können eine Karte in der Liste stornieren.',
         },
+        receipt: {
+          see: 'Die Rechnung zum Drucken für den Gast: Lokal, Zeit, Positionen mit und ohne USt., Trinkgeld und Summe.',
+          create: 'Hier gibt es nichts hinzuzufügen: Die Belegnummer wird beim Bezahlen vergeben.',
+          edit: 'Trage die Firmendaten unter Einstellungen ein und drücke dann auf das Druckersymbol.',
+        },
         book: {
           see: 'Tisch reservieren: eine Anfrage, die das Lokal bestätigt.',
           create: 'Wähle Tag, Uhrzeit und Gästezahl, dann deinen Namen und eine Telefonnummer.',
@@ -465,6 +476,11 @@ export const tips = defineMessages(
           see: 'Vinde carduri cadou și, ca manager, vezi fiecare card cu ce a mai rămas pe el.',
           create: 'Introdu suma și cum a fost plătit, apoi „Vinde”; codul apare pentru oaspete.',
           edit: 'La casă, scrie codul sub „Încheie nota” și apasă „Verifică”; managerii pot anula un card în listă.',
+        },
+        receipt: {
+          see: 'Nota de tipărit pentru oaspete: local, ora, produse cu și fără TVA, bacșiș și totalul.',
+          create: 'Nu ai ce adăuga aici: numărul de serie se dă când nota este plătită.',
+          edit: 'Completează datele firmei la Setări, apoi apasă pictograma imprimantei.',
         },
         book: {
           see: 'Rezervă o masă: o cerere pe care localul o confirmă.',
@@ -615,6 +631,11 @@ export const tips = defineMessages(
             'Add meg az összeget és a fizetés módját, majd „Eladás”; a kód megjelenik a vendégnek.',
           edit: 'A pénztárnál írd be a kódot a „Számla lezárása” alatt, és koppints az „Ellenőrzés”-re; a vezetők a listában érvényteleníthetnek egy kártyát.',
         },
+        receipt: {
+          see: 'A vendégnek nyomtatandó számla: hely, idő, tételek áfával és anélkül, borravaló és végösszeg.',
+          create: 'Itt nincs mit hozzáadni: a sorszámot a fizetéskor kapja a számla.',
+          edit: 'Töltsd ki a cég adatait a Beállításokban, majd koppints a nyomtató ikonjára.',
+        },
         book: {
           see: 'Asztalfoglalás: egy kérés, amelyet a hely megerősít.',
           create:
@@ -763,6 +784,12 @@ export const tips = defineMessages(
             "Inserisci l'importo e come è stato pagato, poi «Vendi»; il codice compare per l'ospite.",
           edit: "In cassa scrivi il codice sotto «Chiudi il conto» e tocca «Verifica»; i responsabili possono annullare una carta nell'elenco.",
         },
+        receipt: {
+          see: 'Il conto da stampare per l’ospite: locale, ora, articoli con e senza IVA, mancia e totale.',
+          create:
+            'Qui non c’è nulla da aggiungere: il numero di serie viene dato quando il conto è pagato.',
+          edit: 'Compila i dati dell’azienda in Impostazioni, poi tocca l’icona della stampante.',
+        },
         book: {
           see: 'Prenota un tavolo: una richiesta che il locale conferma.',
           create:
@@ -910,6 +937,11 @@ export const tips = defineMessages(
           create:
             'Introduce el importe y cómo se pagó, luego «Vender»; el código aparece para el cliente.',
           edit: 'En caja escribe el código bajo «Cerrar la cuenta» y toca «Comprobar»; los encargados pueden anular una tarjeta en la lista.',
+        },
+        receipt: {
+          see: 'La cuenta para imprimir al cliente: local, hora, artículos con y sin IVA, propina y total.',
+          create: 'Aquí no hay nada que añadir: el número de serie se da al pagar la cuenta.',
+          edit: 'Completa los datos de la empresa en Ajustes y toca el icono de la impresora.',
         },
         book: {
           see: 'Reserva una mesa: una solicitud que el local confirma.',

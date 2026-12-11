@@ -54,6 +54,7 @@ export function TableView({
   const tm = useT('move');
   const ts = useT('split');
   const tg = useT('gift');
+  const tr = useT('receipt');
   const [giftCode, setGiftCode] = useState('');
   const [giftBalance, setGiftBalance] = useState<number | null>(null);
   const [giftMessage, setGiftMessage] = useState<string | null>(null);
@@ -134,7 +135,10 @@ export function TableView({
       <div className="space-y-4">
         {bill?.status === 'final' ? (
           <p className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
-            ✓ {t('finalized', { total: money(bill.totals.total) })}
+            ✓ {t('finalized', { total: money(bill.totals.total) })}{' '}
+            <Link href={`/receipt/${bill.id}`} className="underline">
+              {tr('printBill')}
+            </Link>
           </p>
         ) : null}
         <p>{t('free')}</p>
@@ -555,6 +559,13 @@ export function TableView({
         <p className="text-xs break-all">{billUrl}</p>
         <p className="text-xs text-ink/60 dark:text-paper/60">{t('guestQrHint')}</p>
         <PrintButton label={t('print')} />
+        {bill ? (
+          <p>
+            <Link href={`/receipt/${bill.id}`} className={navButton}>
+              {tr('printBill')}
+            </Link>
+          </p>
+        ) : null}
       </aside>
     </div>
   );
