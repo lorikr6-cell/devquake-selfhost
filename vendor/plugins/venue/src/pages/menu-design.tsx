@@ -2,6 +2,7 @@ import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { MenuDesigner } from '../components/menu-designer';
 import { localeOf, translator } from '../i18n';
 import { designOf } from '../lib/design';
+import { SettingsNav } from '../components/settings-nav';
 import { ownVenue } from '../lib/page';
 import { ownFonts } from '../lib/menu-fonts-data';
 import { publicMenu } from './public-menu';
@@ -22,6 +23,7 @@ export default async function MenuDesignPage({ ctx }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <SettingsNav t={t} current="/menu" />
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-bold">{t('design.pageTitle')}</h1>
         <p className="text-ink/70 dark:text-paper/70">{t('design.intro')}</p>

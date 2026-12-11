@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.38.0
+
+- A tidier top bar for the owner: the pages used once to set things up (Menu, Stock, Suppliers, Tables, Staff, Tablets) moved under Settings, which now has its own tabs (General, Menu, Stock, Suppliers, Tables, Staff, Tablets). The top bar keeps what is used every day: Overview, Floor, Kitchen, Reservations, Hygiene, Clock, Rota, Gift cards, Closing, Reports and Settings. Only the owner sees these pages; staff on a tablet reach their pages from the floor as before.
+
 ## 0.37.0
 
 - Paying one bill with more than one method: under “Finish bill”, choose “Pay with more than one method”, enter how much was paid in cash, by card and in another way, and pay once the amounts add up to what is due (a gift card's part is already taken off). The day's closing counts each part in its own method, and the payment note lists each part.

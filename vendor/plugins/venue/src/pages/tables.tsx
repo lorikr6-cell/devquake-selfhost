@@ -4,6 +4,7 @@ import { TablesManager } from '../components/tables-manager';
 import { localeOf, translator } from '../i18n';
 import { waiters } from '../lib/calls';
 import { listTables } from '../lib/floor';
+import { SettingsNav } from '../components/settings-nav';
 import { ownVenue } from '../lib/page';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -21,6 +22,7 @@ export default async function Tables({ ctx }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <SettingsNav t={t} current="/tables" />
       <header className="space-y-2 print:hidden">
         <h1 className="font-display text-3xl font-bold">{t('nav.tables')}</h1>
         <p className="text-ink/70 dark:text-paper/70">{t('tables.intro')}</p>

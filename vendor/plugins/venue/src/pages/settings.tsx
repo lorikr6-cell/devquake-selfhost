@@ -17,6 +17,7 @@ import { mailTextsOf } from '../lib/booking-mail-data';
 import { weekHoursOf } from '../lib/hours-data';
 import { menuOf } from '../lib/data';
 import { rulesOf, zoneOf } from '../lib/happy-data';
+import { SettingsNav } from '../components/settings-nav';
 import { ownVenue } from '../lib/page';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -43,6 +44,7 @@ export default async function Settings({ ctx }: PluginPageProps) {
   const keep = { name: '{name}', day: '{day}', time: '{time}', party: '{party}', venue: '{venue}' };
   return (
     <div className="space-y-6">
+      <SettingsNav t={t} current="/settings" />
       <h1 className="font-display text-3xl font-bold">{t('nav.settings')}</h1>
       <VenueForm
         venue={{

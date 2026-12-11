@@ -2,6 +2,7 @@ import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { StockManager } from '../components/stock-manager';
 import { localeOf, translator } from '../i18n';
 import { venueLink } from '../lib/links';
+import { SettingsNav } from '../components/settings-nav';
 import { ownVenue } from '../lib/page';
 import { ingredientsOf, shortNow } from '../lib/stock';
 
@@ -22,6 +23,7 @@ export default async function Stock({ ctx }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <SettingsNav t={t} current="/stock" />
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-bold">{t('nav.stock')}</h1>
         <p className="text-ink/70 dark:text-paper/70">{t('stock.intro')}</p>
