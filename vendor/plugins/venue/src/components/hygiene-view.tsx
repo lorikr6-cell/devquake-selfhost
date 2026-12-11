@@ -156,7 +156,7 @@ export function HygieneView({
                   )
                 }
               >
-                {t('preset')}
+                {t('presetButton')}
               </button>
             ) : null}
           </div>

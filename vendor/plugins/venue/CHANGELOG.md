@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.39.2
+
+- On the Hygiene page the button that adds the usual checks showed a code (“hygiene.preset”) instead of its name; it now reads “Add the usual checks”, in all six languages.
+
 ## 0.39.1
 
 - The floor now has buttons for the Kitchen, Bar and Coffee machine screens, so staff on a tablet can open them without typing an address.

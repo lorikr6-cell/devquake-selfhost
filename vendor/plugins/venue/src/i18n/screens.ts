@@ -475,6 +475,7 @@ export const screens = defineMessages(
       pastDay: 'A past day: you can read it, not add to it.',
       points: 'Today’s checks',
       noPoints: 'No fridges, freezers or cleaning tasks are set up yet.',
+      presetButton: 'Add the usual checks',
       preset: {
         fridge: 'Fridge',
         freezer: 'Freezer',
@@ -1389,6 +1390,7 @@ export const screens = defineMessages(
         pastDay: 'Ein vergangener Tag: Du kannst ihn lesen, aber nichts hinzufügen.',
         points: 'Die Kontrollen von heute',
         noPoints: 'Noch keine Kühlschränke, Tiefkühler oder Reinigungsaufgaben angelegt.',
+        presetButton: 'Übliche Kontrollen hinzufügen',
         preset: {
           fridge: 'Kühlschrank',
           freezer: 'Tiefkühler',
@@ -2303,6 +2305,7 @@ export const screens = defineMessages(
         pastDay: 'O zi trecută: o poți citi, dar nu poți adăuga.',
         points: 'Controalele de azi',
         noPoints: 'Încă nu sunt setate frigidere, congelatoare sau sarcini de curățenie.',
+        presetButton: 'Adaugă controalele obișnuite',
         preset: {
           fridge: 'Frigider',
           freezer: 'Congelator',
@@ -3215,6 +3218,7 @@ export const screens = defineMessages(
         pastDay: 'Egy múltbeli nap: olvasható, de nem egészíthető ki.',
         points: 'A mai ellenőrzések',
         noPoints: 'Még nincs hűtő, fagyasztó vagy takarítási feladat felvéve.',
+        presetButton: 'A szokásos ellenőrzések hozzáadása',
         preset: {
           fridge: 'Hűtő',
           freezer: 'Fagyasztó',
@@ -4123,6 +4127,7 @@ export const screens = defineMessages(
         pastDay: 'Un giorno passato: puoi leggerlo, non aggiungere.',
         points: 'I controlli di oggi',
         noPoints: 'Non sono ancora stati impostati frigoriferi, congelatori o compiti di pulizia.',
+        presetButton: 'Aggiungi i controlli usuali',
         preset: {
           fridge: 'Frigorifero',
           freezer: 'Congelatore',
@@ -5034,6 +5039,7 @@ export const screens = defineMessages(
         pastDay: 'Un día pasado: puedes leerlo, no añadir.',
         points: 'Los controles de hoy',
         noPoints: 'Aún no hay neveras, congeladores ni tareas de limpieza.',
+        presetButton: 'Añadir los controles habituales',
         preset: {
           fridge: 'Nevera',
           freezer: 'Congelador',
