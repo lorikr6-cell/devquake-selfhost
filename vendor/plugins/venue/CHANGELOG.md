@@ -1,5 +1,14 @@
 # Changelog — Venue
 
+## 0.40.0
+
+- Loyalty stamp cards. Switch them on in Settings: choose how many stamps earn a reward, the smallest bill that earns a stamp and what the reward is (for example a free coffee).
+- A new “Loyalty cards” button on the floor: make a card for a guest (a short code, no name), look a card up and press “Reward given” when it is full.
+- When paying a bill, type the guest’s card code and the bill adds a stamp. A wrong code is caught before the payment is saved.
+- The guest can open their card on their phone (a link with the code) and see their stamps.
+- Managers see every card with a search bar. Cards hold only a code and a number of stamps and are deleted after 2 years without a stamp.
+- Migration `0030_venue_loyalty.sql` (import it in phpMyAdmin).
+
 ## 0.39.2
 
 - On the Hygiene page the button that adds the usual checks showed a code (“hygiene.preset”) instead of its name; it now reads “Add the usual checks”, in all six languages.

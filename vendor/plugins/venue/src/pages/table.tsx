@@ -13,6 +13,8 @@ import { withHappyPrices } from '../lib/happy-data';
 import { lastCallOfTable, waiterFor } from '../lib/calls';
 import { openBill, openBillOfTable, staffList, tableByCode } from '../lib/floor';
 import { floorActor } from '../lib/floor-api';
+import { NO_LOYALTY } from '../lib/loyalty';
+import { loyaltyOf } from '../lib/loyalty-data';
 import { TABLET_COOKIE } from '../lib/secure';
 import { DesignedMenu } from './public-menu';
 
@@ -110,9 +112,10 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
     );
   }
   const venue = found.venue;
-  const [bill, menu] = await Promise.all([
+  const [bill, menu, loyalty] = await Promise.all([
     openBillOfTable(ctx.db, venue.id, table.id),
     menuOf(ctx.db, venue.id),
+    loyaltyOf(ctx.db, venue.id).catch(() => NO_LOYALTY),
   ]);
   const categories = new Map(menu.categories.map((c) => [c.id, c.name]));
   // What the waiter adds is charged at the price now (happy hours).
@@ -141,6 +144,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
         decimals={venue.decimals}
         tips={venue.tips}
         baseUrl={ctx.baseUrl}
+        loyalty={{ on: loyalty.on, minMinor: loyalty.minMinor }}
         canAdjust={found.actor!.role === 'owner' || found.actor!.role === 'manager'}
       />
     </div>

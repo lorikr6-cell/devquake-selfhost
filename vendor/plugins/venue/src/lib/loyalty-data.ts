@@ -1,0 +1,170 @@
+import { randomInt } from 'node:crypto';
+import type { PluginDatabase } from '@devquake/plugin-sdk';
+import {
+  LOYALTY_KEEP_DAYS,
+  NO_LOYALTY,
+  earnsStamp,
+  makeCardCode,
+  statusOf,
+  type CardStatus,
+  type LoyaltySettings,
+} from './loyalty';
+
+type Db = Omit<PluginDatabase, 'transaction'>;
+
+// Loyalty stamp cards in the venue's database (migration 0030). Every function takes the venue from its
+// caller and checks that what it touches belongs to it. A card holds no guest data.
+
+export interface LoyaltyCard {
+  id: number;
+  code: string;
+  stamps: number;
+  rewardsGiven: number;
+  createdBy: string;
+  createdAt: string;
+  lastStampAt: string | null;
+}
+
+interface Row {
+  id: number;
+  code: string;
+  stamps: number | string;
+  rewards_given: number | string;
+  created_by: string;
+  created_at: string | Date;
+  last_stamp_at: string | Date | null;
+}
+
+const COLUMNS = 'id, code, stamps, rewards_given, created_by, created_at, last_stamp_at';
+const iso = (v: string | Date) => new Date(v).toISOString();
+
+const toCard = (r: Row): LoyaltyCard => ({
+  id: Number(r.id),
+  code: r.code,
+  stamps: Number(r.stamps),
+  rewardsGiven: Number(r.rewards_given),
+  createdBy: r.created_by,
+  createdAt: iso(r.created_at),
+  lastStampAt: r.last_stamp_at ? iso(r.last_stamp_at) : null,
+});
+
+/** The venue's settings (not part of the venue row: only the pay panel, Settings and the loyalty pages read them). */
+export async function loyaltyOf(db: Db, venueId: number): Promise<LoyaltySettings> {
+  const [r] = await db.query<{
+    loyalty_on: number;
+    loyalty_stamps: number;
+    loyalty_min_minor: number | string;
+    loyalty_reward: string;
+  }>(
+    'SELECT loyalty_on, loyalty_stamps, loyalty_min_minor, loyalty_reward FROM venues WHERE id = ?',
+    [venueId],
+  );
+  if (!r) return NO_LOYALTY;
+  return {
+    on: Number(r.loyalty_on) === 1,
+    stamps: Number(r.loyalty_stamps),
+    minMinor: Number(r.loyalty_min_minor),
+    reward: r.loyalty_reward,
+  };
+}
+
+export async function setLoyalty(db: Db, venueId: number, s: LoyaltySettings) {
+  await db.execute(
+    `UPDATE venues SET loyalty_on = ?, loyalty_stamps = ?, loyalty_min_minor = ?, loyalty_reward = ? WHERE id = ?`,
+    [s.on ? 1 : 0, s.stamps, s.minMinor, s.reward, venueId],
+  );
+}
+
+/** A new empty card with a random code (a clash, never expected, tries another). */
+export async function createCard(db: Db, venueId: number, by: string): Promise<LoyaltyCard | null> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = makeCardCode((n) => randomInt(n));
+    try {
+      const made = await db.execute(
+        'INSERT INTO loyalty_cards (venue_id, code, created_by) VALUES (?, ?, ?)',
+        [venueId, code, by.slice(0, 80)],
+      );
+      const [row] = await db.query<Row>(`SELECT ${COLUMNS} FROM loyalty_cards WHERE id = ?`, [
+        made.insertId,
+      ]);
+      return row ? toCard(row) : null;
+    } catch {
+      // try another code
+    }
+  }
+  return null;
+}
+
+export async function cardByCode(
+  db: Db,
+  venueId: number,
+  code: string,
+): Promise<LoyaltyCard | null> {
+  const [row] = await db.query<Row>(
+    `SELECT ${COLUMNS} FROM loyalty_cards WHERE venue_id = ? AND code = ?`,
+    [venueId, code],
+  );
+  return row ? toCard(row) : null;
+}
+
+/** The venue's cards, newest first; `search` matches the start of a code. */
+export async function listCards(db: Db, venueId: number, search = ''): Promise<LoyaltyCard[]> {
+  const q = search.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const rows = await db.query<Row>(
+    q
+      ? `SELECT ${COLUMNS} FROM loyalty_cards WHERE venue_id = ? AND code LIKE ? ORDER BY id DESC LIMIT 200`
+      : `SELECT ${COLUMNS} FROM loyalty_cards WHERE venue_id = ? ORDER BY id DESC LIMIT 200`,
+    q ? [venueId, `${q}%`] : [venueId],
+  );
+  return rows.map(toCard);
+}
+
+/**
+ * Adds a stamp for a paid bill (inside the payment's transaction). 'unknown' when the venue has no such card, so the
+ * payment can be refused and the typo fixed; otherwise whether a stamp was added (the bill was big enough).
+ */
+export async function stampCard(
+  tx: Db,
+  venueId: number,
+  code: string,
+  settings: LoyaltySettings,
+  grossMinor: number,
+): Promise<'unknown' | 'stamped' | 'small'> {
+  const card = await cardByCode(tx, venueId, code);
+  if (!card) return 'unknown';
+  if (!earnsStamp(settings, grossMinor)) return 'small';
+  await tx.execute(
+    'UPDATE loyalty_cards SET stamps = stamps + 1, last_stamp_at = UTC_TIMESTAMP() WHERE id = ? AND venue_id = ?',
+    [card.id, venueId],
+  );
+  return 'stamped';
+}
+
+/** The card's state against the venue's settings. */
+export function cardStatus(card: LoyaltyCard, settings: LoyaltySettings): CardStatus {
+  return statusOf(card.stamps, settings.stamps);
+}
+
+/** A reward is given: `needed` stamps come off, once even if two tablets press it together. */
+export async function redeemCard(
+  db: Db,
+  venueId: number,
+  code: string,
+  needed: number,
+): Promise<boolean> {
+  const done = await db.execute(
+    `UPDATE loyalty_cards SET stamps = stamps - ?, rewards_given = rewards_given + 1
+      WHERE venue_id = ? AND code = ? AND stamps >= ?`,
+    [needed, venueId, code, needed],
+  );
+  return done.affectedRows === 1;
+}
+
+/** The scheduled run: cards nobody has stamped or made for LOYALTY_KEEP_DAYS go. */
+export async function deleteOldCards(db: Db) {
+  await db.execute(
+    `DELETE FROM loyalty_cards
+      WHERE COALESCE(last_stamp_at, created_at) < UTC_TIMESTAMP() - INTERVAL ? DAY LIMIT 5000`,
+    [LOYALTY_KEEP_DAYS],
+  );
+}

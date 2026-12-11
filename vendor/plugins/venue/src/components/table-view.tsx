@@ -25,6 +25,16 @@ interface MenuItem {
   short?: string[];
 }
 
+/** What the loyalty card got from the bill just paid (answered by the finalize call). */
+interface PaidLoyalty {
+  stamps: number;
+  needed: number;
+  ready: boolean;
+  stamped: boolean;
+  reward: string;
+  code: string;
+}
+
 /**
  * A table on the floor: its open bill (what was brought and what is still to bring), adding
  * items from the menu with a search bar, the guests' bill QR to show or print, and finalising.
@@ -37,6 +47,7 @@ export function TableView({
   decimals,
   tips,
   baseUrl,
+  loyalty,
   canAdjust,
 }: {
   table: { id: number; name: string };
@@ -46,6 +57,8 @@ export function TableView({
   decimals: number;
   tips: TipSettings;
   baseUrl: string;
+  /** Loyalty cards on: the pay panel has a card field (a stamp per bill of at least `minMinor`). */
+  loyalty: { on: boolean; minMinor: number };
   /** The owner or a manager: may give discounts and void brought lines. */
   canAdjust: boolean;
 }) {
@@ -55,6 +68,11 @@ export function TableView({
   const ts = useT('split');
   const tg = useT('gift');
   const tr = useT('receipt');
+  const tl = useT('loyalty');
+  const [cardCode, setCardCode] = useState('');
+  const [cardInfo, setCardInfo] = useState<string | null>(null);
+  const [cardMessage, setCardMessage] = useState<string | null>(null);
+  const [stampInfo, setStampInfo] = useState<PaidLoyalty | null>(null);
   const [giftCode, setGiftCode] = useState('');
   const [mixed, setMixed] = useState<Record<'cash' | 'card' | 'other', string> | null>(null);
   const [giftBalance, setGiftBalance] = useState<number | null>(null);
@@ -85,8 +103,10 @@ export function TableView({
     setMessage(null);
     try {
       const data = await fn();
-      if (data && 'bill' in data && data.bill) setBill(data.bill);
-      else await reload();
+      if (data && 'bill' in data && data.bill) {
+        setBill(data.bill);
+        setStampInfo((data.bill as { loyalty?: PaidLoyalty | null }).loyalty ?? null);
+      } else await reload();
       if (ok) setMessage({ text: ok, ok: true });
     } catch (err) {
       setMessage({ text: errorText(err, t('failed')), ok: false });
@@ -138,6 +158,21 @@ export function TableView({
           <p className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
             ✓ {t('finalized', { total: money(bill.totals.total) })}{' '}
             <PrintButton label={tr('printBill')} href={`/receipt/${bill.id}`} />
+            {stampInfo ? (
+              <span className="mt-1 block text-sm">
+                {stampInfo.stamped
+                  ? tl('stampAdded', { stamps: stampInfo.stamps, needed: stampInfo.needed })
+                  : tl('tooSmall', { amount: money(loyalty.minMinor) })}{' '}
+                {stampInfo.ready ? (
+                  <Link
+                    href={`/loyalty?code=${stampInfo.code}`}
+                    className="font-semibold underline"
+                  >
+                    {tl('rewardReady', { reward: stampInfo.reward })} · {tl('openCard')}
+                  </Link>
+                ) : null}
+              </span>
+            ) : null}
           </p>
         ) : null}
         <p>{t('free')}</p>
@@ -444,6 +479,56 @@ export function TableView({
               ) : null}
               {giftMessage ? <p className="text-red-700 dark:text-red-400">{giftMessage}</p> : null}
             </div>
+            {loyalty.on ? (
+              <div className="space-y-1 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex items-center gap-2">
+                    {tl('payCode')}
+                    <input
+                      className={`${fieldClass} !mt-0 !w-44 uppercase`}
+                      value={cardCode}
+                      maxLength={12}
+                      autoComplete="off"
+                      onChange={(e) => {
+                        setCardCode(e.target.value);
+                        setCardInfo(null);
+                        setCardMessage(null);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="underline"
+                    disabled={!cardCode.trim()}
+                    onClick={async () => {
+                      try {
+                        const r = await call<{ status: { stamps: number; needed: number } }>(
+                          `/api/floor/loyalty/${encodeURIComponent(cardCode.replace(/[\s-]/g, ''))}`,
+                          'GET',
+                          undefined,
+                          tl('failed'),
+                        );
+                        setCardInfo(tl('payOk', r.status));
+                        setCardMessage(null);
+                      } catch (err) {
+                        setCardInfo(null);
+                        setCardMessage(errorText(err, tl('failed')));
+                      }
+                    }}
+                  >
+                    {tl('payCheck')}
+                  </button>
+                </div>
+                {cardInfo ? (
+                  <p>
+                    {cardInfo} {tl('payStampsAfter')}
+                  </p>
+                ) : null}
+                {cardMessage ? (
+                  <p className="text-red-700 dark:text-red-400">{cardMessage}</p>
+                ) : null}
+              </div>
+            ) : null}
             {mixed ? (
               <MixedPay
                 due={tot.total - (giftBalance !== null ? Math.min(giftBalance, tot.total) : 0)}
@@ -463,6 +548,7 @@ export function TableView({
                           tipPercent: bill.tip.percent,
                           tipFixed: bill.tip.fixed,
                           giftCode: giftBalance !== null ? giftCode : undefined,
+                          loyaltyCode: loyalty.on && cardCode.trim() ? cardCode : undefined,
                         },
                         t('failed'),
                       ),
@@ -498,6 +584,7 @@ export function TableView({
                             tipPercent: bill.tip.percent,
                             tipFixed: bill.tip.fixed,
                             giftCode: giftBalance !== null ? giftCode : undefined,
+                            loyaltyCode: loyalty.on && cardCode.trim() ? cardCode : undefined,
                           },
                           t('failed'),
                         ),

@@ -29,6 +29,8 @@ export const TIPS_PAGES: Record<string, string> = {
   '/clock': 'clock',
   '/rota': 'rota',
   '/gift-cards': 'gift',
+  '/loyalty': 'loyalty',
+  '/l/:slug/:code': 'loyaltyCard',
   '/receipt/:id': 'receipt',
   '/book/:slug': 'book',
   '/r/:code': 'bookingStatus',
@@ -174,6 +176,16 @@ export const tips = defineMessages(
         see: 'The bill to print for the guest: venue, time, items with and without VAT, tip and the total.',
         create: 'Nothing to add here: the serial number is given when the bill is paid.',
         edit: 'Fill in the company details in Settings; then press the printer icon.',
+      },
+      loyalty: {
+        see: 'Make a card for a guest and look up a card by its code; managers see every card.',
+        create: 'Tap “Make a new card” and hand the code to the guest.',
+        edit: 'At the till, type the code under “Finish bill”; when a card is full, press “Reward given”.',
+      },
+      loyaltyCard: {
+        see: 'Your stamp card: the stamps you have and what the reward is.',
+        create: 'Nothing to add: ask for a stamp when you pay and give the code at the till.',
+        edit: 'Keep this page or the code; show it at the till when the card is full.',
       },
       book: {
         see: 'Book a table: a request the venue confirms.',
@@ -330,6 +342,17 @@ export const tips = defineMessages(
           create: 'Hier gibt es nichts hinzuzufügen: Die Belegnummer wird beim Bezahlen vergeben.',
           edit: 'Trage die Firmendaten unter Einstellungen ein und drücke dann auf das Druckersymbol.',
         },
+        loyalty: {
+          see: 'Lege eine Karte für einen Gast an und suche eine Karte über ihren Code; Manager sehen jede Karte.',
+          create: 'Tippe auf „Neue Karte anlegen“ und gib dem Gast den Code.',
+          edit: 'An der Kasse gibst du den Code unter „Rechnung abschließen“ ein; ist die Karte voll, drücke „Belohnung ausgegeben“.',
+        },
+        loyaltyCard: {
+          see: 'Deine Stempelkarte: die Stempel, die du hast, und die Belohnung.',
+          create:
+            'Nichts hinzuzufügen: nenne beim Bezahlen den Code an der Kasse, dann gibt es einen Stempel.',
+          edit: 'Behalte diese Seite oder den Code; zeige sie an der Kasse, wenn die Karte voll ist.',
+        },
         book: {
           see: 'Tisch reservieren: eine Anfrage, die das Lokal bestätigt.',
           create: 'Wähle Tag, Uhrzeit und Gästezahl, dann deinen Namen und eine Telefonnummer.',
@@ -481,6 +504,16 @@ export const tips = defineMessages(
           see: 'Nota de tipărit pentru oaspete: local, ora, produse cu și fără TVA, bacșiș și totalul.',
           create: 'Nu ai ce adăuga aici: numărul de serie se dă când nota este plătită.',
           edit: 'Completează datele firmei la Setări, apoi apasă pictograma imprimantei.',
+        },
+        loyalty: {
+          see: 'Fă un card pentru un client și caută un card după cod; managerii văd fiecare card.',
+          create: 'Atinge „Fă un card nou” și dă codul clientului.',
+          edit: 'La casă, scrie codul sub „Încheie nota”; când cardul e plin, apasă „Recompensă dată”.',
+        },
+        loyaltyCard: {
+          see: 'Cardul tău cu ștampile: ștampilele pe care le ai și recompensa.',
+          create: 'Nimic de adăugat: spune codul la casă când plătești și primești o ștampilă.',
+          edit: 'Păstrează această pagină sau codul; arată-le la casă când cardul e plin.',
         },
         book: {
           see: 'Rezervă o masă: o cerere pe care localul o confirmă.',
@@ -636,6 +669,17 @@ export const tips = defineMessages(
           create: 'Itt nincs mit hozzáadni: a sorszámot a fizetéskor kapja a számla.',
           edit: 'Töltsd ki a cég adatait a Beállításokban, majd koppints a nyomtató ikonjára.',
         },
+        loyalty: {
+          see: 'Készítsen kártyát egy vendégnek, és keressen kártyát a kódja alapján; a menedzserek minden kártyát látnak.',
+          create: 'Koppintson az „Új kártya készítése” gombra, és adja át a kódot a vendégnek.',
+          edit: 'A pénztárnál írja be a kódot a „Számla lezárása” alatt; ha a kártya megtelt, nyomja meg a „Jutalom átadva” gombot.',
+        },
+        loyaltyCard: {
+          see: 'Az Ön bélyegzőkártyája: a bélyegzői és a jutalom.',
+          create:
+            'Nincs mit hozzáadni: fizetéskor mondja meg a kódot a pénztárnál, és kap egy bélyegzőt.',
+          edit: 'Őrizze meg ezt az oldalt vagy a kódot; mutassa meg a pénztárnál, ha megtelt a kártya.',
+        },
         book: {
           see: 'Asztalfoglalás: egy kérés, amelyet a hely megerősít.',
           create:
@@ -790,6 +834,16 @@ export const tips = defineMessages(
             'Qui non c’è nulla da aggiungere: il numero di serie viene dato quando il conto è pagato.',
           edit: 'Compila i dati dell’azienda in Impostazioni, poi tocca l’icona della stampante.',
         },
+        loyalty: {
+          see: 'Crea una carta per un ospite e cerca una carta dal suo codice; i manager vedono ogni carta.',
+          create: "Tocca «Crea una nuova carta» e dai il codice all'ospite.",
+          edit: 'Alla cassa scrivi il codice sotto «Chiudi il conto»; quando la carta è piena premi «Premio consegnato».',
+        },
+        loyaltyCard: {
+          see: 'La tua carta a timbri: i timbri che hai e il premio.',
+          create: "Niente da aggiungere: quando paghi di' il codice alla cassa e ricevi un timbro.",
+          edit: 'Conserva questa pagina o il codice; mostrali alla cassa quando la carta è piena.',
+        },
         book: {
           see: 'Prenota un tavolo: una richiesta che il locale conferma.',
           create:
@@ -942,6 +996,16 @@ export const tips = defineMessages(
           see: 'La cuenta para imprimir al cliente: local, hora, artículos con y sin IVA, propina y total.',
           create: 'Aquí no hay nada que añadir: el número de serie se da al pagar la cuenta.',
           edit: 'Completa los datos de la empresa en Ajustes y toca el icono de la impresora.',
+        },
+        loyalty: {
+          see: 'Crea una tarjeta para un cliente y busca una tarjeta por su código; los gerentes ven todas las tarjetas.',
+          create: 'Toca «Crear una tarjeta nueva» y entrega el código al cliente.',
+          edit: 'En la caja escribe el código bajo «Cerrar la cuenta»; cuando la tarjeta esté llena, pulsa «Premio entregado».',
+        },
+        loyaltyCard: {
+          see: 'Tu tarjeta de sellos: los sellos que tienes y el premio.',
+          create: 'Nada que añadir: al pagar di el código en la caja y recibes un sello.',
+          edit: 'Guarda esta página o el código; muéstralos en la caja cuando la tarjeta esté llena.',
         },
         book: {
           see: 'Reserva una mesa: una solicitud que el local confirma.',

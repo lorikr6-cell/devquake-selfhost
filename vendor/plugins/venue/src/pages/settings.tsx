@@ -6,6 +6,9 @@ import { CoursesSwitch } from '../components/courses-switch';
 import { HappyHoursForm } from '../components/happy-hours-form';
 import { LegalForm } from '../components/legal-form';
 import { LogoForm } from '../components/logo-form';
+import { LoyaltyForm } from '../components/loyalty-form';
+import { NO_LOYALTY } from '../lib/loyalty';
+import { loyaltyOf } from '../lib/loyalty-data';
 import { logoOf } from '../lib/logo-data';
 import { Connections } from '../components/connections';
 import { GuestOrdersSwitch } from '../components/guest-orders-switch';
@@ -59,6 +62,13 @@ export default async function Settings({ ctx }: PluginPageProps) {
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <LegalForm initial={venue.legal} country={venue.country} />
         <LogoForm initial={await logoOf(own.db, venue.id)} />
+      </section>
+      <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+        <LoyaltyForm
+          initial={await loyaltyOf(own.db, venue.id).catch(() => NO_LOYALTY)}
+          currency={venue.currency}
+          decimals={venue.decimals}
+        />
       </section>
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <h2 className="font-semibold">{t('order.settingTitle')}</h2>

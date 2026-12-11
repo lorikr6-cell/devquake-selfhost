@@ -27,6 +27,8 @@ import { happyOf } from './happy-data';
 import { appliedAmount, cleanCode, split } from './gift-cards';
 import { priceNow } from './happy-hours';
 import { checkParts, type PayParts } from './pay-parts';
+import { cleanCardCode } from './loyalty';
+import { loyaltyOf, stampCard } from './loyalty-data';
 
 // Tables, bills and the staff on tablets (venue migration 0003). Every function takes the venue
 // from its caller (the owner's own venue, or the venue of the tablet in use): nothing reaches
@@ -526,7 +528,9 @@ export async function finalizeBill(
   giftCode?: string,
   /** Paid with more than one method (migration 0029): the amounts per method, which must add up to what is left. */
   rawParts?: unknown,
-): Promise<boolean | 'giftBad' | 'partsBad'> {
+  /** A loyalty card that gets a stamp for this bill (migration 0030), when the venue has loyalty on. */
+  loyaltyCode?: string,
+): Promise<boolean | 'giftBad' | 'partsBad' | 'loyaltyBad'> {
   return db.transaction(async (tx) => {
     const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
       billId,
@@ -559,6 +563,15 @@ export async function finalizeBill(
       const due = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
       mixed = checkParts(rawParts, due - (gift?.amount ?? 0)) ?? undefined;
       if (!mixed) return 'partsBad';
+    }
+    if (loyaltyCode) {
+      const settings = await loyaltyOf(tx, venue.id);
+      if (settings.on) {
+        const card = cleanCardCode(loyaltyCode);
+        const gross = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).gross;
+        if (!card || (await stampCard(tx, venue.id, card, settings, gross)) === 'unknown')
+          return 'loyaltyBad';
+      }
     }
     await recordPayment(tx, venue, bill, mixed?.main ?? payment, by, day, gift, mixed?.parts);
     await freeTableOfBooking(tx, venue.id, bill.tableId, day);

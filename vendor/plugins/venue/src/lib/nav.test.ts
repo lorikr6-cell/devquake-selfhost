@@ -14,6 +14,7 @@ const NOT_A_TAB = new Set([
   '/receipt/:id',
   '/calls',
   '/station/:station',
+  '/loyalty',
 ]);
 
 describe('navigation', () => {
