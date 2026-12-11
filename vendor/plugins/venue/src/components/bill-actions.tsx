@@ -16,10 +16,13 @@ export function SplitPanel({
   tips,
   currency,
   decimals,
+  loyaltyOn = false,
   onDone,
   onClose,
 }: {
   bill: BillView;
+  /** Loyalty cards are on: the panel has a card field for the paid part's stamp. */
+  loyaltyOn?: boolean;
   tips: TipSettings;
   currency: string;
   decimals: number;
@@ -29,6 +32,8 @@ export function SplitPanel({
 }) {
   const t = useT('split');
   const tt = useT('table');
+  const tl = useT('loyalty');
+  const [card, setCard] = useState('');
   const [qty, setQty] = useState<Record<number, number>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +66,7 @@ export function SplitPanel({
           payment,
           lines: chosen.map((l) => ({ id: l.id, qty: l.qty })),
           tipPercent: bill.tip.percent,
+          loyaltyCode: loyaltyOn && card.trim() ? card : undefined,
         },
         tt('failed'),
       );
@@ -101,6 +107,18 @@ export function SplitPanel({
         ))}
       </ul>
       <p className="text-lg font-semibold tabular-nums">{t('amount', { amount: money(amount) })}</p>
+      {loyaltyOn ? (
+        <label className="flex items-center gap-2 text-sm">
+          {tl('payCode')}
+          <input
+            className={`${fieldClass} !mt-0 !w-44 uppercase`}
+            value={card}
+            maxLength={12}
+            autoComplete="off"
+            onChange={(e) => setCard(e.target.value)}
+          />
+        </label>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {(['cash', 'card', 'other'] as const).map((p) => (
           <button

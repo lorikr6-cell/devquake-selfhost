@@ -6,7 +6,7 @@ import { billOfVenue, setTip, splitAndPay } from '../lib/floor';
 import { floorApi } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
 
-// POST /api/floor/bills/:id/split { payment, lines: [{ id, qty }], tipPercent? }: some guests pay
+// POST /api/floor/bills/:id/split { payment, lines: [{ id, qty }], tipPercent?, loyaltyCode? }: some guests pay
 // their part (whole lines or part of a line's quantity); the rest stays open on the table. The
 // answer says which bill was paid and gives the open bill that is left (null when all was paid).
 export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
@@ -28,7 +28,16 @@ export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) 
     });
   }
   const day = localDayOf(new Date(), ctx.timeZone || 'UTC');
-  const result = await splitAndPay(db, venue, id, choices, payment, actor.name, day);
+  const result = await splitAndPay(
+    db,
+    venue,
+    id,
+    choices,
+    payment,
+    actor.name,
+    day,
+    typeof body.loyaltyCode === 'string' && body.loyaltyCode.trim() ? body.loyaltyCode : undefined,
+  );
   if (!result.ok) throw new HttpError(result.error === 'billClosed' ? 409 : 400, result.error);
   const [paid, rest] = await Promise.all([
     billOfVenue(db, venue.id, result.paidBillId),

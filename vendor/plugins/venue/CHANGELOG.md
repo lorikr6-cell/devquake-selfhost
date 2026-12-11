@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.40.1
+
+- A loyalty card can now also get its stamp when some guests pay their part of a bill: the split panel has a “Loyalty card” field. A wrong code is caught before anything is moved or paid.
+
 ## 0.40.0
 
 - Loyalty stamp cards. Switch them on in Settings: choose how many stamps earn a reward, the smallest bill that earns a stamp and what the reward is (for example a free coffee).

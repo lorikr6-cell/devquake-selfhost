@@ -630,6 +630,7 @@ export function TableView({
         {panel === 'split' ? (
           <SplitPanel
             bill={bill}
+            loyaltyOn={loyalty.on}
             tips={tips}
             currency={currency}
             decimals={decimals}

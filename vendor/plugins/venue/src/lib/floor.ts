@@ -28,7 +28,7 @@ import { appliedAmount, cleanCode, split } from './gift-cards';
 import { priceNow } from './happy-hours';
 import { checkParts, type PayParts } from './pay-parts';
 import { cleanCardCode } from './loyalty';
-import { loyaltyOf, stampCard } from './loyalty-data';
+import { cardByCode, loyaltyOf, stampCard } from './loyalty-data';
 
 // Tables, bills and the staff on tablets (venue migration 0003). Every function takes the venue
 // from its caller (the owner's own venue, or the venue of the tablet in use): nothing reaches
@@ -693,7 +693,7 @@ async function recordPayment(
 
 export type SplitResult =
   | { ok: true; paidBillId: number; billOpen: boolean }
-  | { ok: false; error: 'billClosed' | 'splitEmpty' | 'splitBad' };
+  | { ok: false; error: 'billClosed' | 'splitEmpty' | 'splitBad' | 'loyaltyBad' };
 
 /**
  * Some guests pay their part of an open bill: the chosen lines (or part of a line's quantity)
@@ -709,6 +709,8 @@ export async function splitAndPay(
   payment: Payment,
   by: string,
   day: string,
+  /** A loyalty card that gets a stamp for the part that is paid (migration 0030). */
+  loyaltyCode?: string,
 ): Promise<SplitResult> {
   return db.transaction(async (tx): Promise<SplitResult> => {
     const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
@@ -718,7 +720,23 @@ export async function splitAndPay(
     if (!bill) return { ok: false, error: 'billClosed' };
     const plan = planSplit(bill.lines, choices);
     if (!plan.ok) return plan;
+    // An unknown card is refused before anything is moved or paid.
+    const settings = loyaltyCode ? await loyaltyOf(tx, venue.id) : null;
+    const card = settings?.on && loyaltyCode ? cleanCardCode(loyaltyCode) : null;
+    if (settings?.on && loyaltyCode && (!card || !(await cardByCode(tx, venue.id, card))))
+      return { ok: false, error: 'loyaltyBad' };
+    const stamp = async (paid: Bill) => {
+      if (settings?.on && card)
+        await stampCard(
+          tx,
+          venue.id,
+          card,
+          settings,
+          billTotals(paid.lines, venue.tips, paid.tip, paid.discount).gross,
+        );
+    };
     if (plan.everything) {
+      await stamp(bill);
       await recordPayment(tx, venue, bill, payment, by, day);
       await freeTableOfBooking(tx, venue.id, bill.tableId, day);
       return { ok: true, paidBillId: bill.id, billOpen: false };
@@ -766,6 +784,7 @@ export async function splitAndPay(
       ]);
     }
     const paid = await billWhere(tx, 'id = ? FOR UPDATE', [newId]);
+    await stamp(paid!);
     await recordPayment(tx, venue, paid!, payment, by, day);
     return { ok: true, paidBillId: newId, billOpen: true };
   });
