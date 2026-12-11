@@ -1,6 +1,10 @@
 import type { PluginContext } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { cookies } from 'next/headers';
 import { localeOf, translator } from '../i18n';
+import { floorActor, type FloorActor } from './floor-api';
+import { TABLET_COOKIE } from './secure';
+import { navButton } from './ui-classes';
 import { venueOfOwner, type Venue } from './data';
 
 /**
@@ -37,4 +41,31 @@ export async function ownVenue(
       ),
     };
   return { venue, db: ctx.db };
+}
+
+/**
+ * The gate of the pages managers share with the owner (stock, suppliers): the owner signed in, or a manager on an
+ * enabled tablet. Anyone else gets the managers-only notice.
+ */
+export async function managerVenue(
+  ctx: PluginContext,
+): Promise<
+  | { venue: Venue; db: NonNullable<PluginContext['db']>; actor: FloorActor; owner: boolean }
+  | { blocked: React.ReactNode }
+> {
+  const t = translator(localeOf(ctx));
+  const found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
+  const actor = found?.actor;
+  if (!found || !ctx.db || !actor || (actor.role !== 'owner' && actor.role !== 'manager'))
+    return {
+      blocked: (
+        <section className="space-y-3">
+          <p>{t('errors.notManager')}</p>
+          <Link href="/floor" className={navButton}>
+            ← {t('closing.backToFloor')}
+          </Link>
+        </section>
+      ),
+    };
+  return { venue: found.venue, db: ctx.db, actor, owner: actor.role === 'owner' };
 }

@@ -1,4 +1,5 @@
-import { jsonBody, ownerApi } from '../lib/api';
+import { jsonBody } from '../lib/api';
+import { managerApi } from '../lib/manager-api';
 import { HttpError } from '../lib/http';
 import { orderLinesInput, receivedInput } from '../lib/purchasing';
 import {
@@ -19,7 +20,7 @@ const state = async (db: Parameters<typeof ordersOf>[0], venueId: number) => ({
 // PUT /api/orders/:id { action }: 'save' ({ lines, note }) changes a draft, 'send' marks it sent,
 // 'receive' ({ received: [{ id, qty }] }) puts the delivery on the stock, 'cancel' cancels it.
 // DELETE removes a draft or a cancelled order (owner's).
-export const PUT = ownerApi(async ({ request, params, db, venue, user }) => {
+export const PUT = managerApi(async ({ request, params, db, venue, user }) => {
   const body = await jsonBody(request);
   const id = Number(params.id);
   if (!Number.isSafeInteger(id) || id <= 0) throw new HttpError(404, 'notFound');
@@ -50,7 +51,7 @@ export const PUT = ownerApi(async ({ request, params, db, venue, user }) => {
   return state(db, venue.id);
 });
 
-export const DELETE = ownerApi(async ({ params, db, venue }) => {
+export const DELETE = managerApi(async ({ params, db, venue }) => {
   await deleteOrder(db, venue.id, Number(params.id));
   return state(db, venue.id);
 });

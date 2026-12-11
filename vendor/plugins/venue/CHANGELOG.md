@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.41.0
+
+- Managers can now open Stock and Suppliers (with the purchase orders) from the tablet: the floor shows both buttons to managers, next to “Closing”. They count stock, add ingredients, and make and receive orders like the owner.
+- Waiters, kitchen and bar still cannot open them. Filling the Shopping list from the stock stays with the owner, because it uses the owner’s own DevQuake sign-in.
+
 ## 0.40.1
 
 - A loyalty card can now also get its stamp when some guests pay their part of a bill: the split panel has a “Loyalty card” field. A wrong code is caught before anything is moved or paid.

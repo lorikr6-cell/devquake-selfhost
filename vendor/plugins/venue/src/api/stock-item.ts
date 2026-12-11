@@ -1,4 +1,5 @@
-import { jsonBody, ownerApi } from '../lib/api';
+import { jsonBody } from '../lib/api';
+import { managerApi } from '../lib/manager-api';
 import { HttpError } from '../lib/http';
 import {
   changeStock,
@@ -11,7 +12,7 @@ import { ingredientInput } from '../lib/stock-input';
 
 // PUT /api/stock/:id: { name, unit, dailyTarget, weeklyTarget } changes an ingredient, or
 // { change: 'delivery' | 'waste' | 'count', qty } changes its stock; DELETE removes it.
-export const PUT = ownerApi(async ({ request, params, db, venue, user }) => {
+export const PUT = managerApi(async ({ request, params, db, venue, user }) => {
   const body = await jsonBody(request);
   const id = Number(params.id);
   let ok: boolean;
@@ -26,7 +27,7 @@ export const PUT = ownerApi(async ({ request, params, db, venue, user }) => {
   return { ingredients: await ingredientsOf(db, venue.id) };
 });
 
-export const DELETE = ownerApi(async ({ params, db, venue }) => {
+export const DELETE = managerApi(async ({ params, db, venue }) => {
   if (!(await removeIngredient(db, venue.id, Number(params.id))))
     throw new HttpError(404, 'notFound');
   return { ingredients: await ingredientsOf(db, venue.id) };

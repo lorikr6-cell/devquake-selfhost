@@ -167,6 +167,7 @@ export function FloorView({
   const t = useT('floor');
   const tc = useT('clock');
   const tr = useT('rota');
+  const tn = useT();
   const tgift = useT('gift');
   const tloyalty = useT('loyalty');
   const tmenu = useT('menu');
@@ -244,6 +245,16 @@ export function FloorView({
         {canClose ? (
           <Link href="/closing" className={navButton}>
             {t('closingLink')}
+          </Link>
+        ) : null}
+        {canClose ? (
+          <Link href="/stock" className={navButton}>
+            {tn('nav.stock')}
+          </Link>
+        ) : null}
+        {canClose ? (
+          <Link href="/suppliers" className={navButton}>
+            {tn('suppliers.nav')}
           </Link>
         ) : null}
         {onTablet ? (

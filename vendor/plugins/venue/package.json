@@ -1,6 +1,6 @@
 {
   "name": "@devquake/plugin-venue",
-  "version": "0.40.1",
+  "version": "0.41.0",
   "private": true,
   "type": "module",
   "exports": {

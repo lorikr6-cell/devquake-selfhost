@@ -1,11 +1,14 @@
-import { jsonBody, ownerApi } from '../lib/api';
+import { jsonBody } from '../lib/api';
+import { floorApi } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
 import { venueLink } from '../lib/links';
 import { ingredientsOf, toBuy } from '../lib/stock';
 
 // POST /api/stock/buy { level: 'daily' | 'weekly' }: what is below that level goes onto the
 // venue's purchasing list in Shopping (ADR 0035), up to the level, at most 30 lines.
-export const POST = ownerApi(async ({ request, db, venue, ctx }) => {
+export const POST = floorApi(async ({ request, db, venue, ctx, actor }) => {
+  // Shopping is reached through the owner's own DevQuake sign-in, which a tablet does not have.
+  if (actor.role !== 'owner') throw new HttpError(403, 'notOwner');
   const level = (await jsonBody(request)).level === 'weekly' ? 'weekly' : 'daily';
   const list = await venueLink(db, venue.id, 'shoppingList');
   if (!list) throw new HttpError(409, 'noShoppingList');

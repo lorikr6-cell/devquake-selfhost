@@ -3,7 +3,7 @@ import { Link } from '@devquake/ui';
 import { SuppliersManager } from '../components/suppliers-manager';
 import { localeOf, translator } from '../i18n';
 import { SettingsNav } from '../components/settings-nav';
-import { ownVenue } from '../lib/page';
+import { managerVenue } from '../lib/page';
 import { ordersOf, suppliersOf } from '../lib/purchasing-data';
 import { ingredientsOf } from '../lib/stock';
 
@@ -11,10 +11,10 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx))('suppliers.nav') };
 }
 
-/** Suppliers and purchase orders: who the venue buys from, what to order, and the delivery onto the stock (owner's). */
+/** Suppliers and purchase orders: who the venue buys from, what to order, and the delivery onto the stock (owner and managers). */
 export default async function Suppliers({ ctx }: PluginPageProps) {
   const t = translator(localeOf(ctx));
-  const own = await ownVenue(ctx);
+  const own = await managerVenue(ctx);
   if ('blocked' in own) return own.blocked;
   const { db, venue } = own;
   const [suppliers, orders, ingredients] = await Promise.all([
@@ -24,7 +24,7 @@ export default async function Suppliers({ ctx }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
-      <SettingsNav t={t} current="/suppliers" />
+      {own.owner ? <SettingsNav t={t} current="/suppliers" /> : null}
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-bold">{t('suppliers.title')}</h1>
         <p className="text-ink/70 dark:text-paper/70">{t('suppliers.intro')}</p>
