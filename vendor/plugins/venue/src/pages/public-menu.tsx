@@ -21,7 +21,7 @@ type Db = NonNullable<PluginPageProps['ctx']['db']>;
 export async function publicMenu(db: Db, venue: Venue): Promise<PublicMenuData> {
   const menu = await menuOf(db, venue.id);
   // The price guests pay now: happy hours take their percentage off while they run.
-  const priced = await withHappyPrices(db, venue.id, menu.items).catch(() => menu.items);
+  const priced = await withHappyPrices(db, venue.id, menu.items);
   return {
     name: venue.name,
     currency: venue.currency,
@@ -33,6 +33,7 @@ export async function publicMenu(db: Db, venue: Venue): Promise<PublicMenuData> 
       name: i.name,
       description: i.description,
       priceMinor: i.priceMinor,
+      wasMinor: i.wasMinor,
       allergens: i.allergens,
       available: i.available && i.short.length === 0,
     })),

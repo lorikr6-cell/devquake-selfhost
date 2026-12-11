@@ -78,7 +78,8 @@ export async function withHappyPrices<T extends { priceMinor: number; categoryId
   items: T[],
   now: Date = new Date(),
 ): Promise<(T & { wasMinor: number | null; happy: string | null })[]> {
-  const { rules, zone } = await happyOf(db, venueId);
+  // Never an error: without the table (migration not applied) every item keeps its list price.
+  const { rules, zone } = await happyOf(db, venueId).catch(() => ({ rules: [], zone: null }));
   return items.map((i) => {
     const p = priceNow(rules, i, zone, now);
     return { ...i, priceMinor: p.priceMinor, wasMinor: p.wasMinor, happy: p.rule };

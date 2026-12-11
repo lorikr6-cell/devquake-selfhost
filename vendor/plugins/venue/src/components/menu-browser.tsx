@@ -15,6 +15,8 @@ export interface PublicMenuData {
     name: string;
     description: string | null;
     priceMinor: number;
+    /** The list price while a happy hour lowers it. */
+    wasMinor?: number | null;
     allergens: number;
     available: boolean;
   }[];
@@ -66,6 +68,11 @@ export function MenuBrowser({ menu, intro }: { menu: PublicMenuData; intro?: str
                     <span className="font-medium">{i.name}</span>
                     {i.available ? null : <span className="text-sm">{t('menu.soldOut')}</span>}
                     <span className="ml-auto tabular-nums">
+                      {i.wasMinor ? (
+                        <s className="mr-1 text-xs font-normal opacity-60">
+                          {formatMinor(i.wasMinor, menu.decimals)}
+                        </s>
+                      ) : null}
                       {formatMinor(i.priceMinor, menu.decimals)} {menu.currency}
                     </span>
                   </div>

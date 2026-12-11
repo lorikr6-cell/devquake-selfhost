@@ -11,6 +11,8 @@ export interface OrderableItem {
   name: string;
   category: string;
   priceMinor: number;
+  /** The list price while a happy hour lowers it. */
+  wasMinor?: number | null;
   /** Why it cannot be ordered now (off the menu, out of stock), or null. */
   why: string | null;
 }
@@ -133,7 +135,16 @@ export function GuestOrder({
                 <li key={i.id} className="flex items-center gap-3 py-2">
                   <span className="min-w-0 flex-1">
                     <span className={i.why ? 'opacity-50' : 'font-medium'}>{i.name}</span>
-                    <span className="block text-xs opacity-70">{i.why ?? money(i.priceMinor)}</span>
+                    <span className="block text-xs opacity-70">
+                      {i.why ?? (
+                        <>
+                          {i.wasMinor ? (
+                            <s className="mr-1 opacity-60">{money(i.wasMinor)}</s>
+                          ) : null}
+                          {money(i.priceMinor)}
+                        </>
+                      )}
+                    </span>
                   </span>
                   {i.why ? null : (
                     <span className="flex items-center gap-2">

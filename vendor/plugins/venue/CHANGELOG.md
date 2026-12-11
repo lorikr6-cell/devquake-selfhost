@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.33.1
+
+- While a happy hour runs, the normal price is shown crossed out next to the lower one on the public menu, when guests order from the table and on the tablet's menu.
+
 ## 0.33.0
 
 - Happy hours: in Settings you can give a percentage off the whole menu or one category at set times (for example 20 % on drinks on weekdays 17:00–19:00). Dishes added to a bill during the happy hour are charged the lower price on the website, the tablets and the phone apps, and guests see it on the public menu and when ordering from the table. Set the venue's time zone there too: the rules follow that clock. The price is fixed when a dish is added, so a bill keeps it after the happy hour ends.

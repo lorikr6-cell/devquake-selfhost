@@ -18,6 +18,8 @@ interface MenuItem {
   name: string;
   category: string;
   priceMinor: number;
+  /** The list price while a happy hour lowers it. */
+  wasMinor?: number | null;
   available: boolean;
   /** Ingredients that are short (why it is unavailable). */
   short?: string[];
@@ -216,7 +218,10 @@ export function TableView({
                           </span>
                         )}
                       </span>
-                      <span className="text-sm tabular-nums">{money(m.priceMinor)}</span>
+                      <span className="text-sm tabular-nums">
+                        {m.wasMinor ? <s className="mr-1 opacity-60">{money(m.wasMinor)}</s> : null}
+                        {money(m.priceMinor)}
+                      </span>
                     </button>
                   </li>
                 ))}

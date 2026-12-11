@@ -9,9 +9,7 @@ import { allergensOf } from '../lib/model';
 export const GET = floorApi(async ({ db, venue }) => {
   const menu = await menuOf(db, venue.id);
   // The price now: happy hours take their percentage off while they run (`wasMinor` is the list price then).
-  const priced = await withHappyPrices(db, venue.id, menu.items).catch(() =>
-    menu.items.map((i) => ({ ...i, wasMinor: null, happy: null })),
-  );
+  const priced = await withHappyPrices(db, venue.id, menu.items);
   return {
     currency: venue.currency,
     decimals: venue.decimals,

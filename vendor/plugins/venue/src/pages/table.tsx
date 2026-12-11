@@ -68,9 +68,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
       ? await Promise.all([menuOf(ctx.db, venue.id), lastOrderOfTable(ctx.db, venue.id, table.id)])
       : null;
     // What the guest pays now (happy hours).
-    const orderItems = ordering
-      ? await withHappyPrices(ctx.db, venue.id, ordering[0].items).catch(() => ordering[0].items)
-      : [];
+    const orderItems = ordering ? await withHappyPrices(ctx.db, venue.id, ordering[0].items) : [];
     return (
       <>
         <DesignedMenu db={ctx.db} venue={venue} intro={t('table.guestIntro')} t={t} />
@@ -84,6 +82,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
               name: i.name,
               category: ordering[0].categories.find((c) => c.id === i.categoryId)?.name ?? '',
               priceMinor: i.priceMinor,
+              wasMinor: i.wasMinor,
               why: !i.available
                 ? t('table.soldOut')
                 : i.short.length
@@ -117,7 +116,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
   ]);
   const categories = new Map(menu.categories.map((c) => [c.id, c.name]));
   // What the waiter adds is charged at the price now (happy hours).
-  const menuItems = await withHappyPrices(ctx.db, venue.id, menu.items).catch(() => menu.items);
+  const menuItems = await withHappyPrices(ctx.db, venue.id, menu.items);
   return (
     <div className="space-y-4">
       <h1 className="font-display text-3xl font-bold">
@@ -134,6 +133,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
           name: i.name,
           category: categories.get(i.categoryId) ?? '',
           priceMinor: i.priceMinor,
+          wasMinor: i.wasMinor,
           available: i.available && i.short.length === 0,
           short: i.short,
         }))}
