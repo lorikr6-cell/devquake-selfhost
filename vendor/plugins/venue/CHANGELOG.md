@@ -1,5 +1,13 @@
 # Changelog — Venue
 
+## 0.32.0
+
+- A new online booking request now also notifies the waiters' and managers' phones (the Android and iPhone apps), not only the browsers. The message only says that a request is waiting; it carries no name or phone number.
+
+## 0.31.0
+
+- The owner's Windows and Linux apps can now show the weekly rota (plan, change and remove shifts, copy last week) and the month's hours of everyone, worked and planned. Clocking in and correcting hours stay on the tablets and the website.
+
 ## 0.30.3
 
 - Accepting or declining a guest's online request in the owner's Windows or Linux app now emails the guest too, like on the website (before, only the website did).

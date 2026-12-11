@@ -109,7 +109,7 @@ export async function pushPhones(
   db: Db,
   venueId: number,
   call: Pick<Call, 'id' | 'tableId' | 'tableName' | 'waiterStaffId'>,
-  kind: 'call' | 'order' = 'call',
+  kind: 'call' | 'order' | 'booking' = 'call',
 ) {
   // Only who has something to do with it (owner's rule), in this venue only: the phone of the
   // table's waiter when it has one; otherwise the phones of every waiter and manager on shift

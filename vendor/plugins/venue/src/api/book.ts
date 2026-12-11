@@ -6,6 +6,7 @@ import { availabilityInput } from '../lib/hours-data';
 import { availableTimes, freeTables } from '../lib/availability';
 import { createOnlineRequest } from '../lib/booking-data';
 import { pushCall } from '../lib/calls';
+import { pushPhones } from '../lib/phones';
 import { venueBySlug } from '../lib/data';
 import { daysBetween, isIsoDate, minutesNowIn, todayIn } from '../lib/dates';
 
@@ -78,6 +79,13 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
       url: '/reservations',
       tag: 'booking-request',
     },
+  ).catch(() => undefined);
+  // The waiters' phones too (Android and iPhone apps): no table, no guest data, just "a new request".
+  await pushPhones(
+    ctx.db,
+    venue.id,
+    { id: 0, tableId: 0, tableName: '', waiterStaffId: null },
+    'booking',
   ).catch(() => undefined);
   return Response.json({ code }, { headers: { 'Cache-Control': 'no-store' } });
 };

@@ -68,6 +68,18 @@ describe('config and messages', () => {
     expect(a['title-loc-args']).toEqual(['Table 5']);
   });
 
+  it('a booking request carries no table and no guest data', () => {
+    const booking = { kind: 'booking' as const, callId: 0, tableId: 0, tableName: '' };
+    const m = fcmMessage('tok', booking).message;
+    expect(m.data).toEqual({ kind: 'booking', callId: '0', tableId: '0', tableName: '' });
+    expect(m.android.collapse_key).toBe('booking-request');
+    const p = apnsPayload(booking);
+    expect(p.aps.alert['loc-key']).toBe('booking_push_body');
+    expect(p.aps.alert).not.toHaveProperty('title-loc-args');
+    expect(p.aps['thread-id']).toBe('booking-request');
+    expect(p.kind).toBe('booking');
+  });
+
   it('skips platforms without keys', async () => {
     expect(await sendToPhones([{ platform: 'fcm', token: 'x'.repeat(30) }], call, {})).toEqual([]);
   });

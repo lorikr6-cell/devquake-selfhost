@@ -11,8 +11,11 @@ export type Outcome = 'ok' | 'gone' | 'failed';
 
 /** What a phone is told about a guest: a call or an order waiting for the waiter. */
 export interface PhoneCall {
-  /** 'call' (default) or 'order'; the app's texts are <kind>_push_title / <kind>_push_body. */
-  kind?: 'call' | 'order';
+  /**
+   * 'call' (default), 'order' or 'booking' (a guest's online booking request; no table, no guest
+   * data in the message); the app's texts are <kind>_push_title / <kind>_push_body.
+   */
+  kind?: 'call' | 'order' | 'booking';
   callId: number;
   tableId: number;
   tableName: string;
@@ -52,6 +55,10 @@ export function fcmConfig(env: Record<string, string | undefined> = process.env)
   return projectId && clientEmail && privateKey ? { projectId, clientEmail, privateKey } : null;
 }
 
+/** What replaces an earlier message about the same thing: a table's call, or the booking requests. */
+const collapseKey = (call: PhoneCall) =>
+  call.kind === 'booking' ? 'booking-request' : `call-${call.tableId}`;
+
 /** A data-only, high-priority message: it wakes the app, which shows the notification. */
 export function fcmMessage(token: string, call: PhoneCall) {
   return {
@@ -63,7 +70,7 @@ export function fcmMessage(token: string, call: PhoneCall) {
         tableId: String(call.tableId),
         tableName: call.tableName,
       },
-      android: { priority: 'HIGH', ttl: '600s', collapse_key: `call-${call.tableId}` },
+      android: { priority: 'HIGH', ttl: '600s', collapse_key: collapseKey(call) },
     },
   };
 }
@@ -159,12 +166,13 @@ export function apnsPayload(call: PhoneCall) {
     aps: {
       alert: {
         'title-loc-key': `${call.kind ?? 'call'}_push_title`,
-        'title-loc-args': [call.tableName],
+        ...(call.kind === 'booking' ? {} : { 'title-loc-args': [call.tableName] }),
         'loc-key': `${call.kind ?? 'call'}_push_body`,
       },
       sound: 'default',
-      'thread-id': `call-${call.tableId}`,
+      'thread-id': collapseKey(call),
     },
+    kind: call.kind ?? 'call',
     callId: call.callId,
     tableId: call.tableId,
   };
@@ -205,7 +213,7 @@ async function sendApns(cfg: ApnsConfig, tokens: string[], call: PhoneCall) {
               'apns-push-type': 'alert',
               'apns-priority': '10',
               'apns-expiration': String(Math.floor(Date.now() / 1000) + 600),
-              'apns-collapse-id': `call-${call.tableId}`,
+              'apns-collapse-id': collapseKey(call),
               'content-type': 'application/json',
             });
             let status = 0;
