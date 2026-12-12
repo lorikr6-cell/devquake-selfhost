@@ -84,9 +84,12 @@ export default async function Layout({ children, ctx }: PluginLayoutProps) {
         <footer className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pb-10 text-xs text-ink/60 sm:px-6 dark:text-paper/60">
           <span>{appName}</span>
           <ReleaseNotes entries={ctx.changelog ?? []} title={appName} />
-          <Link href="/help" className="underline hover:text-quake">
-            {t('nav.manual')}
-          </Link>
+          {/* The manual is for the owner: guests (the public menu, a bill, a booking) and tablets never see it. */}
+          {ctx.user ? (
+            <Link href="/help" className="underline hover:text-quake">
+              {t('nav.manual')}
+            </Link>
+          ) : null}
           <a href={ctx.hostUrl} className="underline hover:text-quake">
             {t('nav.devquake')}
           </a>

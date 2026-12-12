@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.78.0',
+    version: '0.79.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -60,7 +60,7 @@ export default definePlugin({
         '/book/:slug',
         '/r/:code',
       ],
-      api: ['/menu-bg/:slug', '/menu-font/:file', '/menu-font-own/:slug/:id'],
+      api: ['/menu-bg/:slug', '/menu-font/:file', '/menu-font-own/:slug/:id', '/help-shot/:name'],
     },
     // The floor's API (the owner's browser or an enabled tablet; the app checks the tablet cookie
     // and the Origin itself) and the guests' bill (its code is the key; ADR 0080).
@@ -329,6 +329,7 @@ export default definePlugin({
     '/menu/design/background': () => import('./api/menu-background'),
     '/menu-bg/:slug': () => import('./api/public-background'),
     '/menu-font/:file': () => import('./api/menu-font'),
+    '/help-shot/:name': () => import('./api/help-shot'),
     '/menu-font-own/:slug/:id': () => import('./api/menu-font-public'),
     '/menu/fonts': () => import('./api/menu-fonts'),
     '/menu/fonts/:id': () => import('./api/menu-font-own'),

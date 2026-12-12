@@ -1,5 +1,13 @@
 # Changelog — Venue
 
+## 0.79.0
+
+- The user manual is now an illustrated guide you can follow to set up your whole venue: a quick start, then every screen in turn (the overview, settings, menu, tables, staff, stock, the floor, bills, the kitchen, reservations, closing, what your guests see, hygiene, hours, rota, gift cards, loyalty cards, reports) with a picture and a description of what to do there. It is in all six languages; the pictures show the English screens.
+
+## 0.78.1
+
+- The link to the user manual no longer shows on the public menu or on any other page a guest sees (a bill, a booking, a table’s sticker); it stays for you, signed in.
+
 ## 0.78.0
 
 - When an online card payment could not be applied to a bill, the warning now says exactly what to refund: the amount and Stripe’s payment number (one tap copies it) with a link to your payments in Stripe, on the tablet and in Settings. Needs migration 0040 in the venue database; warnings raised before it show as before, without the amount.

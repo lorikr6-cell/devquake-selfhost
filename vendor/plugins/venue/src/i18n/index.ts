@@ -13,6 +13,7 @@ import { coursesTexts } from './courses';
 import { happyTexts } from './happy';
 import { giftTexts } from './gift';
 import { loyaltyTexts } from './loyalty';
+import { manualTexts } from './manual';
 import { receiptTexts } from './receipt';
 import { screens } from './screens';
 import { supplierTexts } from './suppliers';
@@ -38,6 +39,7 @@ const catalogOf = (l: Locale): Messages => {
     happy: happyTexts[l].happy as Messages,
     gift: giftTexts[l].gift as Messages,
     loyalty: loyaltyTexts[l].loyalty as Messages,
+    manual: manualTexts[l].manual as Messages,
     support: supportTexts[l].support as Messages,
     cardpay: cardpayTexts[l].cardpay as Messages,
     vip: vipTexts[l].vip as Messages,

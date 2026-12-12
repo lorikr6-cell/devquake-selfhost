@@ -2,6 +2,7 @@
 
 import { Fragment, useRef, type ReactNode } from 'react';
 import { cn } from './cn';
+import { CloseIcon } from './close-icon';
 import type { Locale } from './i18n';
 import { useLocale } from './i18n-react';
 
@@ -131,9 +132,11 @@ export function ReleaseNotes({
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            className="rounded-md px-2 py-1 text-sm underline hover:text-quake"
+            aria-label={words.close}
+            title={words.close}
+            className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-ink/10 dark:hover:bg-paper/15"
           >
-            {words.close}
+            <CloseIcon size={20} />
           </button>
         </div>
         <div className="max-h-[70vh] space-y-5 overflow-y-auto px-5 py-4 text-sm">
