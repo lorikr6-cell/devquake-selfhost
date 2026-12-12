@@ -88,14 +88,24 @@ export async function savePhonePush(
   tabletId: number,
   platform: 'fcm' | 'apns',
   token: string,
+  caps: readonly string[] = [],
 ) {
-  await db.execute(
-    `INSERT INTO phone_push (tablet_id, venue_id, platform, token) VALUES (?, ?, ?, ?)
+  const known = PHONE_CAPS.filter((c) => caps.includes(c)).join(',');
+  const sql = (withCaps: boolean) =>
+    `INSERT INTO phone_push (tablet_id, venue_id, platform, token${withCaps ? ', caps' : ''})
+     VALUES (?, ?, ?, ?${withCaps ? ', ?' : ''})
      ON DUPLICATE KEY UPDATE platform = VALUES(platform), token = VALUES(token),
-       updated_at = UTC_TIMESTAMP()`,
-    [tabletId, venueId, platform, token],
-  );
+       ${withCaps ? 'caps = VALUES(caps), ' : ''}updated_at = UTC_TIMESTAMP()`;
+  try {
+    await db.execute(sql(true), [tabletId, venueId, platform, token, known]);
+  } catch {
+    // Migration 0037 not applied yet: the address is still saved, without what the app can show.
+    await db.execute(sql(false), [tabletId, venueId, platform, token]);
+  }
 }
+
+/** The notification kinds beyond call, order and booking that an app may say it knows. */
+export const PHONE_CAPS = ['cardflag'] as const;
 
 export async function removePhonePush(db: Db, tabletId: number) {
   await db.execute('DELETE FROM phone_push WHERE tablet_id = ?', [tabletId]);
@@ -109,8 +119,10 @@ export async function pushPhones(
   db: Db,
   venueId: number,
   call: Pick<Call, 'id' | 'tableId' | 'tableName' | 'waiterStaffId'>,
-  kind: 'call' | 'order' | 'booking' = 'call',
+  kind: 'call' | 'order' | 'booking' | 'cardflag' = 'call',
 ) {
+  // A newer kind only goes to apps that know it (an older iPhone app would show the raw text key).
+  const needs = kind === 'cardflag' ? " AND FIND_IN_SET('cardflag', p.caps) > 0" : '';
   // Only who has something to do with it (owner's rule), in this venue only: the phone of the
   // table's waiter when it has one; otherwise the phones of every waiter and manager on shift
   // (never the kitchen's or the bar's).
@@ -120,12 +132,12 @@ export async function pushPhones(
            JOIN tablets t ON t.id = p.tablet_id AND t.venue_id = p.venue_id
            JOIN staff s ON s.id = t.staff_id AND s.venue_id = p.venue_id
           WHERE p.venue_id = ? AND t.revoked_at IS NULL AND t.staff_until > UTC_TIMESTAMP()
-            AND s.active = 1 AND s.role IN ('waiter', 'manager')
+            AND s.active = 1 AND s.role IN ('waiter', 'manager')${needs}
           LIMIT 10`
       : `SELECT p.platform, p.token FROM phone_push p
            JOIN tablets t ON t.id = p.tablet_id AND t.venue_id = p.venue_id
           WHERE p.venue_id = ? AND t.revoked_at IS NULL AND t.staff_until > UTC_TIMESTAMP()
-            AND t.staff_id = ?
+            AND t.staff_id = ?${needs}
           LIMIT 10`,
     call.waiterStaffId === null ? [venueId] : [venueId, call.waiterStaffId],
   );

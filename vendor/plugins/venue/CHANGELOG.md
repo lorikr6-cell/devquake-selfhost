@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.73.0
+
+- The waiters’ phones now get an alert, in their own language, when an online card payment could not be applied to a bill, with the table’s name: “Card payment: check T5”. It reaches the Android and iPhone apps from the next app release on (older apps simply do not show it). It goes to the table’s waiter, or else to every waiter and manager on shift.
+
 ## 0.72.0
 
 - When an online card payment arrives that the bill cannot take (the bill changed after the guests started paying, or it was paid at the table meanwhile), the staff now get a browser notification so the refund is not forgotten: the table’s waiter, or else every waiter and manager on shift and the owner’s browser, at this venue only. It shows a warning sign, the table and the amount. Phones with the Android and iPhone apps are not notified yet.

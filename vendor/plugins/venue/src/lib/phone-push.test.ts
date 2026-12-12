@@ -68,6 +68,17 @@ describe('config and messages', () => {
     expect(a['title-loc-args']).toEqual(['Table 5']);
   });
 
+  it('a card payment flag names the table, replaces an earlier one of the same bill and has its own texts', () => {
+    const flag = { kind: 'cardflag' as const, callId: 9, tableId: 3, tableName: 'T5' };
+    const m = fcmMessage('tok', flag).message;
+    expect(m.data).toEqual({ kind: 'cardflag', callId: '9', tableId: '3', tableName: 'T5' });
+    expect(m.android.collapse_key).toBe('cardflag-9');
+    const p = apnsPayload(flag);
+    expect(p.aps.alert['title-loc-key']).toBe('cardflag_push_title');
+    expect(p.aps.alert['loc-key']).toBe('cardflag_push_body');
+    expect(p.aps.alert['title-loc-args']).toEqual(['T5']);
+  });
+
   it('a booking request carries no table and no guest data', () => {
     const booking = { kind: 'booking' as const, callId: 0, tableId: 0, tableName: '' };
     const m = fcmMessage('tok', booking).message;

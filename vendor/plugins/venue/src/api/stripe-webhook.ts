@@ -8,6 +8,7 @@ import { verifyStripeSignature } from '../lib/stripe-sign';
 import { applyPaidEvent } from '../lib/stripe-data';
 import { billOfVenue } from '../lib/floor';
 import { pushCall } from '../lib/calls';
+import { pushPhones } from '../lib/phones';
 import { fromStripeAmount } from '../lib/stripe';
 import { formatMinor } from '../lib/model';
 
@@ -54,6 +55,18 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
           url: '/floor',
           tag: `card-flag-${read.event.billId}`,
         },
+      ).catch(() => undefined);
+      // The waiters' phones too (apps that know the kind): the table's name, no amount, the app writes the text.
+      await pushPhones(
+        ctx.db,
+        venue.id,
+        {
+          id: read.event.billId,
+          tableId: bill?.tableId ?? 0,
+          tableName: bill?.tableName ?? '',
+          waiterStaffId: bill?.waiterStaffId ?? null,
+        },
+        'cardflag',
       ).catch(() => undefined);
     }
     return Response.json({ received: true, outcome });

@@ -14,7 +14,9 @@ export const PUT = floorApi(
     const token = String(body.token ?? '');
     if ((platform !== 'fcm' && platform !== 'apns') || !PUSH_TOKEN.test(token))
       throw new HttpError(400, 'generic');
-    await savePhonePush(db, venue.id, actor.tabletId!, platform, token);
+    // What this app can show beyond the first three notification kinds (migration 0037).
+    const caps = Array.isArray(body.caps) ? body.caps.filter((c) => typeof c === 'string') : [];
+    await savePhonePush(db, venue.id, actor.tabletId!, platform, token, caps);
     return { on: true };
   },
   { tabletOnly: true, allowNoStaff: true },
