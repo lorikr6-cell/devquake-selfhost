@@ -114,8 +114,13 @@ describe('readEvent', () => {
         venueId: 2,
         amountTotal: 450000,
         currency: 'HUF',
+        payKind: 'bill',
       },
     });
+  });
+  it('knows a tip session', () => {
+    const r = readEvent(evt({ metadata: { bill: '7', venue: '2', kind: 'tip' } }));
+    expect(r.kind === 'paid' && r.event.payKind).toBe('tip');
   });
   it('ignores other events and unpaid sessions', () => {
     expect(readEvent(evt({}, 'charge.refunded')).kind).toBe('ignored');

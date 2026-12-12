@@ -137,7 +137,7 @@ export async function startCheckout(
   return { ok: true, url: created.url };
 }
 
-export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown';
+export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown' | 'tip';
 
 /**
  * Applies a verified, paid Checkout Session. The bill is closed as paid by card only when the session is one
@@ -150,6 +150,9 @@ export async function applyPaidEvent(
   event: PaidEvent,
   day: string,
 ): Promise<EventOutcome> {
+  // A tip left after the bill was paid is its own thing (tip-data.ts).
+  if (event.payKind === 'tip')
+    return (await import('./tip-data')).applyTipEvent(db, venue, event, day);
   const [seen] = await db.query('SELECT 1 AS x FROM payment_events WHERE event_id = ?', [
     event.eventId,
   ]);
@@ -235,6 +238,12 @@ export async function clearOnlineFlag(db: Db, venueId: number, billId: number) {
 
 /** The scheduled run: handled event ids older than EVENT_KEEP_DAYS go. */
 export async function deleteOldEvents(db: Db) {
+  // Tip sessions nobody paid.
+  await db
+    .execute(
+      "DELETE FROM bill_tips WHERE status = 'pending' AND created_at < UTC_TIMESTAMP() - INTERVAL 7 DAY LIMIT 5000",
+    )
+    .catch(() => undefined);
   try {
     await db.execute(
       'DELETE FROM payment_events WHERE created_at < UTC_TIMESTAMP() - INTERVAL ? DAY LIMIT 5000',
@@ -361,6 +370,19 @@ export async function onlineCardOfMonth(
       if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
       count += 1;
       amountMinor += Number(r.card ?? 0);
+    }
+    // Tips left afterwards by card count too (they are Stripe payments), by the day they were paid.
+    const tips = await db
+      .query<{ at: string | Date; amount: number | string }>(
+        `SELECT paid_at AS at, amount_minor AS amount FROM bill_tips
+          WHERE venue_id = ? AND status = 'paid' AND paid_at >= ? AND paid_at < ? LIMIT 5000`,
+        [venueId, from, to],
+      )
+      .catch(() => []);
+    for (const r of tips) {
+      if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
+      count += 1;
+      amountMinor += Number(r.amount ?? 0);
     }
     return { count, amountMinor };
   } catch {

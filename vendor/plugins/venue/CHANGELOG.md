@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.74.0
+
+- Guests can now leave a tip by card after the bill was paid. For 24 hours the paid bill’s page offers your tip choices (or an amount of their own), paid on Stripe’s secure page straight to your Stripe account. It needs card payments switched on and tips not off. A tip counts as tips and card takings of the day it arrives and shows in the month’s “Paid by card online”; it is not part of the bill.
+
 ## 0.73.0
 
 - The waiters’ phones now get an alert, in their own language, when an online card payment could not be applied to a bill, with the table’s name: “Card payment: check T5”. It reaches the Android and iPhone apps from the next app release on (older apps simply do not show it). It goes to the table’s waiter, or else to every waiter and manager on shift.

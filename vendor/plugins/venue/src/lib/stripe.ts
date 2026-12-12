@@ -62,6 +62,8 @@ export interface SessionInput {
   cancelUrl: string;
   /** Unix seconds; Stripe wants 30 minutes to 24 hours ahead. */
   expiresAt: number;
+  /** 'tip': a tip left after the bill was paid (the product is named after the venue only). Default 'bill'. */
+  kind?: 'bill' | 'tip';
 }
 
 /** The form fields for POST /v1/checkout/sessions (one payment of the whole bill, cards only). */
@@ -82,6 +84,10 @@ export function sessionForm(i: SessionInput): URLSearchParams {
   p.set('client_reference_id', `bill-${i.billId}`);
   p.set('metadata[bill]', String(i.billId));
   p.set('metadata[venue]', String(i.venueId));
+  if (i.kind === 'tip') {
+    p.set('metadata[kind]', 'tip');
+    p.set('payment_intent_data[metadata][kind]', 'tip');
+  }
   p.set('payment_intent_data[metadata][bill]', String(i.billId));
   p.set('payment_intent_data[metadata][venue]', String(i.venueId));
   return p;
@@ -108,6 +114,8 @@ export interface PaidEvent {
   venueId: number;
   amountTotal: number;
   currency: string;
+  /** 'tip' for a tip left after paying, else the bill itself. */
+  payKind: 'bill' | 'tip';
 }
 
 export type ReadEvent = { kind: 'paid'; event: PaidEvent } | { kind: 'ignored' } | { kind: 'bad' };
@@ -150,6 +158,7 @@ export function readEvent(raw: string): ReadEvent {
       venueId,
       amountTotal,
       currency: obj.currency.toUpperCase(),
+      payKind: meta.kind === 'tip' ? 'tip' : 'bill',
     },
   };
 }

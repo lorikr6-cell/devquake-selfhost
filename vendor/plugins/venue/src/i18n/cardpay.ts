@@ -36,6 +36,13 @@ const en = {
     reportLine: '{count} online card payments, {amount}',
     reportNote:
       'What guests paid on their phones through your Stripe account, before Stripe’s fees. Counted from the bills kept for six months.',
+    tipTitle: 'Leave a tip',
+    tipCustom: 'Another amount',
+    tipSend: 'Tip',
+    tipThanks: 'Thank you for the tip!',
+    tipNote:
+      'Paid by card on Stripe’s secure page, straight to the venue. It is not part of the bill.',
+    tipInvalid: 'That tip amount is not possible.',
   },
   errors: {
     cardPaySettings:
@@ -45,6 +52,8 @@ const en = {
     cardPayNotNow: 'This bill cannot be paid by card right now. Please pay at the table.',
     cardPayWait: 'Please wait a moment and try again.',
     cardPayFailed: 'The card payment page could not be opened. Please pay at the table.',
+    tipOff: 'A tip cannot be left on this bill any more.',
+    tipBad: 'That tip amount is not possible.',
   },
 };
 
@@ -83,6 +92,13 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} Online-Kartenzahlungen, {amount}',
       reportNote:
         'Was Gäste auf dem Handy über Ihr Stripe-Konto bezahlt haben, vor den Gebühren von Stripe. Gezählt aus den sechs Monate aufbewahrten Rechnungen.',
+      tipTitle: 'Trinkgeld geben',
+      tipCustom: 'Anderer Betrag',
+      tipSend: 'Trinkgeld',
+      tipThanks: 'Danke für das Trinkgeld!',
+      tipNote:
+        'Bezahlt mit Karte auf der sicheren Seite von Stripe, direkt an das Lokal. Es gehört nicht zur Rechnung.',
+      tipInvalid: 'Dieser Trinkgeldbetrag ist nicht möglich.',
     },
     errors: {
       cardPaySettings:
@@ -93,6 +109,8 @@ export const cardpayTexts = defineMessages(en, {
         'Diese Rechnung kann gerade nicht mit Karte bezahlt werden. Bitte zahlen Sie am Tisch.',
       cardPayWait: 'Bitte einen Moment warten und es erneut versuchen.',
       cardPayFailed: 'Die Zahlungsseite konnte nicht geöffnet werden. Bitte zahlen Sie am Tisch.',
+      tipOff: 'Auf diese Rechnung kann kein Trinkgeld mehr gegeben werden.',
+      tipBad: 'Dieser Trinkgeldbetrag ist nicht möglich.',
     },
   },
   ro: {
@@ -129,6 +147,13 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} plăți online cu cardul, {amount}',
       reportNote:
         'Ce au plătit oaspeții de pe telefon prin contul dvs. Stripe, înainte de comisioanele Stripe. Calculat din notele păstrate șase luni.',
+      tipTitle: 'Lasă un bacșiș',
+      tipCustom: 'Altă sumă',
+      tipSend: 'Bacșiș',
+      tipThanks: 'Mulțumim pentru bacșiș!',
+      tipNote:
+        'Plătit cu cardul pe pagina securizată Stripe, direct localului. Nu face parte din notă.',
+      tipInvalid: 'Această sumă de bacșiș nu este posibilă.',
     },
     errors: {
       cardPaySettings:
@@ -139,6 +164,8 @@ export const cardpayTexts = defineMessages(en, {
         'Această notă nu poate fi plătită acum cu cardul. Vă rugăm să plătiți la masă.',
       cardPayWait: 'Așteptați puțin și încercați din nou.',
       cardPayFailed: 'Pagina de plată nu a putut fi deschisă. Vă rugăm să plătiți la masă.',
+      tipOff: 'La această notă nu se mai poate lăsa bacșiș.',
+      tipBad: 'Această sumă de bacșiș nu este posibilă.',
     },
   },
   hu: {
@@ -175,6 +202,13 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} online kártyás fizetés, {amount}',
       reportNote:
         'Amit a vendégek a telefonjukon a Stripe-fiókján keresztül fizettek, a Stripe díjai előtt. A hat hónapig őrzött számlákból számolva.',
+      tipTitle: 'Borravaló adása',
+      tipCustom: 'Más összeg',
+      tipSend: 'Borravaló',
+      tipThanks: 'Köszönjük a borravalót!',
+      tipNote:
+        'Kártyával fizetve a Stripe biztonságos oldalán, közvetlenül a helynek. Nem része a számlának.',
+      tipInvalid: 'Ez a borravalóösszeg nem lehetséges.',
     },
     errors: {
       cardPaySettings:
@@ -184,6 +218,8 @@ export const cardpayTexts = defineMessages(en, {
       cardPayNotNow: 'Ez a számla most nem fizethető kártyával. Kérjük, fizessen az asztalnál.',
       cardPayWait: 'Várjon egy pillanatot, és próbálja újra.',
       cardPayFailed: 'A fizetési oldalt nem sikerült megnyitni. Kérjük, fizessen az asztalnál.',
+      tipOff: 'Ehhez a számlához már nem adható borravaló.',
+      tipBad: 'Ez a borravalóösszeg nem lehetséges.',
     },
   },
   it: {
@@ -220,6 +256,13 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} pagamenti online con carta, {amount}',
       reportNote:
         'Ciò che gli ospiti hanno pagato dal telefono tramite il tuo account Stripe, prima delle commissioni di Stripe. Contato dai conti conservati sei mesi.',
+      tipTitle: 'Lascia una mancia',
+      tipCustom: 'Altro importo',
+      tipSend: 'Mancia',
+      tipThanks: 'Grazie per la mancia!',
+      tipNote:
+        'Pagata con carta sulla pagina sicura di Stripe, direttamente al locale. Non fa parte del conto.',
+      tipInvalid: 'Questo importo di mancia non è possibile.',
     },
     errors: {
       cardPaySettings:
@@ -230,6 +273,8 @@ export const cardpayTexts = defineMessages(en, {
         'Questo conto non può essere pagato con carta in questo momento. Paga al tavolo.',
       cardPayWait: 'Attendi un momento e riprova.',
       cardPayFailed: 'Non è stato possibile aprire la pagina di pagamento. Paga al tavolo.',
+      tipOff: 'Su questo conto non si può più lasciare una mancia.',
+      tipBad: 'Questo importo di mancia non è possibile.',
     },
   },
   es: {
@@ -266,6 +311,13 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} pagos online con tarjeta, {amount}',
       reportNote:
         'Lo que los clientes pagaron desde el móvil con tu cuenta de Stripe, antes de las comisiones de Stripe. Contado de las cuentas guardadas seis meses.',
+      tipTitle: 'Dejar propina',
+      tipCustom: 'Otro importe',
+      tipSend: 'Propina',
+      tipThanks: '¡Gracias por la propina!',
+      tipNote:
+        'Pagada con tarjeta en la página segura de Stripe, directamente al local. No forma parte de la cuenta.',
+      tipInvalid: 'Ese importe de propina no es posible.',
     },
     errors: {
       cardPaySettings:
@@ -275,6 +327,8 @@ export const cardpayTexts = defineMessages(en, {
       cardPayNotNow: 'Esta cuenta no se puede pagar con tarjeta ahora. Paga en la mesa.',
       cardPayWait: 'Espera un momento e inténtalo de nuevo.',
       cardPayFailed: 'No se pudo abrir la página de pago. Paga en la mesa.',
+      tipOff: 'Ya no se puede dejar propina en esta cuenta.',
+      tipBad: 'Ese importe de propina no es posible.',
     },
   },
 });

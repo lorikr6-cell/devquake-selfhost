@@ -6,6 +6,7 @@ import { billView } from '../lib/bill-view';
 import { venueById } from '../lib/data';
 import { billByCode, setTip } from '../lib/floor';
 import { cardPayOffered } from '../lib/stripe-data';
+import { tipOfferFor } from '../lib/tip-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { billTotals } from '../lib/bill';
 
@@ -35,7 +36,11 @@ export const GET: PluginApiHandler = async (_request, { params, ctx }) => {
       secretKeyFrom() !== null,
     ));
   return Response.json(
-    { bill: billView(found.bill, found.venue), cardPay },
+    {
+      bill: billView(found.bill, found.venue),
+      cardPay,
+      tipOffer: await tipOfferFor(ctx.db, found.venue, found.bill, secretKeyFrom() !== null),
+    },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 };

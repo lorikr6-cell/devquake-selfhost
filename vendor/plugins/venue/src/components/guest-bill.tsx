@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useT } from '@devquake/ui';
 import type { BillView } from '../lib/bill-view';
-import { formatMinor, type TipSettings } from '../lib/model';
+import { formatMinor, parsePrice, type TipSettings } from '../lib/model';
+import type { TipOffer } from '../lib/tip-later';
 import { useVisibleInterval } from './floor-view';
 
 /**
@@ -13,6 +14,7 @@ import { useVisibleInterval } from './floor-view';
 export function GuestBill({
   initial,
   initialCardPay,
+  initialTipOffer,
   venueName,
   currency,
   decimals,
@@ -21,6 +23,8 @@ export function GuestBill({
 }: {
   initial: BillView;
   initialCardPay: boolean;
+  /** A tip may be left after paying (24 hours); null when not. */
+  initialTipOffer: (TipOffer & { thanks: boolean }) | null;
   venueName: string;
   currency: string;
   decimals: number;
@@ -32,10 +36,16 @@ export function GuestBill({
   const tc = useT('cardpay');
   const [cardPay, setCardPay] = useState(initialCardPay);
   const [opening, setOpening] = useState(false);
+  const [tipOffer, setTipOffer] = useState(initialTipOffer);
+  const [tipTyped, setTipTyped] = useState('');
+  const [tipBusy, setTipBusy] = useState(false);
+  const [tipBack, setTipBack] = useState(false);
   // Back from Stripe's page (?paid=1): the bill closes when Stripe's signed message arrives, usually in seconds.
   const [returned, setReturned] = useState(false);
   useEffect(() => {
-    setReturned(new URLSearchParams(window.location.search).get('paid') === '1');
+    const q = new URLSearchParams(window.location.search);
+    setReturned(q.get('paid') === '1');
+    setTipBack(q.get('tip') === '1');
   }, []);
   const [bill, setBill] = useState(initial);
   const [error, setError] = useState('');
@@ -52,6 +62,27 @@ export function GuestBill({
     }
   }, [bill.code, open]);
   useVisibleInterval(reload, returned ? 4_000 : 15_000);
+
+  async function leaveTip(amountMinor: number | null) {
+    if (amountMinor === null) {
+      setError(tc('tipInvalid'));
+      return;
+    }
+    setError('');
+    setTipBusy(true);
+    const res = await fetch(`/api/guest-tip/${bill.code}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amountMinor }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
+    if (res?.ok && data?.url?.startsWith('https://checkout.stripe.com/')) {
+      window.location.href = data.url;
+      return;
+    }
+    setTipBusy(false);
+    setError(data?.error || t('failed'));
+  }
 
   async function payByCard() {
     setError('');
@@ -176,6 +207,55 @@ export function GuestBill({
           </p>
         ) : null}
       </section>
+      {!open && tipOffer ? (
+        <section className="space-y-2 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+          <h2 className="font-semibold">{tc('tipTitle')}</h2>
+          {tipBack || tipOffer.thanks ? (
+            <p role="status" className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
+              {tc('tipThanks')}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {tipOffer.choices.map((c) => (
+              <button
+                key={c.amount}
+                type="button"
+                disabled={tipBusy}
+                onClick={() => void leaveTip(c.amount)}
+                className="rounded-full border border-ink/20 px-3 py-1 dark:border-paper/20"
+              >
+                {c.percent === null ? '' : `${c.percent / 100} % · `}
+                {money(c.amount)}
+              </button>
+            ))}
+          </div>
+          <form
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void leaveTip(parsePrice(tipTyped, decimals));
+            }}
+          >
+            <input
+              inputMode="decimal"
+              aria-label={tc('tipCustom')}
+              placeholder={tc('tipCustom')}
+              value={tipTyped}
+              onChange={(e) => setTipTyped(e.target.value)}
+              className="w-32 rounded-lg border border-ink/20 bg-transparent px-3 py-1.5 dark:border-paper/20"
+            />
+            <span>{currency}</span>
+            <button
+              type="submit"
+              disabled={tipBusy || !tipTyped}
+              className="rounded-lg bg-quake px-3 py-1.5 font-semibold text-white disabled:opacity-60"
+            >
+              {tc('tipSend')}
+            </button>
+          </form>
+          <p className="text-xs text-ink/60 dark:text-paper/60">{tc('tipNote')}</p>
+        </section>
+      ) : null}
       {open && returned ? (
         <p role="status" className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
           {tc('processing')}

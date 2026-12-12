@@ -8,6 +8,7 @@ import { billByCode } from '../lib/floor';
 import { billTotals } from '../lib/bill';
 import { secretKeyFrom } from '../lib/secret-box';
 import { cardPayOffered } from '../lib/stripe-data';
+import { tipOfferFor } from '../lib/tip-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return {
@@ -32,6 +33,7 @@ export default async function BillPage({ ctx, params }: PluginPageProps) {
   return (
     <GuestBill
       initial={billView(bill, venue)}
+      initialTipOffer={await tipOfferFor(ctx.db!, venue, bill, secretKeyFrom() !== null)}
       initialCardPay={
         bill.status === 'open' &&
         (await cardPayOffered(
