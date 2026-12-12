@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.47.0
+
+- The owner’s Windows and Linux apps have a new “Loyalty” screen: switch the stamp cards on or off, set the stamps for a reward, the smallest bill that earns a stamp and the reward, and see the month’s cards made, stamps given and rewards given.
+
 ## 0.46.0
 
 - A gift card can now pay a part of a split bill: the split panel has a “Gift card code” field with Check, like paying a whole bill. The card pays what it can of that part and the rest is paid in cash, by card or with several methods. A wrong code is caught before anything is moved or paid.
