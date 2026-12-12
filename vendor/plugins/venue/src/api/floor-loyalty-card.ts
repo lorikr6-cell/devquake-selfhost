@@ -10,10 +10,17 @@ const notStaff = (role: string) => role === 'kitchen' || role === 'bar';
 export const GET = floorApi(async ({ params, db, venue, actor }) => {
   if (notStaff(actor.role)) throw new HttpError(403, 'notWaiter');
   const settings = await loyaltyOf(db, venue.id);
+  // The phones tell "switched off" from "no such card".
+  if (!settings.on) throw new HttpError(409, 'loyaltyOff');
   const code = cleanCardCode(params.code);
-  const card = settings.on && code ? await cardByCode(db, venue.id, code) : null;
+  const card = code ? await cardByCode(db, venue.id, code) : null;
   if (!card) throw new HttpError(404, 'loyaltyBad');
-  return { card, status: cardStatus(card, settings), reward: settings.reward };
+  return {
+    card,
+    status: cardStatus(card, settings),
+    reward: settings.reward,
+    guestPath: `/l/${venue.slug}/${card.code}`,
+  };
 });
 
 // POST /api/floor/loyalty/:code: the reward is given; the stamps for it come off (once, even if two tablets press it).

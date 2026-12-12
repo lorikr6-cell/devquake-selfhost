@@ -24,5 +24,5 @@ export const POST = floorApi(async ({ request, db, ctx, venue, actor }) => {
     localDayOf(new Date(), ctx.timeZone || 'UTC'),
   );
   if (!card) throw new HttpError(503, 'generic');
-  return { card };
+  return { card, guestPath: `/l/${venue.slug}/${card.code}` };
 });

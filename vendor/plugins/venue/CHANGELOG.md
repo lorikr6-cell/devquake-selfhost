@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.44.0
+
+- The waiters’ phone apps (Android 0.3.3, iPhone 0.3.3) have a new “Loyalty” tab: make a loyalty card for a guest, look a card up by its code and give the reward when it is full. The card can be shared as a link, and the guest sees their stamps on their own phone.
+- A card lookup now tells “loyalty is switched off” apart from “no card with that code”.
+
 ## 0.43.0
 
 - Reports now show how the loyalty cards do: for the month, the cards made, the stamps given and the rewards given.
