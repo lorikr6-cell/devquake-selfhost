@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import plugin from '../index';
-import { SETTINGS_LINKS, TOP_LINKS, isCurrent } from './nav';
+import { FLOOR_LINKS, floorLinksFor, SETTINGS_LINKS, TOP_LINKS, isCurrent } from './nav';
 
 // Pages that are deliberately not a tab: public pages (menu, booking, bill, sticker), the tablet's own door, the
 // help and about pages, detail and print views reached from a page, and the pages staff open from the floor.
@@ -53,5 +53,15 @@ describe('navigation', () => {
 
   it('fits in the top bar: fewer links than before', () => {
     expect(TOP_LINKS.length).toBeLessThanOrEqual(11);
+  });
+
+  it('shows each role only its floor links', () => {
+    const hrefs = (b: boolean, c: boolean) => floorLinksFor(b, c).map((l) => l.href);
+    expect(hrefs(false, false)).not.toContain('/reservations');
+    expect(hrefs(false, false)).not.toContain('/closing');
+    expect(hrefs(true, false)).toContain('/reservations');
+    expect(hrefs(true, false)).not.toContain('/stock');
+    expect(hrefs(true, true)).toEqual(FLOOR_LINKS.map((l) => l.href));
+    for (const l of FLOOR_LINKS) expect(l.icon.length, l.href).toBeGreaterThan(0);
   });
 });

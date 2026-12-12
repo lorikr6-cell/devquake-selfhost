@@ -32,3 +32,34 @@ export const SETTINGS_LINKS = [
 /** Pages that are part of a tab (the menu's design and print views), so their tab stays marked. */
 export const isCurrent = (tab: string, path: string) =>
   tab === path || (tab !== '/settings' && path.startsWith(`${tab}/`));
+
+export interface FloorLink {
+  href: string;
+  /** Label key, in the root namespace (`floor.history` is written `floor.history`, as the page's `useT()` finds it). */
+  key: string;
+  icon: string;
+  /** Who gets it: everyone on the floor, bookings (owner, managers, waiters) or the day's management (owner, managers). */
+  need: 'all' | 'book' | 'close';
+}
+
+/** The pages the floor leads to (the floating menu left of the floor): path, label key, icon and who sees it. */
+export const FLOOR_LINKS: readonly FloorLink[] = [
+  { href: '/floor', key: 'nav.floor', icon: '🏠', need: 'all' },
+  { href: '/station/kitchen', key: 'menu.stations.kitchen', icon: '🍳', need: 'all' },
+  { href: '/station/bar', key: 'menu.stations.bar', icon: '🍸', need: 'all' },
+  { href: '/station/coffee', key: 'menu.stations.coffee', icon: '☕', need: 'all' },
+  { href: '/calls', key: 'floor.history', icon: '🔔', need: 'all' },
+  { href: '/reservations', key: 'floor.reservationsLink', icon: '📅', need: 'book' },
+  { href: '/hygiene', key: 'floor.hygieneLink', icon: '🧼', need: 'all' },
+  { href: '/clock', key: 'clock.floorLink', icon: '⏱️', need: 'all' },
+  { href: '/rota', key: 'rota.floorLink', icon: '🗓️', need: 'all' },
+  { href: '/gift-cards', key: 'gift.floorLink', icon: '🎁', need: 'all' },
+  { href: '/loyalty', key: 'loyalty.floorLink', icon: '⭐', need: 'all' },
+  { href: '/closing', key: 'floor.closingLink', icon: '🧾', need: 'close' },
+  { href: '/stock', key: 'nav.stock', icon: '📦', need: 'close' },
+  { href: '/suppliers', key: 'suppliers.nav', icon: '🚚', need: 'close' },
+];
+
+/** The floor's links this person may use. */
+export const floorLinksFor = (canBook: boolean, canClose: boolean) =>
+  FLOOR_LINKS.filter((l) => l.need === 'all' || (l.need === 'book' ? canBook : canClose));

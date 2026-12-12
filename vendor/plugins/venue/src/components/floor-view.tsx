@@ -10,6 +10,8 @@ import { CallsPanel, PushToggle } from './calls-panel';
 import type { GuestOrder } from '../lib/guest-orders';
 import { OrdersPanel } from './orders-panel';
 import { Status } from './status';
+import { SettingsRail } from './settings-rail';
+import { floorLinksFor } from '../lib/nav';
 
 interface FloorTable {
   id: number;
@@ -165,12 +167,7 @@ export function FloorView({
   onTablet: boolean;
 }) {
   const t = useT('floor');
-  const tc = useT('clock');
-  const tr = useT('rota');
   const tn = useT();
-  const tgift = useT('gift');
-  const tloyalty = useT('loyalty');
-  const tmenu = useT('menu');
   const [tables, setTables] = useState(initial);
   const [calls, setCalls] = useState(initialCalls);
   const [orders, setOrders] = useState(initialOrders);
@@ -196,6 +193,18 @@ export function FloorView({
 
   return (
     <div className="space-y-4">
+      <SettingsRail
+        label={tn('nav.floor')}
+        openLabel={tn('nav.sidebarOpen')}
+        closeLabel={tn('nav.sidebarClose')}
+        items={floorLinksFor(!!canBook, !!canClose).map((l) => ({
+          href: l.href,
+          icon: l.icon,
+          label: tn(l.key),
+          current: l.href === '/floor',
+          badge: l.href === '/reservations' ? requests : 0,
+        }))}
+      />
       <OrdersPanel orders={orders} onChange={setOrders} currency={currency} decimals={decimals} />
       <CallsPanel calls={calls} onChange={setCalls} />
       <div className="flex flex-wrap items-center gap-3">
@@ -211,52 +220,6 @@ export function FloorView({
           {t('on', { name: actorName })}
         </span>
         <PushToggle />
-        {(['kitchen', 'bar', 'coffee'] as const).map((s) => (
-          <Link key={s} href={`/station/${s}`} className={navButton}>
-            {tmenu(`stations.${s}`)}
-          </Link>
-        ))}
-        <Link href="/calls" className={navButton}>
-          {t('history')}
-        </Link>
-        {canBook ? (
-          <Link href="/reservations" className={navButton}>
-            {t('reservationsLink')}
-            {requests > 0 ? (
-              <span className="ml-1 rounded-full bg-quake px-2 text-xs text-white">{requests}</span>
-            ) : null}
-          </Link>
-        ) : null}
-        <Link href="/hygiene" className={navButton}>
-          {t('hygieneLink')}
-        </Link>
-        <Link href="/clock" className={navButton}>
-          {tc('floorLink')}
-        </Link>
-        <Link href="/rota" className={navButton}>
-          {tr('floorLink')}
-        </Link>
-        <Link href="/gift-cards" className={navButton}>
-          {tgift('floorLink')}
-        </Link>
-        <Link href="/loyalty" className={navButton}>
-          {tloyalty('floorLink')}
-        </Link>
-        {canClose ? (
-          <Link href="/closing" className={navButton}>
-            {t('closingLink')}
-          </Link>
-        ) : null}
-        {canClose ? (
-          <Link href="/stock" className={navButton}>
-            {tn('nav.stock')}
-          </Link>
-        ) : null}
-        {canClose ? (
-          <Link href="/suppliers" className={navButton}>
-            {tn('suppliers.nav')}
-          </Link>
-        ) : null}
         {onTablet ? (
           <button
             type="button"

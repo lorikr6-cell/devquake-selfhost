@@ -3,6 +3,7 @@
 ## 0.74.0
 
 - Guests can now leave a tip by card after the bill was paid. For 24 hours the paid bill’s page offers your tip choices (or an amount of their own), paid on Stripe’s secure page straight to your Stripe account. It needs card payments switched on and tips not off. A tip counts as tips and card takings of the day it arrives and shows in the month’s “Paid by card online”; it is not part of the bill.
+- The floor’s buttons (Kitchen, Bar, Coffee machine, Calls, Reservations, Hygiene, Hours, Rota, Gift cards, Loyalty cards, Closing, Stock, Suppliers) are now a menu on the left of the floor page, collapsed to icons until you open it, so the page itself has more room. Everyone still sees only the buttons their role allows, and the open booking requests show as a count on Reservations.
 
 ## 0.73.0
 

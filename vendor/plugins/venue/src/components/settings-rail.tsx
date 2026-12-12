@@ -8,6 +8,8 @@ export interface RailItem {
   icon: string;
   label: string;
   current: boolean;
+  /** A count shown on the item (open requests), when above 0. */
+  badge?: number;
 }
 
 const STORAGE_KEY = 'venue.sidebar.open';
@@ -75,6 +77,7 @@ export function SettingsRail({
             }
           >
             {item.label}
+            {item.badge ? ` (${item.badge})` : ''}
           </Link>
         ))}
       </nav>
@@ -110,6 +113,9 @@ export function SettingsRail({
               {item.icon}
             </span>
             {open ? <span className="truncate">{item.label}</span> : null}
+            {item.badge ? (
+              <span className="rounded-full bg-quake px-1.5 text-xs text-white">{item.badge}</span>
+            ) : null}
           </Link>
         ))}
       </nav>
