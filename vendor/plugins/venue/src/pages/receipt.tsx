@@ -160,9 +160,7 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
 
         <div className="space-y-0.5">
           {bill.tableName ? (
-            <p>
-              {t('table')}: {bill.tableName}
-            </p>
+            <p>{bill.tableId === null ? bill.tableName : `${t('table')}: ${bill.tableName}`}</p>
           ) : null}
           {bill.waiterName ? (
             <p>

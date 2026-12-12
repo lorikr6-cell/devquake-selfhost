@@ -50,6 +50,7 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
       prebill: bill.prebillNo === null ? null : prebillOf(seller.legal.prefix, bill.prebillNo),
       date: formatDateTime(bill.finalizedAt ?? new Date(), tz, 'datetime', locale),
       table: bill.tableName,
+      noTable: bill.tableId === null,
       waiter: bill.waiterName,
       reservation: bill.reservation,
       lines: receiptLines(bill.lines),

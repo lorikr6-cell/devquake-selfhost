@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.107.0
+
+- Takeaway and delivery orders can now go on a bill: when you hand one over, say whether the guest paid in cash, by card or another way. It then counts in your sales, the daily closing and the reports, and has its own payment note. You can still hand an order over without a bill, and add it to one later.
+
 ## 0.106.0
 
 - A payment note now stays as it was when the bill was paid. If you later change your address, legal name, logo, currency or tip settings, old notes don't change. Bills paid before this update still follow your current details.

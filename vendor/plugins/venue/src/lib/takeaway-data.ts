@@ -39,6 +39,8 @@ export interface TakeawayOrder {
   made: string;
   /** When the staff said it will be ready (0.104.0), an ISO time; null when none was set. */
   etaAt: string | null;
+  /** The paid bill it was recorded on (0.107.0); null: on none; undefined before the migration. */
+  billId?: number | null;
 }
 
 interface Row {
@@ -129,7 +131,7 @@ export async function placeTakeaway(
   venueId: number,
   contact: Contact,
   lines: OrderLine[],
-  menu: Pick<Item, 'id' | 'name' | 'priceMinor' | 'station'>[],
+  menu: Pick<Item, 'id' | 'name' | 'priceMinor' | 'station' | 'vatRate'>[],
 ): Promise<TakeawayOrder | 'busy'> {
   const [state] = await db.query<{ waiting: number; recent: number; same: number }>(
     `SELECT SUM(status = 'waiting') AS waiting,
@@ -152,6 +154,7 @@ export async function placeTakeaway(
     priceMinor: byId.get(l.itemId)?.priceMinor ?? 0,
     itemId: l.itemId,
     station: byId.get(l.itemId)?.station ?? 'none',
+    vatRate: byId.get(l.itemId)?.vatRate,
   }));
   const total = items.reduce((a, i) => a + i.priceMinor * i.qty, 0);
   const code = newCode(12, randomInt);
@@ -227,9 +230,25 @@ export async function takeawayList(db: Db, venueId: number): Promise<TakeawayOrd
         ORDER BY status IN ('done', 'refused'), id DESC LIMIT 100`,
       [venueId],
     );
-    return await withEta(db, rows.map(toOrder), { venueId });
+    return await withBills(db, await withEta(db, rows.map(toOrder), { venueId }), venueId);
   } catch {
     return [];
+  }
+}
+
+/** Which of the listed orders are on a bill (a column of migration 0053: without it `billId` stays undefined). */
+async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
+  if (orders.length === 0) return orders;
+  try {
+    const rows = await db.query<{ id: number | string; bill_id: number | string }>(
+      `SELECT id, bill_id FROM takeaway_orders
+        WHERE venue_id = ? AND bill_id IS NOT NULL AND created_at > UTC_TIMESTAMP() - INTERVAL 31 DAY`,
+      [venueId],
+    );
+    const bills = new Map(rows.map((r) => [Number(r.id), Number(r.bill_id)]));
+    return orders.map((o) => ({ ...o, billId: bills.get(o.id) ?? null }));
+  } catch {
+    return orders;
   }
 }
 

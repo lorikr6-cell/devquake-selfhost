@@ -17,6 +17,8 @@ export interface ReceiptDoc {
   prebill?: string | null;
   date: string;
   table: string | null;
+  /** The bill has no table: `table` is printed on its own ("Pickup", "Delivery"). */
+  noTable?: boolean;
   waiter: string | null;
   reservation: { time: string; party: number } | null;
   lines: ReceiptLine[];
@@ -83,7 +85,7 @@ export function receiptText(
   if (d.paid && d.serial) out.push(center(`${label('serial')}: ${d.serial}`));
   if (d.prebill) out.push(center(`${label('prebill')}: ${d.prebill}`));
   out.push(center(`${label('date')}: ${d.date}`), rule);
-  if (d.table) out.push(`${label('table')}: ${d.table}`);
+  if (d.table) out.push(d.noTable ? d.table : `${label('table')}: ${d.table}`);
   if (d.waiter) out.push(`${label('waiter')}: ${d.waiter}`);
   if (d.reservation)
     out.push(label('reservation', { time: d.reservation.time, party: d.reservation.party }));

@@ -232,7 +232,7 @@ export const tips = defineMessages(
         see: 'Each order shows the guest, the phone, what was ordered and its state; the search bar finds one by name, phone or dish.',
         create:
           'Guests send orders from your venue page when you switch pickup or delivery on here (owners only).',
-        edit: 'Accept or refuse a waiting order, then mark it ready and handed over.',
+        edit: 'Accept or refuse a waiting order, then mark it ready and handed over. Saying how it was paid puts it on a bill.',
       },
       takeawayStatus: {
         see: 'This page shows the state of your order and updates by itself.',
@@ -435,7 +435,7 @@ export const tips = defineMessages(
           see: 'Jede Bestellung zeigt Gast, Telefon, das Bestellte und den Stand; die Suche findet eine nach Name, Telefon oder Gericht.',
           create:
             'Gäste bestellen über deine Lokalseite, wenn du hier Abholung oder Lieferung einschaltest (nur Inhaber).',
-          edit: 'Nimm eine wartende Bestellung an oder lehne sie ab, markiere sie dann als fertig und übergeben.',
+          edit: 'Nimm eine wartende Bestellung an oder lehne sie ab, markiere sie dann als fertig und übergeben. Mit der Angabe, wie bezahlt wurde, kommt sie auf eine Rechnung.',
         },
         takeawayStatus: {
           see: 'Diese Seite zeigt den Stand deiner Bestellung und aktualisiert sich selbst.',
@@ -634,7 +634,7 @@ export const tips = defineMessages(
           see: 'Fiecare comandă arată oaspetele, telefonul, ce s-a comandat și starea; bara de căutare găsește una după nume, telefon sau preparat.',
           create:
             'Oaspeții trimit comenzi din pagina localului când pornești aici ridicarea sau livrarea (doar proprietarul).',
-          edit: 'Acceptă sau refuză o comandă în așteptare, apoi marcheaz-o gata și predată.',
+          edit: 'Acceptă sau refuză o comandă în așteptare, apoi marcheaz-o gata și predată. Dacă spui cum a fost plătită, ajunge pe o notă.',
         },
         takeawayStatus: {
           see: 'Această pagină arată starea comenzii tale și se actualizează singură.',
@@ -837,7 +837,7 @@ export const tips = defineMessages(
           see: 'Minden rendelésnél látszik a vendég, a telefonszám, a rendelt tételek és az állapot; a kereső név, telefon vagy étel szerint talál.',
           create:
             'A vendégek a helyi oldalról rendelnek, ha itt bekapcsolod az átvételt vagy a kiszállítást (csak a tulajdonos).',
-          edit: 'Fogadd el vagy utasítsd el a várakozó rendelést, majd jelöld késznek és átadottnak.',
+          edit: 'Fogadd el vagy utasítsd el a várakozó rendelést, majd jelöld késznek és átadottnak. Ha megadod, hogyan fizették ki, számlára kerül.',
         },
         takeawayStatus: {
           see: 'Ez az oldal a rendelésed állapotát mutatja, és magától frissül.',
@@ -1038,7 +1038,7 @@ export const tips = defineMessages(
           see: 'Ogni ordine mostra l’ospite, il telefono, cosa è stato ordinato e lo stato; la ricerca ne trova uno per nome, telefono o piatto.',
           create:
             'Gli ospiti ordinano dalla pagina del locale quando attivi qui il ritiro o la consegna (solo il titolare).',
-          edit: 'Accetta o rifiuta un ordine in attesa, poi segnalo come pronto e consegnato.',
+          edit: 'Accetta o rifiuta un ordine in attesa, poi segnalo come pronto e consegnato. Indicando come è stato pagato, va su un conto.',
         },
         takeawayStatus: {
           see: 'Questa pagina mostra lo stato del tuo ordine e si aggiorna da sola.',
@@ -1237,7 +1237,7 @@ export const tips = defineMessages(
           see: 'Cada pedido muestra al cliente, el teléfono, lo pedido y su estado; la búsqueda encuentra uno por nombre, teléfono o plato.',
           create:
             'Los clientes piden desde la página del local cuando activas aquí recoger o a domicilio (solo el propietario).',
-          edit: 'Acepta o rechaza un pedido en espera y luego márcalo como listo y entregado.',
+          edit: 'Acepta o rechaza un pedido en espera y luego márcalo como listo y entregado. Al indicar cómo se pagó, pasa a una cuenta.',
         },
         takeawayStatus: {
           see: 'Esta página muestra el estado de tu pedido y se actualiza sola.',

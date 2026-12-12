@@ -1,0 +1,28 @@
+import { localDayOf } from '@devquake/plugin-sdk';
+import { localeOf, translator } from '../i18n';
+import { jsonBody } from '../lib/api';
+import { PAYMENTS, type Payment } from '../lib/bill';
+import { billTakeaway } from '../lib/floor';
+import { floorApi, mayBook } from '../lib/floor-api';
+import { HttpError } from '../lib/http';
+import { takeawayList } from '../lib/takeaway-data';
+
+// POST /api/floor/takeaway/:id/bill { payment }: the guest paid at the handover. The order goes on a paid bill of its
+// own (sales, closing, reports, payment note) and is handed over. Owner, managers and waiters.
+export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
+  if (!mayBook(actor)) throw new HttpError(403, 'notWaiter');
+  const { payment } = await jsonBody(request);
+  if (!PAYMENTS.includes(payment as Payment)) throw new HttpError(400, 'payment');
+  const t = translator(localeOf(ctx), 'takeaway');
+  const billId = await billTakeaway(
+    db,
+    venue,
+    Number(params.id),
+    payment as Payment,
+    actor.name,
+    localDayOf(new Date(), ctx.timeZone || 'UTC'),
+    (kind) => t(kind === 'delivery' ? 'kindDelivery' : 'kindPickup'),
+  );
+  if (billId === null) throw new HttpError(409, 'takeawayAnswered');
+  return { orders: await takeawayList(db, venue.id) };
+});

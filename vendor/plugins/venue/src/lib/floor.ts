@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { serialNumberOf } from './receipt';
 import { keepSeller } from './seller-data';
+import type { KeptLine, TakeawayKind } from './takeaway';
 import { lineCourse, nextCourse } from './courses';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import {
@@ -610,6 +611,77 @@ export async function finalizeBill(
     );
     await freeTableOfBooking(tx, venue.id, bill.tableId, day);
     return true;
+  });
+}
+
+/**
+ * A handed-over takeaway or delivery order goes on a paid bill of its own (no table), so it counts like any sale: the
+ * day's takings and VAT, the closing, the best sellers, and a payment note with its serial number. A ready order
+ * becomes handed over at the same time. The order's row is locked and keeps the bill's number, so it goes on one bill
+ * only. Stock is not touched: it was taken off when the order was accepted. Null when the order is not ready or
+ * handed over, or is on a bill already.
+ */
+export async function billTakeaway(
+  db: PluginDatabase,
+  venue: Venue,
+  orderId: number,
+  payment: Payment,
+  by: string,
+  day: string,
+  /** What stands in the table's place on the bill: "Pickup" or "Delivery". */
+  label: (kind: TakeawayKind) => string,
+): Promise<number | null> {
+  return db.transaction(async (tx) => {
+    const [order] = await tx.query<{
+      kind: TakeawayKind;
+      status: string;
+      items: string;
+      bill_id: number | null;
+    }>(
+      `SELECT kind, status, items, bill_id FROM takeaway_orders
+        WHERE id = ? AND venue_id = ? FOR UPDATE`,
+      [orderId, venue.id],
+    );
+    if (!order || order.bill_id !== null || !['ready', 'done'].includes(order.status)) return null;
+    const lines = JSON.parse(order.items) as KeptLine[];
+    if (lines.length === 0) return null;
+    // Orders placed before 0.107.0 carry no VAT rate: the dish's rate now, else the venue's first.
+    const rates = await tx.query<{ id: number | string; vat_rate: number }>(
+      'SELECT id, vat_rate FROM menu_items WHERE venue_id = ?',
+      [venue.id],
+    );
+    const rateOf = new Map(rates.map((r) => [Number(r.id), Number(r.vat_rate)]));
+    const r = await tx.execute(
+      `INSERT INTO bills (venue_id, table_id, table_name, code, opened_by) VALUES (?, NULL, ?, ?, ?)`,
+      [venue.id, label(order.kind).slice(0, 40), code(12), by],
+    );
+    const billId = r.insertId;
+    for (const l of lines)
+      await tx.execute(
+        `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, ready, delivered,
+                                 note, added_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          billId,
+          l.itemId && rateOf.has(l.itemId) ? l.itemId : null,
+          l.name,
+          l.priceMinor,
+          l.vatRate ?? rateOf.get(l.itemId ?? 0) ?? venue.vatRates[0] ?? 0,
+          l.station ?? 'none',
+          l.qty,
+          l.qty,
+          l.qty,
+          l.note,
+          by,
+        ],
+      );
+    const bill = await billWhere(tx, 'id = ? AND venue_id = ?', [billId, venue.id]);
+    await recordPayment(tx, venue, bill!, payment, by, day);
+    await tx.execute(
+      `UPDATE takeaway_orders SET status = 'done', bill_id = ? WHERE id = ? AND venue_id = ?`,
+      [billId, orderId, venue.id],
+    );
+    return billId;
   });
 }
 

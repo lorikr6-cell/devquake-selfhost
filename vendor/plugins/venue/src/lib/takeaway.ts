@@ -121,6 +121,8 @@ export interface KeptLine {
   priceMinor: number;
   itemId?: number;
   station?: string;
+  /** The dish's VAT rate when it was ordered (0.107.0), for the bill; basis points. */
+  vatRate?: number;
 }
 
 export const STATION_NAMES = ['kitchen', 'bar', 'coffee'] as const;

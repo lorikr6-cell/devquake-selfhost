@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { formatDateTime, useLocale, useT } from '@devquake/ui';
+import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
 import { formatMinor } from '../lib/model';
 import type { TakeawaySettings, TakeawayStatus } from '../lib/takeaway';
 import type { TakeawayOrder } from '../lib/takeaway-data';
@@ -55,6 +55,25 @@ export function TakeawayBoard({
         `/api/floor/takeaway/${id}`,
         'PUT',
         { status: to, minutes },
+        t('failed'),
+      );
+      setOrders(data.orders);
+    } catch (err) {
+      setError(errorText(err, t('failed')));
+      void refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function bill(id: number, payment: 'cash' | 'card' | 'other') {
+    setBusy(id);
+    setError(null);
+    try {
+      const data = await call<{ orders: TakeawayOrder[] }>(
+        `/api/floor/takeaway/${id}/bill`,
+        'POST',
+        { payment },
         t('failed'),
       );
       setOrders(data.orders);
@@ -140,6 +159,34 @@ export function TakeawayBoard({
                 />
               </label>
             ) : null}
+            {/* Paid on handover: the payment puts the order on a bill (billId is undefined before migration 0053). */}
+            {o.billId === null && (o.status === 'ready' || o.status === 'done') ? (
+              <div className="space-y-1">
+                <p className="text-sm font-medium">
+                  {t(o.status === 'ready' ? 'payAsk' : 'notOnBill')}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {(['cash', 'card', 'other'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      disabled={busy === o.id}
+                      onClick={() => void bill(o.id, m)}
+                      className={primaryButton}
+                    >
+                      {t(m === 'cash' ? 'paidCash' : m === 'card' ? 'paidCard' : 'paidOther')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {o.billId ? (
+              <p className="text-sm">
+                <Link href={`/receipt/${o.billId}`} className="underline">
+                  {t('noteLink')}
+                </Link>
+              </p>
+            ) : null}
             {NEXT_ACTION[o.status] ? (
               <div className="flex flex-wrap gap-2">
                 {NEXT_ACTION[o.status]!.map((a) => (
@@ -157,10 +204,12 @@ export function TakeawayBoard({
                     className={
                       a.to === 'refused'
                         ? 'rounded-md border border-red-700 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50'
-                        : primaryButton
+                        : a.to === 'done' && o.billId === null
+                          ? 'rounded-md border border-ink/20 px-4 py-2 text-sm disabled:opacity-50 dark:border-paper/20'
+                          : primaryButton
                     }
                   >
-                    {t(a.label)}
+                    {t(a.to === 'done' && o.billId === null ? 'doneNoBill' : a.label)}
                   </button>
                 ))}
               </div>
