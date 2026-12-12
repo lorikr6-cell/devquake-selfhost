@@ -36,6 +36,12 @@ export function stripeAmount(minor: number, currency: string, decimals: number):
   return decimals === 0 ? minor * 100 : minor;
 }
 
+/** The reverse of `stripeAmount`: what Stripe took, in the venue's minor units (for a message to the staff). */
+export function fromStripeAmount(amount: number, currency: string, decimals: number): number {
+  const cur = currency.trim().toUpperCase();
+  return !ZERO_DECIMAL.has(cur) && decimals === 0 ? Math.round(amount / 100) : amount;
+}
+
 /** Stripe's smallest charge is about 0.50 of the currency; below this the guest pays at the table. */
 export function mayPayByCard(minor: number, currency: string, decimals: number): boolean {
   const amount = stripeAmount(minor, currency, decimals);

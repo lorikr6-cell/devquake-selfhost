@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.72.0
+
+- When an online card payment arrives that the bill cannot take (the bill changed after the guests started paying, or it was paid at the table meanwhile), the staff now get a browser notification so the refund is not forgotten: the table’s waiter, or else every waiter and manager on shift and the owner’s browser, at this venue only. It shows a warning sign, the table and the amount. Phones with the Android and iPhone apps are not notified yet.
+
 ## 0.71.0
 
 - The monthly report now shows how much guests paid by card on their phones that month (how many payments and the total, before Stripe’s fees), so you can match it against your Stripe dashboard. The owner’s apps receive the same numbers.

@@ -6,6 +6,10 @@ import { secretKeyFrom } from '../lib/secret-box';
 import { readEvent } from '../lib/stripe';
 import { verifyStripeSignature } from '../lib/stripe-sign';
 import { applyPaidEvent } from '../lib/stripe-data';
+import { billOfVenue } from '../lib/floor';
+import { pushCall } from '../lib/calls';
+import { fromStripeAmount } from '../lib/stripe';
+import { formatMinor } from '../lib/model';
 
 // POST /api/stripe-webhook/:slug: Stripe tells the venue's endpoint that a Checkout Session was paid (ADR 0119).
 // There is no Origin and no cookie here: the ONLY proof is Stripe's signature over the raw body under the venue's
@@ -34,6 +38,24 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const zone = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
   try {
     const outcome = await applyPaidEvent(ctx.db, venue, read.event, localDayOf(new Date(), zone));
+    if (outcome === 'flagged') {
+      // The staff hear about money the bill could not take, so a refund is not forgotten: browser notifications to
+      // the table's waiter (else every waiter and manager on shift and the owner), this venue only. No words,
+      // because nobody here has a language: a warning sign, the table and the amount.
+      const bill = await billOfVenue(ctx.db, venue.id, read.event.billId).catch(() => null);
+      const paid = fromStripeAmount(read.event.amountTotal, venue.currency, venue.decimals);
+      await pushCall(
+        ctx.db,
+        venue.id,
+        { tableId: bill?.tableId ?? 0, waiterStaffId: bill?.waiterStaffId ?? null },
+        {
+          title: `💳 ⚠️ ${bill?.tableName ?? venue.name}`,
+          body: `${formatMinor(paid, venue.decimals)} ${venue.currency}`,
+          url: '/floor',
+          tag: `card-flag-${read.event.billId}`,
+        },
+      ).catch(() => undefined);
+    }
     return Response.json({ received: true, outcome });
   } catch (error) {
     // Stripe will retry later; the bill stays open meanwhile.

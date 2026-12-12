@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   coversBill,
+  fromStripeAmount,
   mayPayByCard,
   readCreated,
   readEvent,
@@ -27,6 +28,14 @@ describe('stripeAmount', () => {
     expect(stripeAmount(1000, 'EU', 2)).toBeNull();
     expect(stripeAmount(1000, 'KWD', 2)).toBeNull();
     expect(stripeAmount(1000, 'EUR', 3)).toBeNull();
+  });
+});
+
+describe('fromStripeAmount', () => {
+  it('turns Stripe amounts back into the venues minor units', () => {
+    expect(fromStripeAmount(450000, 'HUF', 0)).toBe(4500);
+    expect(fromStripeAmount(1250, 'EUR', 2)).toBe(1250);
+    expect(fromStripeAmount(900, 'JPY', 0)).toBe(900);
   });
 });
 
