@@ -564,28 +564,26 @@ export async function finalizeBill(
   rawParts?: unknown,
   /** A loyalty card that gets a stamp for this bill (migration 0030), when the venue has loyalty on. */
   loyaltyCode?: string,
-): Promise<boolean | 'giftBad' | 'partsBad' | 'loyaltyBad'> {
+): Promise<boolean | 'giftBad' | 'partsBad' | 'loyaltyBad' | 'prepaidOver'> {
   return db.transaction(async (tx) => {
     const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
       billId,
       venue.id,
     ]);
     if (!bill) return false;
+    // What guests already paid online in parts (migration 0039): only the rest is paid now.
+    const prepaid = await prepaidOf(tx, bill.id);
+    const billTotal = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+    if (prepaid > billTotal) return 'prepaidOver';
     let gift: { cardId: number; amount: number } | undefined;
     if (giftCode) {
-      const taken = await takeGift(
-        tx,
-        venue.id,
-        giftCode,
-        billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total,
-      );
+      const taken = await takeGift(tx, venue.id, giftCode, billTotal - prepaid);
       if (!taken) return 'giftBad';
       gift = taken;
     }
     let mixed: { parts: PayParts; main: Payment } | undefined;
     if (rawParts !== undefined) {
-      const due = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
-      mixed = checkParts(rawParts, due - (gift?.amount ?? 0)) ?? undefined;
+      mixed = checkParts(rawParts, billTotal - prepaid - (gift?.amount ?? 0)) ?? undefined;
       if (!mixed) return 'partsBad';
     }
     if (loyaltyCode) {
@@ -597,9 +595,93 @@ export async function finalizeBill(
           return 'loyaltyBad';
       }
     }
-    await recordPayment(tx, venue, bill, mixed?.main ?? payment, by, day, gift, mixed?.parts);
+    await recordPayment(
+      tx,
+      venue,
+      bill,
+      mixed?.main ?? payment,
+      by,
+      day,
+      gift,
+      mixed?.parts,
+      prepaid,
+    );
     await freeTableOfBooking(tx, venue.id, bill.tableId, day);
     return true;
+  });
+}
+
+/** What guests paid online in parts toward this open bill (migration 0039); 0 while the table is missing. */
+export async function prepaidOf(tx: Db, billId: number): Promise<number> {
+  try {
+    const [r] = await tx.query<{ n: number | string | null }>(
+      "SELECT COALESCE(SUM(amount_minor), 0) AS n FROM bill_part_pays WHERE bill_id = ? AND status = 'paid'",
+      [billId],
+    );
+    return Number(r?.n ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * A guest's share was paid on Stripe (the signed webhook calls this): marks that session's part as paid, once
+ * (guarded UPDATE), while the bill is open and the parts together do not go beyond its total now. The bill row is
+ * locked, so two guests paying at the same moment cannot both squeeze in past the total.
+ */
+export async function recordPartPaid(
+  db: PluginDatabase,
+  venue: Venue,
+  billId: number,
+  sessionId: string,
+  amount: number,
+): Promise<'recorded' | 'billClosed' | 'over' | 'duplicate'> {
+  return db.transaction(async (tx) => {
+    const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
+      billId,
+      venue.id,
+    ]);
+    if (!bill) return 'billClosed';
+    const prepaid = await prepaidOf(tx, bill.id);
+    const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+    if (prepaid + amount > total) return 'over';
+    const marked = await tx.execute(
+      "UPDATE bill_part_pays SET status = 'paid', paid_at = UTC_TIMESTAMP() WHERE session_id = ? AND bill_id = ? AND status = 'pending'",
+      [sessionId, bill.id],
+    );
+    return marked.affectedRows === 1 ? 'recorded' : 'duplicate';
+  });
+}
+
+/**
+ * The parts paid online cover the whole bill: it is closed as paid by card (the signed webhook calls this after
+ * recording a part). Closes only when the parts add up to exactly the bill's total now; a bill that changed
+ * meanwhile stays open ('notYet' or 'over'), and the till or the staff sort it out.
+ */
+export async function closePrepaid(
+  db: PluginDatabase,
+  venue: Venue,
+  billId: number,
+  by: string,
+  day: string,
+): Promise<'closed' | 'notYet' | 'over' | 'gone'> {
+  return db.transaction(async (tx) => {
+    const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
+      billId,
+      venue.id,
+    ]);
+    if (!bill) return 'gone';
+    const prepaid = await prepaidOf(tx, bill.id);
+    const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+    if (prepaid > total) return 'over';
+    if (prepaid < total || total <= 0) return 'notYet';
+    await recordPayment(tx, venue, bill, 'card', by, day, undefined, undefined, prepaid);
+    await tx.execute('UPDATE bills SET online_paid = 1 WHERE id = ? AND venue_id = ?', [
+      bill.id,
+      venue.id,
+    ]);
+    await freeTableOfBooking(tx, venue.id, bill.tableId, day);
+    return 'closed';
   });
 }
 
@@ -663,11 +745,14 @@ async function recordPayment(
   day: string,
   gift?: { cardId: number; amount: number },
   parts?: PayParts,
+  /** Paid online in parts before (migration 0039): money by card, taken before the rest. */
+  prepaid = 0,
 ) {
   const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
   // What a gift card paid is not cash, card or other: those numbers only hold what was paid in money.
-  const paid = t.total - (gift?.amount ?? 0);
-  const by_method = parts ?? split(paid, payment);
+  const paid = t.total - (gift?.amount ?? 0) - prepaid;
+  const base = parts ?? split(paid, payment);
+  const by_method = prepaid > 0 ? { ...base, card: base.card + prepaid } : base;
   // The serial number of the payment note: one gapless counter per venue (the UPDATE locks the venue's
   // row until the transaction ends, so two tills never get the same number).
   await tx.execute('UPDATE venues SET receipt_seq = receipt_seq + 1 WHERE id = ?', [venue.id]);
@@ -706,6 +791,12 @@ async function recordPayment(
       bill.id,
     ],
   );
+  if (prepaid > 0)
+    await tx.execute('UPDATE bills SET prepaid_minor = ? WHERE id = ? AND venue_id = ?', [
+      prepaid,
+      bill.id,
+      venue.id,
+    ]);
   await tx.execute(
     `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, tip_minor,
                              cash_minor, card_minor, other_minor, discount_minor, gift_used_minor)
@@ -758,6 +849,7 @@ export type SplitResult =
         | 'loyaltyBad'
         | 'partsBad'
         | 'giftBad'
+        | 'prepaid'
         | 'loyaltyNotReady'
         | 'rewardNoDiscount'
         | 'rewardHasDiscount';
@@ -815,6 +907,8 @@ export async function splitAndPay(
         venue.id,
       ]);
       if (!bill) return { ok: false, error: 'billClosed' };
+      // Guests already paid parts of this bill online: it is paid whole (the rest at the till), never split.
+      if ((await prepaidOf(tx, bill.id)) > 0) return { ok: false, error: 'prepaid' };
       const plan = planSplit(bill.lines, choices);
       if (!plan.ok) return plan;
       // An unknown card is refused before anything is moved or paid.

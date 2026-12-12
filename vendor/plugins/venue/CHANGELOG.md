@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.76.0
+
+- Guests can now pay only their own share of the bill by card. On the bill page, “Pay only my share” offers “one of N people” (2 to 12) or an amount of their own; each guest pays on Stripe’s secure page from their own phone, straight to your Stripe account. The bill shows what was already paid online and what is still due, and it closes by itself when the shares add up to the total. If the guests do not pay all of it online, the waiter takes the rest at the table: the tablet shows “already paid online” and asks only for the rest. A bill with online shares cannot be split at the till (the rest is paid in one go). If an online payment cannot be applied (the bill changed, or it was paid at the table meanwhile) it is flagged on the tablet as before, so it can be refunded in Stripe. Needs migration 0039 in the venue database.
+
 ## 0.75.0
 
 - The menu on the left of the floor now follows you: it is also on the Kitchen, Bar and Coffee machine screens, Calls, Reservations, Hygiene, Hours, Rota, Gift cards, Loyalty cards, Closing, Stock and Suppliers (for managers), with the page you are on marked. Move between them without going back to the floor. The “back to floor” buttons in the page headers are gone (the Floor entry in the menu does the same).

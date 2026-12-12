@@ -43,6 +43,18 @@ const en = {
     tipNote:
       'Paid by card on Stripe’s secure page, straight to the venue. It is not part of the bill.',
     tipInvalid: 'That tip amount is not possible.',
+    shareTitle: 'Pay only my share',
+    shareGuestsQ: 'How many people share the bill?',
+    shareSend: 'Pay {amount} by card',
+    shareCustom: 'Another amount',
+    shareCustomSend: 'Pay',
+    shareNote: 'The others pay their share the same way on their own phones, or at the table.',
+    partBad: 'That amount is not possible.',
+    paidSoFar: 'Already paid online: {amount}',
+    stillToPay: 'Still to pay: {amount}',
+    payRest: 'Pay the rest by card ({amount})',
+    prepaidBanner:
+      'Guests already paid {amount} by card online. Only the rest, {rest}, is due here.',
   },
   errors: {
     cardPaySettings:
@@ -54,6 +66,11 @@ const en = {
     cardPayFailed: 'The card payment page could not be opened. Please pay at the table.',
     tipOff: 'A tip cannot be left on this bill any more.',
     tipBad: 'That tip amount is not possible.',
+    partBad: 'That amount is not possible.',
+    prepaid:
+      'Guests already paid part of this bill online, so it cannot be split. Take the rest as one payment.',
+    prepaidOver:
+      'The guests already paid more online than this bill comes to now. Check the bill: a line or a discount was changed.',
   },
 };
 
@@ -99,6 +116,18 @@ export const cardpayTexts = defineMessages(en, {
       tipNote:
         'Bezahlt mit Karte auf der sicheren Seite von Stripe, direkt an das Lokal. Es gehört nicht zur Rechnung.',
       tipInvalid: 'Dieser Trinkgeldbetrag ist nicht möglich.',
+      shareTitle: 'Nur meinen Anteil bezahlen',
+      shareGuestsQ: 'Wie viele Personen teilen die Rechnung?',
+      shareSend: '{amount} mit Karte bezahlen',
+      shareCustom: 'Anderer Betrag',
+      shareCustomSend: 'Bezahlen',
+      shareNote: 'Die anderen zahlen ihren Anteil genauso auf ihrem eigenen Handy oder am Tisch.',
+      partBad: 'Dieser Betrag ist nicht möglich.',
+      paidSoFar: 'Bereits online bezahlt: {amount}',
+      stillToPay: 'Noch zu zahlen: {amount}',
+      payRest: 'Rest mit Karte bezahlen ({amount})',
+      prepaidBanner:
+        'Gäste haben bereits {amount} online mit Karte bezahlt. Hier ist nur der Rest fällig: {rest}.',
     },
     errors: {
       cardPaySettings:
@@ -111,6 +140,11 @@ export const cardpayTexts = defineMessages(en, {
       cardPayFailed: 'Die Zahlungsseite konnte nicht geöffnet werden. Bitte zahlen Sie am Tisch.',
       tipOff: 'Auf diese Rechnung kann kein Trinkgeld mehr gegeben werden.',
       tipBad: 'Dieser Trinkgeldbetrag ist nicht möglich.',
+      partBad: 'Dieser Betrag ist nicht möglich.',
+      prepaid:
+        'Gäste haben schon einen Teil dieser Rechnung online bezahlt, sie kann nicht geteilt werden. Kassieren Sie den Rest in einer Zahlung.',
+      prepaidOver:
+        'Die Gäste haben online schon mehr bezahlt, als diese Rechnung jetzt beträgt. Prüfen Sie die Rechnung: Eine Position oder ein Rabatt wurde geändert.',
     },
   },
   ro: {
@@ -154,6 +188,18 @@ export const cardpayTexts = defineMessages(en, {
       tipNote:
         'Plătit cu cardul pe pagina securizată Stripe, direct localului. Nu face parte din notă.',
       tipInvalid: 'Această sumă de bacșiș nu este posibilă.',
+      shareTitle: 'Plătesc doar partea mea',
+      shareGuestsQ: 'Câte persoane împart nota?',
+      shareSend: 'Plătesc {amount} cu cardul',
+      shareCustom: 'Altă sumă',
+      shareCustomSend: 'Plătesc',
+      shareNote: 'Ceilalți își plătesc partea la fel, de pe telefoanele lor, sau la masă.',
+      partBad: 'Suma aceasta nu este posibilă.',
+      paidSoFar: 'Plătit deja online: {amount}',
+      stillToPay: 'De plătit încă: {amount}',
+      payRest: 'Plătesc restul cu cardul ({amount})',
+      prepaidBanner:
+        'Clienții au plătit deja {amount} online cu cardul. Aici mai rămâne de plătit doar restul: {rest}.',
     },
     errors: {
       cardPaySettings:
@@ -166,6 +212,11 @@ export const cardpayTexts = defineMessages(en, {
       cardPayFailed: 'Pagina de plată nu a putut fi deschisă. Vă rugăm să plătiți la masă.',
       tipOff: 'La această notă nu se mai poate lăsa bacșiș.',
       tipBad: 'Această sumă de bacșiș nu este posibilă.',
+      partBad: 'Suma aceasta nu este posibilă.',
+      prepaid:
+        'Clienții au plătit deja o parte din această notă online, deci nu poate fi împărțită. Încasați restul dintr-o singură plată.',
+      prepaidOver:
+        'Clienții au plătit online deja mai mult decât face acum nota. Verificați nota: s-a schimbat o linie sau o reducere.',
     },
   },
   hu: {
@@ -209,6 +260,18 @@ export const cardpayTexts = defineMessages(en, {
       tipNote:
         'Kártyával fizetve a Stripe biztonságos oldalán, közvetlenül a helynek. Nem része a számlának.',
       tipInvalid: 'Ez a borravalóösszeg nem lehetséges.',
+      shareTitle: 'Csak a saját részemet fizetem',
+      shareGuestsQ: 'Hányan osztoznak a számlán?',
+      shareSend: '{amount} fizetése kártyával',
+      shareCustom: 'Más összeg',
+      shareCustomSend: 'Fizetés',
+      shareNote: 'A többiek ugyanígy fizetik a részüket a saját telefonjukon, vagy az asztalnál.',
+      partBad: 'Ez az összeg nem lehetséges.',
+      paidSoFar: 'Már online kifizetve: {amount}',
+      stillToPay: 'Még fizetendő: {amount}',
+      payRest: 'A maradék kifizetése kártyával ({amount})',
+      prepaidBanner:
+        'A vendégek már online kifizettek {amount} összeget kártyával. Itt csak a maradék esedékes: {rest}.',
     },
     errors: {
       cardPaySettings:
@@ -220,6 +283,11 @@ export const cardpayTexts = defineMessages(en, {
       cardPayFailed: 'A fizetési oldalt nem sikerült megnyitni. Kérjük, fizessen az asztalnál.',
       tipOff: 'Ehhez a számlához már nem adható borravaló.',
       tipBad: 'Ez a borravalóösszeg nem lehetséges.',
+      partBad: 'Ez az összeg nem lehetséges.',
+      prepaid:
+        'A vendégek már online kifizették a számla egy részét, ezért nem osztható szét. A maradékot egy fizetésként vegye át.',
+      prepaidOver:
+        'A vendégek online már többet fizettek, mint amennyi a számla most. Ellenőrizze a számlát: egy tételt vagy egy kedvezményt módosítottak.',
     },
   },
   it: {
@@ -263,6 +331,19 @@ export const cardpayTexts = defineMessages(en, {
       tipNote:
         'Pagata con carta sulla pagina sicura di Stripe, direttamente al locale. Non fa parte del conto.',
       tipInvalid: 'Questo importo di mancia non è possibile.',
+      shareTitle: 'Pago solo la mia parte',
+      shareGuestsQ: 'In quanti dividete il conto?',
+      shareSend: 'Paga {amount} con la carta',
+      shareCustom: 'Altro importo',
+      shareCustomSend: 'Paga',
+      shareNote:
+        'Gli altri pagano la loro parte allo stesso modo dal proprio telefono, oppure al tavolo.',
+      partBad: 'Questo importo non è possibile.',
+      paidSoFar: 'Già pagato online: {amount}',
+      stillToPay: 'Ancora da pagare: {amount}',
+      payRest: 'Paga il resto con la carta ({amount})',
+      prepaidBanner:
+        'Gli ospiti hanno già pagato {amount} online con la carta. Qui resta da pagare solo il resto: {rest}.',
     },
     errors: {
       cardPaySettings:
@@ -275,6 +356,11 @@ export const cardpayTexts = defineMessages(en, {
       cardPayFailed: 'Non è stato possibile aprire la pagina di pagamento. Paga al tavolo.',
       tipOff: 'Su questo conto non si può più lasciare una mancia.',
       tipBad: 'Questo importo di mancia non è possibile.',
+      partBad: 'Questo importo non è possibile.',
+      prepaid:
+        'Gli ospiti hanno già pagato online una parte di questo conto, quindi non si può dividere. Incassate il resto con un solo pagamento.',
+      prepaidOver:
+        'Gli ospiti hanno già pagato online più di quanto sia ora il conto. Controllate il conto: una riga o uno sconto è stato modificato.',
     },
   },
   es: {
@@ -318,6 +404,18 @@ export const cardpayTexts = defineMessages(en, {
       tipNote:
         'Pagada con tarjeta en la página segura de Stripe, directamente al local. No forma parte de la cuenta.',
       tipInvalid: 'Ese importe de propina no es posible.',
+      shareTitle: 'Pagar solo mi parte',
+      shareGuestsQ: '¿Cuántas personas se reparten la cuenta?',
+      shareSend: 'Pagar {amount} con tarjeta',
+      shareCustom: 'Otro importe',
+      shareCustomSend: 'Pagar',
+      shareNote: 'Los demás pagan su parte igual desde su propio móvil, o en la mesa.',
+      partBad: 'Ese importe no es posible.',
+      paidSoFar: 'Ya pagado en línea: {amount}',
+      stillToPay: 'Pendiente de pago: {amount}',
+      payRest: 'Pagar el resto con tarjeta ({amount})',
+      prepaidBanner:
+        'Los clientes ya pagaron {amount} en línea con tarjeta. Aquí solo queda el resto: {rest}.',
     },
     errors: {
       cardPaySettings:
@@ -329,6 +427,11 @@ export const cardpayTexts = defineMessages(en, {
       cardPayFailed: 'No se pudo abrir la página de pago. Paga en la mesa.',
       tipOff: 'Ya no se puede dejar propina en esta cuenta.',
       tipBad: 'Ese importe de propina no es posible.',
+      partBad: 'Ese importe no es posible.',
+      prepaid:
+        'Los clientes ya pagaron en línea una parte de esta cuenta, así que no se puede dividir. Cobre el resto en un solo pago.',
+      prepaidOver:
+        'Los clientes ya pagaron en línea más de lo que suma ahora la cuenta. Revise la cuenta: se cambió una línea o un descuento.',
     },
   },
 });

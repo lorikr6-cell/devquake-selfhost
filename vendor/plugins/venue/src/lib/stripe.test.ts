@@ -122,6 +122,12 @@ describe('readEvent', () => {
     const r = readEvent(evt({ metadata: { bill: '7', venue: '2', kind: 'tip' } }));
     expect(r.kind === 'paid' && r.event.payKind).toBe('tip');
   });
+  it("tells a guest's share of an open bill from the whole bill", () => {
+    const r = readEvent(evt({ metadata: { bill: '7', venue: '2', kind: 'part' } }));
+    expect(r.kind === 'paid' && r.event.payKind).toBe('part');
+    const whole = readEvent(evt({ metadata: { bill: '7', venue: '2' } }));
+    expect(whole.kind === 'paid' && whole.event.payKind).toBe('bill');
+  });
   it('ignores other events and unpaid sessions', () => {
     expect(readEvent(evt({}, 'charge.refunded')).kind).toBe('ignored');
     expect(readEvent(evt({ payment_status: 'unpaid' })).kind).toBe('ignored');

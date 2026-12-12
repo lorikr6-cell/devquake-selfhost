@@ -84,7 +84,11 @@ export function TableView({
   const td = useT('discount');
   const [bill, setBill] = useState<BillView | null>(initial);
   // Card payment made on the guests' phones (the polled bill carries it): paid, or money the bill could not take.
-  const [online, setOnline] = useState<{ paid: boolean; flag: string | null } | null>(null);
+  const [online, setOnline] = useState<{
+    paid: boolean;
+    flag: string | null;
+    prepaid?: number;
+  } | null>(null);
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -100,7 +104,7 @@ export function TableView({
     if (res?.ok) {
       const data = (await res.json()) as {
         bill: BillView;
-        online?: { paid: boolean; flag: string | null };
+        online?: { paid: boolean; flag: string | null; prepaid?: number };
       };
       setBill(data.bill);
       setOnline(data.online ?? null);
@@ -217,12 +221,20 @@ export function TableView({
     );
 
   const tot = bill.totals;
+  // Guests' shares already paid online: only the rest is paid here (never below 0).
+  const prepaid = online?.prepaid ?? 0;
+  const due = Math.max(0, tot.total - prepaid);
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <div className="space-y-5">
         {online?.flag === 'amountDiffers' || online?.flag === 'billClosed' ? (
           <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
             {online.flag === 'amountDiffers' ? tcard('flagAmountDiffers') : tcard('flagBillClosed')}
+          </p>
+        ) : null}
+        {prepaid > 0 ? (
+          <p role="status" className="rounded-lg bg-green-50 p-3 text-sm dark:bg-green-950/30">
+            {tcard('prepaidBanner', { amount: money(prepaid), rest: money(due) })}
           </p>
         ) : null}
         <WaiterHandover key={bill.id} billId={bill.id} initial={bill.waiterName} />
@@ -491,9 +503,9 @@ export function TableView({
               {giftBalance !== null ? (
                 <p>
                   {tg('balance', { amount: money(giftBalance) })}{' '}
-                  {giftBalance >= tot.total
+                  {giftBalance >= due
                     ? tg('covers')
-                    : tg('rest', { amount: money(tot.total - giftBalance) })}
+                    : tg('rest', { amount: money(due - giftBalance) })}
                 </p>
               ) : null}
               {giftMessage ? <p className="text-red-700 dark:text-red-400">{giftMessage}</p> : null}
@@ -587,7 +599,7 @@ export function TableView({
             ) : null}
             {mixed ? (
               <MixedPay
-                due={tot.total - (giftBalance !== null ? Math.min(giftBalance, tot.total) : 0)}
+                due={due - (giftBalance !== null ? Math.min(giftBalance, due) : 0)}
                 values={mixed}
                 onChange={setMixed}
                 busy={busy}
@@ -664,7 +676,7 @@ export function TableView({
             <button type="button" className={primaryButton} onClick={() => setPaying(true)}>
               {t('finalize')}
             </button>
-            {bill.lines.length ? (
+            {bill.lines.length && prepaid === 0 ? (
               <button type="button" className="text-sm underline" onClick={() => setPanel('split')}>
                 {ts('open')}
               </button>

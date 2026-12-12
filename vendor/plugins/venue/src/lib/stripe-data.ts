@@ -1,7 +1,7 @@
 import { localDayOf, type PluginDatabase } from '@devquake/plugin-sdk';
 import { billTotals } from './bill';
 import type { Venue } from './data';
-import { billOfVenue, finalizeBill } from './floor';
+import { billOfVenue, finalizeBill, prepaidOf } from './floor';
 import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
 import type { StripeMode } from './card-payments';
 
@@ -81,6 +81,8 @@ export async function startCheckout(
   const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
   const amount = stripeAmount(total, venue.currency, venue.decimals);
   if (amount === null || total <= 0) return { ok: false, error: 'cardPayNotNow' };
+  // Some guests already paid their share: the rest is asked as a share (part-pay-data.ts), never the whole bill.
+  if ((await prepaidOf(db, billId)) > 0) return { ok: false, error: 'cardPayNotNow' };
   // Stripe's smallest charge: below it the guests pay at the table.
   if (venue.currency.toUpperCase() === 'HUF' ? amount < 17500 : amount < 50)
     return { ok: false, error: 'cardPayNotNow' };
@@ -137,7 +139,7 @@ export async function startCheckout(
   return { ok: true, url: created.url };
 }
 
-export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown' | 'tip';
+export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown' | 'tip' | 'part';
 
 /**
  * Applies a verified, paid Checkout Session. The bill is closed as paid by card only when the session is one
@@ -153,6 +155,9 @@ export async function applyPaidEvent(
   // A tip left after the bill was paid is its own thing (tip-data.ts).
   if (event.payKind === 'tip')
     return (await import('./tip-data')).applyTipEvent(db, venue, event, day);
+  // A guest's share of an open bill (part-pay-data.ts).
+  if (event.payKind === 'part')
+    return (await import('./part-pay-data')).applyPartEvent(db, venue, event, day);
   const [seen] = await db.query('SELECT 1 AS x FROM payment_events WHERE event_id = ?', [
     event.eventId,
   ]);
@@ -178,7 +183,11 @@ export async function applyPaidEvent(
     outcome = 'flagged';
   } else {
     const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
-    if (!coversBill(event, total, venue.currency, venue.decimals)) {
+    // Parts paid online meanwhile mean this whole-bill payment no longer matches what is unpaid.
+    if (
+      !coversBill(event, total, venue.currency, venue.decimals) ||
+      (await prepaidOf(db, bill.id)) > 0
+    ) {
       await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
         'amountDiffers',
         bill.id,
@@ -193,6 +202,22 @@ export async function applyPaidEvent(
           venue.id,
         ]);
         outcome = 'paid';
+        // A guest's share was recorded in the instant between our check and the closing: the bill took it as
+        // part of this payment, so the guests paid too much. Flag it for a refund.
+        const [late] = await db
+          .query<{ prepaid_minor: number | string }>(
+            'SELECT prepaid_minor FROM bills WHERE id = ? AND venue_id = ?',
+            [bill.id, venue.id],
+          )
+          .catch(() => []);
+        if (Number(late?.prepaid_minor ?? 0) > 0) {
+          await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
+            'amountDiffers',
+            bill.id,
+            venue.id,
+          ]);
+          outcome = 'flagged';
+        }
       } else {
         // Closed by someone between our look and the payment.
         await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
@@ -216,15 +241,19 @@ export async function onlineStateOf(
   db: Db,
   venueId: number,
   billId: number,
-): Promise<{ paid: boolean; flag: string | null }> {
+): Promise<{ paid: boolean; flag: string | null; prepaid: number }> {
   try {
     const [r] = await db.query<{ online_paid: number; online_flag: string | null }>(
       'SELECT online_paid, online_flag FROM bills WHERE id = ? AND venue_id = ?',
       [billId, venueId],
     );
-    return { paid: Number(r?.online_paid) === 1, flag: r?.online_flag ?? null };
+    return {
+      paid: Number(r?.online_paid) === 1,
+      flag: r?.online_flag ?? null,
+      prepaid: await prepaidOf(db, billId),
+    };
   } catch {
-    return { paid: false, flag: null };
+    return { paid: false, flag: null, prepaid: 0 };
   }
 }
 
@@ -242,6 +271,12 @@ export async function deleteOldEvents(db: Db) {
   await db
     .execute(
       "DELETE FROM bill_tips WHERE status = 'pending' AND created_at < UTC_TIMESTAMP() - INTERVAL 7 DAY LIMIT 5000",
+    )
+    .catch(() => undefined);
+  // Shares nobody paid.
+  await db
+    .execute(
+      "DELETE FROM bill_part_pays WHERE status = 'pending' AND created_at < UTC_TIMESTAMP() - INTERVAL 7 DAY LIMIT 5000",
     )
     .catch(() => undefined);
   try {
@@ -370,6 +405,20 @@ export async function onlineCardOfMonth(
       if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
       count += 1;
       amountMinor += Number(r.card ?? 0);
+    }
+    // Bills the guests paid in part online and the staff closed with the rest (migration 0039): the online part.
+    const parts = await db
+      .query<{ at: string | Date; prepaid: number | string }>(
+        `SELECT finalized_at AS at, prepaid_minor AS prepaid FROM bills
+          WHERE venue_id = ? AND online_paid = 0 AND prepaid_minor > 0
+            AND finalized_at >= ? AND finalized_at < ? LIMIT 5000`,
+        [venueId, from, to],
+      )
+      .catch(() => []);
+    for (const r of parts) {
+      if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
+      count += 1;
+      amountMinor += Number(r.prepaid ?? 0);
     }
     // Tips left afterwards by card count too (they are Stripe payments), by the day they were paid.
     const tips = await db

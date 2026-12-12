@@ -50,6 +50,7 @@ export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) 
   if (!result.ok) {
     const status =
       result.error === 'billClosed' ||
+      result.error === 'prepaid' ||
       result.error === 'loyaltyNotReady' ||
       result.error === 'rewardHasDiscount'
         ? 409

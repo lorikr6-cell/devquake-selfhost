@@ -49,6 +49,7 @@ export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) 
   if (done === 'giftBad') throw new HttpError(400, 'giftBad');
   if (done === 'partsBad') throw new HttpError(400, 'partsBad');
   if (done === 'loyaltyBad') throw new HttpError(400, 'loyaltyBad');
+  if (done === 'prepaidOver') throw new HttpError(409, 'prepaidOver');
   if (!done) throw new HttpError(409, 'billClosed');
   // The card's stamps after this bill, for the till to show ("Stamp added: 7 of 10", or a reward is ready).
   const settings = await loyaltyOf(db, venue.id).catch(() => null);

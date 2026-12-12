@@ -14,6 +14,8 @@ import { useVisibleInterval } from './floor-view';
 export function GuestBill({
   initial,
   initialCardPay,
+  initialPrepaid,
+  minPart,
   initialTipOffer,
   venueName,
   currency,
@@ -23,6 +25,9 @@ export function GuestBill({
 }: {
   initial: BillView;
   initialCardPay: boolean;
+  /** What guests already paid online in parts, and the smallest part Stripe takes. */
+  initialPrepaid: number;
+  minPart: number;
   /** A tip may be left after paying (24 hours); null when not. */
   initialTipOffer: (TipOffer & { thanks: boolean }) | null;
   venueName: string;
@@ -35,6 +40,9 @@ export function GuestBill({
   const td = useT('discount');
   const tc = useT('cardpay');
   const [cardPay, setCardPay] = useState(initialCardPay);
+  const [prepaid, setPrepaid] = useState(initialPrepaid);
+  const [guests, setGuests] = useState(2);
+  const [shareTyped, setShareTyped] = useState('');
   const [opening, setOpening] = useState(false);
   const [tipOffer, setTipOffer] = useState(initialTipOffer);
   const [tipTyped, setTipTyped] = useState('');
@@ -56,9 +64,10 @@ export function GuestBill({
     if (!open) return;
     const res = await fetch(`/api/guest/${bill.code}`, { cache: 'no-store' }).catch(() => null);
     if (res?.ok) {
-      const data = (await res.json()) as { bill: BillView; cardPay?: boolean };
+      const data = (await res.json()) as { bill: BillView; cardPay?: boolean; prepaid?: number };
       setBill(data.bill);
       setCardPay(data.cardPay === true);
+      setPrepaid(data.prepaid ?? 0);
     }
   }, [bill.code, open]);
   useVisibleInterval(reload, returned ? 4_000 : 15_000);
@@ -84,10 +93,23 @@ export function GuestBill({
     setError(data?.error || t('failed'));
   }
 
-  async function payByCard() {
+  /** Pays the whole bill (nobody has paid a share yet) or, with an amount, a share of it. */
+  async function payByCard(amountMinor?: number | null) {
+    if (amountMinor === null) {
+      setError(tc('partBad'));
+      return;
+    }
     setError('');
     setOpening(true);
-    const res = await fetch(`/api/guest-pay/${bill.code}`, { method: 'POST' }).catch(() => null);
+    const res = await (
+      amountMinor === undefined
+        ? fetch(`/api/guest-pay/${bill.code}`, { method: 'POST' })
+        : fetch(`/api/guest-pay-part/${bill.code}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amountMinor }),
+          })
+    ).catch(() => null);
     const data = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
     if (res?.ok && data?.url?.startsWith('https://checkout.stripe.com/')) {
       window.location.href = data.url;
@@ -113,6 +135,9 @@ export function GuestBill({
   }
 
   const tot = bill.totals;
+  const remaining = Math.max(0, tot.total - prepaid);
+  const share = Math.min(Math.ceil(tot.total / guests), remaining);
+  const canPay = remaining >= minPart;
   return (
     <article className="mx-auto max-w-lg space-y-5">
       <header>
@@ -201,6 +226,16 @@ export function GuestBill({
           <span>{t('total')}</span>
           <span className="tabular-nums">{money(tot.total)}</span>
         </p>
+        {open && prepaid > 0 ? (
+          <div className="space-y-1 pt-1">
+            <p className="text-green-700 dark:text-green-400">
+              {tc('paidSoFar', { amount: money(prepaid) })}
+            </p>
+            <p className="text-lg font-semibold">
+              {tc('stillToPay', { amount: money(remaining) })}
+            </p>
+          </div>
+        ) : null}
         {error ? (
           <p role="alert" className="text-red-700 dark:text-red-400">
             {error}
@@ -261,17 +296,75 @@ export function GuestBill({
           {tc('processing')}
         </p>
       ) : null}
-      {open && cardPay ? (
-        <div className="space-y-1">
-          <button
-            type="button"
-            disabled={opening}
-            onClick={() => void payByCard()}
-            className="w-full rounded-lg bg-quake px-4 py-3 text-lg font-semibold text-white disabled:opacity-60"
-          >
-            {opening ? tc('paying') : `${tc('pay')} · ${money(tot.total)}`}
-          </button>
-          <p className="text-xs text-ink/60 dark:text-paper/60">{tc('secureNote')}</p>
+      {open && cardPay && canPay ? (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <button
+              type="button"
+              disabled={opening}
+              onClick={() => void payByCard(prepaid > 0 ? remaining : undefined)}
+              className="w-full rounded-lg bg-quake px-4 py-3 text-lg font-semibold text-white disabled:opacity-60"
+            >
+              {opening
+                ? tc('paying')
+                : prepaid > 0
+                  ? tc('payRest', { amount: money(remaining) })
+                  : `${tc('pay')} · ${money(tot.total)}`}
+            </button>
+            <p className="text-xs text-ink/60 dark:text-paper/60">{tc('secureNote')}</p>
+          </div>
+          <details className="rounded-lg border border-ink/10 p-3 dark:border-paper/10">
+            <summary className="cursor-pointer font-medium">{tc('shareTitle')}</summary>
+            <div className="mt-3 space-y-3">
+              <label className="flex flex-wrap items-center gap-2 text-sm">
+                {tc('shareGuestsQ')}
+                <select
+                  value={guests}
+                  onChange={(e) => setGuests(Number(e.target.value))}
+                  className="rounded-lg border border-ink/20 bg-transparent px-2 py-1 dark:border-paper/20"
+                >
+                  {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                disabled={opening || share < minPart}
+                onClick={() => void payByCard(share)}
+                className="w-full rounded-lg bg-quake px-4 py-2 font-semibold text-white disabled:opacity-60"
+              >
+                {tc('shareSend', { amount: money(share) })}
+              </button>
+              <form
+                className="flex flex-wrap items-center gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void payByCard(parsePrice(shareTyped, decimals));
+                }}
+              >
+                <input
+                  inputMode="decimal"
+                  aria-label={tc('shareCustom')}
+                  placeholder={tc('shareCustom')}
+                  value={shareTyped}
+                  onChange={(e) => setShareTyped(e.target.value)}
+                  className="w-32 rounded-lg border border-ink/20 bg-transparent px-3 py-1.5 dark:border-paper/20"
+                />
+                <span>{currency}</span>
+                <button
+                  type="submit"
+                  disabled={opening || !shareTyped}
+                  className="rounded-lg border border-quake px-3 py-1.5 font-semibold text-quake disabled:opacity-60"
+                >
+                  {tc('shareCustomSend')}
+                </button>
+              </form>
+              <p className="text-xs text-ink/60 dark:text-paper/60">{tc('shareNote')}</p>
+            </div>
+          </details>
         </div>
       ) : null}
       <p className="text-xs text-ink/60 dark:text-paper/60">{t('notFiscal')}</p>

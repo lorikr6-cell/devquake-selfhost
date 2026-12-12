@@ -9,6 +9,7 @@ import { cardPayOffered } from '../lib/stripe-data';
 import { tipOfferFor } from '../lib/tip-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { billTotals } from '../lib/bill';
+import { partPayStateOf } from '../lib/part-pay-data';
 
 // The guests' bill behind its own code (/b/:code), without an account: GET it (the page refreshes
 // it), PUT { percent, fixed } to choose the tip while it is open. Key route: the code is the key;
@@ -39,6 +40,9 @@ export const GET: PluginApiHandler = async (_request, { params, ctx }) => {
     {
       bill: billView(found.bill, found.venue),
       cardPay,
+      ...(cardPay
+        ? await partPayStateOf(ctx.db, found.venue, found.bill.id)
+        : { prepaid: 0, minPart: 0 }),
       tipOffer: await tipOfferFor(ctx.db, found.venue, found.bill, secretKeyFrom() !== null),
     },
     { headers: { 'Cache-Control': 'no-store' } },

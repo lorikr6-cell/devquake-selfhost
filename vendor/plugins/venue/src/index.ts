@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.75.0',
+    version: '0.76.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -119,6 +119,7 @@ export default definePlugin({
       '/floor/orders/:id',
       '/guest/:code',
       '/guest-pay/:code',
+      '/guest-pay-part/:code',
       '/guest-tip/:code',
       '/stripe-webhook/:slug',
     ],
@@ -321,6 +322,7 @@ export default definePlugin({
     '/guest-call/:code': () => import('./api/guest-call'),
     '/guest/:code': () => import('./api/guest-bill'),
     '/guest-pay/:code': () => import('./api/guest-pay'),
+    '/guest-pay-part/:code': () => import('./api/guest-pay-part'),
     '/guest-tip/:code': () => import('./api/guest-tip'),
     '/stripe-webhook/:slug': () => import('./api/stripe-webhook'),
     '/menu/design': () => import('./api/menu-design'),
