@@ -36,6 +36,18 @@ const en = {
     reportLine: '{count} online card payments, {amount}',
     reportSplit:
       'Of these, {parts} were shares or items ({partsAmount}) and {tips} were tips ({tipsAmount}).',
+    onlineTitle: 'Online payments',
+    onlineHint:
+      "The latest card payments guests made on their phones, with Stripe's reference, to match with your Stripe dashboard. The last 60 are listed; whole bills keep no reference.",
+    onlineSearch: 'Search by table, kind or reference',
+    onlineNone: 'No online payments to show.',
+    kindBill: 'Whole bill',
+    kindShare: 'Share',
+    kindItems: 'Items',
+    kindTip: 'Tip',
+    onlineRef: 'Stripe reference',
+    onlineLink: 'All online payments',
+    onlineSearchButton: 'Search',
     reportNote:
       'What guests paid on their phones through your Stripe account, before Stripe’s fees. Counted from the bills kept for six months.',
     tipTitle: 'Leave a tip',
@@ -130,6 +142,18 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} Online-Kartenzahlungen, {amount}',
       reportSplit:
         'Davon waren {parts} Anteile oder Posten ({partsAmount}) und {tips} Trinkgelder ({tipsAmount}).',
+      onlineTitle: 'Online-Zahlungen',
+      onlineHint:
+        'Die letzten Kartenzahlungen der Gäste auf dem Handy, mit der Stripe-Referenz, zum Abgleich mit deinem Stripe-Dashboard. Die letzten 60 stehen hier; ganze Rechnungen haben keine Referenz.',
+      onlineSearch: 'Nach Tisch, Art oder Referenz suchen',
+      onlineNone: 'Keine Online-Zahlungen zu zeigen.',
+      kindBill: 'Ganze Rechnung',
+      kindShare: 'Anteil',
+      kindItems: 'Posten',
+      kindTip: 'Trinkgeld',
+      onlineRef: 'Stripe-Referenz',
+      onlineLink: 'Alle Online-Zahlungen',
+      onlineSearchButton: 'Suchen',
       reportNote:
         'Was Gäste auf dem Handy über Ihr Stripe-Konto bezahlt haben, vor den Gebühren von Stripe. Gezählt aus den sechs Monate aufbewahrten Rechnungen.',
       tipTitle: 'Trinkgeld geben',
@@ -224,6 +248,18 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} plăți online cu cardul, {amount}',
       reportSplit:
         'Dintre acestea, {parts} au fost părți sau articole ({partsAmount}) și {tips} bacșișuri ({tipsAmount}).',
+      onlineTitle: 'Plăți online',
+      onlineHint:
+        'Ultimele plăți cu cardul făcute de clienți pe telefon, cu referința Stripe, ca să le potrivești cu panoul tău Stripe. Sunt afișate ultimele 60; notele întregi nu au referință.',
+      onlineSearch: 'Caută după masă, tip sau referință',
+      onlineNone: 'Nicio plată online de afișat.',
+      kindBill: 'Nota întreagă',
+      kindShare: 'Parte',
+      kindItems: 'Articole',
+      kindTip: 'Bacșiș',
+      onlineRef: 'Referința Stripe',
+      onlineLink: 'Toate plățile online',
+      onlineSearchButton: 'Caută',
       reportNote:
         'Ce au plătit oaspeții de pe telefon prin contul dvs. Stripe, înainte de comisioanele Stripe. Calculat din notele păstrate șase luni.',
       tipTitle: 'Lasă un bacșiș',
@@ -317,6 +353,18 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} online kártyás fizetés, {amount}',
       reportSplit:
         'Ebből {parts} részfizetés vagy tétel ({partsAmount}), {tips} pedig borravaló ({tipsAmount}).',
+      onlineTitle: 'Online fizetések',
+      onlineHint:
+        'A vendégek legutóbbi kártyás fizetései a telefonjukon, a Stripe-hivatkozással, a Stripe-irányítópulttal való egyeztetéshez. Az utolsó 60 látszik; a teljes számláknak nincs hivatkozásuk.',
+      onlineSearch: 'Keresés asztal, fajta vagy hivatkozás szerint',
+      onlineNone: 'Nincs megjeleníthető online fizetés.',
+      kindBill: 'Teljes számla',
+      kindShare: 'Részfizetés',
+      kindItems: 'Tételek',
+      kindTip: 'Borravaló',
+      onlineRef: 'Stripe-hivatkozás',
+      onlineLink: 'Minden online fizetés',
+      onlineSearchButton: 'Keresés',
       reportNote:
         'Amit a vendégek a telefonjukon a Stripe-fiókján keresztül fizettek, a Stripe díjai előtt. A hat hónapig őrzött számlákból számolva.',
       tipTitle: 'Borravaló adása',
@@ -410,6 +458,18 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} pagamenti online con carta, {amount}',
       reportSplit:
         'Di questi, {parts} erano quote o articoli ({partsAmount}) e {tips} mance ({tipsAmount}).',
+      onlineTitle: 'Pagamenti online',
+      onlineHint:
+        'Gli ultimi pagamenti con carta fatti dagli ospiti dal telefono, con il riferimento Stripe, da confrontare con la tua dashboard Stripe. Sono elencati gli ultimi 60; i conti interi non hanno riferimento.',
+      onlineSearch: 'Cerca per tavolo, tipo o riferimento',
+      onlineNone: 'Nessun pagamento online da mostrare.',
+      kindBill: 'Conto intero',
+      kindShare: 'Quota',
+      kindItems: 'Articoli',
+      kindTip: 'Mancia',
+      onlineRef: 'Riferimento Stripe',
+      onlineLink: 'Tutti i pagamenti online',
+      onlineSearchButton: 'Cerca',
       reportNote:
         'Ciò che gli ospiti hanno pagato dal telefono tramite il tuo account Stripe, prima delle commissioni di Stripe. Contato dai conti conservati sei mesi.',
       tipTitle: 'Lascia una mancia',
@@ -505,6 +565,18 @@ export const cardpayTexts = defineMessages(en, {
       reportLine: '{count} pagos online con tarjeta, {amount}',
       reportSplit:
         'De ellos, {parts} fueron partes o artículos ({partsAmount}) y {tips} propinas ({tipsAmount}).',
+      onlineTitle: 'Pagos online',
+      onlineHint:
+        'Los últimos pagos con tarjeta de los clientes desde el móvil, con la referencia de Stripe, para cotejarlos con tu panel de Stripe. Se muestran los últimos 60; las cuentas enteras no tienen referencia.',
+      onlineSearch: 'Buscar por mesa, tipo o referencia',
+      onlineNone: 'No hay pagos online que mostrar.',
+      kindBill: 'Cuenta entera',
+      kindShare: 'Parte',
+      kindItems: 'Artículos',
+      kindTip: 'Propina',
+      onlineRef: 'Referencia de Stripe',
+      onlineLink: 'Todos los pagos online',
+      onlineSearchButton: 'Buscar',
       reportNote:
         'Lo que los clientes pagaron desde el móvil con tu cuenta de Stripe, antes de las comisiones de Stripe. Contado de las cuentas guardadas seis meses.',
       tipTitle: 'Dejar propina',

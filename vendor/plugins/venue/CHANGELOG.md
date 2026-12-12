@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.87.0
+
+- A new “Online payments” page lists the last 60 card payments guests made on their phones (whole bills, shares, items and tips) with the time, the table, the amount and Stripe's reference, with a search box. Open it from the “Paid by card online” box in the reports.
+
 ## 0.86.0
 
 - The Windows and Linux owner apps get an “Online payments” list: the last 60 card payments guests made on their phones (whole bills, shares, items and tips) with the time, the table, the amount and Stripe's reference, so you can match them with your Stripe dashboard. (Needs the next app version.)

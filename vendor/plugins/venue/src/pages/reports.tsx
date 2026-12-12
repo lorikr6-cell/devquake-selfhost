@@ -1,5 +1,5 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
-import { LOCALE_TAGS, formatDateTime } from '@devquake/ui';
+import { LOCALE_TAGS, Link, formatDateTime } from '@devquake/ui';
 import { localeOf, translator } from '../i18n';
 import { addDays, todayIn } from '../lib/dates';
 import { salesDays, searchBills, topItems } from '../lib/floor';
@@ -138,6 +138,11 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
             </p>
           ) : null}
           <p className="text-xs text-ink/60 dark:text-paper/60">{tcard('reportNote')}</p>
+          <p>
+            <Link href="/online-payments" className="underline hover:text-quake">
+              {tcard('onlineLink')}
+            </Link>
+          </p>
         </section>
       ) : null}
       {share.bp > 0

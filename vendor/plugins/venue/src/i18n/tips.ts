@@ -14,6 +14,7 @@ export const TIPS_PAGES: Record<string, string> = {
   '/tablet': 'floor',
   '/tables': 'tables',
   '/reports': 'reports',
+  '/online-payments': 'onlinePayments',
   '/support': 'vip',
   '/closing': 'closing',
   '/reservations': 'reservations',
@@ -115,6 +116,11 @@ export const tips = defineMessages(
         see: 'Sales, VAT, tips and payments for a month, by day.',
         create: 'Sales add up as bills are finalised.',
         edit: 'Go to another month or search the bills.',
+      },
+      onlinePayments: {
+        see: 'Each online card payment with its time, table and amount.',
+        create: 'Payments arrive by themselves when guests pay by card.',
+        edit: 'Search by table, kind or Stripe reference.',
       },
       vip: {
         see: 'What you sent is listed in your DevQuake account’s feedback; you are told when it is resolved.',
@@ -285,6 +291,11 @@ export const tips = defineMessages(
           create: 'Der Umsatz entsteht, wenn Rechnungen abgeschlossen werden.',
           edit: 'Wechsle den Monat oder durchsuche die Rechnungen.',
         },
+        onlinePayments: {
+          see: 'Jede Online-Kartenzahlung mit Zeit, Tisch und Betrag.',
+          create: 'Zahlungen kommen von selbst, wenn Gäste per Karte zahlen.',
+          edit: 'Suche nach Tisch, Art oder Stripe-Referenz.',
+        },
         vip: {
           see: 'Was du gesendet hast, steht im Feedback deines DevQuake-Kontos; du erfährst, wenn es erledigt ist.',
           create: 'Wähle das Thema, schreibe einen Betreff und ein paar Sätze und sende.',
@@ -454,6 +465,11 @@ export const tips = defineMessages(
           create: 'Vânzările se adună când se închid notele.',
           edit: 'Treci la altă lună sau caută în note.',
         },
+        onlinePayments: {
+          see: 'Fiecare plată online cu cardul, cu ora, masa și suma.',
+          create: 'Plățile apar singure când clienții plătesc cu cardul.',
+          edit: 'Caută după masă, tip sau referința Stripe.',
+        },
         vip: {
           see: 'Ce ai trimis apare în feedbackul contului tău DevQuake; ești anunțat când e rezolvat.',
           create: 'Alege subiectul, scrie un titlu și câteva propoziții, apoi trimite.',
@@ -620,6 +636,11 @@ export const tips = defineMessages(
           see: 'Egy hónap forgalma, áfája, borravalója és fizetései naponként.',
           create: 'A forgalom a számlák lezárásával gyűlik.',
           edit: 'Válts hónapot, vagy keress a számlák között.',
+        },
+        onlinePayments: {
+          see: 'Minden online kártyás fizetés idővel, asztallal és összeggel.',
+          create: 'A fizetések maguktól megjelennek, amikor a vendégek kártyával fizetnek.',
+          edit: 'Keress asztal, fajta vagy Stripe-hivatkozás szerint.',
         },
         vip: {
           see: 'Amit küldtél, megjelenik a DevQuake-fiókod visszajelzései között; értesítünk, ha megoldottuk.',
@@ -791,6 +812,11 @@ export const tips = defineMessages(
           create: 'Le vendite si sommano quando i conti vengono chiusi.',
           edit: 'Passa a un altro mese o cerca tra i conti.',
         },
+        onlinePayments: {
+          see: 'Ogni pagamento online con carta con ora, tavolo e importo.',
+          create: 'I pagamenti arrivano da soli quando gli ospiti pagano con la carta.',
+          edit: 'Cerca per tavolo, tipo o riferimento Stripe.',
+        },
         vip: {
           see: 'Ciò che hai inviato compare nel feedback del tuo account DevQuake; vieni avvisato quando è risolto.',
           create: 'Scegli l’argomento, scrivi un oggetto e qualche frase, poi invia.',
@@ -959,6 +985,11 @@ export const tips = defineMessages(
           see: 'Ventas, IVA, propinas y pagos de un mes, por día.',
           create: 'Las ventas se suman al cerrar las cuentas.',
           edit: 'Cambia de mes o busca en las cuentas.',
+        },
+        onlinePayments: {
+          see: 'Cada pago online con tarjeta con su hora, mesa e importe.',
+          create: 'Los pagos llegan solos cuando los clientes pagan con tarjeta.',
+          edit: 'Busca por mesa, tipo o referencia de Stripe.',
         },
         vip: {
           see: 'Lo que enviaste aparece en los comentarios de tu cuenta DevQuake; te avisamos cuando esté resuelto.',

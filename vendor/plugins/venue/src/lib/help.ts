@@ -72,7 +72,13 @@ export const HELP_SECTIONS: HelpSection[] = [
     covers: ['/loyalty', '/l/:slug/:code'],
     marks: 4,
   },
-  { id: 'reports', group: 'sell', shot: 'reports', covers: ['/reports'], marks: 4 },
+  {
+    id: 'reports',
+    group: 'sell',
+    shot: 'reports',
+    covers: ['/reports', '/online-payments'],
+    marks: 4,
+  },
   { id: 'support', group: 'sell', shot: 'support', covers: ['/support'], marks: 0 },
 ];
 
