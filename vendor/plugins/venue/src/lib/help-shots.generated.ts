@@ -2,17 +2,17 @@
 // The manual pictures: width and height, and a loader per picture (loaded only by /api/help-shot/:name).
 export const HELP_SHOT_SIZES: Record<string, [number, number]> = {
   'calls': [900, 630],
-  'clock': [900, 975],
-  'closing': [900, 862],
+  'clock': [900, 775],
+  'closing': [900, 863],
   'floor': [900, 630],
   'gift-cards': [900, 630],
   'guest-bill': [420, 840],
   'guest-booking': [900, 1235],
   'guest-menu': [420, 1300],
   'guest-sticker': [420, 1300],
-  'home': [900, 686],
+  'home': [900, 881],
   'hygiene': [900, 975],
-  'kitchen': [900, 795],
+  'kitchen': [900, 959],
   'loyalty': [900, 644],
   'menu': [900, 975],
   'menu-design': [900, 975],
@@ -24,9 +24,11 @@ export const HELP_SHOT_SIZES: Record<string, [number, number]> = {
   'stock': [900, 975],
   'suppliers': [900, 975],
   'support': [900, 630],
-  'table-bill': [900, 660],
+  'table-bill': [900, 630],
   'tables': [900, 975],
-  'tablets': [900, 724],
+  'tablets': [900, 725],
+  'takeaway': [900, 1208],
+  'venue-page': [900, 1950],
 };
 
 export const HELP_SHOT_LOADERS: Record<string, () => Promise<{ default: string }>> = {
@@ -56,4 +58,6 @@ export const HELP_SHOT_LOADERS: Record<string, () => Promise<{ default: string }
   'table-bill': () => import('../help-shots/table-bill'),
   'tables': () => import('../help-shots/tables'),
   'tablets': () => import('../help-shots/tablets'),
+  'takeaway': () => import('../help-shots/takeaway'),
+  'venue-page': () => import('../help-shots/venue-page'),
 };

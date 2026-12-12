@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.109.0
+
+- The manual has new pictures of every screen, and two new chapters: "Takeaway and delivery" and "Your venue page".
+
 ## 0.108.0
 
 - The Linux and Windows owner apps can now say how a takeaway or delivery order was paid, which puts it on a bill, and open its payment note on the website. You need the next version of the app for this.

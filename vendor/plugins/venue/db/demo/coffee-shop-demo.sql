@@ -309,7 +309,7 @@ INSERT INTO seed_bills VALUES
   ('T4', 'Latte macchiato', 1), ('T4', 'Fresh orange juice', 1), ('T4', 'Avocado toast', 1), ('T4', 'Chocolate brownie', 1),
   ('T5', 'Flat white', 2), ('T5', 'Cappuccino', 2), ('T5', 'Ham and cheese sandwich', 2), ('T5', 'Granola bowl', 1), ('T5', 'Banana bread', 2);
 INSERT INTO bills (venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id, waiter_name)
-SELECT @v, t.id, t.name, SUBSTRING(MD5(CONCAT(UUID(), t.name)), 1, 12), 'open', 'Ben',
+SELECT @v, t.id, t.name, REPLACE(REPLACE(SUBSTRING(MD5(CONCAT(UUID(), t.name)), 1, 12), '0', 'x'), '1', 'y'), 'open', 'Ben',
        (SELECT id FROM staff WHERE venue_id = @v AND name = 'Ben' LIMIT 1), 'Ben'
 FROM venue_tables t
 WHERE @v IS NOT NULL AND t.venue_id = @v AND t.name IN ('T3', 'T4', 'T5')

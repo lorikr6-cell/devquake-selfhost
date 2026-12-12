@@ -40,6 +40,12 @@ describe('demo SQL', () => {
     expect(demo).not.toMatch(/^\s*UPDATE (?!venues\b)/im);
   });
 
+  it('gives its open bills codes the guests’ page accepts (no 0 or 1)', () => {
+    expect(demo).toMatch(
+      /SUBSTRING\(MD5\(CONCAT\(UUID\(\), t\.name\)\), 1, 12\), '0', 'x'\), '1', 'y'\), 'open'/,
+    );
+  });
+
   it('covers every feature area that has its own table', () => {
     const feature = [
       'venue_tables',
