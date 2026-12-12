@@ -41,6 +41,9 @@ export default async function Loyalty({ ctx, searchParams }: PluginPageProps) {
   return (
     <div className="space-y-6">
       <FloorNav
+        db={ctx.db}
+        venueId={venue.id}
+        timeZone={ctx.timeZone}
         t={tRoot}
         role={actor.role}
         current="/loyalty"

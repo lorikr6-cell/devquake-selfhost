@@ -28,7 +28,14 @@ export default async function Suppliers({ ctx }: PluginPageProps) {
       {own.owner ? (
         <SettingsNav t={t} current="/suppliers" />
       ) : (
-        <FloorNav t={t} role={own.actor.role} current="/suppliers" />
+        <FloorNav
+          db={db}
+          venueId={venue.id}
+          timeZone={ctx.timeZone}
+          t={t}
+          role={own.actor.role}
+          current="/suppliers"
+        />
       )}
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-bold">{t('suppliers.title')}</h1>

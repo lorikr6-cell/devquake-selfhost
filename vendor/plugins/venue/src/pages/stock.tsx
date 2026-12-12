@@ -27,7 +27,14 @@ export default async function Stock({ ctx }: PluginPageProps) {
       {own.owner ? (
         <SettingsNav t={t} current="/stock" />
       ) : (
-        <FloorNav t={t} role={own.actor.role} current="/stock" />
+        <FloorNav
+          db={db}
+          venueId={venue.id}
+          timeZone={ctx.timeZone}
+          t={t}
+          role={own.actor.role}
+          current="/stock"
+        />
       )}
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-bold">{t('nav.stock')}</h1>

@@ -42,6 +42,9 @@ export default async function Closing({ ctx, searchParams }: PluginPageProps) {
   return (
     <div className="space-y-6">
       <FloorNav
+        db={ctx.db}
+        venueId={found.venue.id}
+        timeZone={ctx.timeZone}
         t={t}
         role={found.actor!.role}
         current="/closing"

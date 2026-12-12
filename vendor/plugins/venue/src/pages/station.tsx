@@ -35,6 +35,9 @@ export default async function StationPage({ ctx, params }: PluginPageProps) {
   return (
     <div className="space-y-4">
       <FloorNav
+        db={ctx.db}
+        venueId={found.venue.id}
+        timeZone={ctx.timeZone}
         t={t}
         role={found.actor.role}
         current={`/station/${station}`}

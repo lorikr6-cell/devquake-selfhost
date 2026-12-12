@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.77.1
+
+- The count of open booking requests now shows on “Reservations” in the side menu of every staff page (Kitchen, Calls, Hygiene, Hours, Rota, Gift cards, Loyalty cards, Closing, Stock and Suppliers), not only on the floor and the Reservations page.
+
 ## 0.77.0
 
 - The daily closing now shows what the guests paid by card online that day (whole bills, their shares, and tips left after paying), with the tips on their own line, so you can match it with your Stripe payments of the day. It is already inside the card takings and not in the drawer, so the cash count is unchanged.

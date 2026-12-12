@@ -34,6 +34,9 @@ export default async function GiftCards({ ctx }: PluginPageProps) {
   return (
     <div className="space-y-6">
       <FloorNav
+        db={ctx.db}
+        venueId={venue.id}
+        timeZone={ctx.timeZone}
         t={t}
         role={actor.role}
         current="/gift-cards"
