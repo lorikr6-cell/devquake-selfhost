@@ -26,7 +26,16 @@ export interface PublicMenuData {
  * The menu for guests, with a search bar (a dish, a drink, a category or an allergen-free
  * choice) and the allergens of every item.
  */
-export function MenuBrowser({ menu, intro }: { menu: PublicMenuData; intro?: string }) {
+export function MenuBrowser({
+  menu,
+  intro,
+  embedded = false,
+}: {
+  menu: PublicMenuData;
+  intro?: string;
+  /** Inside another page (the venue page): its title is a second-level heading and there is no filter field. */
+  embedded?: boolean;
+}) {
   const t = useT();
   const [q, setQ] = useState('');
   const query = q.trim().toLowerCase();
@@ -46,16 +55,22 @@ export function MenuBrowser({ menu, intro }: { menu: PublicMenuData; intro?: str
   return (
     <article className="space-y-6">
       <header className="space-y-3">
-        <h1 className="font-display text-3xl font-bold">{menu.name}</h1>
+        {embedded ? (
+          <h2 className="font-display text-3xl font-bold">{menu.name}</h2>
+        ) : (
+          <h1 className="font-display text-3xl font-bold">{menu.name}</h1>
+        )}
         {intro ? <p className="text-ink/70 dark:text-paper/70">{intro}</p> : null}
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t('publicMenu.search')}
-          aria-label={t('publicMenu.search')}
-          className="block w-full rounded-full border border-ink/20 bg-white px-4 py-2 dark:border-paper/20 dark:bg-zinc-900"
-        />
+        {embedded ? null : (
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('publicMenu.search')}
+            aria-label={t('publicMenu.search')}
+            className="block w-full rounded-full border border-ink/20 bg-white px-4 py-2 dark:border-paper/20 dark:bg-zinc-900"
+          />
+        )}
       </header>
       {sections.length ? (
         sections.map(({ c, items }) => (

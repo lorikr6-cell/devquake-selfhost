@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.95.1
+
+- On your venue page the menu now looks the way you designed it (your background, font and colours) when you show your design on the online menu; without a design it stays a simple list in the page's colours. The search field is only on the online menu page, not on the venue page.
+
 ## 0.95.0
 
 - Your venue page can show a notice at the very top, for example holiday hours or “closed today”: type a short text under “Venue page” in the settings, tick “Show the notice” and save. Untick it when it no longer applies. Needs migration 0045 in the venue database.

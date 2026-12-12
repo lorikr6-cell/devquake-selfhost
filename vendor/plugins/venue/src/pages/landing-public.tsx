@@ -11,7 +11,8 @@ import { landingOf } from '../lib/landing-data';
 import { noticeOf } from '../lib/landing-notice';
 import { logoOf } from '../lib/logo-data';
 import { formatMinor } from '../lib/model';
-import { publicMenu } from './public-menu';
+import { designOf } from '../lib/design';
+import { DesignedMenu, publicMenu } from './public-menu';
 
 async function load({ ctx, params }: PluginPageProps) {
   if (!ctx.db) return null;
@@ -52,13 +53,19 @@ export default async function LandingPublic(props: PluginPageProps) {
   const { venue, landing } = found;
   const db = ctx.db!;
   const p = paletteOf(landing.theme, landing.accent);
-  const [notice, cover, week, stats, logo, menu] = await Promise.all([
+  const [notice, cover, week, stats, logo, menu, designed] = await Promise.all([
     noticeOf(db, venue.id),
     coverVersion(db, venue.id),
     landing.showHours ? weekHoursOf(db, venue.id).catch(() => null) : null,
     landing.showRating ? feedbackStats(db, venue.id) : null,
     logoOf(db, venue.id).catch(() => null),
     landing.showMenu && venue.menuPublic ? publicMenu(db, venue).catch(() => null) : null,
+    // The owner's menu design (background, font, colours) when they show it on the public menu.
+    landing.showMenu && venue.menuPublic
+      ? designOf(db, venue.id)
+          .then((d) => d.onPublic)
+          .catch(() => false)
+      : false,
   ]);
   const tag = LOCALE_TAGS[locale];
   // 2024-01-01 was a Monday: the day names come from the page language.
@@ -157,7 +164,23 @@ export default async function LandingPublic(props: PluginPageProps) {
           </section>
         ) : null}
 
-        {menu && sections.length > 0 ? (
+        {menu && designed && sections.length > 0 ? (
+          <section className="mx-auto max-w-2xl space-y-4">
+            {/* As the owner designed it (no filter field here: that is on the online menu page). */}
+            <DesignedMenu db={db} venue={venue} embedded t={translator(locale)} />
+            <p>
+              <a
+                href={`/m/${venue.slug}`}
+                className="font-medium underline"
+                style={{ color: p.accent }}
+              >
+                {t('fullMenu')} →
+              </a>
+            </p>
+          </section>
+        ) : null}
+
+        {menu && !designed && sections.length > 0 ? (
           <section className="mx-auto max-w-2xl space-y-4">
             <h2 className="font-display text-2xl font-bold">{t('menuTitle')}</h2>
             {sections.map((c) => (

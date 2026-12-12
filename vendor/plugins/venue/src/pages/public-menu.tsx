@@ -50,10 +50,13 @@ export async function DesignedMenu({
   venue,
   intro,
   t,
+  embedded = false,
 }: {
   db: Db;
   venue: Venue;
   intro?: string;
+  /** On the venue page: the owner's design without the filter field and without the darts list. */
+  embedded?: boolean;
   t: (key: string, values?: Record<string, string | number>) => string;
 }) {
   const [menu, design, tournaments, fonts] = await Promise.all([
@@ -62,11 +65,11 @@ export async function DesignedMenu({
     venueTournaments(db, venue.id).catch(() => [] as VenueTournament[]),
     ownFonts(db, venue.id),
   ]);
-  const darts = <Tournaments list={tournaments} t={t} />;
+  const darts = embedded ? null : <Tournaments list={tournaments} t={t} />;
   if (!design.onPublic)
     return (
       <>
-        <MenuBrowser menu={menu} intro={intro} />
+        <MenuBrowser menu={menu} intro={intro} embedded={embedded} />
         {darts}
       </>
     );
@@ -90,6 +93,7 @@ export async function DesignedMenu({
         <MenuBrowser
           menu={{ ...menu, name: design.title || menu.name }}
           intro={intro || design.subtitle}
+          embedded={embedded}
         />
         {darts}
       </div>
