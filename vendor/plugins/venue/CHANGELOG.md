@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.81.0
+
+- Guests who pay by card can now pay for the items they had: on the bill they tick their items (with + and −) and pay exactly those, with the tip and any discount shared in proportion. Items another guest already paid for, or is paying for, cannot be picked again, and the last guest pays exactly what is left. Needs migration 0041 in the venue database; without it the equal share and the typed amount keep working.
+
 ## 0.80.0
 
 - When a guest leaves a tip by card after paying, the floor now shows a green notice with the table and the amount (with a sound) until you tap “Got it”, and the table’s waiter, or the waiters and managers on shift and the owner, get a browser notification. The tips were only in the day’s closing before.

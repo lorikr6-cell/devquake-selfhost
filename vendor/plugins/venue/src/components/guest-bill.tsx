@@ -5,6 +5,7 @@ import { useT } from '@devquake/ui';
 import type { BillView } from '../lib/bill-view';
 import { formatMinor, parsePrice, type TipSettings } from '../lib/model';
 import type { TipOffer } from '../lib/tip-later';
+import { availableQty, itemsAmount, type Selection } from '../lib/part-items';
 import { useVisibleInterval } from './floor-view';
 
 /**
@@ -15,6 +16,7 @@ export function GuestBill({
   initial,
   initialCardPay,
   initialPrepaid,
+  initialClaimed = {},
   minPart,
   initialTipOffer,
   venueName,
@@ -27,6 +29,8 @@ export function GuestBill({
   initialCardPay: boolean;
   /** What guests already paid online in parts, and the smallest part Stripe takes. */
   initialPrepaid: number;
+  /** Items other guests already pay for (line id to quantity). */
+  initialClaimed?: Selection;
   minPart: number;
   /** A tip may be left after paying (24 hours); null when not. */
   initialTipOffer: (TipOffer & { thanks: boolean }) | null;
@@ -41,6 +45,8 @@ export function GuestBill({
   const tc = useT('cardpay');
   const [cardPay, setCardPay] = useState(initialCardPay);
   const [prepaid, setPrepaid] = useState(initialPrepaid);
+  const [claimed, setClaimed] = useState<Selection>(initialClaimed);
+  const [picked, setPicked] = useState<Selection>({});
   const [guests, setGuests] = useState(2);
   const [shareTyped, setShareTyped] = useState('');
   const [opening, setOpening] = useState(false);
@@ -64,10 +70,16 @@ export function GuestBill({
     if (!open) return;
     const res = await fetch(`/api/guest/${bill.code}`, { cache: 'no-store' }).catch(() => null);
     if (res?.ok) {
-      const data = (await res.json()) as { bill: BillView; cardPay?: boolean; prepaid?: number };
+      const data = (await res.json()) as {
+        bill: BillView;
+        cardPay?: boolean;
+        prepaid?: number;
+        claimed?: Selection;
+      };
       setBill(data.bill);
       setCardPay(data.cardPay === true);
       setPrepaid(data.prepaid ?? 0);
+      setClaimed(data.claimed ?? {});
     }
   }, [bill.code, open]);
   useVisibleInterval(reload, returned ? 4_000 : 15_000);
@@ -93,8 +105,8 @@ export function GuestBill({
     setError(data?.error || t('failed'));
   }
 
-  /** Pays the whole bill (nobody has paid a share yet) or, with an amount, a share of it. */
-  async function payByCard(amountMinor?: number | null) {
+  /** Pays the whole bill (nobody has paid a share yet), with an amount a share of it, or the items chosen. */
+  async function payByCard(amountMinor?: number | null, items?: Selection) {
     if (amountMinor === null) {
       setError(tc('partBad'));
       return;
@@ -102,12 +114,12 @@ export function GuestBill({
     setError('');
     setOpening(true);
     const res = await (
-      amountMinor === undefined
+      amountMinor === undefined && !items
         ? fetch(`/api/guest-pay/${bill.code}`, { method: 'POST' })
         : fetch(`/api/guest-pay-part/${bill.code}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amountMinor }),
+            body: JSON.stringify(items ? { items } : { amountMinor }),
           })
     ).catch(() => null);
     const data = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
@@ -138,6 +150,18 @@ export function GuestBill({
   const remaining = Math.max(0, tot.total - prepaid);
   const share = Math.min(Math.ceil(tot.total / guests), remaining);
   const canPay = remaining >= minPart;
+  const chosen = Object.fromEntries(Object.entries(picked).filter(([, q]) => q > 0));
+  const itemsCost = Object.keys(chosen).length
+    ? itemsAmount({
+        lines: bill.lines,
+        claimed,
+        selection: chosen,
+        total: tot.total,
+        remaining,
+      })
+    : null;
+  const step = (id: number, free: number, by: number) =>
+    setPicked((p) => ({ ...p, [id]: Math.max(0, Math.min(free, (p[id] ?? 0) + by)) }));
   return (
     <article className="mx-auto max-w-lg space-y-5">
       <header>
@@ -363,6 +387,66 @@ export function GuestBill({
                 </button>
               </form>
               <p className="text-xs text-ink/60 dark:text-paper/60">{tc('shareNote')}</p>
+            </div>
+          </details>
+          <details className="rounded-lg border border-ink/10 p-3 dark:border-paper/10">
+            <summary className="cursor-pointer font-medium">{tc('itemsTitle')}</summary>
+            <div className="mt-3 space-y-3">
+              <p className="text-sm text-ink/70 dark:text-paper/70">{tc('itemsHelp')}</p>
+              <ul className="divide-y divide-ink/10 dark:divide-paper/10">
+                {bill.lines.map((l) => {
+                  const free = availableQty(l, claimed);
+                  const n = picked[l.id] ?? 0;
+                  return (
+                    <li key={l.id} className="flex items-center gap-2 py-1.5 text-sm">
+                      <span className="flex-1">
+                        {l.name}
+                        {free < l.qty ? (
+                          <span className="ml-2 text-xs text-ink/60 dark:text-paper/60">
+                            {free === 0
+                              ? tc('itemsTaken')
+                              : tc('itemsSome', { count: l.qty - free })}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="tabular-nums text-ink/70 dark:text-paper/70">
+                        {money(l.priceMinor)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={tc('itemsLess')}
+                        title={tc('itemsLess')}
+                        disabled={n === 0}
+                        onClick={() => step(l.id, free, -1)}
+                        className="grid size-8 place-items-center rounded-full border border-ink/20 disabled:opacity-30 dark:border-paper/20"
+                      >
+                        −
+                      </button>
+                      <span className="w-5 text-center tabular-nums">{n}</span>
+                      <button
+                        type="button"
+                        aria-label={tc('itemsMore')}
+                        title={tc('itemsMore')}
+                        disabled={n >= free}
+                        onClick={() => step(l.id, free, 1)}
+                        className="grid size-8 place-items-center rounded-full border border-ink/20 disabled:opacity-30 dark:border-paper/20"
+                      >
+                        +
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <button
+                type="button"
+                disabled={opening || itemsCost === null || itemsCost < minPart}
+                onClick={() => void payByCard(undefined, chosen)}
+                className="w-full rounded-lg bg-quake px-4 py-2 font-semibold text-white disabled:opacity-60"
+              >
+                {itemsCost === null
+                  ? tc('itemsNone')
+                  : tc('itemsSend', { amount: money(itemsCost) })}
+              </button>
             </div>
           </details>
         </div>

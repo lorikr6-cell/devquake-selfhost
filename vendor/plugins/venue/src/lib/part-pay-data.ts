@@ -5,6 +5,14 @@ import { billOfVenue, closePrepaid, prepaidOf, recordPartPaid } from './floor';
 import type { StripeMode } from './card-payments';
 import { MAX_PART_SESSIONS, checkPartAmount, remainingMinor } from './part-pay';
 import { minTip } from './tip-later';
+import {
+  CLAIM_MINUTES,
+  claimedOf,
+  encodeSelection,
+  itemsAmount,
+  parseSelection,
+  type Selection,
+} from './part-items';
 import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
 import { SESSION_MINUTES, flagBill } from './stripe-data';
 
@@ -19,6 +27,17 @@ export const PART_GAP_SECONDS = 5;
 const REUSE_MINUTES = 25;
 /** Sessions older than this no longer count toward the per-bill cap. */
 const CAP_WINDOW_HOURS = 3;
+
+/** What parts already hold of a bill's lines: paid ones, and pending ones that are still young. */
+export async function claimedItems(db: Db, billId: number): Promise<Selection> {
+  const rows = await db.query<{ items: string | null }>(
+    `SELECT items FROM bill_part_pays
+      WHERE bill_id = ? AND items IS NOT NULL
+        AND (status = 'paid' OR (status = 'pending' AND created_at > UTC_TIMESTAMP() - INTERVAL ${CLAIM_MINUTES} MINUTE))`,
+    [billId],
+  );
+  return claimedOf(rows.map((r) => r.items));
+}
 
 export type PartStartResult =
   | { ok: true; url: string }
@@ -36,17 +55,35 @@ export async function startPartCheckout(
   keys: { apiKey: string; mode: StripeMode },
   baseUrl: string,
   fetcher: typeof fetch = fetch,
+  rawItems?: unknown,
 ): Promise<PartStartResult> {
   const bill = await billOfVenue(db as PluginDatabase, venue.id, billId);
   if (!bill || bill.status !== 'open') return { ok: false, error: 'billClosed' };
   const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
   const prepaid = await prepaidOf(db, bill.id);
-  const amount = checkPartAmount(
-    rawAmount,
-    remainingMinor(total, prepaid),
-    venue.currency,
-    venue.decimals,
-  );
+  const remaining = remainingMinor(total, prepaid);
+  // Items the guest chose: the amount is worked out here from the bill's lines, never taken from the browser.
+  let selection: Selection | null = null;
+  let amountAsked: unknown = rawAmount;
+  if (rawItems !== undefined) {
+    selection = parseSelection(rawItems);
+    if (!selection) return { ok: false, error: 'partBad' };
+    let claimed;
+    try {
+      claimed = await claimedItems(db, bill.id);
+    } catch {
+      return { ok: false, error: 'cardPayNotNow' }; // migration 0041 not applied yet
+    }
+    amountAsked = itemsAmount({
+      lines: bill.lines.map((l) => ({ id: l.id, priceMinor: l.priceMinor, qty: l.qty })),
+      claimed,
+      selection,
+      total,
+      remaining,
+    });
+  }
+  const itemsText = selection ? encodeSelection(selection) : null;
+  const amount = checkPartAmount(amountAsked, remaining, venue.currency, venue.decimals);
   const stripe = amount === null ? null : stripeAmount(amount, venue.currency, venue.decimals);
   if (amount === null || stripe === null) return { ok: false, error: 'partBad' };
 
@@ -62,10 +99,22 @@ export async function startPartCheckout(
        ORDER BY id DESC LIMIT ?`,
     [bill.id, CAP_WINDOW_HOURS, MAX_PART_SESSIONS + 1],
   );
+  // The items each session holds (the column exists from migration 0041; before it there are none).
+  const itemsOf = new Map<string, string>();
+  try {
+    for (const r of await db.query<{ session_id: string; items: string }>(
+      'SELECT session_id, items FROM bill_part_pays WHERE bill_id = ? AND items IS NOT NULL',
+      [bill.id],
+    ))
+      itemsOf.set(r.session_id, r.items);
+  } catch {
+    // migration 0041 not applied
+  }
   const same = past.find(
     (r) =>
       r.status === 'pending' &&
       Number(r.amount_minor) === amount &&
+      (itemsOf.get(r.session_id) ?? null) === itemsText &&
       r.age_seconds < REUSE_MINUTES * 60,
   );
   if (same) return { ok: true, url: same.url };
@@ -102,11 +151,19 @@ export async function startPartCheckout(
     return { ok: false, error: 'cardPayFailed' };
   }
   if (!created) return { ok: false, error: 'cardPayFailed' };
-  await db.execute(
-    `INSERT INTO bill_part_pays (bill_id, venue_id, session_id, url, amount_minor, created_at)
-     VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
-    [bill.id, venue.id, created.id, created.url, amount],
-  );
+  if (itemsText !== null) {
+    await db.execute(
+      `INSERT INTO bill_part_pays (bill_id, venue_id, session_id, url, amount_minor, items, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+      [bill.id, venue.id, created.id, created.url, amount, itemsText],
+    );
+  } else {
+    await db.execute(
+      `INSERT INTO bill_part_pays (bill_id, venue_id, session_id, url, amount_minor, created_at)
+       VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+      [bill.id, venue.id, created.id, created.url, amount],
+    );
+  }
   return { ok: true, url: created.url };
 }
 
@@ -115,10 +172,11 @@ export async function partPayStateOf(
   db: Db,
   venue: Venue,
   billId: number,
-): Promise<{ prepaid: number; minPart: number }> {
+): Promise<{ prepaid: number; minPart: number; claimed: Selection }> {
   return {
     prepaid: await prepaidOf(db, billId),
     minPart: minTip(venue.currency, venue.decimals),
+    claimed: await claimedItems(db, billId).catch(() => ({})),
   };
 }
 

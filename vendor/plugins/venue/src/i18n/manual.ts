@@ -183,7 +183,7 @@ const en = {
       },
       guestBill: {
         title: 'The guests’ bill',
-        body: 'The bill’s QR shows the order, what is still coming, the VAT and the tip choices, and the total. With card payments on, guests can pay the whole bill or only their share (one of several, or an amount) and leave a tip after paying. It is an overview, not a fiscal receipt.',
+        body: 'The bill’s QR shows the order, what is still coming, the VAT and the tip choices, and the total. With card payments on, guests can pay the whole bill or only their share (one of several, or an amount) and leave a tip after paying. It is an overview, not a fiscal receipt. A guest can also tick the items they had and pay exactly those, with the tip and any discount shared in proportion.',
         marks: {
           m1: 'The guest chooses a tip.',
           m2: 'The total to pay.',
@@ -439,7 +439,7 @@ const de = {
       },
       guestBill: {
         title: 'Die Rechnung der Gäste',
-        body: 'Der QR der Rechnung zeigt die Bestellung, was noch kommt, die MwSt., die Trinkgeldoptionen und die Summe. Ist Kartenzahlung aktiv, können Gäste die ganze Rechnung oder nur ihren Anteil (einen von mehreren oder einen Betrag) zahlen und nach dem Bezahlen Trinkgeld geben. Es ist eine Übersicht, kein Fiskalbeleg.',
+        body: 'Der QR der Rechnung zeigt die Bestellung, was noch kommt, die MwSt., die Trinkgeldoptionen und die Summe. Ist Kartenzahlung aktiv, können Gäste die ganze Rechnung oder nur ihren Anteil (einen von mehreren oder einen Betrag) zahlen und nach dem Bezahlen Trinkgeld geben. Es ist eine Übersicht, kein Fiskalbeleg. Ein Gast kann auch die Positionen ankreuzen, die er hatte, und genau diese bezahlen; Trinkgeld und Rabatt werden anteilig verteilt.',
         marks: {
           m1: 'Der Gast wählt ein Trinkgeld.',
           m2: 'Die Summe zum Bezahlen.',
@@ -695,7 +695,7 @@ const ro = {
       },
       guestBill: {
         title: 'Nota oaspeților',
-        body: 'Codul QR al notei arată comanda, ce mai vine, TVA-ul, opțiunile de bacșiș și totalul. Cu plata cu cardul activă, oaspeții pot plăti toată nota sau doar partea lor (una din mai multe sau o sumă) și pot lăsa bacșiș după plată. Este o prezentare, nu un bon fiscal.',
+        body: 'Codul QR al notei arată comanda, ce mai vine, TVA-ul, opțiunile de bacșiș și totalul. Cu plata cu cardul activă, oaspeții pot plăti toată nota sau doar partea lor (una din mai multe sau o sumă) și pot lăsa bacșiș după plată. Este o prezentare, nu un bon fiscal. Un oaspete poate bifa și produsele pe care le-a avut și le plătește exact pe acestea; bacșișul și reducerea se împart proporțional.',
         marks: {
           m1: 'Oaspetele alege un bacșiș.',
           m2: 'Totalul de plată.',
@@ -951,7 +951,7 @@ const hu = {
       },
       guestBill: {
         title: 'A vendégek számlája',
-        body: 'A számla QR-kódja megmutatja a rendelést, mi van még úton, az ÁFÁ-t, a borravaló-lehetőségeket és a végösszeget. Bekapcsolt kártyás fizetésnél a vendégek kifizethetik az egész számlát vagy csak a saját részüket (több közül egyet, vagy egy összeget), és fizetés után borravalót is adhatnak. Ez áttekintés, nem adóügyi nyugta.',
+        body: 'A számla QR-kódja megmutatja a rendelést, mi van még úton, az ÁFÁ-t, a borravaló-lehetőségeket és a végösszeget. Bekapcsolt kártyás fizetésnél a vendégek kifizethetik az egész számlát vagy csak a saját részüket (több közül egyet, vagy egy összeget), és fizetés után borravalót is adhatnak. Ez áttekintés, nem adóügyi nyugta. A vendég azt is kijelölheti, amit fogyasztott, és pontosan azt fizeti; a borravalót és a kedvezményt arányosan osztjuk el.',
         marks: {
           m1: 'A vendég borravalót választ.',
           m2: 'A fizetendő végösszeg.',
@@ -1207,7 +1207,7 @@ const it = {
       },
       guestBill: {
         title: 'Il conto degli ospiti',
-        body: 'Il QR del conto mostra l’ordine, cosa deve ancora arrivare, l’IVA, le opzioni di mancia e il totale. Con il pagamento con carta attivo, gli ospiti possono pagare tutto il conto o solo la propria parte (una su più, o un importo) e lasciare una mancia dopo aver pagato. È una panoramica, non uno scontrino fiscale.',
+        body: 'Il QR del conto mostra l’ordine, cosa deve ancora arrivare, l’IVA, le opzioni di mancia e il totale. Con il pagamento con carta attivo, gli ospiti possono pagare tutto il conto o solo la propria parte (una su più, o un importo) e lasciare una mancia dopo aver pagato. È una panoramica, non uno scontrino fiscale. L’ospite può anche spuntare le voci che ha preso e pagare esattamente quelle; mancia e sconto sono ripartiti in proporzione.',
         marks: {
           m1: 'L’ospite sceglie una mancia.',
           m2: 'Il totale da pagare.',
@@ -1463,7 +1463,7 @@ const es = {
       },
       guestBill: {
         title: 'La cuenta de los clientes',
-        body: 'El QR de la cuenta muestra el pedido, lo que aún viene, el IVA, las opciones de propina y el total. Con el pago con tarjeta activado, los clientes pueden pagar toda la cuenta o solo su parte (una de varias, o un importe) y dejar propina después de pagar. Es un resumen, no un ticket fiscal.',
+        body: 'El QR de la cuenta muestra el pedido, lo que aún viene, el IVA, las opciones de propina y el total. Con el pago con tarjeta activado, los clientes pueden pagar toda la cuenta o solo su parte (una de varias, o un importe) y dejar propina después de pagar. Es un resumen, no un ticket fiscal. El cliente también puede marcar lo que tomó y pagar exactamente eso; la propina y el descuento se reparten en proporción.',
         marks: {
           m1: 'El cliente elige una propina.',
           m2: 'El total a pagar.',

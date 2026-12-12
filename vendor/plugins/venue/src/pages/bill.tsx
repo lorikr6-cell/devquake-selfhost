@@ -39,10 +39,13 @@ export default async function BillPage({ ctx, params }: PluginPageProps) {
       billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total,
       secretKeyFrom() !== null,
     ));
-  const part = cardPay ? await partPayStateOf(ctx.db!, venue, bill.id) : { prepaid: 0, minPart: 0 };
+  const part = cardPay
+    ? await partPayStateOf(ctx.db!, venue, bill.id)
+    : { prepaid: 0, minPart: 0, claimed: {} };
   return (
     <GuestBill
       initialPrepaid={part.prepaid}
+      initialClaimed={part.claimed}
       minPart={part.minPart}
       initial={billView(bill, venue)}
       initialTipOffer={await tipOfferFor(ctx.db!, venue, bill, secretKeyFrom() !== null)}

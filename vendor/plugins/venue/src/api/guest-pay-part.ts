@@ -9,11 +9,12 @@ import { startPartCheckout } from '../lib/part-pay-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { cardPayAvailable } from '../lib/stripe-data';
 
-// POST /api/guest-pay-part/:code { amountMinor }: a guest pays only their share of the open bill by card through
+// POST /api/guest-pay-part/:code { amountMinor } or { items: { <line id>: quantity } }: a guest pays only their share of the open bill by card through
 // the venue's OWN Stripe account (ADR 0119, migration 0039). The amount is the guest's request, checked here
 // against what is still unpaid (never more, never below Stripe's smallest charge). Answers { url } or { error }.
 // The share counts only when Stripe's signed webhook confirms it; the bill closes when the shares reach its
-// total. Origin checked; one session per bill every few seconds, at most 30 per bill (startPartCheckout).
+// total. With `items` the amount is worked out here from the chosen lines (the tip and a discount shared in
+// proportion) and those quantities are held for the guest (migration 0041). Origin checked; one session per bill every few seconds, at most 30 per bill (startPartCheckout).
 export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const t = translator(localeOf(ctx));
   const fail = (key: string, status: number) =>
@@ -38,6 +39,8 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
     body.amountMinor,
     keys,
     ctx.baseUrl,
+    fetch,
+    body.items,
   );
   if (!result.ok)
     return fail(
