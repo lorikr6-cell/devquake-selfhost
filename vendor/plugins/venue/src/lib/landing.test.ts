@@ -4,6 +4,7 @@ import {
   DEFAULT_LANDING,
   LINKS_MAX,
   checkLanding,
+  checkNotice,
   linksFromJson,
   paletteOf,
   safeUrl,
@@ -71,5 +72,17 @@ describe('landing page rules', () => {
     expect(showRating({ showRating: true }, 3)).toBe(true);
     expect(showRating({ showRating: false }, 50)).toBe(false);
     expect(DEFAULT_LANDING.enabled).toBe(false);
+  });
+});
+
+describe('the notice', () => {
+  it('is one trimmed line, on only with a text, and null when not sent', () => {
+    expect(checkNotice({})).toBeNull();
+    expect(checkNotice({ notice: '  Closed\n today  ', noticeOn: true })).toEqual({
+      text: 'Closed today',
+      on: true,
+    });
+    expect(checkNotice({ notice: '   ', noticeOn: true })).toEqual({ text: '', on: false });
+    expect(checkNotice({ notice: 'x'.repeat(500), noticeOn: false })?.text.length).toBe(300);
   });
 });

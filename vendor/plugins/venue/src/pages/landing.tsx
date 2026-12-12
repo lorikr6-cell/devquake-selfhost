@@ -5,6 +5,7 @@ import { LandingForm } from '../components/landing-form';
 import { localeOf, translator } from '../i18n';
 import { coverOf } from '../lib/landing-cover';
 import { landingOf } from '../lib/landing-data';
+import { noticeOf } from '../lib/landing-notice';
 import { ownVenue } from '../lib/page';
 import { navButton } from '../lib/ui-classes';
 
@@ -18,13 +19,17 @@ export default async function LandingEditor({ ctx }: PluginPageProps) {
   const own = await ownVenue(ctx);
   if ('blocked' in own) return own.blocked;
   const { venue, db } = own;
-  const [landing, cover] = await Promise.all([landingOf(db, venue.id), coverOf(db, venue.id)]);
+  const [landing, cover, notice] = await Promise.all([
+    landingOf(db, venue.id),
+    coverOf(db, venue.id),
+    noticeOf(db, venue.id),
+  ]);
   return (
     <section className="space-y-4">
       <h1 className="font-display text-3xl font-bold">{t('title')}</h1>
       <p className="text-ink/80 dark:text-paper/80">{t('intro')}</p>
       <LandingCover initial={cover} />
-      <LandingForm initial={landing} url={`${ctx.baseUrl}/v/${venue.slug}`} />
+      <LandingForm notice={notice} initial={landing} url={`${ctx.baseUrl}/v/${venue.slug}`} />
       <p>
         <Link href="/" className={navButton}>
           ←

@@ -28,6 +28,25 @@ export const URL_MAX = 300;
 export const RATING_MIN = 3;
 /** The cover picture as a data address, at most this many characters (about 180 KB); made in the owner's browser. */
 export const COVER_MAX_CHARS = 250_000;
+/** The notice at the top of the page (holiday hours, closed today): at most this many characters. */
+export const NOTICE_MAX = 300;
+
+export interface Notice {
+  text: string;
+  on: boolean;
+}
+
+/** The owner's notice from a request body: one line of text; it can only be on when it has a text. Null when not sent. */
+export function checkNotice(body: Record<string, unknown>): Notice | null {
+  if (typeof body.notice !== 'string') return null;
+  // eslint-disable-next-line no-control-regex
+  const text = body.notice
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, NOTICE_MAX);
+  return { text, on: body.noticeOn === true && text.length > 0 };
+}
 
 export interface LandingLink {
   label: string;

@@ -8,6 +8,7 @@ import { weekHoursOf } from '../lib/hours-data';
 import { ICONS, paletteOf, showRating } from '../lib/landing';
 import { coverVersion } from '../lib/landing-cover';
 import { landingOf } from '../lib/landing-data';
+import { noticeOf } from '../lib/landing-notice';
 import { logoOf } from '../lib/logo-data';
 import { formatMinor } from '../lib/model';
 import { publicMenu } from './public-menu';
@@ -51,7 +52,8 @@ export default async function LandingPublic(props: PluginPageProps) {
   const { venue, landing } = found;
   const db = ctx.db!;
   const p = paletteOf(landing.theme, landing.accent);
-  const [cover, week, stats, logo, menu] = await Promise.all([
+  const [notice, cover, week, stats, logo, menu] = await Promise.all([
+    noticeOf(db, venue.id),
     coverVersion(db, venue.id),
     landing.showHours ? weekHoursOf(db, venue.id).catch(() => null) : null,
     landing.showRating ? feedbackStats(db, venue.id) : null,
@@ -97,6 +99,11 @@ export default async function LandingPublic(props: PluginPageProps) {
             alt=""
             className="-mx-4 -mt-8 block h-48 w-[calc(100%+2rem)] max-w-none object-cover sm:mx-0 sm:mt-0 sm:w-full sm:rounded-xl"
           />
+        ) : null}
+        {notice.on && notice.text ? (
+          <p role="status" className="rounded-xl px-4 py-3 text-center font-medium" style={cta}>
+            {notice.text}
+          </p>
         ) : null}
         <header className="space-y-3 text-center">
           {logo ? (

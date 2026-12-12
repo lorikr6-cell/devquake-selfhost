@@ -13,6 +13,7 @@ import {
   type Accent,
   type Icon,
   type Landing,
+  type Notice,
   type LandingLink,
   type Theme,
 } from '../lib/landing';
@@ -45,12 +46,22 @@ const ACCENT_TEXT: Record<Accent, string> = {
  * The owner's venue page: the on/off switch saves itself (rule 13); the look, the sections, the footer's
  * contact details and links are one form with its own Save.
  */
-export function LandingForm({ initial, url }: { initial: Landing; url: string }) {
+export function LandingForm({
+  initial,
+  url,
+  notice: initialNotice,
+}: {
+  initial: Landing;
+  url: string;
+  notice: Notice;
+}) {
   const t = useT('landing');
   const [on, setOn] = useState(initial.enabled);
   const [theme, setTheme] = useState<Theme>(initial.theme);
   const [accent, setAccent] = useState<Accent>(initial.accent);
   const [tagline, setTagline] = useState(initial.tagline);
+  const [notice, setNotice] = useState(initialNotice.text);
+  const [noticeOn, setNoticeOn] = useState(initialNotice.on);
   const [about, setAbout] = useState(initial.about);
   const [showMenu, setShowMenu] = useState(initial.showMenu);
   const [showHours, setShowHours] = useState(initial.showHours);
@@ -110,6 +121,8 @@ export function LandingForm({ initial, url }: { initial: Landing; url: string })
                 theme,
                 accent,
                 tagline,
+                notice,
+                noticeOn,
                 about,
                 showMenu,
                 showHours,
@@ -180,6 +193,25 @@ export function LandingForm({ initial, url }: { initial: Landing; url: string })
               </label>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="font-semibold">{t('noticeTitle')}</legend>
+          <p className="text-sm text-ink/70 dark:text-paper/70">{t('noticeHint')}</p>
+          <input
+            className={fieldClass}
+            value={notice}
+            maxLength={300}
+            aria-label={t('noticeTitle')}
+            onChange={(e) => setNotice(e.target.value)}
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={noticeOn}
+              onChange={(e) => setNoticeOn(e.target.checked)}
+            />
+            {t('noticeOn')}
+          </label>
         </fieldset>
         <label className="block text-sm">
           {t('taglineLabel')}
