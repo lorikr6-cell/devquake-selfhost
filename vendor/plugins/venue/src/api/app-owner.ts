@@ -8,6 +8,7 @@ import { ingredientsOf } from '../lib/stock';
 import { todayStatus } from '../lib/haccp';
 import { checksOfDay, listPoints } from '../lib/haccp-data';
 import { requestCount } from '../lib/booking-data';
+import { waitingOrders } from '../lib/guest-orders';
 import { reservationsOfDay } from '../lib/reservations-data';
 
 // GET /api/app/owner: everything the owner's Windows app shows in one answer (the venue, the
@@ -27,6 +28,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     points,
     checks,
     requests,
+    orders,
   ] = await Promise.all([
     menuOf(db, venue.id),
     listTables(db, venue.id),
@@ -39,6 +41,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     listPoints(db, venue.id),
     checksOfDay(db, venue.id, today),
     requestCount(db, venue.id, today),
+    waitingOrders(db, venue.id),
   ]);
   // For the overview: today's bookings and what the hygiene logs still need (additive fields).
   const active = reservations.filter((r) => r.status === 'booked' || r.status === 'seated');
@@ -74,6 +77,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       hygieneAlerts: hygiene.filter((s) => s.alert).length,
       // Online booking requests waiting for an answer (0.58.0).
       bookingRequests: requests,
+      // Guests' orders waiting for an answer (0.59.0).
+      guestOrdersWaiting: orders.length,
     },
     categories: menu.categories,
     items: menu.items.map((i) => ({

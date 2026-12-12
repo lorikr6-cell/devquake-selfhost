@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.59.0
+
+- The overview of the owner’s Windows and Linux apps now also shows how many guest orders are waiting for an answer, with a link to the Guest orders screen.
+
 ## 0.58.0
 
 - The overview of the owner’s Windows and Linux apps now shows how many online booking requests are waiting for an answer, with a link to the Reservations screen.
