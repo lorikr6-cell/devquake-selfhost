@@ -99,6 +99,18 @@ docker compose pull && docker compose up -d
 Updates run their database changes by themselves. Back up the `db-data` volume (or a
 `mysqldump`) and the `app-data` volume, which holds the generated secrets.
 
+## Several apps on one server
+
+Each compose file starts its own Caddy that takes ports 80 and 443, so a second stack on the same
+server fails with `address already in use` on port 443. For several apps on one server:
+
+1. Deploy the shared proxy once: [proxy/docker-compose.yml](../../proxy/docker-compose.yml). Set
+   `SITES` to the names and apps it serves, the home and every app's name pointing at this bundle, for example
+   `SITES="home.example.com=household expenses.home.example.com=household utilities.home.example.com=household shopping.home.example.com=household cookbook.home.example.com=household meals.home.example.com=household"`
+   (plus the other stacks' pairs), each name pointed at the server in DNS.
+2. Deploy this app from [docker-compose.shared.yml](docker-compose.shared.yml) instead of
+   `docker-compose.yml` (the same app and database, without its own Caddy and ports), and set
+   `DOMAIN` to the home name (`home.example.com` above).
 
 ## Without Docker
 

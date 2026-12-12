@@ -414,24 +414,25 @@ docker compose pull && docker compose up -d
 Updates run their database changes by themselves. Back up the \`db-data\` volume (or a
 \`mysqldump\`) and the \`app-data\` volume, which holds the generated secrets.
 
-${
-  isMulti(app)
-    ? ''
-    : `## Several apps on one server
+## Several apps on one server
 
-Each app's own compose file starts a Caddy that takes ports 80 and 443, so a second app on the same
+Each compose file starts its own Caddy that takes ports 80 and 443, so a second stack on the same
 server fails with \`address already in use\` on port 443. For several apps on one server:
 
 1. Deploy the shared proxy once: [proxy/docker-compose.yml](../../proxy/docker-compose.yml). Set
-   \`SITES\` to the names and apps it serves, for example
+   \`SITES\` to the names and apps it serves, ${
+     isMulti(app)
+       ? `the home and every app's name pointing at this bundle, for example
+   \`SITES="home.example.com=${app.id} ${app.plugins.map((p) => `${p}.home.example.com=${app.id}`).join(' ')}"\`
+   (plus the other stacks' pairs), each name pointed at the server in DNS.`
+       : `for example
    \`SITES=${app.id}.example.com=${app.id} other.example.com=<another app's id>\`, each name pointed at
-   the server in DNS.
+   the server in DNS.`
+   }
 2. Deploy this app from [docker-compose.shared.yml](docker-compose.shared.yml) instead of
    \`docker-compose.yml\` (the same app and database, without its own Caddy and ports), and set
-   \`DOMAIN\` to the same name.
+   \`DOMAIN\` to ${isMulti(app) ? 'the home name (`home.example.com` above)' : 'the same name'}.
 
-`
-}
 ## Without Docker
 
 On a server with Node.js 22 and MySQL 8: clone the repository, then
@@ -465,9 +466,9 @@ for (const id of apps) {
   const app = JSON.parse(fs.readFileSync(path.join(root, 'apps', id, 'app.json'), 'utf8'));
   const dir = path.join(root, 'apps', id);
   fs.writeFileSync(path.join(dir, 'docker-compose.yml'), compose(app));
-  // One app per server uses its own Caddy; for several apps on one server there is a variant without it.
-  if (!isMulti(app))
-    fs.writeFileSync(path.join(dir, 'docker-compose.shared.yml'), compose(app, true));
+  // One app per server uses its own Caddy; for several apps on one server there is a variant without it
+  // (a bundle too: the proxy sends the home and each app's name to it).
+  fs.writeFileSync(path.join(dir, 'docker-compose.shared.yml'), compose(app, true));
   fs.writeFileSync(path.join(dir, '.env.example'), envExample(app));
   fs.writeFileSync(path.join(dir, 'README.md'), readme(app));
   console.log(`[apps] ${id}: docker-compose.yml, .env.example, README.md`);

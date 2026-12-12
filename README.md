@@ -81,8 +81,8 @@ Each app's `docker-compose.yml` starts its own Caddy on ports 80 and 443, so a s
 server fails with `address already in use`. For several apps on one server, deploy the shared
 proxy once ([proxy/docker-compose.yml](proxy/docker-compose.yml), with `SITES` set to
 `name=app` pairs such as `pulse.example.com=pulse`) and run each app from its
-`docker-compose.shared.yml` (no Caddy, no ports). The Household bundle already serves its own apps
-by name and needs a server of its own.
+`docker-compose.shared.yml` (no Caddy, no ports). The Household bundle has one too: list the home and
+each of its apps' names in `SITES`, all pointing at `household` (its README shows the line).
 
 ## The DevQuake footer
 

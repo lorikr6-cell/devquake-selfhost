@@ -84,7 +84,7 @@ Updates run their database changes by themselves. Back up the `db-data` volume (
 
 ## Several apps on one server
 
-Each app's own compose file starts a Caddy that takes ports 80 and 443, so a second app on the same
+Each compose file starts its own Caddy that takes ports 80 and 443, so a second stack on the same
 server fails with `address already in use` on port 443. For several apps on one server:
 
 1. Deploy the shared proxy once: [proxy/docker-compose.yml](../../proxy/docker-compose.yml). Set
@@ -94,7 +94,6 @@ server fails with `address already in use` on port 443. For several apps on one 
 2. Deploy this app from [docker-compose.shared.yml](docker-compose.shared.yml) instead of
    `docker-compose.yml` (the same app and database, without its own Caddy and ports), and set
    `DOMAIN` to the same name.
-
 
 ## Without Docker
 
