@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.53.0
+
+- The owner’s Windows and Linux apps have a new “Online booking” screen: switch online booking on or off, set the largest group, how far ahead and how much notice, open the guests’ booking page, and change the opening hours that online booking offers times inside.
+
 ## 0.52.0
 
 - The owner’s Windows and Linux apps can now switch courses on or off from the Menu screen and set each dish’s course (starters, mains, desserts) when editing it.

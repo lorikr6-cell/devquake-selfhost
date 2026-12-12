@@ -42,6 +42,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       menuPublic: venue.menuPublic,
       menuUrl: `${ctx.baseUrl}/m/${venue.slug}`,
       coursesOn: venue.coursesOn,
+      booking: venue.booking,
+      bookUrl: `${ctx.baseUrl}/book/${venue.slug}`,
     },
     today: {
       day: today,
