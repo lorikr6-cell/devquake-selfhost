@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.68.0',
+    version: '0.69.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -23,6 +23,14 @@ export default definePlugin({
         help: 'An https link on paypal.me or paypal.com, the same as in Monetization. Venue owners who choose to support DevQuake see it in Settings (with the amount added for paypal.me links). Empty: no pay button.',
         placeholder: 'https://www.paypal.me/yourname',
         maxLength: 300,
+      },
+      {
+        key: 'vipVenues',
+        kind: 'text',
+        label: 'VIP venues (support page)',
+        help: 'The slugs of the venues that support DevQuake and may use the Support page, separated by commas (for example cafe-roma, bar-1). Mark a venue after you see its payment in Donations. A venue’s slug is the last part of its public menu address.',
+        placeholder: 'cafe-roma, bar-1',
+        maxLength: 1000,
       },
     ],
     // Open to everyone and listed in the app's sitemap (ADR 0009).
@@ -199,6 +207,7 @@ export default definePlugin({
     '/t/:code': () => import('./pages/table'),
     '/b/:code': () => import('./pages/bill'),
     '/reports': () => import('./pages/reports'),
+    '/support': () => import('./pages/support'),
     '/station/:station': () => import('./pages/station'),
     '/calls': () => import('./pages/calls'),
     '/closing': () => import('./pages/closing'),

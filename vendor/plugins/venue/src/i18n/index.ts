@@ -19,6 +19,7 @@ import { supplierTexts } from './suppliers';
 import { supportTexts } from './support';
 import { cardpayTexts } from './cardpay';
 import { tips } from './tips';
+import { vipTexts } from './vip';
 
 // The app's texts in every language (ADR 0011). The host gives each page and API call the
 // visitor's language in ctx.locale; the layout hands the catalog to client components.
@@ -39,6 +40,7 @@ const catalogOf = (l: Locale): Messages => {
     loyalty: loyaltyTexts[l].loyalty as Messages,
     support: supportTexts[l].support as Messages,
     cardpay: cardpayTexts[l].cardpay as Messages,
+    vip: vipTexts[l].vip as Messages,
     receipt: receiptTexts[l].receipt as Messages,
     booking: bookingTexts[l].booking as Messages,
     // Online booking adds texts to the reservations page: its namespace and its `status` merge.

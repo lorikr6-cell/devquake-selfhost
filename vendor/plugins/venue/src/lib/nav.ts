@@ -26,6 +26,7 @@ export const SETTINGS_LINKS = [
   ['/tables', 'nav.tables', '🪑'],
   ['/staff', 'nav.staff', '👥'],
   ['/tablets', 'nav.tablets', '📱'],
+  ['/support', 'vip.nav', '💬'],
 ] as const;
 
 /** Pages that are part of a tab (the menu's design and print views), so their tab stays marked. */

@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.69.0
+
+- New “Support” page in Settings for venues that support DevQuake with a share of their sales (VIP venues): send a problem or a feature request straight from your venue. We read every message and email you when it is resolved. Other venues see how to become a VIP. Supporting stays voluntary and Venue works the same without it.
+
 ## 0.68.0
 
 - The top menu now underlines the page you are on in DevQuake orange (the whole Settings area counts as one place).

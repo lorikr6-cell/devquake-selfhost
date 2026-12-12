@@ -14,6 +14,7 @@ export const TIPS_PAGES: Record<string, string> = {
   '/tablet': 'floor',
   '/tables': 'tables',
   '/reports': 'reports',
+  '/support': 'vip',
   '/closing': 'closing',
   '/reservations': 'reservations',
   '/hygiene': 'hygiene',
@@ -114,6 +115,11 @@ export const tips = defineMessages(
         see: 'Sales, VAT, tips and payments for a month, by day.',
         create: 'Sales add up as bills are finalised.',
         edit: 'Go to another month or search the bills.',
+      },
+      vip: {
+        see: 'What you sent is listed in your DevQuake account’s feedback; you are told when it is resolved.',
+        create: 'Choose what it is about, write a subject and a few sentences, then send.',
+        edit: 'Only VIP venues see the form; the others see how to become one.',
       },
       table: {
         see: 'The table’s order: brought and still to bring, with the totals.',
@@ -279,6 +285,11 @@ export const tips = defineMessages(
           create: 'Der Umsatz entsteht, wenn Rechnungen abgeschlossen werden.',
           edit: 'Wechsle den Monat oder durchsuche die Rechnungen.',
         },
+        vip: {
+          see: 'Was du gesendet hast, steht im Feedback deines DevQuake-Kontos; du erfährst, wenn es erledigt ist.',
+          create: 'Wähle das Thema, schreibe einen Betreff und ein paar Sätze und sende.',
+          edit: 'Nur VIP-Lokale sehen das Formular; die anderen sehen, wie man VIP wird.',
+        },
         table: {
           see: 'Die Bestellung des Tisches: gebracht und noch zu bringen, mit Summen.',
           create: 'Durchsuche die Karte und füge hinzu, mit Notiz für die Küche.',
@@ -443,6 +454,11 @@ export const tips = defineMessages(
           create: 'Vânzările se adună când se închid notele.',
           edit: 'Treci la altă lună sau caută în note.',
         },
+        vip: {
+          see: 'Ce ai trimis apare în feedbackul contului tău DevQuake; ești anunțat când e rezolvat.',
+          create: 'Alege subiectul, scrie un titlu și câteva propoziții, apoi trimite.',
+          edit: 'Doar localurile VIP văd formularul; celelalte văd cum devii VIP.',
+        },
         table: {
           see: 'Comanda mesei: adus și de adus, cu totalurile.',
           create: 'Caută în meniu ca să adaugi, cu o notă pentru bucătărie.',
@@ -604,6 +620,11 @@ export const tips = defineMessages(
           see: 'Egy hónap forgalma, áfája, borravalója és fizetései naponként.',
           create: 'A forgalom a számlák lezárásával gyűlik.',
           edit: 'Válts hónapot, vagy keress a számlák között.',
+        },
+        vip: {
+          see: 'Amit küldtél, megjelenik a DevQuake-fiókod visszajelzései között; értesítünk, ha megoldottuk.',
+          create: 'Válaszd ki a témát, írj tárgyat és néhány mondatot, majd küldd el.',
+          edit: 'Az űrlapot csak a VIP helyek látják; a többiek azt látják, hogyan lehet VIP-vé válni.',
         },
         table: {
           see: 'Az asztal rendelése: kihozva és kihozandó, összegekkel.',
@@ -770,6 +791,11 @@ export const tips = defineMessages(
           create: 'Le vendite si sommano quando i conti vengono chiusi.',
           edit: 'Passa a un altro mese o cerca tra i conti.',
         },
+        vip: {
+          see: 'Ciò che hai inviato compare nel feedback del tuo account DevQuake; vieni avvisato quando è risolto.',
+          create: 'Scegli l’argomento, scrivi un oggetto e qualche frase, poi invia.',
+          edit: 'Solo i locali VIP vedono il modulo; gli altri vedono come diventarlo.',
+        },
         table: {
           see: 'L’ordine del tavolo: portato e da portare, con i totali.',
           create: 'Cerca nel menu per aggiungere, con una nota per la cucina.',
@@ -933,6 +959,11 @@ export const tips = defineMessages(
           see: 'Ventas, IVA, propinas y pagos de un mes, por día.',
           create: 'Las ventas se suman al cerrar las cuentas.',
           edit: 'Cambia de mes o busca en las cuentas.',
+        },
+        vip: {
+          see: 'Lo que enviaste aparece en los comentarios de tu cuenta DevQuake; te avisamos cuando esté resuelto.',
+          create: 'Elige el tema, escribe un asunto y unas frases, y envía.',
+          edit: 'Solo los locales VIP ven el formulario; los demás ven cómo serlo.',
         },
         table: {
           see: 'El pedido de la mesa: servido y por servir, con los totales.',
