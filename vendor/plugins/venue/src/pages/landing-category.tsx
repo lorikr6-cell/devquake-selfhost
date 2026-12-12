@@ -3,11 +3,14 @@ import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { LandingItems } from '../components/landing-items';
 import { listItems } from '../components/landing-menu-view';
 import { LandingOrder } from '../components/landing-order';
+import { LandingTakeaway, takeawayCartKey } from '../components/landing-takeaway';
 import { LandingShell } from '../components/landing-shell';
 import { loadSkin } from '../components/landing-skin';
 import { localeOf, translator } from '../i18n';
 import { ingredientNamesOf } from '../lib/ingredient-names';
 import { paletteOf } from '../lib/landing';
+import { offersAny } from '../lib/takeaway';
+import { takeawayOf } from '../lib/takeaway-data';
 import { guestTable, loadLanding, orderView } from '../lib/landing-load';
 import { categoryCounts, needsSearch, neighbours, withTable } from '../lib/landing-menu';
 import { publicMenu } from './public-menu';
@@ -57,8 +60,11 @@ export default async function LandingCategory(props: PluginPageProps) {
   const { prev, next } = neighbours(counts, category.id);
   const nameOf = (id: number | null) => counts.find((c) => c.id === id)?.name ?? '';
   const tableCode = table?.code ?? null;
-  const orderCode = venue.guestOrders ? tableCode : null;
-  const initialOrder = orderCode && table ? await orderView(db, venue.id, table.id) : null;
+  const tableOrderCode = venue.guestOrders ? tableCode : null;
+  const takeaway = await takeawayOf(db, venue.id);
+  const takeawayKey = !table && offersAny(takeaway) ? takeawayCartKey(venue.slug) : null;
+  const orderCode = tableOrderCode ?? takeawayKey;
+  const initialOrder = tableOrderCode && table ? await orderView(db, venue.id, table.id) : null;
   const link = (id: number) => withTable(`/v/${venue.slug}/c/${id}`, tableCode);
   return (
     <LandingShell
@@ -108,9 +114,25 @@ export default async function LandingCategory(props: PluginPageProps) {
           ) : null}
         </div>
       </section>
-      {orderCode ? (
+      {takeawayKey ? (
+        <LandingTakeaway
+          slug={venue.slug}
+          catalog={menu.items
+            .filter((i) => i.available)
+            .map((i) => ({ id: i.id, name: i.name, priceMinor: i.priceMinor }))}
+          currency={menu.currency}
+          decimals={menu.decimals}
+          pickup={takeaway.pickupOn}
+          delivery={takeaway.deliveryOn}
+          minMinor={takeaway.minMinor}
+          prepMinutes={takeaway.prepMinutes}
+          deliveryNote={takeaway.deliveryNote}
+          accent={skin.bar}
+        />
+      ) : null}
+      {tableOrderCode ? (
         <LandingOrder
-          code={orderCode}
+          code={tableOrderCode}
           catalog={menu.items
             .filter((i) => i.available)
             .map((i) => ({ id: i.id, name: i.name, priceMinor: i.priceMinor }))}

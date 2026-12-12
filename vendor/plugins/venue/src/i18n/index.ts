@@ -21,6 +21,7 @@ import { supportTexts } from './support';
 import { cardpayTexts } from './cardpay';
 import { feedbackTexts } from './feedback';
 import { landingTexts } from './landing';
+import { takeawayTexts } from './takeaway';
 import { tips } from './tips';
 import { vipTexts } from './vip';
 
@@ -46,6 +47,7 @@ const catalogOf = (l: Locale): Messages => {
     cardpay: cardpayTexts[l].cardpay as Messages,
     feedback: feedbackTexts[l].feedback as Messages,
     landing: landingTexts[l].landing as Messages,
+    takeaway: takeawayTexts[l].takeaway as Messages,
     vip: vipTexts[l].vip as Messages,
     receipt: receiptTexts[l].receipt as Messages,
     booking: bookingTexts[l].booking as Messages,
@@ -69,6 +71,7 @@ const catalogOf = (l: Locale): Messages => {
       ...(cardpayTexts[l].errors as Messages),
       ...(feedbackTexts[l].errors as Messages),
       ...(landingTexts[l].errors as Messages),
+      ...(takeawayTexts[l].errors as Messages),
       ...(receiptTexts[l].errors as Messages),
     },
   };

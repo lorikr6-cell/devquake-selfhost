@@ -51,6 +51,7 @@ export const FLOOR_LINKS: readonly FloorLink[] = [
   { href: '/station/coffee', key: 'menu.stations.coffee', icon: '☕', need: 'all' },
   { href: '/calls', key: 'floor.history', icon: '🔔', need: 'all' },
   { href: '/reservations', key: 'floor.reservationsLink', icon: '📅', need: 'book' },
+  { href: '/takeaway', key: 'takeaway.nav', icon: '🛍️', need: 'book' },
   { href: '/hygiene', key: 'floor.hygieneLink', icon: '🧼', need: 'all' },
   { href: '/clock', key: 'clock.floorLink', icon: '⏱️', need: 'all' },
   { href: '/rota', key: 'rota.floorLink', icon: '🗓️', need: 'all' },

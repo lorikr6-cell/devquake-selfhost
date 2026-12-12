@@ -1,5 +1,12 @@
 # Changelog — Venue
 
+## 0.99.0
+
+- Guests without a table can now order for pickup or delivery from your venue page. Switch it on in the new Takeaway screen (staff menu): pickup and delivery separately, an optional minimum order, the usual preparation time and a note about where you deliver. The guest gives a name and a phone number (and an address for a delivery) and follows the order on their own page; they pay when it is handed over.
+- On the Takeaway screen you accept or refuse each order, mark it ready and then handed over, and search the list by name, phone or dish. Waiters and managers hear about a new order at once. A guest's contact is deleted after 30 days.
+- The venue page's “Full menu with allergens” link now opens every category in its own container with all its items, descriptions, ingredients and allergens, under a search field that stays at the top while you scroll.
+- Beside the opening hours the venue page now shows the venue's QR code, as in the settings.
+
 ## 0.98.1
 
 - “Made with DevQuake Venue” now sits at the bottom right of every venue page screen (the page and each category), and “DevQuake” links to devquake.com.

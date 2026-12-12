@@ -11,6 +11,7 @@ const NOT_A_TAB = new Set([
   '/menu/design',
   '/menu/print',
   '/landing/print',
+  '/takeaway',
   '/hygiene/print',
   '/receipt/:id',
   '/calls',

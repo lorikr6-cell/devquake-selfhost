@@ -19,6 +19,7 @@ export const TIPS_PAGES: Record<string, string> = {
   '/landing': 'landing',
   '/v/:slug': 'venuePage',
   '/v/:slug/c/:id': 'venuePage',
+  '/v/:slug/menu': 'venuePage',
   '/landing/print': 'landing',
   '/support': 'vip',
   '/closing': 'closing',
@@ -41,6 +42,8 @@ export const TIPS_PAGES: Record<string, string> = {
   '/receipt/:id': 'receipt',
   '/book/:slug': 'book',
   '/r/:code': 'bookingStatus',
+  '/takeaway': 'takeaway',
+  '/o/:code': 'takeawayStatus',
 };
 
 /** How-to tips for each page: how to see the details, how to add, how to change. */
@@ -224,6 +227,17 @@ export const tips = defineMessages(
         see: 'Book a table: a request the venue confirms.',
         create: 'Pick the day, time and number of guests, then your name and a phone number.',
         edit: "After sending, keep the page you land on: it shows the venue's answer.",
+      },
+      takeaway: {
+        see: 'Each order shows the guest, the phone, what was ordered and its state; the search bar finds one by name, phone or dish.',
+        create:
+          'Guests send orders from your venue page when you switch pickup or delivery on here (owners only).',
+        edit: 'Accept or refuse a waiting order, then mark it ready and handed over.',
+      },
+      takeawayStatus: {
+        see: 'This page shows the state of your order and updates by itself.',
+        create: 'Order again from the venue page.',
+        edit: 'Call the venue if something is wrong.',
       },
       bookingStatus: {
         see: "Your booking and the venue's answer.",
@@ -417,6 +431,17 @@ export const tips = defineMessages(
           create: 'Wähle Tag, Uhrzeit und Gästezahl, dann deinen Namen und eine Telefonnummer.',
           edit: 'Behalte nach dem Senden die Seite, auf der du landest: Sie zeigt die Antwort des Lokals.',
         },
+        takeaway: {
+          see: 'Jede Bestellung zeigt Gast, Telefon, das Bestellte und den Stand; die Suche findet eine nach Name, Telefon oder Gericht.',
+          create:
+            'Gäste bestellen über deine Lokalseite, wenn du hier Abholung oder Lieferung einschaltest (nur Inhaber).',
+          edit: 'Nimm eine wartende Bestellung an oder lehne sie ab, markiere sie dann als fertig und übergeben.',
+        },
+        takeawayStatus: {
+          see: 'Diese Seite zeigt den Stand deiner Bestellung und aktualisiert sich selbst.',
+          create: 'Bestelle erneut über die Lokalseite.',
+          edit: 'Ruf das Lokal an, wenn etwas nicht stimmt.',
+        },
         bookingStatus: {
           see: 'Deine Reservierung und die Antwort des Lokals.',
           create: 'Das Lokal bestätigt oder lehnt deine Anfrage hier ab.',
@@ -604,6 +629,17 @@ export const tips = defineMessages(
           see: 'Rezervă o masă: o cerere pe care localul o confirmă.',
           create: 'Alege ziua, ora și numărul de persoane, apoi numele tău și un număr de telefon.',
           edit: 'După trimitere, păstrează pagina pe care ajungi: arată răspunsul localului.',
+        },
+        takeaway: {
+          see: 'Fiecare comandă arată oaspetele, telefonul, ce s-a comandat și starea; bara de căutare găsește una după nume, telefon sau preparat.',
+          create:
+            'Oaspeții trimit comenzi din pagina localului când pornești aici ridicarea sau livrarea (doar proprietarul).',
+          edit: 'Acceptă sau refuză o comandă în așteptare, apoi marcheaz-o gata și predată.',
+        },
+        takeawayStatus: {
+          see: 'Această pagină arată starea comenzii tale și se actualizează singură.',
+          create: 'Comandă din nou din pagina localului.',
+          edit: 'Sună localul dacă ceva nu e în regulă.',
         },
         bookingStatus: {
           see: 'Rezervarea ta și răspunsul localului.',
@@ -797,6 +833,17 @@ export const tips = defineMessages(
             'Válaszd ki a napot, az időpontot és a vendégek számát, majd add meg a neved és egy telefonszámot.',
           edit: 'Küldés után őrizd meg az oldalt, ahová érkezel: ott látod a hely válaszát.',
         },
+        takeaway: {
+          see: 'Minden rendelésnél látszik a vendég, a telefonszám, a rendelt tételek és az állapot; a kereső név, telefon vagy étel szerint talál.',
+          create:
+            'A vendégek a helyi oldalról rendelnek, ha itt bekapcsolod az átvételt vagy a kiszállítást (csak a tulajdonos).',
+          edit: 'Fogadd el vagy utasítsd el a várakozó rendelést, majd jelöld késznek és átadottnak.',
+        },
+        takeawayStatus: {
+          see: 'Ez az oldal a rendelésed állapotát mutatja, és magától frissül.',
+          create: 'Rendelj újra a hely oldaláról.',
+          edit: 'Hívd a helyet, ha valami nincs rendben.',
+        },
         bookingStatus: {
           see: 'A foglalásod és a hely válasza.',
           create: 'A hely itt erősíti meg vagy utasítja el a kérésed.',
@@ -987,6 +1034,17 @@ export const tips = defineMessages(
             'Scegli giorno, orario e numero di persone, poi il tuo nome e un numero di telefono.',
           edit: 'Dopo l’invio, conserva la pagina in cui arrivi: mostra la risposta del locale.',
         },
+        takeaway: {
+          see: 'Ogni ordine mostra l’ospite, il telefono, cosa è stato ordinato e lo stato; la ricerca ne trova uno per nome, telefono o piatto.',
+          create:
+            'Gli ospiti ordinano dalla pagina del locale quando attivi qui il ritiro o la consegna (solo il titolare).',
+          edit: 'Accetta o rifiuta un ordine in attesa, poi segnalo come pronto e consegnato.',
+        },
+        takeawayStatus: {
+          see: 'Questa pagina mostra lo stato del tuo ordine e si aggiorna da sola.',
+          create: 'Ordina di nuovo dalla pagina del locale.',
+          edit: 'Chiama il locale se qualcosa non va.',
+        },
         bookingStatus: {
           see: 'La tua prenotazione e la risposta del locale.',
           create: 'Il locale conferma o rifiuta qui la tua richiesta.',
@@ -1174,6 +1232,17 @@ export const tips = defineMessages(
           see: 'Reserva una mesa: una solicitud que el local confirma.',
           create: 'Elige el día, la hora y el número de personas, y luego tu nombre y un teléfono.',
           edit: 'Tras enviar, guarda la página a la que llegas: muestra la respuesta del local.',
+        },
+        takeaway: {
+          see: 'Cada pedido muestra al cliente, el teléfono, lo pedido y su estado; la búsqueda encuentra uno por nombre, teléfono o plato.',
+          create:
+            'Los clientes piden desde la página del local cuando activas aquí recoger o a domicilio (solo el propietario).',
+          edit: 'Acepta o rechaza un pedido en espera y luego márcalo como listo y entregado.',
+        },
+        takeawayStatus: {
+          see: 'Esta página muestra el estado de tu pedido y se actualiza sola.',
+          create: 'Pide de nuevo desde la página del local.',
+          edit: 'Llama al local si algo no va bien.',
         },
         bookingStatus: {
           see: 'Tu reserva y la respuesta del local.',

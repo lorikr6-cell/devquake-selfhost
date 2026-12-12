@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0046_venue_landing_views
+-- Requires venue migrations up to: 0047_venue_takeaway
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0046_venue_landing_views');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0047_venue_takeaway');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -348,6 +348,25 @@ INSERT INTO venue_landing_views (venue_id, day, views, scans)
 SELECT @v, UTC_DATE() - INTERVAL n.d DAY, 8 + n.d * 3 % 11, n.d % 4
 FROM (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) n
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing_views x WHERE x.venue_id = @v);
+
+-- ---- Takeaway and delivery (/takeaway): settings and two sample orders, only while the venue has none --------------------------
+INSERT INTO venue_takeaway (venue_id, pickup_on, delivery_on, min_minor, prep_minutes, delivery_note)
+SELECT @v, 1, 1, ROUND(5 * @mult * @unit), 15, 'We deliver within 3 km of the shop.'
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_takeaway x WHERE x.venue_id = @v);
+INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, status, answered_by, answered_at, created_at)
+SELECT @v, o.code, o.kind, o.guest_name, o.phone, o.address, o.note, o.items, ROUND(o.total * @mult * @unit), o.status,
+  o.answered_by, o.answered_at, UTC_TIMESTAMP() - INTERVAL o.ago MINUTE
+FROM (
+  SELECT 'DemoPick2345' AS code, 'pickup' AS kind, 'Kata Nagy' AS guest_name, '+36 30 555 0101' AS phone, NULL AS address,
+         'No sugar please' AS note,
+         CONCAT('[{"qty":2,"note":null,"name":"Flat white","priceMinor":', ROUND(3.5 * @mult * @unit), '}]') AS items,
+         7 AS total, 'waiting' AS status, NULL AS answered_by, NULL AS answered_at, 4 AS ago
+  UNION ALL
+  SELECT 'DemoRide2345', 'delivery', 'Peter Kovacs', '+36 30 555 0102', 'Main street 12, 2nd floor', NULL,
+         CONCAT('[{"qty":1,"note":null,"name":"Cappuccino","priceMinor":', ROUND(4 * @mult * @unit), '}]'), 4, 'done',
+         'Anna', UTC_TIMESTAMP() - INTERVAL 80 MINUTE, 95
+) o
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM takeaway_orders x WHERE x.venue_id = @v);
 
 -- ---- Gift cards and loyalty cards ----------------------------------------------------------------------------------------
 INSERT IGNORE INTO gift_cards (venue_id, code, initial_minor, balance_minor, sold_payment, sold_by)

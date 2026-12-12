@@ -72,6 +72,7 @@ const en = {
     shareOffline:
       'The page is offline right now: guests who scan it see a notice. Switch it on first.',
     qrScan: 'Scan to visit us',
+    qrTitle: 'Visit us on your phone',
     printQr: 'Print the QR code',
     copyLink: 'Copy the link',
     copied: 'Link copied.',
@@ -205,6 +206,7 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'Die Seite ist gerade offline: Gäste, die sie scannen, sehen einen Hinweis. Schalte sie zuerst ein.',
       qrScan: 'Scannen und uns besuchen',
+      qrTitle: 'Besuche uns auf dem Handy',
       printQr: 'QR-Code drucken',
       copyLink: 'Link kopieren',
       copied: 'Link kopiert.',
@@ -338,6 +340,7 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'Pagina este acum offline: oaspeții care o scanează văd un anunț. Pornește-o mai întâi.',
       qrScan: 'Scanează și vizitează-ne',
+      qrTitle: 'Vizitează-ne pe telefon',
       printQr: 'Tipărește codul QR',
       copyLink: 'Copiază linkul',
       copied: 'Link copiat.',
@@ -468,6 +471,7 @@ export const landingTexts = defineMessages(en, {
         'Nyomtasd ki a QR-kódot az ajtóra, az asztalokra vagy a számlákra, vagy másold ki a hivatkozást a közösségi médiához.',
       shareOffline: 'Az oldal most offline: aki beolvassa, közleményt lát. Előbb kapcsold be.',
       qrScan: 'Olvasd be, és látogass meg minket',
+      qrTitle: 'Látogass meg minket telefonon',
       printQr: 'QR-kód nyomtatása',
       copyLink: 'Hivatkozás másolása',
       copied: 'Hivatkozás átmásolva.',
@@ -600,6 +604,7 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'La pagina è offline in questo momento: gli ospiti che la scansionano vedono un avviso. Attivala prima.',
       qrScan: 'Scansiona e vieni a trovarci',
+      qrTitle: 'Visitaci dal telefono',
       printQr: 'Stampa il codice QR',
       copyLink: 'Copia il link',
       copied: 'Link copiato.',
@@ -732,6 +737,7 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'La página está fuera de línea ahora: quien la escanee verá un aviso. Actívala primero.',
       qrScan: 'Escanea y visítanos',
+      qrTitle: 'Visítanos en tu móvil',
       printQr: 'Imprimir el código QR',
       copyLink: 'Copiar el enlace',
       copied: 'Enlace copiado.',

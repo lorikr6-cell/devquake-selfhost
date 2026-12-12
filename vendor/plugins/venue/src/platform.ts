@@ -86,4 +86,6 @@ export const scheduled: PluginPlatformModule['scheduled'] = async ({ db }) => {
   await deleteOldFeedback(db);
   const { deleteOldViews } = await import('./lib/landing-views');
   await deleteOldViews(db);
+  const { deleteOldTakeaway } = await import('./lib/takeaway-data');
+  await deleteOldTakeaway(db);
 };

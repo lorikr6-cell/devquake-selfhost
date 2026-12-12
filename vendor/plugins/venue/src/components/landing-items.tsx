@@ -42,6 +42,7 @@ export function LandingItems({
   styles,
   code,
   search,
+  sticky,
 }: {
   groups: ItemGroup[];
   currency: string;
@@ -50,6 +51,8 @@ export function LandingItems({
   /** The table the guest came from, when they may order; null otherwise. */
   code: string | null;
   search: boolean;
+  /** Keeps the search field at the top of the screen while the guest scrolls; the colour it sits on. */
+  sticky?: string;
 }) {
   const t = useT('landing');
   const to = useT('order');
@@ -72,14 +75,19 @@ export function LandingItems({
   return (
     <div className="space-y-4">
       {search ? (
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t('searchItems')}
-          aria-label={t('searchItems')}
-          className="block w-full rounded-full border border-current/30 bg-transparent px-4 py-2"
-        />
+        <div
+          className={sticky ? 'sticky top-0 z-20 -mx-1 px-1 py-2' : ''}
+          style={sticky ? { background: sticky } : undefined}
+        >
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('searchItems')}
+            aria-label={t('searchItems')}
+            className="block w-full rounded-full border border-current/30 bg-transparent px-4 py-2"
+          />
+        </div>
       ) : null}
       {shown.length === 0 ? <p style={styles.muted}>{t('itemsNone')}</p> : null}
       {shown.map((g, gi) => (

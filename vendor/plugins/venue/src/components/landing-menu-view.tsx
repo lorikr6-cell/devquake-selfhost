@@ -110,7 +110,7 @@ export function LandingMenu({
       )}
       <p>
         <a
-          href={withTable(`/m/${slug}`, table)}
+          href={withTable(`/v/${slug}/menu`, table)}
           className="font-medium underline"
           style={skin.styles.accent}
         >

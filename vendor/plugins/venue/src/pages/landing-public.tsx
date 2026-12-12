@@ -6,6 +6,7 @@ import { GuestCall } from '../components/guest-call';
 import { GuestFeedback } from '../components/guest-feedback';
 import { LandingMenu } from '../components/landing-menu-view';
 import { LandingOrder } from '../components/landing-order';
+import { LandingTakeaway, takeawayCartKey } from '../components/landing-takeaway';
 import { LandingShell } from '../components/landing-shell';
 import { loadSkin } from '../components/landing-skin';
 import { localeOf, translator } from '../i18n';
@@ -15,6 +16,9 @@ import { rulesOf } from '../lib/happy-data';
 import { weekHoursOf } from '../lib/hours-data';
 import { ingredientNamesOf } from '../lib/ingredient-names';
 import { ICONS, paletteOf, showRating } from '../lib/landing';
+import { plainQrSvg } from '@devquake/ui/qr';
+import { offersAny } from '../lib/takeaway';
+import { takeawayOf } from '../lib/takeaway-data';
 import { coverVersion } from '../lib/landing-cover';
 import { guestTable, loadLanding, orderView } from '../lib/landing-load';
 import { notesOf } from '../lib/landing-notes';
@@ -66,21 +70,35 @@ export default async function LandingPublic(props: PluginPageProps) {
   if (!isOwner && !prefetch) await countView(db, venue.id, props.searchParams.s === 'qr');
   const p = paletteOf(landing.theme, landing.accent);
   const showMenu = landing.showMenu && venue.menuPublic;
-  const [notice, cover, week, stats, logo, menu, names, skin, table, happy, loyalty, card] =
-    await Promise.all([
-      noticeOf(db, venue.id),
-      coverVersion(db, venue.id),
-      landing.showHours ? weekHoursOf(db, venue.id).catch(() => null) : null,
-      landing.showRating ? feedbackStats(db, venue.id) : null,
-      logoOf(db, venue.id).catch(() => null),
-      showMenu ? publicMenu(db, venue).catch(() => null) : null,
-      showMenu ? ingredientNamesOf(db, venue.id) : new Map<number, string[]>(),
-      loadSkin(db, venue, p),
-      guestTable(db, venue, props.searchParams),
-      rulesOf(db, venue.id).catch(() => []),
-      loyaltyOf(db, venue.id).catch(() => null),
-      cardPayStateOf(db, venue.id, secretKeyFrom() !== null).catch(() => null),
-    ]);
+  const [
+    notice,
+    cover,
+    week,
+    stats,
+    logo,
+    menu,
+    names,
+    skin,
+    table,
+    happy,
+    loyalty,
+    card,
+    takeaway,
+  ] = await Promise.all([
+    noticeOf(db, venue.id),
+    coverVersion(db, venue.id),
+    landing.showHours ? weekHoursOf(db, venue.id).catch(() => null) : null,
+    landing.showRating ? feedbackStats(db, venue.id) : null,
+    logoOf(db, venue.id).catch(() => null),
+    showMenu ? publicMenu(db, venue).catch(() => null) : null,
+    showMenu ? ingredientNamesOf(db, venue.id) : new Map<number, string[]>(),
+    loadSkin(db, venue, p),
+    guestTable(db, venue, props.searchParams),
+    rulesOf(db, venue.id).catch(() => []),
+    loyaltyOf(db, venue.id).catch(() => null),
+    cardPayStateOf(db, venue.id, secretKeyFrom() !== null).catch(() => null),
+    takeawayOf(db, venue.id),
+  ]);
   const tag = LOCALE_TAGS[locale];
   // 2024-01-01 was a Monday: the day names come from the page language.
   const dayName = (i: number) =>
@@ -94,9 +112,12 @@ export default async function LandingPublic(props: PluginPageProps) {
   const card_ = { background: p.card, borderColor: p.border };
   const tableCode = table?.code ?? null;
   // Guests order from their table only when the venue allows it and the page carries the table.
-  const orderCode = venue.guestOrders && menu ? tableCode : null;
+  const tableOrderCode = venue.guestOrders && menu ? tableCode : null;
+  // A guest without a table can order for pickup or delivery when the venue offers it.
+  const takeawayKey = !table && menu && offersAny(takeaway) ? takeawayCartKey(venue.slug) : null;
+  const orderCode = tableOrderCode ?? takeawayKey;
   const [initialOrder, lastCall] = await Promise.all([
-    orderCode && table ? orderView(db, venue.id, table.id) : null,
+    tableOrderCode && table ? orderView(db, venue.id, table.id) : null,
     table ? lastCallOfTable(db, venue.id, table.id).catch(() => null) : null,
   ]);
   const notes = notesOf({
@@ -186,22 +207,42 @@ export default async function LandingPublic(props: PluginPageProps) {
         />
       ) : null}
 
-      {week ? (
-        <section className="mx-auto max-w-2xl space-y-2">
-          <h2 className="font-display text-2xl font-bold">{t('hoursTitle')}</h2>
-          <ul
-            className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-xl border p-4"
-            style={card_}
-          >
-            {week.map((hours, i) => (
-              <li key={i} className="contents">
-                <span className="font-medium">{dayName(i)}</span>
-                <span className="tabular-nums" style={hours ? undefined : { color: p.muted }}>
-                  {hours ? `${hours.opens} – ${hours.closes}` : t('closed')}
-                </span>
-              </li>
-            ))}
-          </ul>
+      {week || venue.slug ? (
+        <section className="mx-auto grid max-w-2xl gap-4 sm:grid-cols-[1fr_auto]">
+          {week ? (
+            <div className="space-y-2">
+              <h2 className="font-display text-2xl font-bold">{t('hoursTitle')}</h2>
+              <ul
+                className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-xl border p-4"
+                style={card_}
+              >
+                {week.map((hours, i) => (
+                  <li key={i} className="contents">
+                    <span className="font-medium">{dayName(i)}</span>
+                    <span className="tabular-nums" style={hours ? undefined : { color: p.muted }}>
+                      {hours ? `${hours.opens} – ${hours.closes}` : t('closed')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <div className="space-y-2 sm:w-48">
+            <h2 className="font-display text-2xl font-bold">{t('qrTitle')}</h2>
+            <div
+              className="rounded-xl border p-4 text-center"
+              style={{ ...card_, color: '#000000', background: '#ffffff' }}
+            >
+              <div
+                className="mx-auto w-full bg-white"
+                // Our own SVG made from the page's address (no user content), the one the editor shows.
+                dangerouslySetInnerHTML={{
+                  __html: plainQrSvg(`${ctx.baseUrl}/v/${venue.slug}?s=qr`),
+                }}
+              />
+              <p className="mt-1 text-xs">{t('qrScan')}</p>
+            </div>
+          </div>
         </section>
       ) : null}
 
@@ -282,9 +323,26 @@ export default async function LandingPublic(props: PluginPageProps) {
         ) : null}
       </footer>
 
-      {orderCode && menu ? (
+      {takeawayKey && menu ? (
+        <LandingTakeaway
+          slug={venue.slug}
+          catalog={menu.items
+            .filter((i) => i.available)
+            .map((i) => ({ id: i.id, name: i.name, priceMinor: i.priceMinor }))}
+          currency={menu.currency}
+          decimals={menu.decimals}
+          pickup={takeaway.pickupOn}
+          delivery={takeaway.deliveryOn}
+          minMinor={takeaway.minMinor}
+          prepMinutes={takeaway.prepMinutes}
+          deliveryNote={takeaway.deliveryNote}
+          accent={skin.bar}
+        />
+      ) : null}
+
+      {tableOrderCode && menu ? (
         <LandingOrder
-          code={orderCode}
+          code={tableOrderCode}
           catalog={menu.items
             .filter((i) => i.available)
             .map((i) => ({ id: i.id, name: i.name, priceMinor: i.priceMinor }))}

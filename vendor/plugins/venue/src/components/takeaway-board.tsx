@@ -1,0 +1,245 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import { formatDateTime, useLocale, useT } from '@devquake/ui';
+import { formatMinor } from '../lib/model';
+import type { TakeawaySettings, TakeawayStatus } from '../lib/takeaway';
+import type { TakeawayOrder } from '../lib/takeaway-data';
+import { call, errorText, fieldClass, primaryButton } from './client';
+import { useVisibleInterval } from './floor-view';
+
+const NEXT_ACTION: Partial<Record<TakeawayStatus, { to: TakeawayStatus; label: string }[]>> = {
+  waiting: [
+    { to: 'accepted', label: 'accept' },
+    { to: 'refused', label: 'refuse' },
+  ],
+  accepted: [{ to: 'ready', label: 'markReady' }],
+  ready: [{ to: 'done', label: 'markDone' }],
+};
+
+/** The staff's list of takeaway and delivery orders (search, accept or refuse, ready, handed over). */
+export function TakeawayBoard({
+  initial,
+  currency,
+  decimals,
+  timeZone,
+}: {
+  initial: TakeawayOrder[];
+  currency: string;
+  decimals: number;
+  timeZone: string;
+}) {
+  const t = useT('takeaway');
+  const locale = useLocale();
+  const [orders, setOrders] = useState(initial);
+  const [q, setQ] = useState('');
+  const [busy, setBusy] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
+
+  const refresh = useCallback(async () => {
+    const r = await fetch('/api/floor/takeaway', { cache: 'no-store' }).catch(() => null);
+    if (r?.ok) setOrders(((await r.json()) as { orders: TakeawayOrder[] }).orders);
+  }, []);
+  useVisibleInterval(refresh, 15_000);
+
+  async function move(id: number, to: TakeawayStatus) {
+    setBusy(id);
+    setError(null);
+    try {
+      const data = await call<{ orders: TakeawayOrder[] }>(
+        `/api/floor/takeaway/${id}`,
+        'PUT',
+        { status: to },
+        t('failed'),
+      );
+      setOrders(data.orders);
+    } catch (err) {
+      setError(errorText(err, t('failed')));
+      void refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const query = q.trim().toLowerCase();
+  const shown = orders.filter(
+    (o) =>
+      !query ||
+      o.name.toLowerCase().includes(query) ||
+      o.phone.toLowerCase().includes(query) ||
+      o.lines.some((l) => l.name.toLowerCase().includes(query)),
+  );
+  return (
+    <div className="space-y-3">
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={t('search')}
+        aria-label={t('search')}
+        className={`${fieldClass} mt-0 max-w-sm`}
+      />
+      {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      {shown.length === 0 ? <p className="opacity-70">{t('none')}</p> : null}
+      <ul className="space-y-3">
+        {shown.map((o) => (
+          <li
+            key={o.id}
+            className="space-y-2 rounded-lg border border-ink/10 p-4 dark:border-paper/10"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-semibold">
+                {o.kind === 'delivery' ? '🛵' : '🛍️'} {o.name}{' '}
+                <span className="font-normal opacity-70">
+                  · {t(o.kind === 'delivery' ? 'kindDelivery' : 'kindPickup')}
+                </span>
+              </p>
+              <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs dark:border-paper/20">
+                {t(`st${o.status[0]!.toUpperCase()}${o.status.slice(1)}`)}
+              </span>
+            </div>
+            <p className="text-sm">
+              <a href={`tel:${o.phone.replace(/[^0-9+]/g, '')}`} className="underline">
+                📞 {o.phone}
+              </a>
+              {o.address ? <span> · 📍 {o.address}</span> : null}
+            </p>
+            <ul className="text-sm">
+              {o.lines.map((l, i) => (
+                <li key={i}>
+                  {l.qty} × {l.name}
+                  {l.note ? <span className="opacity-70"> ({l.note})</span> : null}
+                </li>
+              ))}
+            </ul>
+            {o.note ? <p className="text-sm italic">“{o.note}”</p> : null}
+            <p className="text-sm opacity-80">
+              {t('total', { amount: money(o.totalMinor) })} · {t('payOnHandover')} ·{' '}
+              {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
+            </p>
+            {NEXT_ACTION[o.status] ? (
+              <div className="flex flex-wrap gap-2">
+                {NEXT_ACTION[o.status]!.map((a) => (
+                  <button
+                    key={a.to}
+                    type="button"
+                    disabled={busy === o.id}
+                    onClick={() => void move(o.id, a.to)}
+                    className={
+                      a.to === 'refused'
+                        ? 'rounded-md border border-red-700 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50'
+                        : primaryButton
+                    }
+                  >
+                    {t(a.label)}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The owner's takeaway settings (a form with its own Save button). */
+export function TakeawaySettingsForm({
+  initial,
+  decimals,
+}: {
+  initial: TakeawaySettings;
+  decimals: number;
+}) {
+  const t = useT('takeaway');
+  const [s, setS] = useState({
+    pickupOn: initial.pickupOn,
+    deliveryOn: initial.deliveryOn,
+    min: initial.minMinor ? formatMinor(initial.minMinor, decimals) : '',
+    prepMinutes: String(initial.prepMinutes),
+    deliveryNote: initial.deliveryNote,
+  });
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await call(
+        '/api/venue/takeaway',
+        'PUT',
+        { ...s, prepMinutes: Number(s.prepMinutes) },
+        t('failed'),
+      );
+      setMessage({ text: t('saved'), ok: true });
+    } catch (err) {
+      setMessage({ text: errorText(err, t('failed')), ok: false });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form
+      onSubmit={(e) => void save(e)}
+      className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10"
+    >
+      <h2 className="font-display text-xl font-bold">{t('settingsTitle')}</h2>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={s.pickupOn}
+          onChange={(e) => setS({ ...s, pickupOn: e.target.checked })}
+        />
+        {t('pickupOn')}
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={s.deliveryOn}
+          onChange={(e) => setS({ ...s, deliveryOn: e.target.checked })}
+        />
+        {t('deliveryOn')}
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">
+          {t('minOrder')}
+          <input
+            value={s.min}
+            inputMode="decimal"
+            onChange={(e) => setS({ ...s, min: e.target.value })}
+            className={fieldClass}
+          />
+        </label>
+        <label className="block text-sm">
+          {t('prepMinutes')}
+          <input
+            value={s.prepMinutes}
+            inputMode="numeric"
+            onChange={(e) => setS({ ...s, prepMinutes: e.target.value })}
+            className={fieldClass}
+          />
+        </label>
+      </div>
+      <label className="block text-sm">
+        {t('deliveryNote')}
+        <input
+          value={s.deliveryNote}
+          maxLength={300}
+          onChange={(e) => setS({ ...s, deliveryNote: e.target.value })}
+          className={fieldClass}
+        />
+        <span className="text-xs opacity-70">{t('deliveryNoteHint')}</span>
+      </label>
+      <div className="flex items-center gap-3">
+        <button type="submit" disabled={busy} className={primaryButton}>
+          {t('save')}
+        </button>
+        {message ? (
+          <span className={message.ok ? 'text-sm' : 'text-sm text-red-700'}>{message.text}</span>
+        ) : null}
+      </div>
+    </form>
+  );
+}
