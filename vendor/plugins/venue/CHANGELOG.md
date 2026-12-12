@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.51.0
+
+- A loyalty reward can now also be given when only some guests pay their part: in the split panel, type the card and tick “Give the reward”; the percentage comes off that part only and the stamps come off the card. As on a whole bill, a bill that already has a discount gets no second one.
+
 ## 0.50.0
 
 - The owner’s Windows and Linux apps have a new “Gift cards” screen: what you still owe on cards with money left, every card with its balance, who sold it and when it was last used, a search over the code, and a way to cancel a card. Selling and paying with a card stay at the till.

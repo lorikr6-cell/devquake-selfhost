@@ -751,7 +751,16 @@ export type SplitResult =
   | { ok: true; paidBillId: number; billOpen: boolean }
   | {
       ok: false;
-      error: 'billClosed' | 'splitEmpty' | 'splitBad' | 'loyaltyBad' | 'partsBad' | 'giftBad';
+      error:
+        | 'billClosed'
+        | 'splitEmpty'
+        | 'splitBad'
+        | 'loyaltyBad'
+        | 'partsBad'
+        | 'giftBad'
+        | 'loyaltyNotReady'
+        | 'rewardNoDiscount'
+        | 'rewardHasDiscount';
     };
 
 /**
@@ -774,6 +783,8 @@ export async function splitAndPay(
   rawParts?: unknown,
   /** A gift card that pays all or part of the paid part (migration 0026); the rest is paid by `payment` or `rawParts`. */
   giftCode?: string,
+  /** The loyalty card's reward is given on the paid part as the venue's percentage discount (migration 0033). */
+  giveReward?: boolean,
 ): Promise<SplitResult> {
   // The gift card and the amounts are checked once the paid part exists (its total depends on the tip and the
   // discount); a refusal throws to undo what was moved, and is answered here.
@@ -811,6 +822,17 @@ export async function splitAndPay(
       const card = settings?.on && loyaltyCode ? cleanCardCode(loyaltyCode) : null;
       if (settings?.on && loyaltyCode && (!card || !(await cardByCode(tx, venue.id, card))))
         return { ok: false, error: 'loyaltyBad' };
+      // The reward comes off the card and becomes the paid part's discount (a bill with a discount gets no second one).
+      let rewardBp = 0;
+      if (giveReward) {
+        if (!settings?.on || !card) return { ok: false, error: 'loyaltyBad' };
+        if (settings.rewardBp <= 0) return { ok: false, error: 'rewardNoDiscount' };
+        if (bill.discount.percent !== null || bill.discount.fixedMinor > 0)
+          return { ok: false, error: 'rewardHasDiscount' };
+        if (!(await redeemCard(tx, venue.id, card, settings.stamps, day)))
+          return { ok: false, error: 'loyaltyNotReady' };
+        rewardBp = settings.rewardBp;
+      }
       const stamp = async (paid: Bill) => {
         if (settings?.on && card)
           await stampCard(
@@ -823,9 +845,16 @@ export async function splitAndPay(
           );
       };
       if (plan.everything) {
-        const { gift, mixed } = await settle(tx, bill);
-        await stamp(bill);
-        await recordPayment(tx, venue, bill, mixed?.main ?? payment, by, day, gift, mixed?.parts);
+        if (rewardBp > 0)
+          await tx.execute(
+            'UPDATE bills SET discount_percent = ?, discount_minor = 0, discounted_by = ? WHERE id = ? AND venue_id = ?',
+            [rewardBp, by, bill.id, venue.id],
+          );
+        const whole =
+          rewardBp > 0 ? ((await billWhere(tx, 'id = ? FOR UPDATE', [bill.id])) ?? bill) : bill;
+        const { gift, mixed } = await settle(tx, whole);
+        await stamp(whole);
+        await recordPayment(tx, venue, whole, mixed?.main ?? payment, by, day, gift, mixed?.parts);
         await freeTableOfBooking(tx, venue.id, bill.tableId, day);
         return { ok: true, paidBillId: bill.id, billOpen: false };
       }
@@ -844,8 +873,8 @@ export async function splitAndPay(
           bill.waiterName,
           bill.openedAt,
           bill.tip.percent,
-          bill.discount.percent,
-          bill.discount.percent === null ? null : bill.discountedBy,
+          rewardBp > 0 ? rewardBp : bill.discount.percent,
+          rewardBp > 0 ? by : bill.discount.percent === null ? null : bill.discountedBy,
         ],
       );
       const newId = created.insertId;

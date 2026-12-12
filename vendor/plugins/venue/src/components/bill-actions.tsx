@@ -18,12 +18,15 @@ export function SplitPanel({
   currency,
   decimals,
   loyaltyOn = false,
+  rewardBp = 0,
   onDone,
   onClose,
 }: {
   bill: BillView;
   /** Loyalty cards are on: the panel has a card field for the paid part's stamp. */
   loyaltyOn?: boolean;
+  /** The loyalty reward as a discount (basis points), 0 when the reward is handed over. */
+  rewardBp?: number;
   tips: TipSettings;
   currency: string;
   decimals: number;
@@ -35,6 +38,7 @@ export function SplitPanel({
   const tt = useT('table');
   const tl = useT('loyalty');
   const [card, setCard] = useState('');
+  const [wantReward, setWantReward] = useState(false);
   const tr = useT('receipt');
   const tg = useT('gift');
   const [giftCode, setGiftCode] = useState('');
@@ -45,6 +49,13 @@ export function SplitPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
+  const reward =
+    wantReward &&
+    loyaltyOn &&
+    rewardBp > 0 &&
+    card.trim() !== '' &&
+    bill.discount.percent === null &&
+    !bill.discount.fixedMinor;
   const chosen = bill.lines
     .filter((l) => (qty[l.id] ?? 0) > 0)
     .map((l) => ({ ...l, qty: qty[l.id]! }));
@@ -54,7 +65,7 @@ export function SplitPanel({
         tips,
         bill.tip,
         // A percentage goes with the paid part; a fixed discount stays with the rest.
-        { percent: bill.discount.percent, fixedMinor: 0 },
+        { percent: reward ? rewardBp : bill.discount.percent, fixedMinor: 0 },
       ).total
     : 0;
 
@@ -78,6 +89,7 @@ export function SplitPanel({
           tipPercent: bill.tip.percent,
           loyaltyCode: loyaltyOn && card.trim() ? card : undefined,
           giftCode: giftBalance !== null ? giftCode : undefined,
+          reward: reward || undefined,
         },
         tt('failed'),
       );
@@ -119,16 +131,31 @@ export function SplitPanel({
       </ul>
       <p className="text-lg font-semibold tabular-nums">{t('amount', { amount: money(amount) })}</p>
       {loyaltyOn ? (
-        <label className="flex items-center gap-2 text-sm">
-          {tl('payCode')}
-          <input
-            className={`${fieldClass} !mt-0 !w-44 uppercase`}
-            value={card}
-            maxLength={12}
-            autoComplete="off"
-            onChange={(e) => setCard(e.target.value)}
-          />
-        </label>
+        <div className="space-y-1">
+          <label className="flex items-center gap-2 text-sm">
+            {tl('payCode')}
+            <input
+              className={`${fieldClass} !mt-0 !w-44 uppercase`}
+              value={card}
+              maxLength={12}
+              autoComplete="off"
+              onChange={(e) => setCard(e.target.value)}
+            />
+          </label>
+          {rewardBp > 0 &&
+          card.trim() &&
+          bill.discount.percent === null &&
+          !bill.discount.fixedMinor ? (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={wantReward}
+                onChange={(e) => setWantReward(e.target.checked)}
+              />
+              {tl('payReward', { percent: rewardBp / 100 })}
+            </label>
+          ) : null}
+        </div>
       ) : null}
       <div className="space-y-1 text-sm">
         <div className="flex flex-wrap items-center gap-2">

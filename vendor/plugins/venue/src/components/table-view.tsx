@@ -671,6 +671,7 @@ export function TableView({
           <SplitPanel
             bill={bill}
             loyaltyOn={loyalty.on}
+            rewardBp={loyalty.rewardBp}
             tips={tips}
             currency={currency}
             decimals={decimals}
