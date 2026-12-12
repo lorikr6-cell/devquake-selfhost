@@ -2,6 +2,7 @@
 
 ## 0.68.0
 
+- The top menu now underlines the page you are on in DevQuake orange (the whole Settings area counts as one place).
 - The Settings pages (General, Menu, Stock, Suppliers, Tables, Staff, Tablets) now have a floating menu on the left on wide screens. It starts collapsed, showing only icons; the « » button opens it to show the names, and Venue remembers your choice. It never covers the page (the page makes room for it) and marks the page you are on. On narrow screens you still get the row of tabs.
 
 ## 0.67.0

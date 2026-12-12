@@ -5,6 +5,7 @@ import {
   Link,
   PageTips,
   ReleaseNotes,
+  SectionNav,
   TipsToggle,
   pageTips,
 } from '@devquake/ui';
@@ -13,10 +14,18 @@ import { FALLBACK_MESSAGES, appMessages, localeOf, translator } from './i18n';
 import { venueOfOwner, venuesOfOwner } from './lib/data';
 import { DEMO_PINS } from './lib/demo';
 import { TIPS_PAGES } from './i18n/tips';
-import { TOP_LINKS } from './lib/nav';
+import { SETTINGS_LINKS, TOP_LINKS } from './lib/nav';
 
 // The toolbar is shared by every app (AppToolbar). The admin links show only to the member who owns a
 // venue (a signed-in member without one, or a guest, sees none); each page still checks that the venue is theirs (ADR 0080).
+// Pages that belong to a top-bar link without being in it: the floor's table page and its helpers, the other
+// stations, and every Settings page (so the bar's underline stays on the area the visitor is in).
+const ALSO: Record<string, string[]> = {
+  '/floor': ['/table', '/tablet', '/calls', '/loyalty'],
+  '/station/kitchen': ['/station'],
+  '/settings': SETTINGS_LINKS.map(([href]) => href).filter((href) => href !== '/settings'),
+};
+
 export default async function Layout({ children, ctx }: PluginLayoutProps) {
   const locale = localeOf(ctx);
   const t = translator(locale);
@@ -45,13 +54,14 @@ export default async function Layout({ children, ctx }: PluginLayoutProps) {
           actions={<TipsToggle />}
         >
           {ctx.user && venue ? (
-            <nav className="mx-auto flex max-w-4xl flex-wrap gap-x-4 gap-y-1 px-4 pb-2 text-sm sm:px-6">
-              {TOP_LINKS.map(([href, key]) => (
-                <Link key={href} href={href} className="underline-offset-4 hover:underline">
-                  {t(key)}
-                </Link>
-              ))}
-            </nav>
+            <SectionNav
+              label={appName}
+              items={TOP_LINKS.map(([href, key]) => ({
+                href,
+                label: t(key),
+                also: ALSO[href],
+              }))}
+            />
           ) : null}
         </AppToolbar>
         {venue?.isDemo ? (
