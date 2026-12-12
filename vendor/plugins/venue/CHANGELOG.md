@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.83.0
+
+- The monthly report's “Paid by card online” box now also says how many of those payments were shares or items that guests paid for, and how many were tips, each with its amount. The owner apps for Windows and Linux show the same line.
+
 ## 0.82.0
 
 - The waiters' phones now get a notification when a guest leaves a tip by card after paying: the table's waiter, or the waiters and managers on shift. It needs the newest Android and iPhone apps; older apps just do not show it.

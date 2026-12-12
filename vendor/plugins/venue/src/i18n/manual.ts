@@ -245,7 +245,7 @@ const en = {
       },
       reports: {
         title: 'Reports',
-        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments and the support share. The same figures are in the owner apps.',
+        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The same figures are in the owner apps.',
         marks: {
           m1: 'Go to the earlier month.',
           m2: 'Takings day by day.',
@@ -501,7 +501,7 @@ const de = {
       },
       reports: {
         title: 'Berichte',
-        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen und der Unterstützungsanteil. Dieselben Zahlen stehen in den Besitzer-Apps.',
+        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Dieselben Zahlen stehen in den Besitzer-Apps.',
         marks: {
           m1: 'Zum früheren Monat.',
           m2: 'Einnahmen Tag für Tag.',
@@ -757,7 +757,7 @@ const ro = {
       },
       reports: {
         title: 'Rapoarte',
-        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul și partea de susținere. Aceleași cifre sunt în aplicațiile proprietarului.',
+        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Aceleași cifre sunt în aplicațiile proprietarului.',
         marks: {
           m1: 'Mergi la luna anterioară.',
           m2: 'Încasările zi de zi.',
@@ -1013,7 +1013,7 @@ const hu = {
       },
       reports: {
         title: 'Kimutatások',
-        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések és a támogatási rész. Ugyanezek a számok a tulajdonosi appokban is megvannak.',
+        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Ugyanezek a számok a tulajdonosi appokban is megvannak.',
         marks: {
           m1: 'Ugrás a korábbi hónapra.',
           m2: 'Bevétel naponként.',
@@ -1269,7 +1269,7 @@ const it = {
       },
       reports: {
         title: 'Rapporti',
-        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta e la quota di sostegno. Gli stessi dati sono nelle app del titolare.',
+        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. Gli stessi dati sono nelle app del titolare.',
         marks: {
           m1: 'Vai al mese precedente.',
           m2: 'Incassi giorno per giorno.',
@@ -1525,7 +1525,7 @@ const es = {
       },
       reports: {
         title: 'Informes',
-        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta y la parte de apoyo. Las mismas cifras están en las apps del propietario.',
+        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. Las mismas cifras están en las apps del propietario.',
         marks: {
           m1: 'Ve al mes anterior.',
           m2: 'Ingresos día a día.',

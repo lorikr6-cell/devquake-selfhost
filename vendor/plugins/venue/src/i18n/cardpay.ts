@@ -34,6 +34,8 @@ const en = {
     attentionDone: 'Handled',
     reportTitle: 'Paid by card online',
     reportLine: '{count} online card payments, {amount}',
+    reportSplit:
+      'Of these, {parts} were shares or items ({partsAmount}) and {tips} were tips ({tipsAmount}).',
     reportNote:
       'What guests paid on their phones through your Stripe account, before Stripe’s fees. Counted from the bills kept for six months.',
     tipTitle: 'Leave a tip',
@@ -126,6 +128,8 @@ export const cardpayTexts = defineMessages(en, {
       attentionDone: 'Erledigt',
       reportTitle: 'Online mit Karte bezahlt',
       reportLine: '{count} Online-Kartenzahlungen, {amount}',
+      reportSplit:
+        'Davon waren {parts} Anteile oder Posten ({partsAmount}) und {tips} Trinkgelder ({tipsAmount}).',
       reportNote:
         'Was Gäste auf dem Handy über Ihr Stripe-Konto bezahlt haben, vor den Gebühren von Stripe. Gezählt aus den sechs Monate aufbewahrten Rechnungen.',
       tipTitle: 'Trinkgeld geben',
@@ -218,6 +222,8 @@ export const cardpayTexts = defineMessages(en, {
       attentionDone: 'Rezolvat',
       reportTitle: 'Plătit online cu cardul',
       reportLine: '{count} plăți online cu cardul, {amount}',
+      reportSplit:
+        'Dintre acestea, {parts} au fost părți sau articole ({partsAmount}) și {tips} bacșișuri ({tipsAmount}).',
       reportNote:
         'Ce au plătit oaspeții de pe telefon prin contul dvs. Stripe, înainte de comisioanele Stripe. Calculat din notele păstrate șase luni.',
       tipTitle: 'Lasă un bacșiș',
@@ -309,6 +315,8 @@ export const cardpayTexts = defineMessages(en, {
       attentionDone: 'Kezelve',
       reportTitle: 'Online kártyával fizetve',
       reportLine: '{count} online kártyás fizetés, {amount}',
+      reportSplit:
+        'Ebből {parts} részfizetés vagy tétel ({partsAmount}), {tips} pedig borravaló ({tipsAmount}).',
       reportNote:
         'Amit a vendégek a telefonjukon a Stripe-fiókján keresztül fizettek, a Stripe díjai előtt. A hat hónapig őrzött számlákból számolva.',
       tipTitle: 'Borravaló adása',
@@ -400,6 +408,8 @@ export const cardpayTexts = defineMessages(en, {
       attentionDone: 'Gestito',
       reportTitle: 'Pagato online con carta',
       reportLine: '{count} pagamenti online con carta, {amount}',
+      reportSplit:
+        'Di questi, {parts} erano quote o articoli ({partsAmount}) e {tips} mance ({tipsAmount}).',
       reportNote:
         'Ciò che gli ospiti hanno pagato dal telefono tramite il tuo account Stripe, prima delle commissioni di Stripe. Contato dai conti conservati sei mesi.',
       tipTitle: 'Lascia una mancia',
@@ -493,6 +503,8 @@ export const cardpayTexts = defineMessages(en, {
       attentionDone: 'Gestionado',
       reportTitle: 'Pagado online con tarjeta',
       reportLine: '{count} pagos online con tarjeta, {amount}',
+      reportSplit:
+        'De ellos, {parts} fueron partes o artículos ({partsAmount}) y {tips} propinas ({tipsAmount}).',
       reportNote:
         'Lo que los clientes pagaron desde el móvil con tu cuenta de Stripe, antes de las comisiones de Stripe. Contado de las cuentas guardadas seis meses.',
       tipTitle: 'Dejar propina',

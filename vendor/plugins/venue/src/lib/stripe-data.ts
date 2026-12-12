@@ -522,12 +522,21 @@ export async function cardPayStateOf(
  * the reports. Bills keep the exact time, the venue's day is worked out here (the database's own time zone
  * tables are not relied on). Bills are kept for six months, so older months count nothing.
  */
+export interface OnlineCardMonth {
+  count: number;
+  amountMinor: number;
+  /** Of the total: what guests paid as shares or by items on bills the staff then closed. */
+  parts: { count: number; amountMinor: number };
+  /** Of the total: tips left by card after paying. */
+  tips: { count: number; amountMinor: number };
+}
+
 export async function onlineCardOfMonth(
   db: Db,
   venueId: number,
   month: string,
   timeZone: string,
-): Promise<{ count: number; amountMinor: number }> {
+): Promise<OnlineCardMonth> {
   try {
     const [y, m] = month.split('-').map(Number) as [number, number];
     const from = new Date(Date.UTC(y, m - 1, 1) - 36 * 3600_000);
@@ -553,10 +562,14 @@ export async function onlineCardOfMonth(
         [venueId, from, to],
       )
       .catch(() => []);
+    const partsOut = { count: 0, amountMinor: 0 };
+    const tipsOut = { count: 0, amountMinor: 0 };
     for (const r of parts) {
       if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
       count += 1;
       amountMinor += Number(r.prepaid ?? 0);
+      partsOut.count += 1;
+      partsOut.amountMinor += Number(r.prepaid ?? 0);
     }
     // Tips left afterwards by card count too (they are Stripe payments), by the day they were paid.
     const tips = await db
@@ -570,9 +583,16 @@ export async function onlineCardOfMonth(
       if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
       count += 1;
       amountMinor += Number(r.amount ?? 0);
+      tipsOut.count += 1;
+      tipsOut.amountMinor += Number(r.amount ?? 0);
     }
-    return { count, amountMinor };
+    return { count, amountMinor, parts: partsOut, tips: tipsOut };
   } catch {
-    return { count: 0, amountMinor: 0 };
+    return {
+      count: 0,
+      amountMinor: 0,
+      parts: { count: 0, amountMinor: 0 },
+      tips: { count: 0, amountMinor: 0 },
+    };
   }
 }

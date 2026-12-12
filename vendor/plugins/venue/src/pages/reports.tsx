@@ -127,6 +127,16 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
               amount: money(online.amountMinor),
             })}
           </p>
+          {online.parts.count + online.tips.count > 0 ? (
+            <p className="text-sm">
+              {tcard('reportSplit', {
+                parts: String(online.parts.count),
+                partsAmount: money(online.parts.amountMinor),
+                tips: String(online.tips.count),
+                tipsAmount: money(online.tips.amountMinor),
+              })}
+            </p>
+          ) : null}
           <p className="text-xs text-ink/60 dark:text-paper/60">{tcard('reportNote')}</p>
         </section>
       ) : null}
