@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.45.0
+
+- When some guests pay their part of a bill, they can now pay it with more than one method (for example part cash, part card): the split panel has “Pay with several methods”, with the same amounts check as paying a whole bill. A wrong sum is caught before anything is moved or paid.
+
 ## 0.44.0
 
 - The waiters’ phone apps (Android 0.3.3, iPhone 0.3.3) have a new “Loyalty” tab: make a loyalty card for a guest, look a card up by its code and give the reward when it is full. The card can be shared as a link, and the guest sees their stamps on their own phone.

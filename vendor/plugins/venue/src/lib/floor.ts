@@ -729,7 +729,7 @@ async function recordPayment(
 
 export type SplitResult =
   | { ok: true; paidBillId: number; billOpen: boolean }
-  | { ok: false; error: 'billClosed' | 'splitEmpty' | 'splitBad' | 'loyaltyBad' };
+  | { ok: false; error: 'billClosed' | 'splitEmpty' | 'splitBad' | 'loyaltyBad' | 'partsBad' };
 
 /**
  * Some guests pay their part of an open bill: the chosen lines (or part of a line's quantity)
@@ -747,84 +747,121 @@ export async function splitAndPay(
   day: string,
   /** A loyalty card that gets a stamp for the part that is paid (migration 0030). */
   loyaltyCode?: string,
+  /** The paid part is paid with more than one method (migration 0029): amounts that must add up to its total. */
+  rawParts?: unknown,
 ): Promise<SplitResult> {
-  return db.transaction(async (tx): Promise<SplitResult> => {
-    const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
-      billId,
-      venue.id,
-    ]);
-    if (!bill) return { ok: false, error: 'billClosed' };
-    const plan = planSplit(bill.lines, choices);
-    if (!plan.ok) return plan;
-    // An unknown card is refused before anything is moved or paid.
-    const settings = loyaltyCode ? await loyaltyOf(tx, venue.id) : null;
-    const card = settings?.on && loyaltyCode ? cleanCardCode(loyaltyCode) : null;
-    if (settings?.on && loyaltyCode && (!card || !(await cardByCode(tx, venue.id, card))))
-      return { ok: false, error: 'loyaltyBad' };
-    const stamp = async (paid: Bill) => {
-      if (settings?.on && card)
-        await stampCard(
+  // The amounts are checked once the paid part exists (its total depends on the tip and discount); a wrong sum
+  // throws to undo what was moved, and is answered here.
+  const wrong = new Error('partsBad');
+  const checked = (paid: Bill) => {
+    if (rawParts === undefined) return undefined;
+    const due = billTotals(paid.lines, venue.tips, paid.tip, paid.discount).total;
+    const mixed = checkParts(rawParts, due);
+    if (!mixed) throw wrong;
+    return mixed;
+  };
+  return db
+    .transaction(async (tx): Promise<SplitResult> => {
+      const bill = await billWhere(tx, "id = ? AND venue_id = ? AND status = 'open' FOR UPDATE", [
+        billId,
+        venue.id,
+      ]);
+      if (!bill) return { ok: false, error: 'billClosed' };
+      const plan = planSplit(bill.lines, choices);
+      if (!plan.ok) return plan;
+      // An unknown card is refused before anything is moved or paid.
+      const settings = loyaltyCode ? await loyaltyOf(tx, venue.id) : null;
+      const card = settings?.on && loyaltyCode ? cleanCardCode(loyaltyCode) : null;
+      if (settings?.on && loyaltyCode && (!card || !(await cardByCode(tx, venue.id, card))))
+        return { ok: false, error: 'loyaltyBad' };
+      const stamp = async (paid: Bill) => {
+        if (settings?.on && card)
+          await stampCard(
+            tx,
+            venue.id,
+            card,
+            settings,
+            billTotals(paid.lines, venue.tips, paid.tip, paid.discount).gross,
+            day,
+          );
+      };
+      if (plan.everything) {
+        const mixed = checked(bill);
+        await stamp(bill);
+        await recordPayment(
           tx,
-          venue.id,
-          card,
-          settings,
-          billTotals(paid.lines, venue.tips, paid.tip, paid.discount).gross,
+          venue,
+          bill,
+          mixed?.main ?? payment,
+          by,
           day,
+          undefined,
+          mixed?.parts,
         );
-    };
-    if (plan.everything) {
-      await stamp(bill);
-      await recordPayment(tx, venue, bill, payment, by, day);
-      await freeTableOfBooking(tx, venue.id, bill.tableId, day);
-      return { ok: true, paidBillId: bill.id, billOpen: false };
-    }
-    const created = await tx.execute(
-      `INSERT INTO bills (venue_id, table_id, table_name, code, opened_by, waiter_staff_id,
+        await freeTableOfBooking(tx, venue.id, bill.tableId, day);
+        return { ok: true, paidBillId: bill.id, billOpen: false };
+      }
+      const created = await tx.execute(
+        `INSERT INTO bills (venue_id, table_id, table_name, code, opened_by, waiter_staff_id,
                           waiter_name, opened_at, tip_percent, tip_fixed, discount_percent,
                           discounted_by)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
-      [
-        venue.id,
-        bill.tableId,
-        bill.tableName,
-        code(12),
-        bill.openedBy,
-        bill.waiterStaffId,
-        bill.waiterName,
-        bill.openedAt,
-        bill.tip.percent,
-        bill.discount.percent,
-        bill.discount.percent === null ? null : bill.discountedBy,
-      ],
-    );
-    const newId = created.insertId;
-    const byId = new Map(bill.lines.map((l) => [l.id, l]));
-    for (const part of plan.parts) {
-      const line = byId.get(part.lineId)!;
-      if (part.whole) {
-        await tx.execute('UPDATE bill_lines SET bill_id = ? WHERE id = ?', [newId, line.id]);
-        continue;
-      }
-      await tx.execute(
-        `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, ready,
+        [
+          venue.id,
+          bill.tableId,
+          bill.tableName,
+          code(12),
+          bill.openedBy,
+          bill.waiterStaffId,
+          bill.waiterName,
+          bill.openedAt,
+          bill.tip.percent,
+          bill.discount.percent,
+          bill.discount.percent === null ? null : bill.discountedBy,
+        ],
+      );
+      const newId = created.insertId;
+      const byId = new Map(bill.lines.map((l) => [l.id, l]));
+      for (const part of plan.parts) {
+        const line = byId.get(part.lineId)!;
+        if (part.whole) {
+          await tx.execute('UPDATE bill_lines SET bill_id = ? WHERE id = ?', [newId, line.id]);
+          continue;
+        }
+        await tx.execute(
+          `INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, ready,
                                  delivered, ready_at, note, added_by, added_at)
          SELECT ?, item_id, name, price_minor, vat_rate, station, ?, ?, ?, ready_at, note, added_by,
                 added_at FROM bill_lines WHERE id = ?`,
-        [newId, part.qty, part.ready, part.delivered, line.id],
+          [newId, part.qty, part.ready, part.delivered, line.id],
+        );
+        const rest = remainder(line, part);
+        await tx.execute('UPDATE bill_lines SET qty = ?, ready = ?, delivered = ? WHERE id = ?', [
+          rest.qty,
+          rest.ready,
+          rest.delivered,
+          line.id,
+        ]);
+      }
+      const paid = await billWhere(tx, 'id = ? FOR UPDATE', [newId]);
+      const mixed = checked(paid!);
+      await stamp(paid!);
+      await recordPayment(
+        tx,
+        venue,
+        paid!,
+        mixed?.main ?? payment,
+        by,
+        day,
+        undefined,
+        mixed?.parts,
       );
-      const rest = remainder(line, part);
-      await tx.execute('UPDATE bill_lines SET qty = ?, ready = ?, delivered = ? WHERE id = ?', [
-        rest.qty,
-        rest.ready,
-        rest.delivered,
-        line.id,
-      ]);
-    }
-    const paid = await billWhere(tx, 'id = ? FOR UPDATE', [newId]);
-    await stamp(paid!);
-    await recordPayment(tx, venue, paid!, payment, by, day);
-    return { ok: true, paidBillId: newId, billOpen: true };
-  });
+      return { ok: true, paidBillId: newId, billOpen: true };
+    })
+    .catch((err): SplitResult => {
+      if (err === wrong) return { ok: false, error: 'partsBad' };
+      throw err;
+    });
 }
 
 /** Moves an open bill to another table of the venue that has no open bill. */

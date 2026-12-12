@@ -6,6 +6,7 @@ import type { BillView } from '../lib/bill-view';
 import { billTotals } from '../lib/bill';
 import { formatMinor, parsePrice, type TipSettings } from '../lib/model';
 import { call, errorText, fieldClass, primaryButton } from './client';
+import { MixedPay } from './mixed-pay';
 
 /**
  * Some guests pay their part: pick how many of each line, then how they pay. The rest of the
@@ -34,6 +35,8 @@ export function SplitPanel({
   const tt = useT('table');
   const tl = useT('loyalty');
   const [card, setCard] = useState('');
+  const tr = useT('receipt');
+  const [mixed, setMixed] = useState<Record<'cash' | 'card' | 'other', string> | null>(null);
   const [qty, setQty] = useState<Record<number, number>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +54,10 @@ export function SplitPanel({
       ).total
     : 0;
 
-  async function pay(payment: 'cash' | 'card' | 'other') {
+  async function pay(
+    payment: 'cash' | 'card' | 'other',
+    parts?: Record<'cash' | 'card' | 'other', number>,
+  ) {
     if (!chosen.length) {
       setError(t('nothing'));
       return;
@@ -63,7 +69,7 @@ export function SplitPanel({
         `/api/floor/bills/${bill.id}/split`,
         'POST',
         {
-          payment,
+          ...(parts ? { parts } : { payment }),
           lines: chosen.map((l) => ({ id: l.id, qty: l.qty })),
           tipPercent: bill.tip.percent,
           loyaltyCode: loyaltyOn && card.trim() ? card : undefined,
@@ -119,6 +125,26 @@ export function SplitPanel({
           />
         </label>
       ) : null}
+      {mixed ? (
+        <MixedPay
+          due={amount}
+          values={mixed}
+          onChange={setMixed}
+          busy={busy}
+          decimals={decimals}
+          money={money}
+          onPay={(parts) => void pay('cash', parts)}
+          onClose={() => setMixed(null)}
+        />
+      ) : (
+        <button
+          type="button"
+          className="text-sm underline"
+          onClick={() => setMixed({ cash: '', card: '', other: '' })}
+        >
+          {tr('mixedOpen')}
+        </button>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {(['cash', 'card', 'other'] as const).map((p) => (
           <button
