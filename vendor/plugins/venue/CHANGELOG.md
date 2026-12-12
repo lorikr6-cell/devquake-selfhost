@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.77.0
+
+- The daily closing now shows what the guests paid by card online that day (whole bills, their shares, and tips left after paying), with the tips on their own line, so you can match it with your Stripe payments of the day. It is already inside the card takings and not in the drawer, so the cash count is unchanged.
+
 ## 0.76.0
 
 - Guests can now pay only their own share of the bill by card. On the bill page, “Pay only my share” offers “one of N people” (2 to 12) or an amount of their own; each guest pays on Stripe’s secure page from their own phone, straight to your Stripe account. The bill shows what was already paid online and what is still due, and it closes by itself when the shares add up to the total. If the guests do not pay all of it online, the waiter takes the rest at the table: the tablet shows “already paid online” and asks only for the rest. A bill with online shares cannot be split at the till (the rest is paid in one go). If an online payment cannot be applied (the bill changed, or it was paid at the table meanwhile) it is flagged on the tablet as before, so it can be refunded in Stripe. Needs migration 0039 in the venue database.

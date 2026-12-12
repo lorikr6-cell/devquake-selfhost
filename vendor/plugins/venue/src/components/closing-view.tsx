@@ -49,6 +49,7 @@ interface Report {
   vat: { rate: number; gross: number; net: number; vat: number }[];
   openBills: number;
   closing: ClosingData | null;
+  online?: { count: number; amountMinor: number; tipsMinor: number };
 }
 
 interface Data {
@@ -72,6 +73,7 @@ export function ClosingView({
 }) {
   const t = useT('closing');
   const tg = useT('gift');
+  const tcard = useT('cardpay');
   const locale = useLocale();
   const [data, setData] = useState(initial);
   const { report } = data;
@@ -166,6 +168,26 @@ export function ClosingView({
             <span>{tg('closingUsed')}</span>
             <span className="tabular-nums">{money(report.totals.giftUsed)}</span>
           </p>
+        </section>
+      ) : null}
+
+      {report.online && report.online.count > 0 ? (
+        <section className="space-y-1">
+          <h2 className="font-semibold">{tcard('closingTitle')}</h2>
+          <p className={`${row} text-sm`}>
+            <span>
+              {tcard('closingLine', {
+                count: report.online.count,
+                amount: money(report.online.amountMinor),
+              })}
+            </span>
+          </p>
+          {report.online.tipsMinor > 0 ? (
+            <p className="text-sm">
+              {tcard('closingTips', { amount: money(report.online.tipsMinor) })}
+            </p>
+          ) : null}
+          <p className="text-xs text-ink/60 dark:text-paper/60">{tcard('closingNote')}</p>
         </section>
       ) : null}
 

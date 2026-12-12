@@ -236,6 +236,59 @@ export async function applyPaidEvent(
   return outcome;
 }
 
+/**
+ * The day's online card payments (the closing report, so the owner can match them with Stripe): bills the guests
+ * paid online (the whole bill, or the shares the staff closed with the rest) by the day they were finalised, and
+ * tips left afterwards by the day they were paid, the day worked out in the venue's time zone.
+ */
+export async function onlineOfDay(
+  db: Db,
+  venueId: number,
+  day: string,
+  timeZone: string,
+): Promise<{ count: number; amountMinor: number; tipsMinor: number }> {
+  const out = { count: 0, amountMinor: 0, tipsMinor: 0 };
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  const from = new Date(Date.UTC(y, m - 1, d) - 36 * 3600_000);
+  const to = new Date(Date.UTC(y, m - 1, d + 1) + 36 * 3600_000);
+  const bills = await db
+    .query<{ at: string | Date; card: number | string; online: number; prepaid: number | string }>(
+      `SELECT finalized_at AS at, pay_card_minor AS card, online_paid AS online, prepaid_minor AS prepaid
+         FROM bills WHERE venue_id = ? AND (online_paid = 1 OR prepaid_minor > 0)
+          AND finalized_at >= ? AND finalized_at < ? LIMIT 2000`,
+      [venueId, from, to],
+    )
+    .catch(async () =>
+      // Before migration 0039 (no prepaid column): only whole-bill payments.
+      db
+        .query<{ at: string | Date; card: number | string; online: number; prepaid: number }>(
+          `SELECT finalized_at AS at, pay_card_minor AS card, online_paid AS online, 0 AS prepaid
+             FROM bills WHERE venue_id = ? AND online_paid = 1 AND finalized_at >= ? AND finalized_at < ? LIMIT 2000`,
+          [venueId, from, to],
+        )
+        .catch(() => []),
+    );
+  for (const r of bills) {
+    if (localDayOf(new Date(r.at), timeZone) !== day) continue;
+    out.count += 1;
+    out.amountMinor += Number(r.online) === 1 ? Number(r.card ?? 0) : Number(r.prepaid ?? 0);
+  }
+  const tips = await db
+    .query<{ at: string | Date; amount: number | string }>(
+      `SELECT paid_at AS at, amount_minor AS amount FROM bill_tips
+        WHERE venue_id = ? AND status = 'paid' AND paid_at >= ? AND paid_at < ? LIMIT 2000`,
+      [venueId, from, to],
+    )
+    .catch(() => []);
+  for (const r of tips) {
+    if (localDayOf(new Date(r.at), timeZone) !== day) continue;
+    out.count += 1;
+    out.amountMinor += Number(r.amount ?? 0);
+    out.tipsMinor += Number(r.amount ?? 0);
+  }
+  return out;
+}
+
 /** What the staff see of a bill's card payment (null before migration 0036). */
 export async function onlineStateOf(
   db: Db,

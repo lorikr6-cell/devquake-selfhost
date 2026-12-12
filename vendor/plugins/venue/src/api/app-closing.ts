@@ -12,7 +12,7 @@ export const GET = ownerApi(async ({ request, db, venue, ctx }) => {
   const raw = new URL(request.url).searchParams.get('day') ?? '';
   const day = isIsoDate(raw) ? raw : localDayOf(new Date(), ctx.timeZone || 'UTC');
   const [report, recent] = await Promise.all([
-    dayReport(db, venue.id, day),
+    dayReport(db, venue.id, day, ctx.timeZone || 'UTC'),
     recentClosings(db, venue.id),
   ]);
   return { format: 1, currency: venue.currency, decimals: venue.decimals, report, recent };
@@ -28,5 +28,5 @@ export const POST = ownerApi(async ({ request, db, venue, user, ctx }) => {
   const input = checkClosing(body);
   if (!input) throw new HttpError(400, 'closingBad');
   const closing = await saveClosing(db, venue.id, day, user.displayName, input);
-  return { closing, report: await dayReport(db, venue.id, day) };
+  return { closing, report: await dayReport(db, venue.id, day, ctx.timeZone || 'UTC') };
 });

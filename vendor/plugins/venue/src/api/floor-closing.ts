@@ -16,7 +16,7 @@ export const GET = floorApi(async ({ request, db, ctx, venue, actor }) => {
   const raw = new URL(request.url).searchParams.get('day') ?? '';
   const day = isIsoDate(raw) ? raw : localDayOf(new Date(), ctx.timeZone || 'UTC');
   const [report, recent] = await Promise.all([
-    dayReport(db, venue.id, day),
+    dayReport(db, venue.id, day, ctx.timeZone || 'UTC'),
     recentClosings(db, venue.id),
   ]);
   return { report, recent };
@@ -32,5 +32,5 @@ export const POST = floorApi(async ({ request, db, ctx, venue, actor }) => {
   const input = checkClosing(body);
   if (!input) throw new HttpError(400, 'closingBad');
   const closing = await saveClosing(db, venue.id, day, actor.name, input);
-  return { closing, report: await dayReport(db, venue.id, day) };
+  return { closing, report: await dayReport(db, venue.id, day, ctx.timeZone || 'UTC') };
 });

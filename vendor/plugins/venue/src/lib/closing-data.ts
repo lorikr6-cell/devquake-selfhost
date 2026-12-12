@@ -1,4 +1,5 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
+import { onlineOfDay } from './stripe-data';
 import { cashDifference, expectedCash, type ClosingInput } from './closing';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
@@ -57,6 +58,8 @@ export interface DayReport {
   voids: VoidedLine[];
   openBills: number;
   closing: Closing | null;
+  /** The day's online card payments (Stripe), when asked with a time zone; already inside `totals.card`. */
+  online?: { count: number; amountMinor: number; tipsMinor: number };
 }
 
 const toClosing = (r: {
@@ -92,7 +95,14 @@ const CLOSING_COLUMNS = `DATE_FORMAT(day, '%Y-%m-%d') AS day, closed_by, closed_
   counted_cash_minor, expected_cash_minor, gross_minor, tip_minor, bills, discount_minor, void_minor,
   note`;
 
-export async function dayReport(db: Db, venueId: number, day: string): Promise<DayReport> {
+export async function dayReport(
+  db: Db,
+  venueId: number,
+  day: string,
+  /** With the venue's time zone the report also carries the day's online card payments. */
+  timeZone?: string,
+): Promise<DayReport> {
+  const online = timeZone ? await onlineOfDay(db, venueId, day, timeZone) : undefined;
   const [[t], vat, [open], [closing], voids] = await Promise.all([
     db.query<{
       bills: number;
@@ -141,6 +151,7 @@ export async function dayReport(db: Db, venueId: number, day: string): Promise<D
   ]);
   return {
     day,
+    online,
     totals: {
       bills: Number(t?.bills ?? 0),
       gross: Number(t?.gross_minor ?? 0),

@@ -36,7 +36,7 @@ export default async function Closing({ ctx, searchParams }: PluginPageProps) {
   const raw = typeof searchParams.day === 'string' ? searchParams.day : '';
   const day = isIsoDate(raw) && raw <= today ? raw : today;
   const [report, recent] = await Promise.all([
-    dayReport(ctx.db, found.venue.id, day),
+    dayReport(ctx.db, found.venue.id, day, ctx.timeZone || 'UTC'),
     recentClosings(ctx.db, found.venue.id),
   ]);
   return (
