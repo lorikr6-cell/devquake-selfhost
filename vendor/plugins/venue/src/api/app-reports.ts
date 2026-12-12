@@ -2,6 +2,7 @@ import { ownerApi } from '../lib/api';
 import { todayIn } from '../lib/dates';
 import { salesDays, topItems } from '../lib/floor';
 import { payLink, supportAmount } from '../lib/support';
+import { onlineCardOfMonth } from '../lib/stripe-data';
 import { supportOf } from '../lib/support-data';
 
 // GET /api/app/reports?month=YYYY-MM: a month's takings by day and its best-selling items (and the
@@ -32,5 +33,15 @@ export const GET = ownerApi(async ({ request, db, venue, ctx }) => {
             amountMinor > 0 ? payLink(url, amountMinor, venue.decimals, venue.currency) : null,
         }
       : null;
-  return { month, currency: venue.currency, decimals: venue.decimals, days, items, support };
+  // Online card payments of the month (0.71.0, additive).
+  const onlineCard = await onlineCardOfMonth(db, venue.id, month, ctx.timeZone || 'UTC');
+  return {
+    month,
+    currency: venue.currency,
+    decimals: venue.decimals,
+    days,
+    items,
+    support,
+    onlineCard,
+  };
 });

@@ -32,6 +32,10 @@ const en = {
       'The guests paid by card online, but the bill had already been paid here. Refund the online payment in your Stripe dashboard.',
     attentionTitle: 'Card payments that need your attention',
     attentionDone: 'Handled',
+    reportTitle: 'Paid by card online',
+    reportLine: '{count} online card payments, {amount}',
+    reportNote:
+      'What guests paid on their phones through your Stripe account, before Stripe’s fees. Counted from the bills kept for six months.',
   },
   errors: {
     cardPaySettings:
@@ -75,6 +79,10 @@ export const cardpayTexts = defineMessages(en, {
         'Die Gäste haben online mit Karte bezahlt, aber die Rechnung war hier schon bezahlt. Erstatten Sie die Online-Zahlung in Ihrem Stripe-Dashboard.',
       attentionTitle: 'Kartenzahlungen, die Ihre Aufmerksamkeit brauchen',
       attentionDone: 'Erledigt',
+      reportTitle: 'Online mit Karte bezahlt',
+      reportLine: '{count} Online-Kartenzahlungen, {amount}',
+      reportNote:
+        'Was Gäste auf dem Handy über Ihr Stripe-Konto bezahlt haben, vor den Gebühren von Stripe. Gezählt aus den sechs Monate aufbewahrten Rechnungen.',
     },
     errors: {
       cardPaySettings:
@@ -117,6 +125,10 @@ export const cardpayTexts = defineMessages(en, {
         'Oaspeții au plătit online cu cardul, dar nota fusese deja plătită aici. Rambursați plata online în panoul Stripe.',
       attentionTitle: 'Plăți cu cardul care necesită atenția dvs.',
       attentionDone: 'Rezolvat',
+      reportTitle: 'Plătit online cu cardul',
+      reportLine: '{count} plăți online cu cardul, {amount}',
+      reportNote:
+        'Ce au plătit oaspeții de pe telefon prin contul dvs. Stripe, înainte de comisioanele Stripe. Calculat din notele păstrate șase luni.',
     },
     errors: {
       cardPaySettings:
@@ -159,6 +171,10 @@ export const cardpayTexts = defineMessages(en, {
         'A vendégek online kártyával fizettek, de a számla itt már ki volt fizetve. Térítse vissza az online fizetést a Stripe-irányítópulton.',
       attentionTitle: 'Figyelmet igénylő kártyás fizetések',
       attentionDone: 'Kezelve',
+      reportTitle: 'Online kártyával fizetve',
+      reportLine: '{count} online kártyás fizetés, {amount}',
+      reportNote:
+        'Amit a vendégek a telefonjukon a Stripe-fiókján keresztül fizettek, a Stripe díjai előtt. A hat hónapig őrzött számlákból számolva.',
     },
     errors: {
       cardPaySettings:
@@ -200,6 +216,10 @@ export const cardpayTexts = defineMessages(en, {
         'Gli ospiti hanno pagato online con carta, ma il conto era già stato pagato qui. Rimborsa il pagamento online dalla dashboard di Stripe.',
       attentionTitle: 'Pagamenti con carta che richiedono la tua attenzione',
       attentionDone: 'Gestito',
+      reportTitle: 'Pagato online con carta',
+      reportLine: '{count} pagamenti online con carta, {amount}',
+      reportNote:
+        'Ciò che gli ospiti hanno pagato dal telefono tramite il tuo account Stripe, prima delle commissioni di Stripe. Contato dai conti conservati sei mesi.',
     },
     errors: {
       cardPaySettings:
@@ -242,6 +262,10 @@ export const cardpayTexts = defineMessages(en, {
         'Los clientes pagaron online con tarjeta, pero la cuenta ya estaba pagada aquí. Devuelve el pago online en tu panel de Stripe.',
       attentionTitle: 'Pagos con tarjeta que necesitan tu atención',
       attentionDone: 'Gestionado',
+      reportTitle: 'Pagado online con tarjeta',
+      reportLine: '{count} pagos online con tarjeta, {amount}',
+      reportNote:
+        'Lo que los clientes pagaron desde el móvil con tu cuenta de Stripe, antes de las comisiones de Stripe. Contado de las cuentas guardadas seis meses.',
     },
     errors: {
       cardPaySettings:

@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.71.0
+
+- The monthly report now shows how much guests paid by card on their phones that month (how many payments and the total, before Stripe’s fees), so you can match it against your Stripe dashboard. The owner’s apps receive the same numbers.
+
 ## 0.70.0
 
 - The overview of the owner’s Windows and Linux apps now has a “Card payments at the table” card: whether card payments are on (and in test or live mode), how many online card payments came in over the last 24 hours and their total, and any online payment that could not be applied to a bill, so you can refund it in Stripe. It is read-only: the keys are still set up in Settings on the website.

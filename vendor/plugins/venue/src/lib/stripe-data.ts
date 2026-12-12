@@ -1,4 +1,4 @@
-import type { PluginDatabase } from '@devquake/plugin-sdk';
+import { localDayOf, type PluginDatabase } from '@devquake/plugin-sdk';
 import { billTotals } from './bill';
 import type { Venue } from './data';
 import { billOfVenue, finalizeBill } from './floor';
@@ -332,5 +332,38 @@ export async function cardPayStateOf(
     };
   } catch {
     return none;
+  }
+}
+
+/**
+ * The online card payments that closed bills in a venue month: how many and how much (before Stripe's fees), for
+ * the reports. Bills keep the exact time, the venue's day is worked out here (the database's own time zone
+ * tables are not relied on). Bills are kept for six months, so older months count nothing.
+ */
+export async function onlineCardOfMonth(
+  db: Db,
+  venueId: number,
+  month: string,
+  timeZone: string,
+): Promise<{ count: number; amountMinor: number }> {
+  try {
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    const from = new Date(Date.UTC(y, m - 1, 1) - 36 * 3600_000);
+    const to = new Date(Date.UTC(y, m, 1) + 36 * 3600_000);
+    const rows = await db.query<{ at: string | Date; card: number | string }>(
+      `SELECT finalized_at AS at, pay_card_minor AS card FROM bills
+        WHERE venue_id = ? AND online_paid = 1 AND finalized_at >= ? AND finalized_at < ? LIMIT 5000`,
+      [venueId, from, to],
+    );
+    let count = 0;
+    let amountMinor = 0;
+    for (const r of rows) {
+      if (localDayOf(new Date(r.at), timeZone).slice(0, 7) !== month) continue;
+      count += 1;
+      amountMinor += Number(r.card ?? 0);
+    }
+    return { count, amountMinor };
+  } catch {
+    return { count: 0, amountMinor: 0 };
   }
 }

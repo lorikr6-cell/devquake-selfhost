@@ -9,6 +9,7 @@ import { byCurrency, idsOf, purchases, topPurchases, utilityBills, venueLink } f
 import { ownVenue } from '../lib/page';
 import { loyaltyOf, loyaltyTotals } from '../lib/loyalty-data';
 import { payLink, supportAmount } from '../lib/support';
+import { onlineCardOfMonth } from '../lib/stripe-data';
 import { supportOf } from '../lib/support-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -39,6 +40,8 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
     loyaltyTotals(db, venue.id, first, last),
   ]);
   const share = await supportOf(db, venue.id);
+  const online = await onlineCardOfMonth(db, venue.id, month, ctx.timeZone || 'UTC');
+  const tcard = translator(locale, 'cardpay');
   const supportUrl = (await ctx.settings?.value('supportUrl').catch(() => null)) ?? null;
   const ts = translator(locale, 'support');
   const [days, items, bills, list] = await Promise.all([
@@ -115,6 +118,18 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           <p className="text-lg font-semibold tabular-nums">{sum('bills')}</p>
         </div>
       </section>
+      {online.count > 0 ? (
+        <section className="space-y-1 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+          <h2 className="font-semibold">{tcard('reportTitle')}</h2>
+          <p className="text-sm">
+            {tcard('reportLine', {
+              count: String(online.count),
+              amount: money(online.amountMinor),
+            })}
+          </p>
+          <p className="text-xs text-ink/60 dark:text-paper/60">{tcard('reportNote')}</p>
+        </section>
+      ) : null}
       {share.bp > 0
         ? (() => {
             const net = sum('net');
