@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.52.0
+
+- The owner’s Windows and Linux apps can now switch courses on or off from the Menu screen and set each dish’s course (starters, mains, desserts) when editing it.
+- Fixed: changing a dish in the Windows or Linux app reset its course to “none”; it now keeps it.
+
 ## 0.51.0
 
 - A loyalty reward can now also be given when only some guests pay their part: in the split panel, type the card and tick “Give the reward”; the percentage comes off that part only and the stamps come off the card. As on a whole bill, a bill that already has a discount gets no second one.

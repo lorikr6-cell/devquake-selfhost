@@ -41,6 +41,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       vatRates: venue.vatRates,
       menuPublic: venue.menuPublic,
       menuUrl: `${ctx.baseUrl}/m/${venue.slug}`,
+      coursesOn: venue.coursesOn,
     },
     today: {
       day: today,
@@ -61,6 +62,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       price: formatMinor(i.priceMinor, venue.decimals),
       vatRate: i.vatRate,
       station: i.station,
+      course: i.course,
       allergens: allergensOf(i.allergens),
       available: i.available,
       short: i.short,
