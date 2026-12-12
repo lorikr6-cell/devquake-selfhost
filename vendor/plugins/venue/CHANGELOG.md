@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.50.0
+
+- The owner’s Windows and Linux apps have a new “Gift cards” screen: what you still owe on cards with money left, every card with its balance, who sold it and when it was last used, a search over the code, and a way to cancel a card. Selling and paying with a card stay at the till.
+
 ## 0.49.0
 
 - A loyalty reward can now be a discount: in Settings, give the reward a percentage. When a guest’s card is full, the pay panel offers “Give the reward” and takes that percentage off the bill (the stamps come off the card). Leave the percentage empty if the reward is something you hand over, like a free coffee. A bill that already has a discount gets no second one.

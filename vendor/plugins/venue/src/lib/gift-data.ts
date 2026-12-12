@@ -115,6 +115,19 @@ export async function listCards(db: Db, venueId: number, search = ''): Promise<G
   return rows.map(toCard);
 }
 
+/** What is still owed to the holders of cards: the cards with something left (not cancelled) and their total balance. */
+export async function giftSummary(
+  db: Db,
+  venueId: number,
+): Promise<{ open: number; outstanding: number }> {
+  const [r] = await db.query<{ open: number | string; outstanding: number | string | null }>(
+    `SELECT COUNT(*) AS open, SUM(balance_minor) AS outstanding FROM gift_cards
+      WHERE venue_id = ? AND voided_at IS NULL AND balance_minor > 0`,
+    [venueId],
+  );
+  return { open: Number(r?.open ?? 0), outstanding: Number(r?.outstanding ?? 0) };
+}
+
 /** Cancels a card: what was left is gone (the owner gives it back or not, outside the app). */
 export async function voidCard(db: Db, venueId: number, id: number): Promise<boolean> {
   const done = await db.execute(
