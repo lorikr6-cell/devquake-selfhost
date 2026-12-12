@@ -245,7 +245,7 @@ const en = {
       },
       reports: {
         title: 'Reports',
-        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The Online payments page lists each online payment with Stripe’s reference. The guests’ ratings and comments are under Guests’ feedback. The same figures are in the owner apps.',
+        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The Online payments page lists each online payment with Stripe’s reference. The guests’ ratings and comments are under Guests’ feedback. The same figures are in the owner apps. Each paid bill in the list shows its payment note number and a “Payment note” link that opens the note as it is printed for the guest; the search finds a bill by that number too (with or without your prefix).',
         marks: {
           m1: 'Go to the earlier month.',
           m2: 'Takings day by day.',
@@ -501,7 +501,7 @@ const de = {
       },
       reports: {
         title: 'Berichte',
-        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Die Seite Online-Zahlungen listet jede Online-Zahlung mit der Stripe-Referenz. Die Bewertungen und Kommentare der Gäste stehen unter „Feedback der Gäste“. Dieselben Zahlen stehen in den Besitzer-Apps.',
+        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Die Seite Online-Zahlungen listet jede Online-Zahlung mit der Stripe-Referenz. Die Bewertungen und Kommentare der Gäste stehen unter „Feedback der Gäste“. Dieselben Zahlen stehen in den Besitzer-Apps. Jede bezahlte Rechnung in der Liste zeigt ihre Zahlungsbeleg-Nummer und einen Link „Zahlungsbeleg“, der den Beleg so öffnet, wie er für den Gast gedruckt wird; die Suche findet eine Rechnung auch über diese Nummer (mit oder ohne dein Präfix).',
         marks: {
           m1: 'Zum früheren Monat.',
           m2: 'Einnahmen Tag für Tag.',
@@ -757,7 +757,7 @@ const ro = {
       },
       reports: {
         title: 'Rapoarte',
-        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Pagina Plăți online listează fiecare plată online cu referința Stripe. Evaluările și comentariile clienților sunt la Părerile clienților. Aceleași cifre sunt în aplicațiile proprietarului.',
+        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Pagina Plăți online listează fiecare plată online cu referința Stripe. Evaluările și comentariile clienților sunt la Părerile clienților. Aceleași cifre sunt în aplicațiile proprietarului. Fiecare notă plătită din listă arată numărul notei de plată și un link „Nota de plată” care o deschide așa cum se tipărește pentru oaspete; căutarea găsește o notă și după acest număr (cu sau fără prefixul tău).',
         marks: {
           m1: 'Mergi la luna anterioară.',
           m2: 'Încasările zi de zi.',
@@ -1013,7 +1013,7 @@ const hu = {
       },
       reports: {
         title: 'Kimutatások',
-        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Az Online fizetések oldal minden online fizetést felsorol a Stripe-hivatkozással. A vendégek értékelései és megjegyzései A vendégek véleménye alatt vannak. Ugyanezek a számok a tulajdonosi appokban is megvannak.',
+        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Az Online fizetések oldal minden online fizetést felsorol a Stripe-hivatkozással. A vendégek értékelései és megjegyzései A vendégek véleménye alatt vannak. Ugyanezek a számok a tulajdonosi appokban is megvannak. A lista minden kifizetett számlája mutatja a fizetési bizonylat számát és egy „Fizetési bizonylat” hivatkozást, amely úgy nyitja meg, ahogy a vendégnek nyomtatják; a keresés ezzel a számmal is megtalálja a számlát (az előtagoddal vagy anélkül).',
         marks: {
           m1: 'Ugrás a korábbi hónapra.',
           m2: 'Bevétel naponként.',
@@ -1269,7 +1269,7 @@ const it = {
       },
       reports: {
         title: 'Rapporti',
-        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. La pagina Pagamenti online elenca ogni pagamento online con il riferimento Stripe. Le valutazioni e i commenti degli ospiti sono in I pareri degli ospiti. Gli stessi dati sono nelle app del titolare.',
+        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. La pagina Pagamenti online elenca ogni pagamento online con il riferimento Stripe. Le valutazioni e i commenti degli ospiti sono in I pareri degli ospiti. Gli stessi dati sono nelle app del titolare. Ogni conto pagato nell’elenco mostra il numero della sua ricevuta di pagamento e un link «Ricevuta di pagamento» che la apre come viene stampata per l’ospite; la ricerca trova un conto anche con quel numero (con o senza il tuo prefisso).',
         marks: {
           m1: 'Vai al mese precedente.',
           m2: 'Incassi giorno per giorno.',
@@ -1525,7 +1525,7 @@ const es = {
       },
       reports: {
         title: 'Informes',
-        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. La página Pagos online lista cada pago online con la referencia de Stripe. Las valoraciones y comentarios de los clientes están en Opiniones de los clientes. Las mismas cifras están en las apps del propietario.',
+        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. La página Pagos online lista cada pago online con la referencia de Stripe. Las valoraciones y comentarios de los clientes están en Opiniones de los clientes. Las mismas cifras están en las apps del propietario. Cada cuenta pagada de la lista muestra el número de su comprobante de pago y un enlace «Comprobante de pago» que lo abre tal como se imprime para el cliente; la búsqueda encuentra una cuenta también por ese número (con o sin tu prefijo).',
         marks: {
           m1: 'Ve al mes anterior.',
           m2: 'Ingresos día a día.',

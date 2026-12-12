@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.105.0
+
+- In Reports, every paid bill now shows its payment note number and a "Payment note" link that opens the note as it is printed for the guest. The bill search also finds a bill by that number, with or without your prefix (for example 123 or A000123).
+
 ## 0.104.0
 
 - When you accept a takeaway or delivery order you can say in how many minutes it will be ready (the field starts at your usual preparation time). The guest sees "Estimated ready around 14:35" on their order page, and you see the time on the Takeaway screen.

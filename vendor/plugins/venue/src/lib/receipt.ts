@@ -65,6 +65,22 @@ export function checkLegal(raw: Record<string, unknown>): LegalDetails | null {
 export const serialOf = (prefix: string, n: number) => `${prefix}${String(n).padStart(6, '0')}`;
 
 /** The number of a bill printed before payment: its own series, marked with a P after the venue's prefix. */
+/**
+ * The payment note number a search text stands for: the whole serial with the venue's prefix ("A000123" or "a-000123")
+ * or just its digits ("123"); null when the text is not a number of that kind.
+ */
+export function serialNumberOf(prefix: string, q: string): number | null {
+  let s = q
+    .trim()
+    .replace(/[\s-]+/g, '')
+    .toUpperCase();
+  const p = prefix.replace(/[\s-]+/g, '').toUpperCase();
+  if (p && s.startsWith(p)) s = s.slice(p.length);
+  if (!/^\d{1,9}$/.test(s)) return null;
+  const n = Number(s);
+  return n > 0 ? n : null;
+}
+
 export const prebillOf = (prefix: string, n: number) => serialOf(`${prefix}P`, n);
 
 export interface ReceiptLineIn {

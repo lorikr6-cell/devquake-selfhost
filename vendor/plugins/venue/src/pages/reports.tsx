@@ -3,6 +3,7 @@ import { LOCALE_TAGS, Link, formatDateTime } from '@devquake/ui';
 import { localeOf, translator } from '../i18n';
 import { addDays, todayIn } from '../lib/dates';
 import { salesDays, searchBills, topItems } from '../lib/floor';
+import { serialOf } from '../lib/receipt';
 import { formatMinor } from '../lib/model';
 import { BookButton } from '../components/link-pickers';
 import { byCurrency, idsOf, purchases, topPurchases, utilityBills, venueLink } from '../lib/links';
@@ -47,7 +48,7 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
   const [days, items, bills, list] = await Promise.all([
     salesDays(db, venue.id, first, last),
     topItems(db, venue.id, month, month),
-    searchBills(db, venue.id, q, 50),
+    searchBills(db, venue.id, q, 50, venue.legal.prefix),
     venueLink(db, venue.id, 'shoppingList'),
   ]);
   const [utilities, group] = await Promise.all([
@@ -362,6 +363,16 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
                   {formatDateTime(b.openedAt, ctx.timeZone || 'UTC', 'datetime', locale)} ·{' '}
                   {b.openedBy}
                 </span>
+                {b.status === 'final' && b.receiptNo !== null ? (
+                  <span className="tabular-nums">
+                    {t('receipt.serial')} {serialOf(venue.legal.prefix, b.receiptNo)}
+                  </span>
+                ) : null}
+                {b.status === 'final' ? (
+                  <a href={`/receipt/${b.id}`} className="underline">
+                    {t('reports.noteLink')}
+                  </a>
+                ) : null}
                 <span className="ml-auto tabular-nums">
                   {b.status === 'final'
                     ? `${money(b.gross + b.tip)} · ${t(`table.pay.${b.payment ?? 'other'}`)}`

@@ -77,7 +77,7 @@ describe('receiptLines', () => {
   });
 });
 
-import { LOGO_MAX_CHARS, checkLogo } from './receipt';
+import { LOGO_MAX_CHARS, checkLogo, serialNumberOf } from './receipt';
 
 describe('checkLogo', () => {
   const png =
@@ -100,5 +100,21 @@ describe('checkLogo', () => {
     expect(checkLogo('https://example.com/a.png')).toBeNull();
     expect(checkLogo(5)).toBeNull();
     expect(checkLogo('data:image/png;base64,' + 'A'.repeat(LOGO_MAX_CHARS))).toBeNull();
+  });
+});
+
+describe('serialNumberOf', () => {
+  it('reads the whole serial or just its digits', () => {
+    expect(serialNumberOf('A', 'A000123')).toBe(123);
+    expect(serialNumberOf('A', ' a-000123 ')).toBe(123);
+    expect(serialNumberOf('A', '123')).toBe(123);
+    expect(serialNumberOf('', '45')).toBe(45);
+  });
+  it('is null for anything that is not a number', () => {
+    expect(serialNumberOf('A', 'latte')).toBeNull();
+    expect(serialNumberOf('A', 'B000123')).toBeNull();
+    expect(serialNumberOf('A', '0')).toBeNull();
+    expect(serialNumberOf('A', '')).toBeNull();
+    expect(serialNumberOf('A', '1234567890')).toBeNull();
   });
 });

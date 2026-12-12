@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { serialNumberOf } from './receipt';
 import { lineCourse, nextCourse } from './courses';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import {
@@ -1148,7 +1149,15 @@ export async function voidLine(
 }
 
 /** The venue's bills (newest first), for the owner's search: by table, code, staff or item. */
-export async function searchBills(db: Db, venueId: number, q: string, limit = 50) {
+export async function searchBills(
+  db: Db,
+  venueId: number,
+  q: string,
+  limit = 50,
+  /** The venue's payment note prefix: a search for a note number ("A000123" or "123") finds that bill. */
+  prefix = '',
+) {
+  const serial = serialNumberOf(prefix, q);
   const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const rows = await db.query<{
     id: number;
@@ -1161,15 +1170,16 @@ export async function searchBills(db: Db, venueId: number, q: string, limit = 50
     payment: Payment | null;
     gross_minor: number | string;
     tip_minor: number | string;
+    receipt_no: number | null;
   }>(
     `SELECT b.id, b.code, b.status, b.table_name, b.opened_by, b.opened_at, b.finalized_at,
-            b.payment, b.gross_minor, b.tip_minor
+            b.payment, b.gross_minor, b.tip_minor, b.receipt_no
        FROM bills b
       WHERE b.venue_id = ? AND (? = '' OR b.table_name LIKE ? OR b.code LIKE ? OR b.opened_by LIKE ?
-            OR b.finalized_by LIKE ?
+            OR b.finalized_by LIKE ? OR (? IS NOT NULL AND b.receipt_no = ?)
             OR EXISTS (SELECT 1 FROM bill_lines l WHERE l.bill_id = b.id AND l.name LIKE ?))
       ORDER BY b.opened_at DESC LIMIT ?`,
-    [venueId, q, like, like, like, like, like, limit],
+    [venueId, q, like, like, like, like, serial, serial, like, limit],
   );
   return rows.map((r) => ({
     id: Number(r.id),
@@ -1182,6 +1192,7 @@ export async function searchBills(db: Db, venueId: number, q: string, limit = 50
     payment: r.payment,
     gross: Number(r.gross_minor),
     tip: Number(r.tip_minor),
+    receiptNo: r.receipt_no === null ? null : Number(r.receipt_no),
   }));
 }
 
