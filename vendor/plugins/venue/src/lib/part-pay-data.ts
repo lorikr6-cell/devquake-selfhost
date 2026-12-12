@@ -6,7 +6,7 @@ import type { StripeMode } from './card-payments';
 import { MAX_PART_SESSIONS, checkPartAmount, remainingMinor } from './part-pay';
 import { minTip } from './tip-later';
 import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
-import { SESSION_MINUTES } from './stripe-data';
+import { SESSION_MINUTES, flagBill } from './stripe-data';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
 
@@ -145,11 +145,7 @@ export async function applyPartEvent(
   );
   if (!row || event.venueId !== venue.id || Number(row.bill_id) !== event.billId) return 'unknown';
   const flag = (why: 'amountDiffers' | 'billClosed') =>
-    db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
-      why,
-      event.billId,
-      venue.id,
-    ]);
+    flagBill(db, venue, event.billId, why, event);
   let outcome: PartOutcome;
   if (!coversBill(event, Number(row.amount_minor), venue.currency, venue.decimals)) {
     await flag('amountDiffers');

@@ -2,7 +2,14 @@ import { localDayOf, type PluginDatabase } from '@devquake/plugin-sdk';
 import { billTotals } from './bill';
 import type { Venue } from './data';
 import { billOfVenue, finalizeBill, prepaidOf } from './floor';
-import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
+import {
+  coversBill,
+  fromStripeAmount,
+  readCreated,
+  sessionForm,
+  stripeAmount,
+  type PaidEvent,
+} from './stripe';
 import type { StripeMode } from './card-payments';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
@@ -139,6 +146,37 @@ export async function startCheckout(
   return { ok: true, url: created.url };
 }
 
+/**
+ * Money arrived online that the bill could not take: flags the bill for the staff and keeps the amount and
+ * Stripe's session number of that payment (migration 0040), so it can be found in the dashboard and refunded.
+ */
+export async function flagBill(
+  db: Db,
+  venue: Venue,
+  billId: number,
+  reason: 'amountDiffers' | 'billClosed',
+  event: Pick<PaidEvent, 'sessionId' | 'amountTotal'>,
+) {
+  await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
+    reason,
+    billId,
+    venue.id,
+  ]);
+  await db
+    .execute(
+      `INSERT IGNORE INTO payment_flags (bill_id, venue_id, session_id, amount_minor, reason, created_at)
+       VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+      [
+        billId,
+        venue.id,
+        event.sessionId,
+        fromStripeAmount(event.amountTotal, venue.currency, venue.decimals),
+        reason,
+      ],
+    )
+    .catch(() => undefined);
+}
+
 export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown' | 'tip' | 'part';
 
 /**
@@ -175,11 +213,7 @@ export async function applyPaidEvent(
     outcome = 'unknown';
   } else if (bill.status !== 'open') {
     // Paid at the table while the guest was paying on the phone: money to give back.
-    await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
-      'billClosed',
-      bill.id,
-      venue.id,
-    ]);
+    await flagBill(db, venue, bill.id, 'billClosed', event);
     outcome = 'flagged';
   } else {
     const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
@@ -188,11 +222,7 @@ export async function applyPaidEvent(
       !coversBill(event, total, venue.currency, venue.decimals) ||
       (await prepaidOf(db, bill.id)) > 0
     ) {
-      await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
-        'amountDiffers',
-        bill.id,
-        venue.id,
-      ]);
+      await flagBill(db, venue, bill.id, 'amountDiffers', event);
       outcome = 'flagged';
     } else {
       const done = await finalizeBill(db, venue, bill.id, 'card', 'Card (online)', day);
@@ -211,20 +241,12 @@ export async function applyPaidEvent(
           )
           .catch(() => []);
         if (Number(late?.prepaid_minor ?? 0) > 0) {
-          await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
-            'amountDiffers',
-            bill.id,
-            venue.id,
-          ]);
+          await flagBill(db, venue, bill.id, 'amountDiffers', event);
           outcome = 'flagged';
         }
       } else {
         // Closed by someone between our look and the payment.
-        await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
-          'billClosed',
-          bill.id,
-          venue.id,
-        ]);
+        await flagBill(db, venue, bill.id, 'billClosed', event);
         outcome = 'flagged';
       }
     }
@@ -294,7 +316,13 @@ export async function onlineStateOf(
   db: Db,
   venueId: number,
   billId: number,
-): Promise<{ paid: boolean; flag: string | null; prepaid: number }> {
+): Promise<{
+  paid: boolean;
+  flag: string | null;
+  prepaid: number;
+  payments: FlaggedPayment[];
+  mode: 'test' | 'live';
+}> {
   try {
     const [r] = await db.query<{ online_paid: number; online_flag: string | null }>(
       'SELECT online_paid, online_flag FROM bills WHERE id = ? AND venue_id = ?',
@@ -304,10 +332,22 @@ export async function onlineStateOf(
       paid: Number(r?.online_paid) === 1,
       flag: r?.online_flag ?? null,
       prepaid: await prepaidOf(db, billId),
+      payments: r?.online_flag ? ((await paymentsOf(db, venueId, [billId])).get(billId) ?? []) : [],
+      mode: await accountModeOf(db, venueId),
     };
   } catch {
-    return { paid: false, flag: null, prepaid: 0 };
+    return { paid: false, flag: null, prepaid: 0, payments: [], mode: 'test' };
   }
+}
+
+/** Whether the venue's saved Stripe keys are for test or live mode (test when unknown). */
+async function accountModeOf(db: Db, venueId: number): Promise<'test' | 'live'> {
+  const [r] = await db
+    .query<{ mode: string }>('SELECT mode FROM venue_payment_accounts WHERE venue_id = ?', [
+      venueId,
+    ])
+    .catch(() => []);
+  return r?.mode === 'live' ? 'live' : 'test';
 }
 
 /** A staff member has dealt with the flag (refunded in Stripe, or checked it). */
@@ -316,6 +356,9 @@ export async function clearOnlineFlag(db: Db, venueId: number, billId: number) {
     billId,
     venueId,
   ]);
+  await db
+    .execute('DELETE FROM payment_flags WHERE bill_id = ? AND venue_id = ?', [billId, venueId])
+    .catch(() => undefined);
 }
 
 /** The scheduled run: handled event ids older than EVENT_KEEP_DAYS go. */
@@ -352,11 +395,41 @@ export async function cardPayOffered(
   return cardPayAvailable(db, venue, totalMinor, hasServerKey);
 }
 
+export interface FlaggedPayment {
+  sessionId: string;
+  amountMinor: number;
+}
+
 export interface FlaggedBill {
+  /** The payments to refund (empty for flags raised before migration 0040). */
+  payments: FlaggedPayment[];
   id: number;
   tableName: string | null;
   at: Date;
   flag: string;
+}
+
+/** The payments to refund of these bills (migration 0040); none before it is applied. */
+export async function paymentsOf(
+  db: Db,
+  venueId: number,
+  billIds: number[],
+): Promise<Map<number, FlaggedPayment[]>> {
+  const out = new Map<number, FlaggedPayment[]>();
+  if (!billIds.length) return out;
+  const rows = await db
+    .query<{ bill_id: number; session_id: string; amount_minor: number | string }>(
+      `SELECT bill_id, session_id, amount_minor FROM payment_flags
+        WHERE venue_id = ? AND bill_id IN (${billIds.map(() => '?').join(',')}) ORDER BY id`,
+      [venueId, ...billIds],
+    )
+    .catch(() => []);
+  for (const r of rows) {
+    const list = out.get(Number(r.bill_id)) ?? [];
+    list.push({ sessionId: r.session_id, amountMinor: Number(r.amount_minor) });
+    out.set(Number(r.bill_id), list);
+  }
+  return out;
 }
 
 /** Bills with money that arrived online but could not be applied, newest first (migration 0036). */
@@ -372,11 +445,17 @@ export async function flaggedBills(db: Db, venueId: number): Promise<FlaggedBill
          FROM bills WHERE venue_id = ? AND online_flag IS NOT NULL ORDER BY id DESC LIMIT 20`,
       [venueId],
     );
+    const pays = await paymentsOf(
+      db,
+      venueId,
+      rows.map((r) => Number(r.id)),
+    );
     return rows.map((r) => ({
       id: Number(r.id),
       tableName: r.table_name,
       at: new Date(r.at),
       flag: r.online_flag,
+      payments: pays.get(Number(r.id)) ?? [],
     }));
   } catch {
     return [];
@@ -392,7 +471,13 @@ export interface CardPayState {
   /** Online card payments that closed bills in the last 24 hours. */
   last24h: { count: number; amountMinor: number };
   /** Money that arrived online but could not be applied to a bill (the same list as in Settings). */
-  flagged: { id: number; tableName: string | null; at: string; flag: string }[];
+  flagged: {
+    id: number;
+    tableName: string | null;
+    at: string;
+    flag: string;
+    payments: FlaggedPayment[];
+  }[];
 }
 
 /** What the owner's apps show about card payments (read only: they are set up on the website). */

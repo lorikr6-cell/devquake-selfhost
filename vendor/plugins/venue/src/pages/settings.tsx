@@ -105,6 +105,8 @@ export default async function Settings({ ctx }: PluginPageProps) {
             webhookUrl={`${ctx.baseUrl}/api/stripe-webhook/${venue.slug}`}
             flagged={cardFlagged.map((b) => ({ ...b, at: b.at.toISOString() }))}
             timeZone={ctx.timeZone || 'UTC'}
+            currency={venue.currency}
+            decimals={venue.decimals}
           />
         </section>
       ) : null}

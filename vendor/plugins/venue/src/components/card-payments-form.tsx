@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatDateTime, useLocale, useT } from '@devquake/ui';
+import { RefundHint } from './refund-hint';
 import type { CardAccount } from '../lib/card-payments-data';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { Status } from './status';
@@ -15,13 +16,23 @@ export function CardPaymentsForm({
   webhookUrl,
   flagged,
   timeZone,
+  currency,
+  decimals,
 }: {
   initial: CardAccount;
   /** The address to add as the webhook endpoint in Stripe. */
   webhookUrl: string;
   /** Bills with money that arrived online but could not be applied (ISO times). */
-  flagged: { id: number; tableName: string | null; at: string; flag: string }[];
+  flagged: {
+    id: number;
+    tableName: string | null;
+    at: string;
+    flag: string;
+    payments: { sessionId: string; amountMinor: number }[];
+  }[];
   timeZone: string;
+  currency: string;
+  decimals: number;
 }) {
   const t = useT('cardpay');
   const locale = useLocale();
@@ -132,6 +143,12 @@ export function CardPaymentsForm({
                   {b.tableName ? `${b.tableName} · ` : ''}
                   {formatDateTime(b.at, timeZone, 'datetime', locale)}:{' '}
                   {b.flag === 'amountDiffers' ? t('flagAmountDiffers') : t('flagBillClosed')}
+                  <RefundHint
+                    payments={b.payments}
+                    currency={currency}
+                    decimals={decimals}
+                    mode={account.mode}
+                  />
                 </span>
                 <button
                   type="button"

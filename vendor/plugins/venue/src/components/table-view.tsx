@@ -11,6 +11,7 @@ import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
 import { DiscountPanel, MovePanel, SplitPanel, VoidButton } from './bill-actions';
 import { MixedPay } from './mixed-pay';
+import { RefundHint } from './refund-hint';
 import { Status } from './status';
 import { WaiterHandover } from './waiter-handover';
 
@@ -88,6 +89,8 @@ export function TableView({
     paid: boolean;
     flag: string | null;
     prepaid?: number;
+    payments?: { sessionId: string; amountMinor: number }[];
+    mode?: 'test' | 'live';
   } | null>(null);
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
@@ -104,7 +107,13 @@ export function TableView({
     if (res?.ok) {
       const data = (await res.json()) as {
         bill: BillView;
-        online?: { paid: boolean; flag: string | null; prepaid?: number };
+        online?: {
+          paid: boolean;
+          flag: string | null;
+          prepaid?: number;
+          payments?: { sessionId: string; amountMinor: number }[];
+          mode?: 'test' | 'live';
+        };
       };
       setBill(data.bill);
       setOnline(data.online ?? null);
@@ -230,6 +239,12 @@ export function TableView({
         {online?.flag === 'amountDiffers' || online?.flag === 'billClosed' ? (
           <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
             {online.flag === 'amountDiffers' ? tcard('flagAmountDiffers') : tcard('flagBillClosed')}
+            <RefundHint
+              payments={online.payments ?? []}
+              currency={currency}
+              decimals={decimals}
+              mode={online.mode ?? 'test'}
+            />
           </p>
         ) : null}
         {prepaid > 0 ? (

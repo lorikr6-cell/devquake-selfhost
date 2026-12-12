@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.78.0
+
+- When an online card payment could not be applied to a bill, the warning now says exactly what to refund: the amount and Stripe’s payment number (one tap copies it) with a link to your payments in Stripe, on the tablet and in Settings. Needs migration 0040 in the venue database; warnings raised before it show as before, without the amount.
+
 ## 0.77.1
 
 - The count of open booking requests now shows on “Reservations” in the side menu of every staff page (Kitchen, Calls, Hygiene, Hours, Rota, Gift cards, Loyalty cards, Closing, Stock and Suppliers), not only on the floor and the Reservations page.
