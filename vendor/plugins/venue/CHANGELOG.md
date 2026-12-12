@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.93.0
+
+- Your venue page now looks like your own website: the DevQuake bar at the top is hidden for guests, and only a small language picker stays. Signed in as the owner you also see an edit link above the page.
+
 ## 0.92.0
 
 - Your venue page can now have a cover picture: one wide banner at the top. Choose a picture under “Venue page” in the settings; it is shrunk in your browser and saved at once, and you can remove it any time. Needs migration 0044 in the venue database.

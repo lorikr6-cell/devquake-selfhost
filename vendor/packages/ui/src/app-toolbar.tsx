@@ -42,7 +42,10 @@ export function AppToolbar({
 }) {
   return (
     // Below DevQuake's announcements bar when one shows (it sets --dq-announcement-h).
-    <header className="sticky top-[var(--dq-announcement-h,0px)] z-20 border-b border-ink/10 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-paper/10 dark:bg-ink/90">
+    <header
+      data-app-toolbar
+      className="sticky top-[var(--dq-announcement-h,0px)] z-20 border-b border-ink/10 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-paper/10 dark:bg-ink/90"
+    >
       <nav className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3 text-sm sm:gap-3 sm:px-6">
         <Link
           href="/"
