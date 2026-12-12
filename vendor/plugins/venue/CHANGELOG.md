@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.57.0
+
+- The owner’s Windows and Linux apps have a new “Guest orders” screen: it lists the orders guests sent from the table and waiting for an answer, and you can confirm one (it goes onto the table’s bill and to the kitchen and bar) or refuse it.
+
 ## 0.56.0
 
 - The owner’s Windows and Linux apps can now sell a gift card from the “Gift cards” screen: type the amount and how it was paid, and the app shows the code to hand to the guest. The money goes into today’s drawer like a sale at the till.
