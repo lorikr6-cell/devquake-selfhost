@@ -13,6 +13,7 @@ import { waitingOrders } from '../lib/guest-orders';
 import { reservationsOfDay } from '../lib/reservations-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { cardPayStateOf } from '../lib/stripe-data';
+import { landingOf } from '../lib/landing-data';
 
 // GET /api/app/owner: everything the owner's Windows app shows in one answer (the venue, the
 // menu with every field to edit, tables, staff, devices, stock and today's takings). The owner
@@ -55,6 +56,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
   const hygiene = todayStatus(points, checks);
   // Card payments (0.70.0): state only, the keys are set up on the website.
   const cardPay = await cardPayStateOf(db, venue.id, secretKeyFrom() !== null);
+  const landing = await landingOf(db, venue.id);
   return {
     format: 1,
     venue: {
@@ -75,6 +77,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       guestOrders: venue.guestOrders,
       booking: venue.booking,
       bookUrl: `${ctx.baseUrl}/book/${venue.slug}`,
+      // The venue page for guests (0.91.0): switched on and off with PUT /api/venue/landing-on.
+      landing: { on: landing.enabled, url: `${ctx.baseUrl}/v/${venue.slug}` },
     },
     today: {
       day: today,

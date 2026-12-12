@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.91.0
+
+- The Windows and Linux owner apps can now show the address of your venue page and switch it on or off, on the Venue screen, so you can put it online or take it down without opening the website. Looks, texts and links are still edited on the website.
+
 ## 0.90.0
 
 - The page a table's QR sticker opens now has everything in one place: the menu, the “Call the waiter” button and ordering as before, plus a button to book a table (when online booking is on) and the form to rate the visit and leave a comment. Print a sticker per table on the Tables page; you read the ratings under “Guests’ feedback”.
