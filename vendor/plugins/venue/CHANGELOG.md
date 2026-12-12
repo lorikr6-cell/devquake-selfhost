@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.92.0
+
+- Your venue page can now have a cover picture: one wide banner at the top. Choose a picture under “Venue page” in the settings; it is shrunk in your browser and saved at once, and you can remove it any time. Needs migration 0044 in the venue database.
+
 ## 0.91.0
 
 - The Windows and Linux owner apps can now show the address of your venue page and switch it on or off, on the Venue screen, so you can put it online or take it down without opening the website. Looks, texts and links are still edited on the website.

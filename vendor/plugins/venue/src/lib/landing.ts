@@ -26,6 +26,8 @@ export const LABEL_MAX = 40;
 export const URL_MAX = 300;
 /** The average rating is shown only from this many ratings (one angry guest should not be the whole picture). */
 export const RATING_MIN = 3;
+/** The cover picture as a data address, at most this many characters (about 180 KB); made in the owner's browser. */
+export const COVER_MAX_CHARS = 250_000;
 
 export interface LandingLink {
   label: string;

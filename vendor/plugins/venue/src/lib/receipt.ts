@@ -113,8 +113,8 @@ export const LOGO_MAX_CHARS = 60_000;
  * The logo as the browser sends it: a PNG, JPEG or WebP data address whose bytes really are that picture
  * (checked by its first bytes, never by what the sender says it is). Returns the address, or null when not valid.
  */
-export function checkLogo(raw: unknown): string | null {
-  if (typeof raw !== 'string' || raw.length > LOGO_MAX_CHARS) return null;
+export function checkLogo(raw: unknown, max = LOGO_MAX_CHARS): string | null {
+  if (typeof raw !== 'string' || raw.length > max) return null;
   const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(raw);
   if (!m) return null;
   const head = Buffer.from(m[2]!.slice(0, 24), 'base64');

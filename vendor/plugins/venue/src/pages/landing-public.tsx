@@ -6,6 +6,7 @@ import { venueBySlug } from '../lib/data';
 import { feedbackStats } from '../lib/feedback-data';
 import { weekHoursOf } from '../lib/hours-data';
 import { ICONS, paletteOf, showRating } from '../lib/landing';
+import { coverVersion } from '../lib/landing-cover';
 import { landingOf } from '../lib/landing-data';
 import { logoOf } from '../lib/logo-data';
 import { formatMinor } from '../lib/model';
@@ -50,7 +51,8 @@ export default async function LandingPublic(props: PluginPageProps) {
   const { venue, landing } = found;
   const db = ctx.db!;
   const p = paletteOf(landing.theme, landing.accent);
-  const [week, stats, logo, menu] = await Promise.all([
+  const [cover, week, stats, logo, menu] = await Promise.all([
+    coverVersion(db, venue.id),
     landing.showHours ? weekHoursOf(db, venue.id).catch(() => null) : null,
     landing.showRating ? feedbackStats(db, venue.id) : null,
     logoOf(db, venue.id).catch(() => null),
@@ -75,6 +77,14 @@ export default async function LandingPublic(props: PluginPageProps) {
       className="-mx-4 space-y-8 px-4 py-8 sm:mx-0 sm:rounded-2xl sm:px-8"
       style={{ background: p.bg, color: p.fg }}
     >
+      {cover > 0 ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/api/landing-cover/${venue.slug}?v=${cover}`}
+          alt=""
+          className="-mx-4 -mt-8 block h-48 w-[calc(100%+2rem)] max-w-none object-cover sm:mx-0 sm:mt-0 sm:w-full sm:rounded-xl"
+        />
+      ) : null}
       <header className="space-y-3 text-center">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -55,6 +55,14 @@ const en = {
     iconMenu: 'Menu',
     iconDelivery: 'Delivery',
     logoHint: 'The logo is the one of your payment note (Settings).',
+    coverTitle: 'Cover picture',
+    coverHint:
+      'One wide picture at the top of the page. It is shrunk here in your browser; PNG, JPEG or WebP.',
+    coverChoose: 'Choose a picture',
+    coverRemove: 'Remove',
+    coverSaved: 'The cover picture is saved.',
+    coverRemoved: 'The cover picture is removed.',
+    coverBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
     save: 'Save',
     saved: 'Saved.',
     bookCta: 'Book a table',
@@ -78,6 +86,7 @@ const en = {
   errors: {
     landingBad:
       'Check the page settings: a light or dark look, one of the colours, https links with a label, a valid phone number and email.',
+    landingCoverBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
   },
 };
 
@@ -137,6 +146,14 @@ export const landingTexts = defineMessages(en, {
       iconMenu: 'Speisekarte',
       iconDelivery: 'Lieferung',
       logoHint: 'Das Logo ist das deines Zahlungsbelegs (Einstellungen).',
+      coverTitle: 'Titelbild',
+      coverHint:
+        'Ein breites Bild oben auf der Seite. Es wird hier in deinem Browser verkleinert; PNG, JPEG oder WebP.',
+      coverChoose: 'Bild wählen',
+      coverRemove: 'Entfernen',
+      coverSaved: 'Das Titelbild ist gespeichert.',
+      coverRemoved: 'Das Titelbild ist entfernt.',
+      coverBad: 'Dieses Bild konnte nicht verwendet werden. Wähle ein anderes PNG, JPEG oder WebP.',
       save: 'Speichern',
       saved: 'Gespeichert.',
       bookCta: 'Tisch reservieren',
@@ -160,6 +177,8 @@ export const landingTexts = defineMessages(en, {
     errors: {
       landingBad:
         'Prüfe die Einstellungen der Seite: helles oder dunkles Aussehen, eine der Farben, https-Links mit Beschriftung, gültige Telefonnummer und E-Mail.',
+      landingCoverBad:
+        'Dieses Bild konnte nicht verwendet werden. Wähle ein anderes PNG, JPEG oder WebP.',
     },
   },
   ro: {
@@ -216,6 +235,14 @@ export const landingTexts = defineMessages(en, {
       iconMenu: 'Meniu',
       iconDelivery: 'Livrare',
       logoHint: 'Logoul este cel al notei de plată (Setări).',
+      coverTitle: 'Imagine de copertă',
+      coverHint:
+        'O imagine lată în partea de sus a paginii. Este micșorată aici, în browser; PNG, JPEG sau WebP.',
+      coverChoose: 'Alege o imagine',
+      coverRemove: 'Șterge',
+      coverSaved: 'Imaginea de copertă este salvată.',
+      coverRemoved: 'Imaginea de copertă a fost ștearsă.',
+      coverBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
       save: 'Salvează',
       saved: 'Salvat.',
       bookCta: 'Rezervă o masă',
@@ -239,6 +266,7 @@ export const landingTexts = defineMessages(en, {
     errors: {
       landingBad:
         'Verifică setările paginii: aspect luminos sau întunecat, una dintre culori, linkuri https cu etichetă, număr de telefon și email valide.',
+      landingCoverBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
     },
   },
   hu: {
@@ -296,6 +324,14 @@ export const landingTexts = defineMessages(en, {
       iconMenu: 'Étlap',
       iconDelivery: 'Kiszállítás',
       logoHint: 'A logó a fizetési bizonylatodé (Beállítások).',
+      coverTitle: 'Borítókép',
+      coverHint:
+        'Egy széles kép az oldal tetején. A böngésződben kicsinyítjük; PNG, JPEG vagy WebP.',
+      coverChoose: 'Kép választása',
+      coverRemove: 'Eltávolítás',
+      coverSaved: 'A borítókép mentve.',
+      coverRemoved: 'A borítókép eltávolítva.',
+      coverBad: 'Ez a kép nem használható. Válassz másik PNG, JPEG vagy WebP képet.',
       save: 'Mentés',
       saved: 'Mentve.',
       bookCta: 'Asztalfoglalás',
@@ -319,6 +355,7 @@ export const landingTexts = defineMessages(en, {
     errors: {
       landingBad:
         'Ellenőrizd az oldal beállításait: világos vagy sötét megjelenés, az egyik szín, feliratos https-hivatkozások, érvényes telefonszám és e-mail.',
+      landingCoverBad: 'Ez a kép nem használható. Válassz másik PNG, JPEG vagy WebP képet.',
     },
   },
   it: {
@@ -376,6 +413,14 @@ export const landingTexts = defineMessages(en, {
       iconMenu: 'Menu',
       iconDelivery: 'Consegna',
       logoHint: 'Il logo è quello della ricevuta di pagamento (Impostazioni).',
+      coverTitle: 'Immagine di copertina',
+      coverHint:
+        'Un’immagine larga in cima alla pagina. Viene ridotta qui nel browser; PNG, JPEG o WebP.',
+      coverChoose: 'Scegli un’immagine',
+      coverRemove: 'Rimuovi',
+      coverSaved: 'L’immagine di copertina è salvata.',
+      coverRemoved: 'L’immagine di copertina è stata rimossa.',
+      coverBad: 'Questa immagine non può essere usata. Scegli un altro PNG, JPEG o WebP.',
       save: 'Salva',
       saved: 'Salvato.',
       bookCta: 'Prenota un tavolo',
@@ -399,6 +444,7 @@ export const landingTexts = defineMessages(en, {
     errors: {
       landingBad:
         'Controlla le impostazioni della pagina: aspetto chiaro o scuro, uno dei colori, link https con etichetta, numero di telefono ed email validi.',
+      landingCoverBad: 'Questa immagine non può essere usata. Scegli un altro PNG, JPEG o WebP.',
     },
   },
   es: {
@@ -455,6 +501,14 @@ export const landingTexts = defineMessages(en, {
       iconMenu: 'Carta',
       iconDelivery: 'Reparto',
       logoHint: 'El logotipo es el de tu justificante de pago (Ajustes).',
+      coverTitle: 'Imagen de portada',
+      coverHint:
+        'Una imagen ancha en la parte superior de la página. Se reduce aquí, en tu navegador; PNG, JPEG o WebP.',
+      coverChoose: 'Elegir una imagen',
+      coverRemove: 'Quitar',
+      coverSaved: 'La imagen de portada está guardada.',
+      coverRemoved: 'La imagen de portada se ha quitado.',
+      coverBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
       save: 'Guardar',
       saved: 'Guardado.',
       bookCta: 'Reservar una mesa',
@@ -478,6 +532,7 @@ export const landingTexts = defineMessages(en, {
     errors: {
       landingBad:
         'Revisa los ajustes de la página: aspecto claro u oscuro, uno de los colores, enlaces https con etiqueta, teléfono y correo válidos.',
+      landingCoverBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
     },
   },
 });
