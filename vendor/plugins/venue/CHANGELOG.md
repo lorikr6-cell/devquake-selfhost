@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.60.0
+
+- The overview of the owner’s Windows and Linux apps now lists today’s bookings (time, name, number of guests and table), not only how many there are.
+
 ## 0.59.0
 
 - The overview of the owner’s Windows and Linux apps now also shows how many guest orders are waiting for an answer, with a link to the Guest orders screen.

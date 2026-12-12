@@ -79,6 +79,13 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       bookingRequests: requests,
       // Guests' orders waiting for an answer (0.59.0).
       guestOrdersWaiting: orders.length,
+      // The next bookings of the day for the overview (0.60.0): booked or seated, at most 8.
+      bookings: active.slice(0, 8).map((r) => ({
+        time: r.time,
+        guestName: r.guestName,
+        partySize: r.partySize,
+        tableName: r.tableName,
+      })),
     },
     categories: menu.categories,
     items: menu.items.map((i) => ({
