@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Link } from '@devquake/ui';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { GuestCall } from '../components/guest-call';
+import { GuestFeedback } from '../components/guest-feedback';
 import { MenuBrowser, type PublicMenuData } from '../components/menu-browser';
 import { panelStyle, sheetStyle } from '../components/menu-sheet';
 import { localeOf, translator } from '../i18n';
@@ -179,6 +180,7 @@ export default async function PublicMenu(props: PluginPageProps) {
         </p>
       ) : null}
       <DesignedMenu db={db} venue={venue} t={t} />
+      {table ? <GuestFeedback code={code} /> : null}
       {table ? (
         <GuestCall
           code={code}

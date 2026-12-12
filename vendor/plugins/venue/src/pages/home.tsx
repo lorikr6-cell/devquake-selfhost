@@ -4,6 +4,7 @@ import { DemoPanel } from '../components/demo-panel';
 import { VenueForm } from '../components/venue-form';
 import { localeOf, translator } from '../i18n';
 import { listStaff, listTablets, menuOf, venueOfOwner, venuesOfOwner } from '../lib/data';
+import { feedbackStats } from '../lib/feedback-data';
 import { syncDarts } from '../lib/links';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -46,11 +47,13 @@ export default async function Home({ ctx }: PluginPageProps) {
     );
   // The darts copy for the public menu, refreshed while the owner uses Venue (ADR 0035).
   await syncDarts(ctx.db, venue.id, ctx.links).catch(() => undefined);
-  const [menu, staff, tablets] = await Promise.all([
+  const [menu, staff, tablets, feedback] = await Promise.all([
     menuOf(ctx.db, venue.id),
     listStaff(ctx.db, venue.id),
     listTablets(ctx.db, venue.id),
+    feedbackStats(ctx.db, venue.id),
   ]);
+  const tf = translator(localeOf(ctx), 'feedback');
   const cards = [
     {
       href: '/menu',
@@ -62,6 +65,14 @@ export default async function Home({ ctx }: PluginPageProps) {
       href: '/tablets',
       title: t('nav.tablets'),
       body: t('home.tabletCount', { count: tablets.length }),
+    },
+    {
+      href: '/feedback',
+      title: tf('tile'),
+      body:
+        feedback.count > 0
+          ? `★ ${tf('average', { average: String(feedback.average) })} · ${tf('count', { count: String(feedback.count) })} · ${tf('lastWeek', { count: String(feedback.lastWeek) })}`
+          : tf('tileNone'),
     },
     {
       href: '/settings',

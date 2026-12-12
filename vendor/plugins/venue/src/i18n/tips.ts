@@ -15,6 +15,7 @@ export const TIPS_PAGES: Record<string, string> = {
   '/tables': 'tables',
   '/reports': 'reports',
   '/online-payments': 'onlinePayments',
+  '/feedback': 'feedback',
   '/support': 'vip',
   '/closing': 'closing',
   '/reservations': 'reservations',
@@ -121,6 +122,11 @@ export const tips = defineMessages(
         see: 'Each online card payment with its time, table and amount.',
         create: 'Payments arrive by themselves when guests pay by card.',
         edit: 'Search by table, kind or Stripe reference.',
+      },
+      feedback: {
+        see: "The average rating and every comment guests sent from the table's menu page.",
+        create: 'Guests send feedback by scanning the QR code on their table.',
+        edit: 'Search the comments or pick a number of stars.',
       },
       vip: {
         see: 'What you sent is listed in your DevQuake account’s feedback; you are told when it is resolved.',
@@ -296,6 +302,11 @@ export const tips = defineMessages(
           create: 'Zahlungen kommen von selbst, wenn Gäste per Karte zahlen.',
           edit: 'Suche nach Tisch, Art oder Stripe-Referenz.',
         },
+        feedback: {
+          see: 'Die Durchschnittsbewertung und jeder Kommentar, den Gäste von der Speisekartenseite ihres Tisches geschickt haben.',
+          create: 'Gäste senden Feedback, indem sie den QR-Code an ihrem Tisch scannen.',
+          edit: 'Durchsuche die Kommentare oder wähle eine Sternezahl.',
+        },
         vip: {
           see: 'Was du gesendet hast, steht im Feedback deines DevQuake-Kontos; du erfährst, wenn es erledigt ist.',
           create: 'Wähle das Thema, schreibe einen Betreff und ein paar Sätze und sende.',
@@ -470,6 +481,11 @@ export const tips = defineMessages(
           create: 'Plățile apar singure când clienții plătesc cu cardul.',
           edit: 'Caută după masă, tip sau referința Stripe.',
         },
+        feedback: {
+          see: 'Media evaluărilor și fiecare comentariu trimis de clienți de pe pagina meniului de la masă.',
+          create: 'Clienții trimit păreri scanând codul QR de la masă.',
+          edit: 'Caută în comentarii sau alege un număr de stele.',
+        },
         vip: {
           see: 'Ce ai trimis apare în feedbackul contului tău DevQuake; ești anunțat când e rezolvat.',
           create: 'Alege subiectul, scrie un titlu și câteva propoziții, apoi trimite.',
@@ -641,6 +657,11 @@ export const tips = defineMessages(
           see: 'Minden online kártyás fizetés idővel, asztallal és összeggel.',
           create: 'A fizetések maguktól megjelennek, amikor a vendégek kártyával fizetnek.',
           edit: 'Keress asztal, fajta vagy Stripe-hivatkozás szerint.',
+        },
+        feedback: {
+          see: 'Az átlagos értékelés és minden megjegyzés, amit a vendégek az asztaluk étlapoldaláról küldtek.',
+          create: 'A vendégek az asztalukon lévő QR-kód beolvasásával küldenek véleményt.',
+          edit: 'Keress a megjegyzések között, vagy válassz csillagszámot.',
         },
         vip: {
           see: 'Amit küldtél, megjelenik a DevQuake-fiókod visszajelzései között; értesítünk, ha megoldottuk.',
@@ -817,6 +838,11 @@ export const tips = defineMessages(
           create: 'I pagamenti arrivano da soli quando gli ospiti pagano con la carta.',
           edit: 'Cerca per tavolo, tipo o riferimento Stripe.',
         },
+        feedback: {
+          see: 'La valutazione media e ogni commento che gli ospiti hanno inviato dalla pagina del menu del tavolo.',
+          create: 'Gli ospiti inviano un parere inquadrando il codice QR del tavolo.',
+          edit: 'Cerca nei commenti o scegli un numero di stelle.',
+        },
         vip: {
           see: 'Ciò che hai inviato compare nel feedback del tuo account DevQuake; vieni avvisato quando è risolto.',
           create: 'Scegli l’argomento, scrivi un oggetto e qualche frase, poi invia.',
@@ -990,6 +1016,11 @@ export const tips = defineMessages(
           see: 'Cada pago online con tarjeta con su hora, mesa e importe.',
           create: 'Los pagos llegan solos cuando los clientes pagan con tarjeta.',
           edit: 'Busca por mesa, tipo o referencia de Stripe.',
+        },
+        feedback: {
+          see: 'La valoración media y cada comentario que los clientes enviaron desde la página de la carta de su mesa.',
+          create: 'Los clientes envían su opinión escaneando el código QR de su mesa.',
+          edit: 'Busca en los comentarios o elige un número de estrellas.',
         },
         vip: {
           see: 'Lo que enviaste aparece en los comentarios de tu cuenta DevQuake; te avisamos cuando esté resuelto.',

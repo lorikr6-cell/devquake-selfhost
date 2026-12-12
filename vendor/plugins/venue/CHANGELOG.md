@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.88.0
+
+- Guests who scan the QR code on their table can now rate their visit with 1 to 5 stars and leave a comment for you, on the same menu page that has the “Call the waiter” button and the link to book a table. You read it all under “Guests’ feedback”, a new tile on the overview with the average rating, the number of ratings and the newest comments, which you can search and filter by stars. Nothing about the guest is kept, not even a name; a table can send one every 30 minutes, and feedback is deleted after 400 days. Needs migration 0042 in the venue database.
+
 ## 0.87.0
 
 - A new “Online payments” page lists the last 60 card payments guests made on their phones (whole bills, shares, items and tips) with the time, the table, the amount and Stripe's reference, with a search box. Open it from the “Paid by card online” box in the reports.

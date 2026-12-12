@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0041_venue_part_items
+-- Requires venue migrations up to: 0042_venue_feedback
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -15,7 +15,7 @@
 --   items (stations, VAT, allergens, courses), stock ingredients with levels and recipes for every item, suppliers
 --   with what each delivers, sample purchase orders (draft, sent, received), hygiene points, today's and the coming
 --   days' reservations (booked and online requests), this week's rota, a happy hour, gift cards, loyalty cards,
---   three open bills, and (with @with_history = 1) the last 14 days of takings with VAT, the month's best sellers and the last
+--   three open bills, a few guest ratings with comments, and (with @with_history = 1) the last 14 days of takings with VAT, the month's best sellers and the last
 --   closings, for the reports and the closing screen.
 --
 -- Staff PINs: Anna (manager) 1111, Ben (waiter) 2222, Cora (waiter) 3333, Dani (bar) 4444, Eli (kitchen) 5555.
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0041_venue_part_items');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0042_venue_feedback');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -323,6 +323,19 @@ JOIN bills bl ON bl.venue_id = @v AND bl.table_name = b.tbl AND bl.status = 'ope
 WHERE @v IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM bill_lines x WHERE x.bill_id = bl.id);
 
+-- ---- Guests' feedback (what the table's QR menu page collects), only while the venue has none --------------------------------
+INSERT INTO venue_feedback (venue_id, table_id, table_name, rating, comment, created_at)
+SELECT @v, t.id, t.name, f.rating, f.comment, UTC_TIMESTAMP() - INTERVAL f.hours_ago HOUR
+FROM (
+  SELECT 'T1' AS tbl, 5 AS rating, 'Best flat white in town, and so quick!' AS comment, 3 AS hours_ago
+  UNION ALL SELECT 'T3', 4, 'Lovely place. The croissant was warm. A little loud at noon.', 27
+  UNION ALL SELECT 'Terrace 1', 5, NULL, 51
+  UNION ALL SELECT 'T4', 3, 'Good coffee but we waited a while for the bill.', 76
+  UNION ALL SELECT 'Bar 1', 5, 'Friendly staff, thank you Ben!', 120
+  UNION ALL SELECT 'T2', 2, 'My cappuccino was lukewarm.', 190) f
+JOIN venue_tables t ON t.venue_id = @v AND t.name = f.tbl
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_feedback x WHERE x.venue_id = @v);
+
 -- ---- Gift cards and loyalty cards ----------------------------------------------------------------------------------------
 INSERT IGNORE INTO gift_cards (venue_id, code, initial_minor, balance_minor, sold_payment, sold_by)
 SELECT @v, g.code, ROUND(g.amount * @mult * @unit), ROUND(g.balance * @mult * @unit), 'cash', 'Anna'
@@ -381,7 +394,7 @@ WHERE @v IS NOT NULL AND @with_history = 1 AND i.venue_id = @v
 
 -- ---- Result -------------------------------------------------------------------------------------------------------------------
 SELECT IF(@v IS NULL,
-  'NOTHING DONE: set @slug to your coffee shop''s slug at the top (and import the venue migrations up to 0040 first)',
+  'NOTHING DONE: set @slug to your coffee shop''s slug at the top (and import the venue migrations up to 0042 first)',
   CONCAT('Done for the venue "', (SELECT name FROM venues WHERE id = @v), '": ',
     (SELECT COUNT(*) FROM menu_items WHERE venue_id = @v), ' menu items, ',
     (SELECT COUNT(*) FROM ingredients WHERE venue_id = @v), ' ingredients, ',

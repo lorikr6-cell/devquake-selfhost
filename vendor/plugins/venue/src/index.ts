@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.87.0',
+    version: '0.88.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -115,6 +115,7 @@ export default definePlugin({
       '/phone/pair',
       '/push-sw',
       '/guest-call/:code',
+      '/guest-feedback/:code',
       '/guest-order/:code',
       '/floor/orders/:id',
       '/guest/:code',
@@ -211,6 +212,7 @@ export default definePlugin({
     '/reports': () => import('./pages/reports'),
     '/support': () => import('./pages/support'),
     '/online-payments': () => import('./pages/online-payments'),
+    '/feedback': () => import('./pages/feedback'),
     '/station/:station': () => import('./pages/station'),
     '/calls': () => import('./pages/calls'),
     '/closing': () => import('./pages/closing'),
@@ -323,6 +325,7 @@ export default definePlugin({
     '/floor/push': () => import('./api/floor-push'),
     '/push-sw': () => import('./api/push-sw'),
     '/guest-call/:code': () => import('./api/guest-call'),
+    '/guest-feedback/:code': () => import('./api/guest-feedback'),
     '/guest/:code': () => import('./api/guest-bill'),
     '/guest-pay/:code': () => import('./api/guest-pay'),
     '/guest-pay-part/:code': () => import('./api/guest-pay-part'),

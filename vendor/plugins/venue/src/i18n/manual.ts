@@ -172,7 +172,7 @@ const en = {
       },
       guestMenu: {
         title: 'The online menu',
-        body: 'Anyone with the address or the QR code can read your menu with its allergens, while you keep it public. During a happy hour the lower price shows with the list price crossed out.',
+        body: 'Anyone with the address or the QR code can read your menu with its allergens, while you keep it public. During a happy hour the lower price shows with the list price crossed out. Opened from the QR code on a table (which carries the table), the page also has a Call the waiter button, a link to book a table (when online booking is on) and a form to rate the visit with stars and leave a comment; you read the ratings under Guests’ feedback (a tile on the overview).',
       },
       sticker: {
         title: 'What guests see at the table',
@@ -245,7 +245,7 @@ const en = {
       },
       reports: {
         title: 'Reports',
-        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The Online payments page lists each online payment with Stripe’s reference. The same figures are in the owner apps.',
+        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The Online payments page lists each online payment with Stripe’s reference. The guests’ ratings and comments are under Guests’ feedback. The same figures are in the owner apps.',
         marks: {
           m1: 'Go to the earlier month.',
           m2: 'Takings day by day.',
@@ -428,7 +428,7 @@ const de = {
       },
       guestMenu: {
         title: 'Die Online-Speisekarte',
-        body: 'Jeder mit der Adresse oder dem QR-Code kann deine Speisekarte mit Allergenen lesen, solange du sie öffentlich lässt. Während einer Happy Hour erscheint der niedrigere Preis, der Listenpreis ist durchgestrichen.',
+        body: 'Jeder mit der Adresse oder dem QR-Code kann deine Speisekarte mit Allergenen lesen, solange du sie öffentlich lässt. Während einer Happy Hour erscheint der niedrigere Preis, der Listenpreis ist durchgestrichen. Vom QR-Code auf einem Tisch geöffnet (der den Tisch mitbringt), hat die Seite außerdem einen Knopf „Bedienung rufen“, einen Link zum Reservieren (wenn die Online-Reservierung an ist) und ein Formular, um den Besuch mit Sternen zu bewerten und einen Kommentar zu hinterlassen; die Bewertungen liest du unter „Feedback der Gäste“ (eine Kachel auf der Übersicht).',
       },
       sticker: {
         title: 'Was Gäste am Tisch sehen',
@@ -501,7 +501,7 @@ const de = {
       },
       reports: {
         title: 'Berichte',
-        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Die Seite Online-Zahlungen listet jede Online-Zahlung mit der Stripe-Referenz. Dieselben Zahlen stehen in den Besitzer-Apps.',
+        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Die Seite Online-Zahlungen listet jede Online-Zahlung mit der Stripe-Referenz. Die Bewertungen und Kommentare der Gäste stehen unter „Feedback der Gäste“. Dieselben Zahlen stehen in den Besitzer-Apps.',
         marks: {
           m1: 'Zum früheren Monat.',
           m2: 'Einnahmen Tag für Tag.',
@@ -684,7 +684,7 @@ const ro = {
       },
       guestMenu: {
         title: 'Meniul online',
-        body: 'Oricine are adresa sau codul QR poate citi meniul tău cu alergeni, cât timp îl ții public. În timpul unui happy hour apare prețul mai mic, cu prețul de listă tăiat.',
+        body: 'Oricine are adresa sau codul QR poate citi meniul tău cu alergeni, cât timp îl ții public. În timpul unui happy hour apare prețul mai mic, cu prețul de listă tăiat. Deschisă de la codul QR de pe o masă (care aduce masa), pagina are și butonul Cheamă ospătarul, un link pentru rezervare (când rezervările online sunt pornite) și un formular pentru a evalua vizita cu stele și a lăsa un comentariu; evaluările le citești la Părerile clienților (un panou pe prezentare).',
       },
       sticker: {
         title: 'Ce văd oaspeții la masă',
@@ -757,7 +757,7 @@ const ro = {
       },
       reports: {
         title: 'Rapoarte',
-        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Pagina Plăți online listează fiecare plată online cu referința Stripe. Aceleași cifre sunt în aplicațiile proprietarului.',
+        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Pagina Plăți online listează fiecare plată online cu referința Stripe. Evaluările și comentariile clienților sunt la Părerile clienților. Aceleași cifre sunt în aplicațiile proprietarului.',
         marks: {
           m1: 'Mergi la luna anterioară.',
           m2: 'Încasările zi de zi.',
@@ -940,7 +940,7 @@ const hu = {
       },
       guestMenu: {
         title: 'Az online étlap',
-        body: 'Bárki elolvashatja az étlapodat allergénekkel, akinél a cím vagy a QR-kód van, amíg nyilvánosan tartod. Happy hour alatt az alacsonyabb ár látszik, az eredeti ár áthúzva.',
+        body: 'Bárki elolvashatja az étlapodat allergénekkel, akinél a cím vagy a QR-kód van, amíg nyilvánosan tartod. Happy hour alatt az alacsonyabb ár látszik, az eredeti ár áthúzva. Az asztalon lévő QR-kódról megnyitva (ami az asztalt is hozza) az oldalon van Pincér hívása gomb, foglalási link (ha az online foglalás be van kapcsolva), valamint űrlap, amelyen csillagokkal értékelheti a látogatást és megjegyzést hagyhat; az értékeléseket A vendégek véleménye alatt olvasod (egy csempe az áttekintésen).',
       },
       sticker: {
         title: 'Amit a vendégek az asztalnál látnak',
@@ -1013,7 +1013,7 @@ const hu = {
       },
       reports: {
         title: 'Kimutatások',
-        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Az Online fizetések oldal minden online fizetést felsorol a Stripe-hivatkozással. Ugyanezek a számok a tulajdonosi appokban is megvannak.',
+        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Az Online fizetések oldal minden online fizetést felsorol a Stripe-hivatkozással. A vendégek értékelései és megjegyzései A vendégek véleménye alatt vannak. Ugyanezek a számok a tulajdonosi appokban is megvannak.',
         marks: {
           m1: 'Ugrás a korábbi hónapra.',
           m2: 'Bevétel naponként.',
@@ -1196,7 +1196,7 @@ const it = {
       },
       guestMenu: {
         title: 'Il menu online',
-        body: 'Chiunque abbia l’indirizzo o il codice QR può leggere il tuo menu con gli allergeni, finché lo tieni pubblico. Durante un happy hour compare il prezzo più basso con il prezzo di listino barrato.',
+        body: 'Chiunque abbia l’indirizzo o il codice QR può leggere il tuo menu con gli allergeni, finché lo tieni pubblico. Durante un happy hour compare il prezzo più basso con il prezzo di listino barrato. Aperta dal codice QR di un tavolo (che porta con sé il tavolo), la pagina ha anche il pulsante Chiama il cameriere, un link per prenotare (quando la prenotazione online è attiva) e un modulo per valutare la visita con le stelle e lasciare un commento; leggi le valutazioni in I pareri degli ospiti (un riquadro nella panoramica).',
       },
       sticker: {
         title: 'Cosa vedono gli ospiti al tavolo',
@@ -1269,7 +1269,7 @@ const it = {
       },
       reports: {
         title: 'Rapporti',
-        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. La pagina Pagamenti online elenca ogni pagamento online con il riferimento Stripe. Gli stessi dati sono nelle app del titolare.',
+        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. La pagina Pagamenti online elenca ogni pagamento online con il riferimento Stripe. Le valutazioni e i commenti degli ospiti sono in I pareri degli ospiti. Gli stessi dati sono nelle app del titolare.',
         marks: {
           m1: 'Vai al mese precedente.',
           m2: 'Incassi giorno per giorno.',
@@ -1452,7 +1452,7 @@ const es = {
       },
       guestMenu: {
         title: 'La carta online',
-        body: 'Cualquiera con la dirección o el código QR puede leer tu carta con sus alérgenos, mientras la mantengas pública. Durante una happy hour aparece el precio más bajo con el precio de lista tachado.',
+        body: 'Cualquiera con la dirección o el código QR puede leer tu carta con sus alérgenos, mientras la mantengas pública. Durante una happy hour aparece el precio más bajo con el precio de lista tachado. Abierta desde el código QR de una mesa (que lleva la mesa), la página también tiene el botón Llamar al camarero, un enlace para reservar (cuando la reserva online está activa) y un formulario para valorar la visita con estrellas y dejar un comentario; lees las valoraciones en Opiniones de los clientes (un recuadro en el resumen).',
       },
       sticker: {
         title: 'Lo que ven los clientes en la mesa',
@@ -1525,7 +1525,7 @@ const es = {
       },
       reports: {
         title: 'Informes',
-        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. La página Pagos online lista cada pago online con la referencia de Stripe. Las mismas cifras están en las apps del propietario.',
+        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. La página Pagos online lista cada pago online con la referencia de Stripe. Las valoraciones y comentarios de los clientes están en Opiniones de los clientes. Las mismas cifras están en las apps del propietario.',
         marks: {
           m1: 'Ve al mes anterior.',
           m2: 'Ingresos día a día.',
