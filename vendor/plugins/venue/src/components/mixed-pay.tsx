@@ -1,7 +1,10 @@
 'use client';
 
 import { useT } from '@devquake/ui';
-import { parsePrice } from '../lib/model';
+import { useState } from 'react';
+import { PAYMENTS, type Payment } from '../lib/bill';
+import { MAX_SHARES, equalShares, partsOfShares } from '../lib/pay-parts';
+import { formatMinor, parsePrice } from '../lib/model';
 import { fieldClass, primaryButton } from './client';
 
 /** Paying with more than one method: an amount per method that must add up to what is due. */
@@ -36,6 +39,10 @@ export function MixedPay({
     if (minor === null) valid = false;
     else parts[m] = minor;
   }
+  const [guests, setGuests] = useState('');
+  const [how, setHow] = useState<Payment[]>([]);
+  const n = Number(guests);
+  const shares = guests.trim() ? equalShares(due, n) : null;
   const entered = parts.cash + parts.card + parts.other;
   const diff = due - entered;
   return (
@@ -53,6 +60,63 @@ export function MixedPay({
             />
           </label>
         ))}
+      </div>
+      <div className="space-y-2 border-t border-ink/10 pt-2 dark:border-paper/10">
+        <label className="block">
+          {tr('equalGuests', { max: MAX_SHARES })}
+          <input
+            className={`${fieldClass} sm:w-28`}
+            inputMode="numeric"
+            value={guests}
+            onChange={(e) => setGuests(e.target.value.replace(/\D/g, '').slice(0, 2))}
+          />
+        </label>
+        {shares ? (
+          <>
+            <ul className="space-y-1">
+              {shares.map((amount, i) => (
+                <li key={i} className="flex flex-wrap items-center gap-2">
+                  <span className="tabular-nums">
+                    {tr('equalShare', { n: i + 1, amount: money(amount) })}
+                  </span>
+                  <select
+                    className={fieldClass}
+                    aria-label={tr('equalMethod', { n: i + 1 })}
+                    value={how[i] ?? 'cash'}
+                    onChange={(e) => {
+                      const next = shares.map((_, k) => how[k] ?? 'cash');
+                      next[i] = e.target.value as Payment;
+                      setHow(next);
+                    }}
+                  >
+                    {PAYMENTS.map((m) => (
+                      <option key={m} value={m}>
+                        {t(`pay.${m}`)}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="underline"
+              onClick={() => {
+                const p = partsOfShares(
+                  shares,
+                  shares.map((_, k) => how[k] ?? 'cash'),
+                );
+                onChange({
+                  cash: p.cash ? formatMinor(p.cash, decimals) : '',
+                  card: p.card ? formatMinor(p.card, decimals) : '',
+                  other: p.other ? formatMinor(p.other, decimals) : '',
+                });
+              }}
+            >
+              {tr('equalUse')}
+            </button>
+          </>
+        ) : null}
       </div>
       <p className={diff === 0 && valid ? 'text-green-700 dark:text-green-400' : 'text-amber-700'}>
         {diff > 0 ? tr('mixedLeft', { amount: money(diff) }) : null}

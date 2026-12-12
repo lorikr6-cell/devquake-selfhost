@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkParts } from './pay-parts';
+import { checkParts, equalShares, partsOfShares } from './pay-parts';
 
 describe('checkParts', () => {
   it('accepts amounts that add up to what is due and names the biggest method', () => {
@@ -20,5 +20,38 @@ describe('checkParts', () => {
     expect(checkParts({ cash: '300' }, 300)).toBeNull();
     expect(checkParts(null, 0)).toBeNull();
     expect(checkParts([300], 300)).toBeNull();
+  });
+});
+
+describe('equalShares', () => {
+  it('divides evenly and gives the leftover units to the first shares', () => {
+    expect(equalShares(900, 3)).toEqual([300, 300, 300]);
+    expect(equalShares(1000, 3)).toEqual([334, 333, 333]);
+    expect(equalShares(1, 2)).toEqual([1, 0]);
+    expect(equalShares(0, 4)).toEqual([0, 0, 0, 0]);
+  });
+  it('always adds up to what is due', () => {
+    for (const due of [1, 7, 999, 12345, 100003])
+      for (let n = 2; n <= 20; n++)
+        expect(equalShares(due, n)!.reduce((a, b) => a + b, 0)).toBe(due);
+  });
+  it('refuses fewer than two or too many guests and bad amounts', () => {
+    expect(equalShares(1000, 1)).toBeNull();
+    expect(equalShares(1000, 21)).toBeNull();
+    expect(equalShares(1000, 2.5)).toBeNull();
+    expect(equalShares(-5, 2)).toBeNull();
+    expect(equalShares(1.5, 2)).toBeNull();
+  });
+});
+
+describe('partsOfShares', () => {
+  it('adds each share to its own method, so checkParts accepts the result', () => {
+    const shares = equalShares(1000, 3)!;
+    const parts = partsOfShares(shares, ['cash', 'card', 'card']);
+    expect(parts).toEqual({ cash: 334, card: 666, other: 0 });
+    expect(checkParts(parts, 1000)?.main).toBe('card');
+  });
+  it('takes a missing method as cash', () => {
+    expect(partsOfShares([5, 5], ['other'])).toEqual({ cash: 5, card: 0, other: 5 });
   });
 });

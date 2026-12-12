@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.48.0
+
+- Paying with more than one method now has an “equal shares” helper: type the number of guests (2 to 20), see each guest’s share (a leftover cent goes to the first guests), pick how each one pays, and fill in the amounts with one tap. It works on the whole bill and on a split part.
+
 ## 0.47.0
 
 - The owner’s Windows and Linux apps have a new “Loyalty” screen: switch the stamp cards on or off, set the stamps for a reward, the smallest bill that earns a stamp and the reward, and see the month’s cards made, stamps given and rewards given.
