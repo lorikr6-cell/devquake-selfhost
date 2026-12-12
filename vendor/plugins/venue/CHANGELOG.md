@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.101.0
+
+- The owner's Windows and Linux apps now show takeaway and delivery orders: a Takeaway screen to accept or refuse each order and mark it ready and handed over, and a tile on the overview with the number waiting.
+
 ## 0.100.0
 
 - Your venue page can now show a photo gallery: add up to 8 photos on the “Venue page” screen (they are shrunk in your browser), give each a short caption and remove any of them. Guests see them as a grid and open one large with a click.

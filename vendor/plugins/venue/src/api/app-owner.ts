@@ -10,6 +10,7 @@ import { checksOfDay, listPoints } from '../lib/haccp-data';
 import { requestCount } from '../lib/booking-data';
 import { onShiftNow } from '../lib/clock-data';
 import { waitingOrders } from '../lib/guest-orders';
+import { takeawayWaiting } from '../lib/takeaway-data';
 import { reservationsOfDay } from '../lib/reservations-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { cardPayStateOf } from '../lib/stripe-data';
@@ -33,6 +34,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     checks,
     requests,
     orders,
+    takeawayCount,
     onShift,
     best,
   ] = await Promise.all([
@@ -48,6 +50,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     checksOfDay(db, venue.id, today),
     requestCount(db, venue.id, today),
     waitingOrders(db, venue.id),
+    takeawayWaiting(db, venue.id),
     onShiftNow(db, venue.id),
     topItems(db, venue.id, today.slice(0, 7), today.slice(0, 7)),
   ]);
@@ -98,6 +101,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       bookingRequests: requests,
       // Guests' orders waiting for an answer (0.59.0).
       guestOrdersWaiting: orders.length,
+      // Takeaway and delivery orders waiting for an answer (0.101.0).
+      takeawayWaiting: takeawayCount,
       // Who is clocked in now (0.61.0), earliest first.
       // This month's five best-selling items by takings (0.63.0; the sales are kept per month).
       topItems: best.slice(0, 5),
