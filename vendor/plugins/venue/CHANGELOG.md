@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.62.0
+
+- The overview of the owner’s Windows and Linux apps now shows the takings of the last seven days next to today’s.
+
 ## 0.61.0
 
 - The overview of the owner’s Windows and Linux apps now shows who is clocked in right now and since when, and the Hours screen marks the people who are clocked in. Clocking in and corrections stay on the tablets and the website.

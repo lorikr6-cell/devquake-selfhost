@@ -1,5 +1,5 @@
 import { listStaff, listTablets, menuOf } from '../lib/data';
-import { todayIn } from '../lib/dates';
+import { addDays, todayIn } from '../lib/dates';
 import { listTables, salesDays } from '../lib/floor';
 import { openCalls } from '../lib/calls';
 import { ownerApi } from '../lib/api';
@@ -37,7 +37,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     listStaff(db, venue.id),
     listTablets(db, venue.id),
     openCalls(db, venue.id),
-    salesDays(db, venue.id, today, today),
+    salesDays(db, venue.id, addDays(today, -6), today),
     ingredientsOf(db, venue.id),
     reservationsOfDay(db, venue.id, today),
     listPoints(db, venue.id),
@@ -72,8 +72,14 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     },
     today: {
       day: today,
-      bills: days[0]?.bills ?? 0,
-      gross: days[0]?.gross ?? 0,
+      bills: days.find((d) => d.day === today)?.bills ?? 0,
+      gross: days.find((d) => d.day === today)?.gross ?? 0,
+      // The last seven days' takings, oldest first, a day with no sales as 0 (0.62.0).
+      last7: Array.from({ length: 7 }, (_, i) => {
+        const day = addDays(today, i - 6);
+        const d = days.find((x) => x.day === day);
+        return { day, gross: d?.gross ?? 0, bills: d?.bills ?? 0 };
+      }),
       reservations: active.length,
       guests: active.reduce((a, r) => a + r.partySize, 0),
       hygieneDue: hygiene.reduce((a, s) => a + Math.max(0, s.due - s.done), 0),
