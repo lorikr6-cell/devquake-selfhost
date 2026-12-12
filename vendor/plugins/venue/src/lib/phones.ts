@@ -105,7 +105,7 @@ export async function savePhonePush(
 }
 
 /** The notification kinds beyond call, order and booking that an app may say it knows. */
-export const PHONE_CAPS = ['cardflag'] as const;
+export const PHONE_CAPS = ['cardflag', 'tip'] as const;
 
 export async function removePhonePush(db: Db, tabletId: number) {
   await db.execute('DELETE FROM phone_push WHERE tablet_id = ?', [tabletId]);
@@ -119,10 +119,11 @@ export async function pushPhones(
   db: Db,
   venueId: number,
   call: Pick<Call, 'id' | 'tableId' | 'tableName' | 'waiterStaffId'>,
-  kind: 'call' | 'order' | 'booking' | 'cardflag' = 'call',
+  kind: 'call' | 'order' | 'booking' | 'cardflag' | 'tip' = 'call',
 ) {
   // A newer kind only goes to apps that know it (an older iPhone app would show the raw text key).
-  const needs = kind === 'cardflag' ? " AND FIND_IN_SET('cardflag', p.caps) > 0" : '';
+  const needs =
+    kind === 'cardflag' || kind === 'tip' ? ` AND FIND_IN_SET('${kind}', p.caps) > 0` : '';
   // Only who has something to do with it (owner's rule), in this venue only: the phone of the
   // table's waiter when it has one; otherwise the phones of every waiter and manager on shift
   // (never the kitchen's or the bar's).

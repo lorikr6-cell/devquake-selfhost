@@ -13,10 +13,10 @@ export type Outcome = 'ok' | 'gone' | 'failed';
 export interface PhoneCall {
   /**
    * 'call' (default), 'order' or 'booking' (a guest's online booking request; no table, no guest
-   * data in the message) or 'cardflag' (an online card payment the bill could not take: the table, no amount);
-   * the app's texts are <kind>_push_title / <kind>_push_body. 'cardflag' only goes to apps that said they know it (migration 0037).
+   * data in the message) 'cardflag' (an online card payment the bill could not take: the table, no amount) or 'tip' (a guest left a tip after paying: the table, no amount);
+   * the app's texts are <kind>_push_title / <kind>_push_body. 'cardflag' and 'tip' only go to apps that said they know it (migration 0037).
    */
-  kind?: 'call' | 'order' | 'booking' | 'cardflag';
+  kind?: 'call' | 'order' | 'booking' | 'cardflag' | 'tip';
   callId: number;
   tableId: number;
   tableName: string;
@@ -60,8 +60,8 @@ export function fcmConfig(env: Record<string, string | undefined> = process.env)
 const collapseKey = (call: PhoneCall) =>
   call.kind === 'booking'
     ? 'booking-request'
-    : call.kind === 'cardflag'
-      ? `cardflag-${call.callId}`
+    : call.kind === 'cardflag' || call.kind === 'tip'
+      ? `${call.kind}-${call.callId}`
       : `call-${call.tableId}`;
 
 /** A data-only, high-priority message: it wakes the app, which shows the notification. */

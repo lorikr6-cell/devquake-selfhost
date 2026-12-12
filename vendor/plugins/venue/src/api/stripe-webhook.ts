@@ -85,6 +85,18 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
           tag: `tip-${read.event.billId}`,
         },
       ).catch(() => undefined);
+      // And the waiters' phones whose app knows the kind (no amount: the app writes "tip at <table>").
+      await pushPhones(
+        ctx.db,
+        venue.id,
+        {
+          id: read.event.billId,
+          tableId: bill?.tableId ?? 0,
+          tableName: bill?.tableName ?? '',
+          waiterStaffId: bill?.waiterStaffId ?? null,
+        },
+        'tip',
+      ).catch(() => undefined);
     }
     return Response.json({ received: true, outcome });
   } catch (error) {

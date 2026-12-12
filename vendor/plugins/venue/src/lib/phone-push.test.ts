@@ -76,6 +76,8 @@ describe('config and messages', () => {
     const p = apnsPayload(flag);
     expect(p.aps.alert['title-loc-key']).toBe('cardflag_push_title');
     expect(p.aps.alert['loc-key']).toBe('cardflag_push_body');
+    const tip = { kind: 'tip' as const, callId: 11, tableId: 3, tableName: 'T5' };
+    expect(fcmMessage('tok', tip).message.android.collapse_key).toBe('tip-11');
     expect(p.aps.alert['title-loc-args']).toEqual(['T5']);
   });
 

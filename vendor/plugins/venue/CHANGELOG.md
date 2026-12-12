@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.82.0
+
+- The waiters' phones now get a notification when a guest leaves a tip by card after paying: the table's waiter, or the waiters and managers on shift. It needs the newest Android and iPhone apps; older apps just do not show it.
+
 ## 0.81.0
 
 - Guests who pay by card can now pay for the items they had: on the bill they tick their items (with + and −) and pay exactly those, with the tip and any discount shared in proportion. Items another guest already paid for, or is paying for, cannot be picked again, and the last guest pays exactly what is left. Needs migration 0041 in the venue database; without it the equal share and the typed amount keep working.
