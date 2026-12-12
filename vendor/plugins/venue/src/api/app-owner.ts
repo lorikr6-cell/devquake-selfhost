@@ -7,6 +7,7 @@ import { allergensOf, formatMinor } from '../lib/model';
 import { ingredientsOf } from '../lib/stock';
 import { todayStatus } from '../lib/haccp';
 import { checksOfDay, listPoints } from '../lib/haccp-data';
+import { requestCount } from '../lib/booking-data';
 import { reservationsOfDay } from '../lib/reservations-data';
 
 // GET /api/app/owner: everything the owner's Windows app shows in one answer (the venue, the
@@ -14,19 +15,31 @@ import { reservationsOfDay } from '../lib/reservations-data';
 // only (device sign-in on venue.devquake.com, ADR 0067); format 1.
 export const GET = ownerApi(async ({ db, venue, ctx }) => {
   const today = todayIn(ctx.timeZone || 'UTC');
-  const [menu, tables, staff, tablets, calls, days, ingredients, reservations, points, checks] =
-    await Promise.all([
-      menuOf(db, venue.id),
-      listTables(db, venue.id),
-      listStaff(db, venue.id),
-      listTablets(db, venue.id),
-      openCalls(db, venue.id),
-      salesDays(db, venue.id, today, today),
-      ingredientsOf(db, venue.id),
-      reservationsOfDay(db, venue.id, today),
-      listPoints(db, venue.id),
-      checksOfDay(db, venue.id, today),
-    ]);
+  const [
+    menu,
+    tables,
+    staff,
+    tablets,
+    calls,
+    days,
+    ingredients,
+    reservations,
+    points,
+    checks,
+    requests,
+  ] = await Promise.all([
+    menuOf(db, venue.id),
+    listTables(db, venue.id),
+    listStaff(db, venue.id),
+    listTablets(db, venue.id),
+    openCalls(db, venue.id),
+    salesDays(db, venue.id, today, today),
+    ingredientsOf(db, venue.id),
+    reservationsOfDay(db, venue.id, today),
+    listPoints(db, venue.id),
+    checksOfDay(db, venue.id, today),
+    requestCount(db, venue.id, today),
+  ]);
   // For the overview: today's bookings and what the hygiene logs still need (additive fields).
   const active = reservations.filter((r) => r.status === 'booked' || r.status === 'seated');
   const hygiene = todayStatus(points, checks);
@@ -59,6 +72,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       guests: active.reduce((a, r) => a + r.partySize, 0),
       hygieneDue: hygiene.reduce((a, s) => a + Math.max(0, s.due - s.done), 0),
       hygieneAlerts: hygiene.filter((s) => s.alert).length,
+      // Online booking requests waiting for an answer (0.58.0).
+      bookingRequests: requests,
     },
     categories: menu.categories,
     items: menu.items.map((i) => ({

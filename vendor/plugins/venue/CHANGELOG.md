@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.58.0
+
+- The overview of the owner’s Windows and Linux apps now shows how many online booking requests are waiting for an answer, with a link to the Reservations screen.
+
 ## 0.57.0
 
 - The owner’s Windows and Linux apps have a new “Guest orders” screen: it lists the orders guests sent from the table and waiting for an answer, and you can confirm one (it goes onto the table’s bill and to the kitchen and bar) or refuse it.
