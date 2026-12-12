@@ -1,5 +1,6 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import { isHeld } from './courses';
+import { takeawayForStation } from './takeaway-data';
 import type { Station } from './model';
 
 // The kitchen, bar and coffee screens (venue migration 0007): what is still to make at a station,
@@ -13,7 +14,10 @@ export const isStation = (v: unknown): v is StationScreen =>
   STATION_SCREENS.includes(v as StationScreen);
 
 export interface StationTicket {
+  /** The bill's id; 0 for a takeaway or delivery order (then `takeawayId` is set). */
   billId: number;
+  /** A takeaway or delivery order (0.102.0): its screen marks the whole part made (not line by line). */
+  takeawayId?: number;
   tableName: string | null;
   lines: {
     id: number;
@@ -84,6 +88,24 @@ export async function stationTickets(
   }
   // The ticket's age is its oldest line the stations can make now, not a held one.
   for (const t of tickets.values()) if (t.lines.length) t.since = t.lines[0]!.addedAt;
+  // Accepted takeaway and delivery orders have no bill: their lines for this station come as tickets of their own.
+  for (const o of await takeawayForStation(db, venueId, station))
+    tickets.set(-o.id, {
+      billId: 0,
+      takeawayId: o.id,
+      tableName: `${o.kind === 'delivery' ? '🛵' : '🛍️'} ${o.name}`,
+      lines: o.lines.map((l, i) => ({
+        id: -(o.id * 100 + i),
+        name: l.name,
+        qty: l.qty,
+        ready: 0,
+        note: l.note,
+        addedBy: '',
+        addedAt: o.at,
+      })),
+      held: [],
+      since: o.at,
+    });
   return [...tickets.values()].sort((a, b) => a.since.localeCompare(b.since));
 }
 

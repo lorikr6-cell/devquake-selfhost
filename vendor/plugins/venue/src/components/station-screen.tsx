@@ -41,7 +41,7 @@ export function StationScreen({
     return () => window.clearInterval(id);
   }, []);
 
-  async function made(body: { lineId: number } | { billId: number }) {
+  async function made(body: { lineId: number } | { billId: number } | { takeawayId: number }) {
     setMessage(null);
     try {
       const r = await call<{ tickets: StationTicket[] }>(url, 'POST', body, t('failed'));
@@ -80,7 +80,7 @@ export function StationScreen({
             const late = !idle && age >= 15;
             return (
               <li
-                key={x.billId}
+                key={x.takeawayId ? `t${x.takeawayId}` : x.billId}
                 className={`rounded-xl border-2 p-4 ${idle ? 'border-dashed border-ink/20 opacity-70 dark:border-paper/25' : ''} ${late ? 'border-red-600 bg-red-50 dark:bg-red-950/30' : age >= 8 ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/30' : 'border-ink/15 dark:border-paper/20'}`}
               >
                 <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -98,7 +98,9 @@ export function StationScreen({
                     <li key={l.id}>
                       <button
                         type="button"
-                        onClick={() => void made({ lineId: l.id })}
+                        onClick={() =>
+                          void made(x.takeawayId ? { takeawayId: x.takeawayId } : { lineId: l.id })
+                        }
                         className="flex w-full items-baseline gap-2 rounded-md p-2 text-left hover:bg-ink/5 dark:hover:bg-paper/10"
                       >
                         <span className="text-lg font-semibold">
@@ -123,7 +125,9 @@ export function StationScreen({
                 {idle ? null : (
                   <button
                     type="button"
-                    onClick={() => void made({ billId: x.billId })}
+                    onClick={() =>
+                      void made(x.takeawayId ? { takeawayId: x.takeawayId } : { billId: x.billId })
+                    }
                     className="mt-3 w-full rounded-md bg-quake px-4 py-2 font-medium text-white"
                   >
                     ✓ {t('allReady')}

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isMade,
+  linesFor,
   checkContact,
   checkSettings,
   cleanPhone,
@@ -103,5 +105,22 @@ describe('status moves', () => {
   it('checks the minimum', () => {
     expect(meetsMinimum(900, 1000)).toBe(false);
     expect(meetsMinimum(1000, 1000)).toBe(true);
+  });
+});
+
+describe('station parts', () => {
+  const lines = [
+    { qty: 2, name: 'Latte', note: null, priceMinor: 350, itemId: 1, station: 'coffee' },
+    { qty: 1, name: 'Soup', note: null, priceMinor: 900, itemId: 2, station: 'kitchen' },
+    { qty: 1, name: 'Old', note: null, priceMinor: 100 },
+  ];
+  it('picks the lines of a station and ignores unplaced ones', () => {
+    expect(linesFor(lines, 'coffee').map((l) => l.name)).toEqual(['Latte']);
+    expect(linesFor(lines, 'bar')).toEqual([]);
+  });
+  it('knows which stations are made', () => {
+    expect(isMade('', 'kitchen')).toBe(false);
+    expect(isMade('kitchen,bar', 'bar')).toBe(true);
+    expect(isMade('kitchen', 'coffee')).toBe(false);
   });
 });

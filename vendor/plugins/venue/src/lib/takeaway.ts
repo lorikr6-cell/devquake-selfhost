@@ -112,3 +112,22 @@ export const NEXT: Record<TakeawayStatus, TakeawayStatus[]> = {
   refused: [],
 };
 export const mayMove = (from: TakeawayStatus, to: TakeawayStatus) => NEXT[from].includes(to);
+
+/** A line of an order as it is kept: the item (0 when unknown), its station and what the guest wished. */
+export interface KeptLine {
+  qty: number;
+  name: string;
+  note: string | null;
+  priceMinor: number;
+  itemId?: number;
+  station?: string;
+}
+
+export const STATION_NAMES = ['kitchen', 'bar', 'coffee'] as const;
+
+/** The lines a station has to make (orders placed before 0.102.0 carry no station and show nowhere). */
+export const linesFor = (lines: KeptLine[], station: string) =>
+  lines.filter((l) => l.station === station);
+
+/** Whether a station's part is already made, from the `made` list ("kitchen,bar"). */
+export const isMade = (made: string, station: string) => made.split(',').includes(station);

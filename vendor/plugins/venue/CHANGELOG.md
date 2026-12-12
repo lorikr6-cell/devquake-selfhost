@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.102.0
+
+- Accepted takeaway and delivery orders now show on the kitchen, bar and coffee screens, marked 🛍️ (pickup) or 🛵 (delivery) with the guest's name. Each station sees only its own items and taps the order when its part is made. Accepting an order also takes its dishes' recipes off the stock, as a table order does.
+
 ## 0.101.0
 
 - The owner's Windows and Linux apps now show takeaway and delivery orders: a Takeaway screen to accept or refuse each order and mark it ready and handed over, and a tile on the overview with the number waiting.

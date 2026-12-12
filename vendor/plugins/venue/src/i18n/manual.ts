@@ -135,7 +135,7 @@ const en = {
       },
       kitchen: {
         title: 'Kitchen, bar and coffee screens',
-        body: 'Each station sees the orders for it, oldest first. Tap what is made and the waiter sees it ready to bring. With courses on, later courses wait until the waiter sends them.',
+        body: 'Each station sees the orders for it, oldest first. Tap what is made and the waiter sees it ready to bring. With courses on, later courses wait until the waiter sends them. Accepted takeaway and delivery orders appear here too, marked 🛍️ or 🛵 with the guest’s name; tap the order when your station has made its part.',
         marks: {
           m1: 'Find a table or a dish.',
           m2: 'An order: tap it when it is made.',
@@ -391,7 +391,7 @@ const de = {
       },
       kitchen: {
         title: 'Küchen-, Bar- und Kaffeebildschirm',
-        body: 'Jede Station sieht ihre Bestellungen, die älteste zuerst. Tippe an, was fertig ist, und der Kellner sieht es zum Servieren bereit. Sind Gänge aktiviert, warten spätere Gänge, bis der Kellner sie freigibt.',
+        body: 'Jede Station sieht ihre Bestellungen, die älteste zuerst. Tippe an, was fertig ist, und der Kellner sieht es zum Servieren bereit. Sind Gänge aktiviert, warten spätere Gänge, bis der Kellner sie freigibt. Angenommene Abhol- und Lieferbestellungen erscheinen hier ebenfalls, mit 🛍️ oder 🛵 und dem Namen des Gastes; tippe die Bestellung an, wenn deine Station ihren Teil gemacht hat.',
         marks: {
           m1: 'Einen Tisch oder ein Gericht finden.',
           m2: 'Eine Bestellung: antippen, wenn sie fertig ist.',
@@ -647,7 +647,7 @@ const ro = {
       },
       kitchen: {
         title: 'Ecranele de bucătărie, bar și cafea',
-        body: 'Fiecare post vede comenzile sale, cele mai vechi primele. Atinge ce este gata și ospătarul îl vede pregătit de adus. Cu felurile activate, felurile următoare așteaptă până când ospătarul le trimite.',
+        body: 'Fiecare post vede comenzile sale, cele mai vechi primele. Atinge ce este gata și ospătarul îl vede pregătit de adus. Cu felurile activate, felurile următoare așteaptă până când ospătarul le trimite. Comenzile acceptate pentru ridicare și livrare apar și aici, marcate cu 🛍️ sau 🛵 și numele oaspetelui; atinge comanda când postul tău și-a făcut partea.',
         marks: {
           m1: 'Găsește o masă sau un fel.',
           m2: 'O comandă: atinge-o când e gata.',
@@ -903,7 +903,7 @@ const hu = {
       },
       kitchen: {
         title: 'Konyhai, bár és kávé képernyők',
-        body: 'Minden állomás a saját rendeléseit látja, a legrégebbit elöl. Koppints arra, ami elkészült, és a pincér látja, hogy kivihető. Bekapcsolt fogásoknál a későbbi fogások várnak, amíg a pincér el nem küldi őket.',
+        body: 'Minden állomás a saját rendeléseit látja, a legrégebbit elöl. Koppints arra, ami elkészült, és a pincér látja, hogy kivihető. Bekapcsolt fogásoknál a későbbi fogások várnak, amíg a pincér el nem küldi őket. Az elfogadott átvételi és kiszállítási rendelések itt is megjelennek 🛍️ vagy 🛵 jellel és a vendég nevével; koppints a rendelésre, ha az állomásod elkészítette a részét.',
         marks: {
           m1: 'Asztal vagy étel keresése.',
           m2: 'Egy rendelés: koppints rá, ha elkészült.',
@@ -1159,7 +1159,7 @@ const it = {
       },
       kitchen: {
         title: 'Schermate di cucina, bar e caffè',
-        body: 'Ogni postazione vede i propri ordini, i più vecchi per primi. Tocca ciò che è pronto e il cameriere lo vede pronto da portare. Con le portate attive, quelle successive aspettano finché il cameriere non le manda.',
+        body: 'Ogni postazione vede i propri ordini, i più vecchi per primi. Tocca ciò che è pronto e il cameriere lo vede pronto da portare. Con le portate attive, quelle successive aspettano finché il cameriere non le manda. Anche gli ordini accettati per ritiro e consegna compaiono qui, con 🛍️ o 🛵 e il nome dell’ospite; tocca l’ordine quando la tua postazione ha fatto la sua parte.',
         marks: {
           m1: 'Trova un tavolo o un piatto.',
           m2: 'Un ordine: toccalo quando è pronto.',
@@ -1415,7 +1415,7 @@ const es = {
       },
       kitchen: {
         title: 'Pantallas de cocina, barra y café',
-        body: 'Cada puesto ve sus pedidos, los más antiguos primero. Toca lo que está hecho y el camarero lo ve listo para servir. Con los pases activados, los siguientes esperan hasta que el camarero los envía.',
+        body: 'Cada puesto ve sus pedidos, los más antiguos primero. Toca lo que está hecho y el camarero lo ve listo para servir. Con los pases activados, los siguientes esperan hasta que el camarero los envía. Los pedidos aceptados para recoger y a domicilio aparecen aquí también, con 🛍️ o 🛵 y el nombre del cliente; toca el pedido cuando tu puesto haya hecho su parte.',
         marks: {
           m1: 'Encuentra una mesa o un plato.',
           m2: 'Un pedido: tócalo cuando esté hecho.',

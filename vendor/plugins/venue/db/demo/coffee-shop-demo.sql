@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0048_venue_landing_photos
+-- Requires venue migrations up to: 0049_venue_takeaway_stations
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0048_venue_landing_photos');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0049_venue_takeaway_stations');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -356,7 +356,7 @@ SELECT @v, UTC_DATE() - INTERVAL n.d DAY, 8 + n.d * 3 % 11, n.d % 4
 FROM (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) n
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing_views x WHERE x.venue_id = @v);
 
--- ---- Takeaway and delivery (/takeaway): settings and two sample orders, only while the venue has none --------------------------
+-- ---- Takeaway and delivery (/takeaway): settings and three sample orders, only while the venue has none --------------------------
 INSERT INTO venue_takeaway (venue_id, pickup_on, delivery_on, min_minor, prep_minutes, delivery_note)
 SELECT @v, 1, 1, ROUND(5 * @mult * @unit), 15, 'We deliver within 3 km of the shop.'
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_takeaway x WHERE x.venue_id = @v);
@@ -368,6 +368,10 @@ FROM (
          'No sugar please' AS note,
          CONCAT('[{"qty":2,"note":null,"name":"Flat white","priceMinor":', ROUND(3.5 * @mult * @unit), '}]') AS items,
          7 AS total, 'waiting' AS status, NULL AS answered_by, NULL AS answered_at, 4 AS ago
+  UNION ALL
+  SELECT 'DemoCafe2345', 'pickup', 'Eva Szabo', '+36 30 555 0103', NULL, NULL,
+         CONCAT('[{"qty":2,"note":"oat milk","name":"Latte","priceMinor":', ROUND(3.8 * @mult * @unit), ',"itemId":0,"station":"coffee"}]'), 8,
+         'accepted', 'Anna', UTC_TIMESTAMP() - INTERVAL 6 MINUTE, 7
   UNION ALL
   SELECT 'DemoRide2345', 'delivery', 'Peter Kovacs', '+36 30 555 0102', 'Main street 12, 2nd floor', NULL,
          CONCAT('[{"qty":1,"note":null,"name":"Cappuccino","priceMinor":', ROUND(4 * @mult * @unit), '}]'), 4, 'done',

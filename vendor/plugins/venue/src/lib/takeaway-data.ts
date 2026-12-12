@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
-import type { PluginDatabase as Db } from '@devquake/plugin-sdk';
+import type { PluginDatabase } from '@devquake/plugin-sdk';
 import { newCode } from './bill';
+import { applyRecipe } from './stock';
 import type { Item } from './data';
 import {
   KEEP_DAYS,
@@ -8,13 +9,17 @@ import {
   PER_HOUR_MAX,
   PER_PHONE_WAITING,
   WAITING_MAX,
+  linesFor,
   mayMove,
+  type KeptLine,
   type Contact,
   type TakeawayKind,
   type TakeawaySettings,
   type TakeawayStatus,
 } from './takeaway';
 import type { OrderLine } from './guest-orders';
+
+type Db = Omit<PluginDatabase, 'transaction'>;
 
 export interface TakeawayOrder {
   id: number;
@@ -24,11 +29,13 @@ export interface TakeawayOrder {
   phone: string;
   address: string | null;
   note: string | null;
-  lines: { name: string; qty: number; note: string | null; priceMinor: number }[];
+  lines: KeptLine[];
   totalMinor: number;
   status: TakeawayStatus;
   answeredBy: string | null;
   createdAt: string;
+  /** The stations that already made their part (0.102.0). */
+  made: string;
 }
 
 interface Row {
@@ -44,6 +51,7 @@ interface Row {
   status: TakeawayStatus;
   answered_by: string | null;
   created_at: Date | string;
+  made?: string | null;
 }
 
 const COLS =
@@ -68,6 +76,7 @@ const toOrder = (r: Row): TakeawayOrder => ({
   status: r.status,
   answeredBy: r.answered_by,
   createdAt: new Date(r.created_at).toISOString(),
+  made: r.made ?? '',
 });
 
 /** The venue's takeaway settings; everything off before the migration (never an error, so the page keeps working). */
@@ -116,7 +125,7 @@ export async function placeTakeaway(
   venueId: number,
   contact: Contact,
   lines: OrderLine[],
-  menu: Pick<Item, 'id' | 'name' | 'priceMinor'>[],
+  menu: Pick<Item, 'id' | 'name' | 'priceMinor' | 'station'>[],
 ): Promise<TakeawayOrder | 'busy'> {
   const [state] = await db.query<{ waiting: number; recent: number; same: number }>(
     `SELECT SUM(status = 'waiting') AS waiting,
@@ -132,11 +141,13 @@ export async function placeTakeaway(
   )
     return 'busy';
   const byId = new Map(menu.map((i) => [i.id, i]));
-  const items = lines.map((l) => ({
+  const items: KeptLine[] = lines.map((l) => ({
     qty: l.qty,
     note: l.note,
     name: byId.get(l.itemId)?.name ?? '?',
     priceMinor: byId.get(l.itemId)?.priceMinor ?? 0,
+    itemId: l.itemId,
+    station: byId.get(l.itemId)?.station ?? 'none',
   }));
   const total = items.reduce((a, i) => a + i.priceMinor * i.qty, 0);
   const code = newCode(12, randomInt);
@@ -222,6 +233,21 @@ export async function moveTakeaway(
     [to, by, id, venueId, row.status],
   );
   if (done.affectedRows !== 1) return null;
+  // Accepting takes each dish's recipe off the stock, as a table order does when it is added to a bill.
+  if (to === 'accepted') {
+    const kept = (() => {
+      try {
+        return JSON.parse(row.items) as KeptLine[];
+      } catch {
+        return [];
+      }
+    })();
+    for (const l of kept)
+      if (l.itemId && l.itemId > 0)
+        await applyRecipe(db, venueId, l.itemId, l.qty, 1, by, `takeaway:${id}`).catch(
+          () => undefined,
+        );
+  }
   const [after] = await db.query<Row>(`SELECT ${COLS} FROM takeaway_orders WHERE id = ?`, [id]);
   return toOrder(after!);
 }
@@ -233,4 +259,53 @@ export async function deleteOldTakeaway(db: Db) {
       KEEP_DAYS,
     ])
     .catch(() => undefined);
+}
+
+export interface TakeawayTicketRow {
+  id: number;
+  name: string;
+  kind: TakeawayKind;
+  lines: { name: string; qty: number; note: string | null }[];
+  /** When the order was accepted or placed (the ticket's age). */
+  at: string;
+}
+
+/**
+ * The accepted orders a station still has to make (its lines of each order, oldest first). Empty before migration 0049
+ * and for orders placed before 0.102.0 (their lines carry no station).
+ */
+export async function takeawayForStation(
+  db: Db,
+  venueId: number,
+  station: string,
+): Promise<TakeawayTicketRow[]> {
+  try {
+    const rows = await db.query<Row & { made: string }>(
+      `SELECT ${COLS}, made FROM takeaway_orders
+        WHERE venue_id = ? AND status = 'accepted' AND NOT FIND_IN_SET(?, made)
+        ORDER BY id LIMIT 100`,
+      [venueId, station],
+    );
+    return rows
+      .map(toOrder)
+      .map((o) => ({
+        id: o.id,
+        name: o.name,
+        kind: o.kind,
+        at: o.createdAt,
+        lines: linesFor(o.lines, station).map((l) => ({ name: l.name, qty: l.qty, note: l.note })),
+      }))
+      .filter((t) => t.lines.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+/** A station says its part of an accepted order is made: ONE guarded UPDATE, so two taps add it once. */
+export async function markTakeawayMade(db: Db, venueId: number, id: number, station: string) {
+  await db.execute(
+    `UPDATE takeaway_orders SET made = CONCAT_WS(',', NULLIF(made, ''), ?)
+      WHERE id = ? AND venue_id = ? AND status = 'accepted' AND NOT FIND_IN_SET(?, made)`,
+    [station, id, venueId, station],
+  );
 }
