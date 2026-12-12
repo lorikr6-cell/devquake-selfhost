@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.79.1
+
+- The pictures in the user manual now carry red numbers, with a short list under each picture saying what every number is, so you can see exactly where to tap. The pictures also show real examples: open bills, a guest calling, shifts and bookings.
+
 ## 0.79.0
 
 - The user manual is now an illustrated guide you can follow to set up your whole venue: a quick start, then every screen in turn (the overview, settings, menu, tables, staff, stock, the floor, bills, the kitchen, reservations, closing, what your guests see, hygiene, hours, rota, gift cards, loyalty cards, reports) with a picture and a description of what to do there. It is in all six languages; the pictures show the English screens.

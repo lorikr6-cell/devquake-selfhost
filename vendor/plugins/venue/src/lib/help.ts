@@ -11,37 +11,69 @@ export interface HelpSection {
   shot: string;
   /** The page(s) of the app it explains (patterns as in index.ts). */
   covers: string[];
+  /** How many red numbers the picture has (the legend is `manual.sections.<id>.marks.m1…`). */
+  marks: number;
 }
 
 export const HELP_GROUPS: HelpGroup[] = ['setup', 'floor', 'guests', 'team', 'sell'];
 
 export const HELP_SECTIONS: HelpSection[] = [
-  { id: 'overview', group: 'setup', shot: 'home', covers: ['/'] },
-  { id: 'settings', group: 'setup', shot: 'settings', covers: ['/settings'] },
-  { id: 'menu', group: 'setup', shot: 'menu', covers: ['/menu'] },
-  { id: 'design', group: 'setup', shot: 'menu-design', covers: ['/menu/design', '/menu/print'] },
-  { id: 'tables', group: 'setup', shot: 'tables', covers: ['/tables'] },
-  { id: 'staff', group: 'setup', shot: 'staff', covers: ['/staff'] },
-  { id: 'tablets', group: 'setup', shot: 'tablets', covers: ['/tablets'] },
-  { id: 'stock', group: 'setup', shot: 'stock', covers: ['/stock'] },
-  { id: 'suppliers', group: 'setup', shot: 'suppliers', covers: ['/suppliers'] },
-  { id: 'floor', group: 'floor', shot: 'floor', covers: ['/floor', '/tablet'] },
-  { id: 'bill', group: 'floor', shot: 'table-bill', covers: ['/t/:code', '/receipt/:id'] },
-  { id: 'kitchen', group: 'floor', shot: 'kitchen', covers: ['/station/:station'] },
-  { id: 'calls', group: 'floor', shot: 'calls', covers: ['/calls'] },
-  { id: 'reservations', group: 'floor', shot: 'reservations', covers: ['/reservations'] },
-  { id: 'closing', group: 'floor', shot: 'closing', covers: ['/closing'] },
-  { id: 'guestMenu', group: 'guests', shot: 'guest-menu', covers: ['/m/:slug'] },
-  { id: 'sticker', group: 'guests', shot: 'guest-sticker', covers: [] },
-  { id: 'guestBill', group: 'guests', shot: 'guest-bill', covers: ['/b/:code'] },
-  { id: 'booking', group: 'guests', shot: 'guest-booking', covers: ['/book/:slug', '/r/:code'] },
-  { id: 'hygiene', group: 'team', shot: 'hygiene', covers: ['/hygiene', '/hygiene/print'] },
-  { id: 'clock', group: 'team', shot: 'clock', covers: ['/clock'] },
-  { id: 'rota', group: 'team', shot: 'rota', covers: ['/rota'] },
-  { id: 'giftCards', group: 'sell', shot: 'gift-cards', covers: ['/gift-cards'] },
-  { id: 'loyalty', group: 'sell', shot: 'loyalty', covers: ['/loyalty', '/l/:slug/:code'] },
-  { id: 'reports', group: 'sell', shot: 'reports', covers: ['/reports'] },
-  { id: 'support', group: 'sell', shot: 'support', covers: ['/support'] },
+  { id: 'overview', group: 'setup', shot: 'home', covers: ['/'], marks: 4 },
+  { id: 'settings', group: 'setup', shot: 'settings', covers: ['/settings'], marks: 6 },
+  { id: 'menu', group: 'setup', shot: 'menu', covers: ['/menu'], marks: 4 },
+  {
+    id: 'design',
+    group: 'setup',
+    shot: 'menu-design',
+    covers: ['/menu/design', '/menu/print'],
+    marks: 4,
+  },
+  { id: 'tables', group: 'setup', shot: 'tables', covers: ['/tables'], marks: 4 },
+  { id: 'staff', group: 'setup', shot: 'staff', covers: ['/staff'], marks: 4 },
+  { id: 'tablets', group: 'setup', shot: 'tablets', covers: ['/tablets'], marks: 4 },
+  { id: 'stock', group: 'setup', shot: 'stock', covers: ['/stock'], marks: 4 },
+  { id: 'suppliers', group: 'setup', shot: 'suppliers', covers: ['/suppliers'], marks: 3 },
+  { id: 'floor', group: 'floor', shot: 'floor', covers: ['/floor', '/tablet'], marks: 4 },
+  {
+    id: 'bill',
+    group: 'floor',
+    shot: 'table-bill',
+    covers: ['/t/:code', '/receipt/:id'],
+    marks: 5,
+  },
+  { id: 'kitchen', group: 'floor', shot: 'kitchen', covers: ['/station/:station'], marks: 3 },
+  { id: 'calls', group: 'floor', shot: 'calls', covers: ['/calls'], marks: 2 },
+  { id: 'reservations', group: 'floor', shot: 'reservations', covers: ['/reservations'], marks: 4 },
+  { id: 'closing', group: 'floor', shot: 'closing', covers: ['/closing'], marks: 4 },
+  { id: 'guestMenu', group: 'guests', shot: 'guest-menu', covers: ['/m/:slug'], marks: 0 },
+  { id: 'sticker', group: 'guests', shot: 'guest-sticker', covers: [], marks: 1 },
+  { id: 'guestBill', group: 'guests', shot: 'guest-bill', covers: ['/b/:code'], marks: 2 },
+  {
+    id: 'booking',
+    group: 'guests',
+    shot: 'guest-booking',
+    covers: ['/book/:slug', '/r/:code'],
+    marks: 0,
+  },
+  {
+    id: 'hygiene',
+    group: 'team',
+    shot: 'hygiene',
+    covers: ['/hygiene', '/hygiene/print'],
+    marks: 4,
+  },
+  { id: 'clock', group: 'team', shot: 'clock', covers: ['/clock'], marks: 4 },
+  { id: 'rota', group: 'team', shot: 'rota', covers: ['/rota'], marks: 4 },
+  { id: 'giftCards', group: 'sell', shot: 'gift-cards', covers: ['/gift-cards'], marks: 4 },
+  {
+    id: 'loyalty',
+    group: 'sell',
+    shot: 'loyalty',
+    covers: ['/loyalty', '/l/:slug/:code'],
+    marks: 4,
+  },
+  { id: 'reports', group: 'sell', shot: 'reports', covers: ['/reports'], marks: 4 },
+  { id: 'support', group: 'sell', shot: 'support', covers: ['/support'], marks: 0 },
 ];
 
 /** Pages that need no section of their own: the manual itself and the about page. */

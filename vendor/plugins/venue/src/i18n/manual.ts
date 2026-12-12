@@ -9,7 +9,7 @@ const en = {
   manual: {
     screens: 'Screen by screen',
     screensIntro:
-      'Every screen of Venue, in the order you will need it. The pictures were taken in the English version with sample data; the screens look the same in your language.',
+      'Every screen of Venue, in the order you will need it. The pictures were taken in the English version with sample data; the screens look the same in your language. The red numbers on a picture match the list under it.',
     quick: 'Quick start',
     contents: 'Contents',
     apps: 'The owner apps for Windows and Linux and the waiters’ apps for Android and iPhone use the same data as this website: what you set up here shows there.',
@@ -24,62 +24,151 @@ const en = {
       overview: {
         title: 'The overview',
         body: 'This is where you start after signing in: the main areas (Menu, Staff, Tablets, Settings) with a count for each. The bar on top goes to the floor, the kitchen, reservations, reports and the rest. The settings pages are yours alone; staff only ever see the floor pages.',
+        marks: {
+          m1: 'Your menu: categories and items.',
+          m2: 'Your team and their PINs.',
+          m3: 'Enable tablets and pair phones.',
+          m4: 'Country, currency and VAT rates.',
+        },
       },
       settings: {
         title: 'Settings',
         body: 'Work down the page: the details printed on the payment note (legal name, address, tax number; it is not a fiscal receipt), your logo, loyalty cards, card payments at the table through your own Stripe account, optional support for DevQuake, guests ordering from the table, opening hours, emails to guests, happy hours, tips and connected apps. Switches save by themselves.',
+        marks: {
+          m1: 'Legal details for the payment note.',
+          m2: 'Card payments through your own Stripe account.',
+          m3: 'Let guests order from the table.',
+          m4: 'Opening hours, used for online booking.',
+          m5: 'Lower prices at set times.',
+          m6: 'The tips offered on the bill.',
+        },
       },
       menu: {
         title: 'The menu',
         body: 'Build the menu in categories. Add an item with its price (VAT included), the VAT rate, where it is prepared (kitchen, bar or coffee) and its allergens. Search for an item, rename or remove a category, and open “Design and print the menu” for the printable version.',
+        marks: {
+          m1: 'Find an item quickly.',
+          m2: 'Rename or remove a category.',
+          m3: 'Add an item: price, VAT, station and allergens.',
+          m4: 'The printable menu.',
+        },
       },
       design: {
         title: 'Design and print the menu',
         body: 'Choose the format (A4 or a ratio), the font (twelve bundled fonts, or up to three of your own), up to five pictures and your texts. Items that do not fit move to another page by themselves. Print it, or keep it online for your guests.',
+        marks: {
+          m1: 'Up to five background pictures.',
+          m2: 'The paper format.',
+          m3: 'The font: bundled or your own.',
+          m4: 'Upload up to three fonts of your own.',
+        },
       },
       tables: {
         title: 'Tables and stickers',
         body: 'Add your tables with their seats and give each a waiter’s section. Print every table’s QR sticker and stick it on the table: staff scan it to open the table, guests scan it to see the menu, call the waiter and follow their bill.',
+        marks: {
+          m1: 'Add a table with its seats.',
+          m2: 'The waiter whose section it is.',
+          m3: 'Print a new QR sticker.',
+          m4: 'Go to the floor.',
+        },
       },
       staff: {
         title: 'Staff',
         body: 'Add each person with a name, a role (manager, waiter, bar or kitchen) and a PIN of 4 to 6 digits. They need no DevQuake account. A PIN opens the floor pages of their role and never the settings.',
+        marks: {
+          m1: 'Give someone a new PIN.',
+          m2: 'Remove a person.',
+          m3: 'Add a person: name, role and PIN.',
+          m4: 'The role decides what they can open.',
+        },
       },
       tablets: {
         title: 'Tablets and phones',
         body: 'Open this page on the shared tablet and choose “Enable this device as a tablet”; staff then sign in on it with their PIN. To use a waiter’s phone, give it a name, show the pairing code and scan it once in the Venue app. A lost tablet or phone can be disabled here at once.',
+        marks: {
+          m1: 'Turn the shared tablet on here.',
+          m2: 'Enable this device as a tablet.',
+          m3: 'Pair a waiter’s phone.',
+          m4: 'Shows the code the Venue app scans.',
+        },
       },
       stock: {
         title: 'Stock and recipes',
         body: 'List your ingredients and drinks with a daily and a weekly level and give menu items their recipes. Every order takes its recipe off the stock and an item that ran short becomes unavailable by itself. Count the stock and send “What to buy” to your purchasing list.',
+        marks: {
+          m1: 'Find an ingredient.',
+          m2: 'Count, deliver or write off stock.',
+          m3: 'What is below its level.',
+          m4: 'Add an ingredient or a drink.',
+        },
       },
       suppliers: {
         title: 'Suppliers and orders',
         body: 'Add suppliers with the ingredients each one delivers. Make a purchase order (a draft you can edit), mark it as sent (copy the message or email it from your browser) and receive it: receiving adds the quantities to your stock, once.',
+        marks: {
+          m1: 'Back to the stock.',
+          m2: 'Suppliers and what they deliver.',
+          m3: 'Search suppliers and orders.',
+        },
       },
       floor: {
         title: 'The floor',
         body: 'Every table at a glance: free, with an open bill or booked. Search for a table and tap it to open or continue its bill. Notifications tell the waiter when guests call or when an online card payment needs attention. The side menu goes to every staff page; booking requests show as a number.',
+        marks: {
+          m1: 'Guests calling right now.',
+          m2: 'Find a table.',
+          m3: 'A table with an open bill: the amount and what is still to bring.',
+          m4: 'Open the side menu to every staff page.',
+        },
       },
       bill: {
         title: 'A table’s bill',
         body: 'Open a bill, add what was ordered with the search bar (with a note for the kitchen) and tick what was brought. Finalise with cash, card, other or a mix of them. “Split the bill” lets guests pay separately, “Move to another table” takes the bill along, and the owner or a manager can give a discount or void an item. The QR shows the guests their bill.',
+        marks: {
+          m1: 'Search and add what was ordered.',
+          m2: 'Tick an item as brought.',
+          m3: 'Take the payment and close the bill.',
+          m4: 'Let guests pay separately.',
+          m5: 'The QR that shows the guests their bill.',
+        },
       },
       kitchen: {
         title: 'Kitchen, bar and coffee screens',
         body: 'Each station sees the orders for it, oldest first. Tap what is made and the waiter sees it ready to bring. With courses on, later courses wait until the waiter sends them.',
+        marks: {
+          m1: 'Find a table or a dish.',
+          m2: 'An order: tap it when it is made.',
+          m3: 'Mark the whole ticket ready.',
+        },
       },
       calls: {
         title: 'Calls',
         body: 'A guest who scans the table’s sticker can tap “Call the waiter”. The call shows here, in the waiter’s browser and, with the app, on their phone. Nothing is sent to the kitchen or the bar.',
+        marks: {
+          m1: 'Find a call by table or waiter.',
+          m2: 'Open calls wait here until answered.',
+        },
       },
       reservations: {
         title: 'Reservations',
         body: 'Add a booking with the time, number of guests, a name and optionally a phone, a note and a table; mark guests as seated, not come or cancelled. With online booking on, guests’ requests wait here: accept or decline, and the guest is emailed if they gave an address. A table is never booked twice within 90 minutes.',
+        marks: {
+          m1: 'Online requests waiting for you.',
+          m2: 'Accept a request.',
+          m3: 'Decline a request.',
+          m4: 'Add a booking by hand.',
+        },
       },
       closing: {
         title: 'Daily closing',
         body: 'At the end of the day see the takings by payment method and VAT rate (online card payments and tips included), count the cash in the drawer against what it should hold and close the day. Closing again corrects it.',
+        marks: {
+          m1: 'Takings by payment method and VAT.',
+          m2: 'The cash drawer count.',
+          m3: 'Type the cash you counted.',
+          m4: 'Close the day.',
+        },
       },
       guestMenu: {
         title: 'The online menu',
@@ -88,10 +177,17 @@ const en = {
       sticker: {
         title: 'What guests see at the table',
         body: 'Scanning a table’s sticker shows the menu and a “Call the waiter” button. When guests ordering is on in Settings, guests can order from here: the order waits for the waiter to confirm it.',
+        marks: {
+          m1: 'Calls the waiter to the table.',
+        },
       },
       guestBill: {
         title: 'The guests’ bill',
         body: 'The bill’s QR shows the order, what is still coming, the VAT and the tip choices, and the total. With card payments on, guests can pay the whole bill or only their share (one of several, or an amount) and leave a tip after paying. It is an overview, not a fiscal receipt.',
+        marks: {
+          m1: 'The guest chooses a tip.',
+          m2: 'The total to pay.',
+        },
       },
       booking: {
         title: 'Online booking',
@@ -100,26 +196,62 @@ const en = {
       hygiene: {
         title: 'Hygiene logs',
         body: 'The owner or a manager adds the points to check: fridges, freezers and hot-holding units with their temperature limits, and cleaning tasks. Staff record temperatures twice a day and tick cleaning; a value out of range needs a note of what was done. Record deliveries (accept, or refuse with a reason) and print the log for an inspector. Records are kept for 2 years.',
+        marks: {
+          m1: 'Today’s checks to record.',
+          m2: 'Record a temperature.',
+          m3: 'Log a delivery.',
+          m4: 'Add a point to check.',
+        },
       },
       clock: {
         title: 'Hours',
         body: 'Staff clock in and out with their PIN. Everyone sees their own month; the owner and managers see everyone’s, correct entries and export a CSV file.',
+        marks: {
+          m1: 'Who is on shift now.',
+          m2: 'Export the hours for payroll.',
+          m3: 'Add a shift by hand.',
+          m4: 'Correct an entry.',
+        },
       },
       rota: {
         title: 'Rota',
         body: 'Plan the week’s shifts. Everyone sees the team’s week; the owner and managers add and change shifts and copy last week onto an empty one. Planned hours appear next to the worked hours.',
+        marks: {
+          m1: 'Go to the previous week.',
+          m2: 'Go to the next week.',
+          m3: 'Add a shift.',
+          m4: 'Change a shift.',
+        },
       },
       giftCards: {
         title: 'Gift cards',
         body: 'Sell a gift card with an amount and a code. At the till, enter the code and its balance is used first; only the rest is paid. The money sold shows in the daily closing.',
+        marks: {
+          m1: 'Sell a card: amount and how it was paid.',
+          m2: 'Complete the sale.',
+          m3: 'All the cards sold.',
+          m4: 'Cancel a card.',
+        },
       },
       loyalty: {
         title: 'Loyalty cards',
         body: 'Set the stamps needed, the smallest bill that earns one and the reward in Settings. Make a card (a code and a link for the guest), enter its code when paying to give a stamp, and give the reward when it is full, optionally as a percentage off the bill.',
+        marks: {
+          m1: 'Make a new card.',
+          m2: 'Enter a code to look a card up.',
+          m3: 'Shows its stamps and reward.',
+          m4: 'All the cards.',
+        },
       },
       reports: {
         title: 'Reports',
         body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments and the support share. The same figures are in the owner apps.',
+        marks: {
+          m1: 'Go to the earlier month.',
+          m2: 'Takings day by day.',
+          m3: 'What sold best.',
+          m4: 'Every bill of the month.',
+        },
       },
       support: {
         title: 'Support DevQuake (optional)',
@@ -133,7 +265,7 @@ const de = {
   manual: {
     screens: 'Bildschirm für Bildschirm',
     screensIntro:
-      'Alle Bildschirme von Venue in der Reihenfolge, in der du sie brauchst. Die Bilder wurden in der englischen Version mit Beispieldaten aufgenommen; in deiner Sprache sehen die Bildschirme gleich aus.',
+      'Alle Bildschirme von Venue in der Reihenfolge, in der du sie brauchst. Die Bilder wurden in der englischen Version mit Beispieldaten aufgenommen; in deiner Sprache sehen die Bildschirme gleich aus. Die roten Zahlen auf einem Bild entsprechen der Liste darunter.',
     quick: 'Schnellstart',
     contents: 'Inhalt',
     apps: 'Die Besitzer-Apps für Windows und Linux und die Kellner-Apps für Android und iPhone nutzen dieselben Daten wie diese Website: Was du hier einrichtest, erscheint dort.',
@@ -148,62 +280,151 @@ const de = {
       overview: {
         title: 'Die Übersicht',
         body: 'Hier beginnst du nach der Anmeldung: die Hauptbereiche (Speisekarte, Personal, Tablets, Einstellungen) mit je einer Anzahl. Die Leiste oben führt zum Service, zur Küche, zu den Reservierungen, den Berichten und dem Rest. Die Einstellungen gehören nur dir; das Personal sieht nur die Service-Seiten.',
+        marks: {
+          m1: 'Deine Speisekarte: Kategorien und Gerichte.',
+          m2: 'Dein Team und ihre PINs.',
+          m3: 'Tablets aktivieren und Telefone koppeln.',
+          m4: 'Land, Währung und MwSt.-Sätze.',
+        },
       },
       settings: {
         title: 'Einstellungen',
         body: 'Gehe die Seite von oben nach unten durch: die Angaben auf dem Zahlungsbeleg (Firmenname, Adresse, Steuernummer; er ist kein Fiskalbeleg), dein Logo, Treuekarten, Kartenzahlung am Tisch über dein eigenes Stripe-Konto, die freiwillige Unterstützung von DevQuake, Bestellen vom Tisch aus, Öffnungszeiten, E-Mails an Gäste, Happy Hours, Trinkgeld und verbundene Apps. Schalter speichern von selbst.',
+        marks: {
+          m1: 'Rechtliche Angaben für den Zahlungsbeleg.',
+          m2: 'Kartenzahlung über dein eigenes Stripe-Konto.',
+          m3: 'Gäste vom Tisch aus bestellen lassen.',
+          m4: 'Öffnungszeiten, für die Online-Buchung.',
+          m5: 'Niedrigere Preise zu festen Zeiten.',
+          m6: 'Die Trinkgeld-Optionen auf der Rechnung.',
+        },
       },
       menu: {
         title: 'Die Speisekarte',
         body: 'Baue die Speisekarte in Kategorien auf. Füge ein Gericht mit Preis (inklusive MwSt.), MwSt.-Satz, Zubereitungsort (Küche, Bar oder Kaffee) und Allergenen hinzu. Suche nach einem Gericht, benenne Kategorien um oder entferne sie und öffne „Speisekarte gestalten und drucken“ für die Druckversion.',
+        marks: {
+          m1: 'Ein Gericht schnell finden.',
+          m2: 'Eine Kategorie umbenennen oder entfernen.',
+          m3: 'Gericht hinzufügen: Preis, MwSt., Station und Allergene.',
+          m4: 'Die druckbare Speisekarte.',
+        },
       },
       design: {
         title: 'Speisekarte gestalten und drucken',
         body: 'Wähle das Format (A4 oder ein Seitenverhältnis), die Schrift (zwölf mitgelieferte oder bis zu drei eigene), bis zu fünf Bilder und deine Texte. Was nicht passt, wandert von selbst auf eine weitere Seite. Drucke sie aus oder halte sie für deine Gäste online bereit.',
+        marks: {
+          m1: 'Bis zu fünf Hintergrundbilder.',
+          m2: 'Das Papierformat.',
+          m3: 'Die Schrift: mitgeliefert oder eigene.',
+          m4: 'Bis zu drei eigene Schriften hochladen.',
+        },
       },
       tables: {
         title: 'Tische und Aufkleber',
         body: 'Lege deine Tische mit ihren Plätzen an und gib jedem einen Bereich eines Kellners. Drucke den QR-Aufkleber jedes Tisches und klebe ihn auf: Das Personal scannt ihn, um den Tisch zu öffnen; Gäste scannen ihn, um die Speisekarte zu sehen, den Kellner zu rufen und ihre Rechnung zu verfolgen.',
+        marks: {
+          m1: 'Einen Tisch mit seinen Plätzen hinzufügen.',
+          m2: 'Der Kellner, dem der Bereich gehört.',
+          m3: 'Einen neuen QR-Aufkleber drucken.',
+          m4: 'Zum Service gehen.',
+        },
       },
       staff: {
         title: 'Personal',
         body: 'Füge jede Person mit Namen, Rolle (Manager, Kellner, Bar oder Küche) und einer PIN mit 4 bis 6 Ziffern hinzu. Ein DevQuake-Konto brauchen sie nicht. Eine PIN öffnet die Service-Seiten ihrer Rolle, nie die Einstellungen.',
+        marks: {
+          m1: 'Jemandem eine neue PIN geben.',
+          m2: 'Eine Person entfernen.',
+          m3: 'Person hinzufügen: Name, Rolle und PIN.',
+          m4: 'Die Rolle bestimmt, was sie öffnen kann.',
+        },
       },
       tablets: {
         title: 'Tablets und Telefone',
         body: 'Öffne diese Seite auf dem gemeinsamen Tablet und wähle „Dieses Gerät als Tablet aktivieren“; das Personal meldet sich dort mit der PIN an. Für das Telefon eines Kellners gib ihm einen Namen, zeige den Kopplungscode und scanne ihn einmal in der Venue-App. Ein verlorenes Tablet oder Telefon kannst du hier sofort sperren.',
+        marks: {
+          m1: 'Das gemeinsame Tablet hier einschalten.',
+          m2: 'Dieses Gerät als Tablet aktivieren.',
+          m3: 'Das Telefon eines Kellners koppeln.',
+          m4: 'Zeigt den Code, den die Venue-App scannt.',
+        },
       },
       stock: {
         title: 'Lager und Rezepte',
         body: 'Lege Zutaten und Getränke mit einem Tages- und einem Wochenbestand an und gib den Gerichten ihre Rezepte. Jede Bestellung zieht ihr Rezept vom Lager ab, und ein knapp gewordenes Gericht wird von selbst nicht mehr angeboten. Zähle den Bestand und sende „Einzukaufen“ an deine Einkaufsliste.',
+        marks: {
+          m1: 'Eine Zutat finden.',
+          m2: 'Bestand zählen, liefern oder ausbuchen.',
+          m3: 'Was unter seinem Bestand liegt.',
+          m4: 'Eine Zutat oder ein Getränk hinzufügen.',
+        },
       },
       suppliers: {
         title: 'Lieferanten und Bestellungen',
         body: 'Lege Lieferanten mit den Zutaten an, die sie liefern. Erstelle eine Bestellung (ein Entwurf, den du bearbeiten kannst), markiere sie als gesendet (Nachricht kopieren oder im Browser per E-Mail senden) und nimm sie entgegen: Der Wareneingang erhöht dein Lager, einmalig.',
+        marks: {
+          m1: 'Zurück zum Lager.',
+          m2: 'Lieferanten und was sie liefern.',
+          m3: 'Lieferanten und Bestellungen suchen.',
+        },
       },
       floor: {
         title: 'Der Service',
         body: 'Jeder Tisch auf einen Blick: frei, mit offener Rechnung oder reserviert. Suche einen Tisch und tippe ihn an, um seine Rechnung zu öffnen oder fortzusetzen. Benachrichtigungen melden dem Kellner, wenn Gäste rufen oder eine Online-Kartenzahlung Aufmerksamkeit braucht. Das Seitenmenü führt zu allen Personalseiten; Buchungsanfragen erscheinen als Zahl.',
+        marks: {
+          m1: 'Gäste, die gerade rufen.',
+          m2: 'Einen Tisch finden.',
+          m3: 'Ein Tisch mit offener Rechnung: Betrag und was noch zu bringen ist.',
+          m4: 'Das Seitenmenü zu allen Personalseiten öffnen.',
+        },
       },
       bill: {
         title: 'Die Rechnung eines Tisches',
         body: 'Öffne eine Rechnung, füge das Bestellte mit der Suchleiste hinzu (mit einer Notiz für die Küche) und hake ab, was gebracht wurde. Schließe sie mit Bar, Karte, Sonstigem oder einer Mischung ab. „Rechnung teilen“ lässt Gäste getrennt zahlen, „An einen anderen Tisch verschieben“ nimmt die Rechnung mit, und der Inhaber oder ein Manager kann Rabatt geben oder eine Position stornieren. Der QR zeigt den Gästen ihre Rechnung.',
+        marks: {
+          m1: 'Suchen und hinzufügen, was bestellt wurde.',
+          m2: 'Eine Position als gebracht abhaken.',
+          m3: 'Zahlung annehmen und Rechnung abschließen.',
+          m4: 'Gäste getrennt zahlen lassen.',
+          m5: 'Der QR, der den Gästen ihre Rechnung zeigt.',
+        },
       },
       kitchen: {
         title: 'Küchen-, Bar- und Kaffeebildschirm',
         body: 'Jede Station sieht ihre Bestellungen, die älteste zuerst. Tippe an, was fertig ist, und der Kellner sieht es zum Servieren bereit. Sind Gänge aktiviert, warten spätere Gänge, bis der Kellner sie freigibt.',
+        marks: {
+          m1: 'Einen Tisch oder ein Gericht finden.',
+          m2: 'Eine Bestellung: antippen, wenn sie fertig ist.',
+          m3: 'Den ganzen Bon als fertig markieren.',
+        },
       },
       calls: {
         title: 'Rufe',
         body: 'Ein Gast, der den Aufkleber des Tisches scannt, kann „Kellner rufen“ antippen. Der Ruf erscheint hier, im Browser des Kellners und mit der App auf seinem Telefon. Küche und Bar erhalten nichts.',
+        marks: {
+          m1: 'Einen Ruf nach Tisch oder Kellner finden.',
+          m2: 'Offene Rufe warten hier, bis sie beantwortet sind.',
+        },
       },
       reservations: {
         title: 'Reservierungen',
         body: 'Füge eine Buchung mit Uhrzeit, Personenzahl, Namen und optional Telefon, Notiz und Tisch hinzu; markiere Gäste als platziert, nicht erschienen oder storniert. Ist die Online-Buchung aktiv, warten die Anfragen der Gäste hier: annehmen oder ablehnen, und der Gast erhält eine E-Mail, wenn er eine Adresse angegeben hat. Ein Tisch wird nie doppelt innerhalb von 90 Minuten vergeben.',
+        marks: {
+          m1: 'Online-Anfragen, die auf dich warten.',
+          m2: 'Eine Anfrage annehmen.',
+          m3: 'Eine Anfrage ablehnen.',
+          m4: 'Eine Buchung von Hand hinzufügen.',
+        },
       },
       closing: {
         title: 'Tagesabschluss',
         body: 'Sieh am Ende des Tages die Einnahmen nach Zahlungsart und MwSt.-Satz (Online-Kartenzahlungen und Trinkgeld eingeschlossen), zähle das Bargeld in der Kasse gegen den Sollbestand und schließe den Tag ab. Ein erneuter Abschluss korrigiert ihn.',
+        marks: {
+          m1: 'Einnahmen nach Zahlungsart und MwSt.',
+          m2: 'Die Zählung der Kasse.',
+          m3: 'Das gezählte Bargeld eintragen.',
+          m4: 'Den Tag abschließen.',
+        },
       },
       guestMenu: {
         title: 'Die Online-Speisekarte',
@@ -212,10 +433,17 @@ const de = {
       sticker: {
         title: 'Was Gäste am Tisch sehen',
         body: 'Das Scannen des Tischaufklebers zeigt die Speisekarte und einen Knopf „Kellner rufen“. Ist Bestellen vom Tisch aus in den Einstellungen aktiviert, können Gäste hier bestellen: Die Bestellung wartet auf die Bestätigung des Kellners.',
+        marks: {
+          m1: 'Ruft den Kellner an den Tisch.',
+        },
       },
       guestBill: {
         title: 'Die Rechnung der Gäste',
         body: 'Der QR der Rechnung zeigt die Bestellung, was noch kommt, die MwSt., die Trinkgeldoptionen und die Summe. Ist Kartenzahlung aktiv, können Gäste die ganze Rechnung oder nur ihren Anteil (einen von mehreren oder einen Betrag) zahlen und nach dem Bezahlen Trinkgeld geben. Es ist eine Übersicht, kein Fiskalbeleg.',
+        marks: {
+          m1: 'Der Gast wählt ein Trinkgeld.',
+          m2: 'Die Summe zum Bezahlen.',
+        },
       },
       booking: {
         title: 'Online-Buchung',
@@ -224,26 +452,62 @@ const de = {
       hygiene: {
         title: 'Hygieneprotokolle',
         body: 'Der Inhaber oder ein Manager legt die Kontrollpunkte an: Kühlschränke, Tiefkühler und Warmhalter mit ihren Temperaturgrenzen sowie Reinigungsaufgaben. Das Personal erfasst Temperaturen zweimal täglich und hakt Reinigung ab; ein Wert außerhalb des Bereichs braucht eine Notiz, was getan wurde. Erfasse Lieferungen (annehmen oder mit Grund ablehnen) und drucke das Protokoll für eine Kontrolle. Die Einträge werden 2 Jahre aufbewahrt.',
+        marks: {
+          m1: 'Heutige Kontrollen zum Erfassen.',
+          m2: 'Eine Temperatur erfassen.',
+          m3: 'Eine Lieferung erfassen.',
+          m4: 'Einen Kontrollpunkt hinzufügen.',
+        },
       },
       clock: {
         title: 'Arbeitszeiten',
         body: 'Das Personal stempelt sich mit der PIN ein und aus. Jede Person sieht ihren eigenen Monat; Inhaber und Manager sehen alle, korrigieren Einträge und exportieren eine CSV-Datei.',
+        marks: {
+          m1: 'Wer gerade im Dienst ist.',
+          m2: 'Die Stunden für die Lohnabrechnung exportieren.',
+          m3: 'Eine Schicht von Hand hinzufügen.',
+          m4: 'Einen Eintrag korrigieren.',
+        },
       },
       rota: {
         title: 'Dienstplan',
         body: 'Plane die Schichten der Woche. Alle sehen die Woche des Teams; Inhaber und Manager fügen Schichten hinzu, ändern sie und kopieren die letzte Woche in eine leere. Geplante Stunden erscheinen neben den gearbeiteten.',
+        marks: {
+          m1: 'Zur vorherigen Woche.',
+          m2: 'Zur nächsten Woche.',
+          m3: 'Eine Schicht hinzufügen.',
+          m4: 'Eine Schicht ändern.',
+        },
       },
       giftCards: {
         title: 'Geschenkkarten',
         body: 'Verkaufe eine Geschenkkarte mit Betrag und Code. An der Kasse gibst du den Code ein, und sein Guthaben wird zuerst verbraucht; nur der Rest wird bezahlt. Das verkaufte Geld erscheint im Tagesabschluss.',
+        marks: {
+          m1: 'Eine Karte verkaufen: Betrag und Zahlungsart.',
+          m2: 'Den Verkauf abschließen.',
+          m3: 'Alle verkauften Karten.',
+          m4: 'Eine Karte stornieren.',
+        },
       },
       loyalty: {
         title: 'Treuekarten',
         body: 'Lege in den Einstellungen die nötigen Stempel, die kleinste Rechnung für einen Stempel und die Belohnung fest. Erstelle eine Karte (ein Code und ein Link für den Gast), gib beim Bezahlen den Code ein, um einen Stempel zu geben, und gib die Belohnung, wenn die Karte voll ist, auf Wunsch als Prozentrabatt auf die Rechnung.',
+        marks: {
+          m1: 'Eine neue Karte erstellen.',
+          m2: 'Einen Code eingeben, um eine Karte zu finden.',
+          m3: 'Zeigt Stempel und Belohnung.',
+          m4: 'Alle Karten.',
+        },
       },
       reports: {
         title: 'Berichte',
         body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen und der Unterstützungsanteil. Dieselben Zahlen stehen in den Besitzer-Apps.',
+        marks: {
+          m1: 'Zum früheren Monat.',
+          m2: 'Einnahmen Tag für Tag.',
+          m3: 'Was sich am besten verkauft hat.',
+          m4: 'Jede Rechnung des Monats.',
+        },
       },
       support: {
         title: 'DevQuake unterstützen (freiwillig)',
@@ -257,7 +521,7 @@ const ro = {
   manual: {
     screens: 'Ecran cu ecran',
     screensIntro:
-      'Toate ecranele Venue, în ordinea în care ai nevoie de ele. Imaginile au fost făcute în versiunea în engleză, cu date de exemplu; ecranele arată la fel în limba ta.',
+      'Toate ecranele Venue, în ordinea în care ai nevoie de ele. Imaginile au fost făcute în versiunea în engleză, cu date de exemplu; ecranele arată la fel în limba ta. Numerele roșii de pe o imagine corespund listei de sub ea.',
     quick: 'Pornire rapidă',
     contents: 'Cuprins',
     apps: 'Aplicațiile proprietarului pentru Windows și Linux și aplicațiile ospătarilor pentru Android și iPhone folosesc aceleași date ca acest site: ce configurezi aici apare acolo.',
@@ -272,62 +536,151 @@ const ro = {
       overview: {
         title: 'Prezentarea generală',
         body: 'De aici începi după autentificare: zonele principale (Meniu, Personal, Tablete, Setări), fiecare cu un număr. Bara de sus duce la sală, bucătărie, rezervări, rapoarte și restul. Paginile de setări sunt doar ale tale; personalul vede doar paginile sălii.',
+        marks: {
+          m1: 'Meniul tău: categorii și produse.',
+          m2: 'Echipa ta și PIN-urile ei.',
+          m3: 'Activează tablete și asociază telefoane.',
+          m4: 'Țara, moneda și cotele de TVA.',
+        },
       },
       settings: {
         title: 'Setări',
         body: 'Parcurge pagina de sus în jos: datele de pe nota de plată (denumire legală, adresă, cod fiscal; nu este bon fiscal), sigla, cardurile de fidelitate, plata cu cardul la masă prin propriul tău cont Stripe, susținerea opțională a DevQuake, comanda de la masă, programul, e-mailurile către oaspeți, happy hour, bacșișul și aplicațiile conectate. Comutatoarele se salvează singure.',
+        marks: {
+          m1: 'Datele legale pentru nota de plată.',
+          m2: 'Plata cu cardul prin propriul tău cont Stripe.',
+          m3: 'Lasă oaspeții să comande de la masă.',
+          m4: 'Programul, folosit la rezervarea online.',
+          m5: 'Prețuri mai mici la ore stabilite.',
+          m6: 'Bacșișurile oferite pe notă.',
+        },
       },
       menu: {
         title: 'Meniul',
         body: 'Construiește meniul pe categorii. Adaugă un produs cu prețul (TVA inclus), cota de TVA, locul de preparare (bucătărie, bar sau cafea) și alergenii. Caută un produs, redenumește sau șterge o categorie și deschide „Proiectează și tipărește meniul” pentru versiunea tipărită.',
+        marks: {
+          m1: 'Găsește repede un produs.',
+          m2: 'Redenumește sau șterge o categorie.',
+          m3: 'Adaugă un produs: preț, TVA, post și alergeni.',
+          m4: 'Meniul tipărit.',
+        },
       },
       design: {
         title: 'Proiectează și tipărește meniul',
         body: 'Alege formatul (A4 sau un raport), fontul (douăsprezece incluse sau până la trei ale tale), până la cinci imagini și textele. Ce nu încape trece singur pe altă pagină. Tipărește-l sau ține-l online pentru oaspeți.',
+        marks: {
+          m1: 'Până la cinci imagini de fundal.',
+          m2: 'Formatul hârtiei.',
+          m3: 'Fontul: inclus sau al tău.',
+          m4: 'Încarcă până la trei fonturi proprii.',
+        },
       },
       tables: {
         title: 'Mese și autocolante',
         body: 'Adaugă mesele cu locurile lor și dă fiecăreia secțiunea unui ospătar. Tipărește autocolantul QR al fiecărei mese și lipește-l: personalul îl scanează ca să deschidă masa, oaspeții ca să vadă meniul, să cheme ospătarul și să-și urmărească nota.',
+        marks: {
+          m1: 'Adaugă o masă cu locurile ei.',
+          m2: 'Ospătarul căruia îi aparține secțiunea.',
+          m3: 'Tipărește un autocolant QR nou.',
+          m4: 'Mergi la sală.',
+        },
       },
       staff: {
         title: 'Personal',
         body: 'Adaugă fiecare persoană cu nume, rol (manager, ospătar, bar sau bucătărie) și un PIN de 4 până la 6 cifre. Nu au nevoie de cont DevQuake. Un PIN deschide paginile sălii pentru rolul lor, niciodată setările.',
+        marks: {
+          m1: 'Dă cuiva un PIN nou.',
+          m2: 'Șterge o persoană.',
+          m3: 'Adaugă o persoană: nume, rol și PIN.',
+          m4: 'Rolul stabilește ce poate deschide.',
+        },
       },
       tablets: {
         title: 'Tablete și telefoane',
         body: 'Deschide această pagină pe tableta comună și alege „Activează acest dispozitiv ca tabletă”; personalul se autentifică pe ea cu PIN-ul. Pentru telefonul unui ospătar, dă-i un nume, arată codul de asociere și scanează-l o dată în aplicația Venue. O tabletă sau un telefon pierdut poate fi dezactivat aici imediat.',
+        marks: {
+          m1: 'Pornește aici tableta comună.',
+          m2: 'Activează acest dispozitiv ca tabletă.',
+          m3: 'Asociază telefonul unui ospătar.',
+          m4: 'Arată codul scanat de aplicația Venue.',
+        },
       },
       stock: {
         title: 'Stoc și rețete',
         body: 'Adaugă ingredientele și băuturile cu un nivel zilnic și unul săptămânal și dă produselor rețetele lor. Fiecare comandă scade rețeta din stoc, iar un produs rămas fără ingrediente devine singur indisponibil. Numără stocul și trimite „De cumpărat” în lista ta de cumpărături.',
+        marks: {
+          m1: 'Găsește un ingredient.',
+          m2: 'Numără, recepționează sau scoate din stoc.',
+          m3: 'Ce este sub nivel.',
+          m4: 'Adaugă un ingredient sau o băutură.',
+        },
       },
       suppliers: {
         title: 'Furnizori și comenzi',
         body: 'Adaugă furnizori cu ingredientele pe care le livrează. Fă o comandă (o schiță pe care o poți edita), marc-o drept trimisă (copiază mesajul sau trimite-l prin e-mail din browser) și recepționeaz-o: recepția adaugă cantitățile în stoc, o singură dată.',
+        marks: {
+          m1: 'Înapoi la stoc.',
+          m2: 'Furnizori și ce livrează.',
+          m3: 'Caută furnizori și comenzi.',
+        },
       },
       floor: {
         title: 'Sala',
         body: 'Fiecare masă dintr-o privire: liberă, cu notă deschisă sau rezervată. Caută o masă și atinge-o pentru a deschide sau continua nota. Notificările anunță ospătarul când oaspeții cheamă sau când o plată online cu cardul cere atenție. Meniul lateral duce la toate paginile personalului; cererile de rezervare apar ca un număr.',
+        marks: {
+          m1: 'Oaspeți care cheamă acum.',
+          m2: 'Găsește o masă.',
+          m3: 'O masă cu notă deschisă: suma și ce mai e de adus.',
+          m4: 'Deschide meniul lateral către toate paginile personalului.',
+        },
       },
       bill: {
         title: 'Nota unei mese',
         body: 'Deschide o notă, adaugă ce s-a comandat cu bara de căutare (cu o observație pentru bucătărie) și bifează ce s-a adus. Încheie cu numerar, card, altceva sau un amestec. „Împarte nota” lasă oaspeții să plătească separat, „Mută la altă masă” duce nota cu tine, iar proprietarul sau un manager poate da o reducere sau anula un produs. Codul QR le arată oaspeților nota.',
+        marks: {
+          m1: 'Caută și adaugă ce s-a comandat.',
+          m2: 'Bifează un produs ca adus.',
+          m3: 'Încasează și închide nota.',
+          m4: 'Lasă oaspeții să plătească separat.',
+          m5: 'Codul QR care le arată oaspeților nota.',
+        },
       },
       kitchen: {
         title: 'Ecranele de bucătărie, bar și cafea',
         body: 'Fiecare post vede comenzile sale, cele mai vechi primele. Atinge ce este gata și ospătarul îl vede pregătit de adus. Cu felurile activate, felurile următoare așteaptă până când ospătarul le trimite.',
+        marks: {
+          m1: 'Găsește o masă sau un fel.',
+          m2: 'O comandă: atinge-o când e gata.',
+          m3: 'Marchează toată comanda ca gata.',
+        },
       },
       calls: {
         title: 'Apeluri',
         body: 'Un oaspete care scanează autocolantul mesei poate atinge „Cheamă ospătarul”. Apelul apare aici, în browserul ospătarului și, cu aplicația, pe telefonul lui. Nimic nu se trimite la bucătărie sau bar.',
+        marks: {
+          m1: 'Găsește un apel după masă sau ospătar.',
+          m2: 'Apelurile deschise așteaptă aici până primesc răspuns.',
+        },
       },
       reservations: {
         title: 'Rezervări',
         body: 'Adaugă o rezervare cu ora, numărul de oaspeți, un nume și, opțional, telefon, observație și masă; marchează oaspeții ca așezați, neprezentați sau anulați. Cu rezervarea online activă, cererile oaspeților așteaptă aici: acceptă sau refuză, iar oaspetele primește un e-mail dacă a dat o adresă. O masă nu se rezervă de două ori în 90 de minute.',
+        marks: {
+          m1: 'Cereri online care te așteaptă.',
+          m2: 'Acceptă o cerere.',
+          m3: 'Refuză o cerere.',
+          m4: 'Adaugă o rezervare manual.',
+        },
       },
       closing: {
         title: 'Închiderea zilei',
         body: 'La sfârșitul zilei vezi încasările pe metodă de plată și cotă de TVA (plățile online cu cardul și bacșișurile incluse), numără numerarul din sertar față de cât ar trebui să fie și închide ziua. O nouă închidere o corectează.',
+        marks: {
+          m1: 'Încasări pe metodă de plată și TVA.',
+          m2: 'Numărătoarea sertarului.',
+          m3: 'Scrie numerarul numărat.',
+          m4: 'Închide ziua.',
+        },
       },
       guestMenu: {
         title: 'Meniul online',
@@ -336,10 +689,17 @@ const ro = {
       sticker: {
         title: 'Ce văd oaspeții la masă',
         body: 'Scanarea autocolantului mesei arată meniul și un buton „Cheamă ospătarul”. Cu comanda de la masă activă în Setări, oaspeții pot comanda de aici: comanda așteaptă confirmarea ospătarului.',
+        marks: {
+          m1: 'Cheamă ospătarul la masă.',
+        },
       },
       guestBill: {
         title: 'Nota oaspeților',
         body: 'Codul QR al notei arată comanda, ce mai vine, TVA-ul, opțiunile de bacșiș și totalul. Cu plata cu cardul activă, oaspeții pot plăti toată nota sau doar partea lor (una din mai multe sau o sumă) și pot lăsa bacșiș după plată. Este o prezentare, nu un bon fiscal.',
+        marks: {
+          m1: 'Oaspetele alege un bacșiș.',
+          m2: 'Totalul de plată.',
+        },
       },
       booking: {
         title: 'Rezervare online',
@@ -348,26 +708,62 @@ const ro = {
       hygiene: {
         title: 'Registre de igienă',
         body: 'Proprietarul sau un manager adaugă punctele de verificat: frigidere, congelatoare și vitrine calde cu limitele lor de temperatură, plus sarcini de curățenie. Personalul înregistrează temperaturile de două ori pe zi și bifează curățenia; o valoare în afara limitelor cere o notă despre ce s-a făcut. Înregistrează livrările (acceptă sau refuză cu motiv) și tipărește registrul pentru un control. Înregistrările se păstrează 2 ani.',
+        marks: {
+          m1: 'Verificările de azi de înregistrat.',
+          m2: 'Înregistrează o temperatură.',
+          m3: 'Înregistrează o livrare.',
+          m4: 'Adaugă un punct de verificat.',
+        },
       },
       clock: {
         title: 'Ore lucrate',
         body: 'Personalul pontează intrarea și ieșirea cu PIN-ul. Fiecare își vede luna proprie; proprietarul și managerii le văd pe toate, corectează înregistrări și exportă un fișier CSV.',
+        marks: {
+          m1: 'Cine este acum în tură.',
+          m2: 'Exportă orele pentru salarizare.',
+          m3: 'Adaugă o tură manual.',
+          m4: 'Corectează o înregistrare.',
+        },
       },
       rota: {
         title: 'Planificarea turelor',
         body: 'Planifică turele săptămânii. Toți văd săptămâna echipei; proprietarul și managerii adaugă și schimbă ture și copiază săptămâna trecută peste una goală. Orele planificate apar lângă cele lucrate.',
+        marks: {
+          m1: 'Mergi la săptămâna anterioară.',
+          m2: 'Mergi la săptămâna următoare.',
+          m3: 'Adaugă o tură.',
+          m4: 'Schimbă o tură.',
+        },
       },
       giftCards: {
         title: 'Carduri cadou',
         body: 'Vinde un card cadou cu o sumă și un cod. La casă introdu codul, iar soldul lui se folosește primul; se plătește doar restul. Banii vânduți apar în închiderea zilei.',
+        marks: {
+          m1: 'Vinde un card: suma și cum s-a plătit.',
+          m2: 'Finalizează vânzarea.',
+          m3: 'Toate cardurile vândute.',
+          m4: 'Anulează un card.',
+        },
       },
       loyalty: {
         title: 'Carduri de fidelitate',
         body: 'Stabilește în Setări ștampilele necesare, cea mai mică notă care dă o ștampilă și recompensa. Fă un card (un cod și un link pentru oaspete), introdu codul la plată pentru a da o ștampilă și dă recompensa când cardul e plin, opțional ca reducere procentuală la notă.',
+        marks: {
+          m1: 'Fă un card nou.',
+          m2: 'Introdu un cod pentru a găsi un card.',
+          m3: 'Arată ștampilele și recompensa.',
+          m4: 'Toate cardurile.',
+        },
       },
       reports: {
         title: 'Rapoarte',
         body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul și partea de susținere. Aceleași cifre sunt în aplicațiile proprietarului.',
+        marks: {
+          m1: 'Mergi la luna anterioară.',
+          m2: 'Încasările zi de zi.',
+          m3: 'Ce s-a vândut cel mai bine.',
+          m4: 'Toate notele lunii.',
+        },
       },
       support: {
         title: 'Susține DevQuake (opțional)',
@@ -381,7 +777,7 @@ const hu = {
   manual: {
     screens: 'Képernyőről képernyőre',
     screensIntro:
-      'A Venue összes képernyője abban a sorrendben, ahogy szükséged lesz rájuk. A képek az angol változatban, mintaadatokkal készültek; a képernyők a te nyelveden is ugyanígy néznek ki.',
+      'A Venue összes képernyője abban a sorrendben, ahogy szükséged lesz rájuk. A képek az angol változatban, mintaadatokkal készültek; a képernyők a te nyelveden is ugyanígy néznek ki. A képeken lévő piros számok a kép alatti listának felelnek meg.',
     quick: 'Gyors kezdés',
     contents: 'Tartalom',
     apps: 'A tulajdonosi appok Windowsra és Linuxra, valamint a pincérek appjai Androidra és iPhone-ra ugyanazokat az adatokat használják, mint ez a weboldal: amit itt beállítasz, ott is megjelenik.',
@@ -396,62 +792,151 @@ const hu = {
       overview: {
         title: 'Az áttekintés',
         body: 'Bejelentkezés után itt kezdesz: a fő területek (Étlap, Személyzet, Tabletek, Beállítások), mindegyik mellett egy számmal. A felső sáv a terembe, a konyhára, a foglalásokhoz, a kimutatásokhoz és a többihez visz. A beállítások csak a tieid; a személyzet csak a terem oldalait látja.',
+        marks: {
+          m1: 'Az étlapod: kategóriák és tételek.',
+          m2: 'A csapatod és a PIN-jeik.',
+          m3: 'Tabletek engedélyezése és telefonok párosítása.',
+          m4: 'Ország, pénznem és ÁFA-kulcsok.',
+        },
       },
       settings: {
         title: 'Beállítások',
         body: 'Haladj végig az oldalon fentről lefelé: a fizetési bizonylaton szereplő adatok (cégnév, cím, adószám; nem adóügyi nyugta), a logód, a hűségkártyák, a kártyás fizetés az asztalnál a saját Stripe-fiókodon át, a DevQuake önkéntes támogatása, az asztalról rendelés, a nyitvatartás, a vendégeknek küldött e-mailek, a happy hour, a borravaló és a kapcsolt appok. A kapcsolók maguktól mentenek.',
+        marks: {
+          m1: 'A fizetési bizonylat jogi adatai.',
+          m2: 'Kártyás fizetés a saját Stripe-fiókodon át.',
+          m3: 'A vendégek rendelhetnek az asztalról.',
+          m4: 'Nyitvatartás, az online foglaláshoz.',
+          m5: 'Alacsonyabb árak megadott időpontokban.',
+          m6: 'A számlán felajánlott borravalók.',
+        },
       },
       menu: {
         title: 'Az étlap',
         body: 'Építsd fel az étlapot kategóriákban. Vegyél fel egy tételt az árával (ÁFÁ-val), az ÁFA-kulccsal, az elkészítés helyével (konyha, bár vagy kávé) és az allergénekkel. Keress egy tételt, nevezz át vagy törölj egy kategóriát, és nyisd meg az „Étlap tervezése és nyomtatása” oldalt a nyomtatható változathoz.',
+        marks: {
+          m1: 'Gyorsan megtalálni egy tételt.',
+          m2: 'Kategória átnevezése vagy törlése.',
+          m3: 'Tétel felvétele: ár, ÁFA, állomás és allergének.',
+          m4: 'A nyomtatható étlap.',
+        },
       },
       design: {
         title: 'Az étlap tervezése és nyomtatása',
         body: 'Válaszd ki a formátumot (A4 vagy egy képarány), a betűtípust (tizenkét beépített vagy legfeljebb három saját), legfeljebb öt képet és a szövegeket. Ami nem fér el, magától átkerül egy újabb oldalra. Nyomtasd ki, vagy tartsd online a vendégeidnek.',
+        marks: {
+          m1: 'Legfeljebb öt háttérkép.',
+          m2: 'A papírformátum.',
+          m3: 'A betűtípus: beépített vagy saját.',
+          m4: 'Legfeljebb három saját betűtípus feltöltése.',
+        },
       },
       tables: {
         title: 'Asztalok és matricák',
         body: 'Vedd fel az asztalaidat a helyeikkel, és adj mindegyiknek egy pincér-körzetet. Nyomtasd ki minden asztal QR-matricáját és ragaszd fel: a személyzet beolvassa az asztal megnyitásához, a vendégek az étlap megnézéséhez, a pincér hívásához és a számlájuk követéséhez.',
+        marks: {
+          m1: 'Asztal felvétele a helyeivel.',
+          m2: 'A pincér, akié a körzet.',
+          m3: 'Új QR-matrica nyomtatása.',
+          m4: 'Ugrás a terembe.',
+        },
       },
       staff: {
         title: 'Személyzet',
         body: 'Vegyél fel mindenkit névvel, szerepkörrel (menedzser, pincér, bár vagy konyha) és 4–6 számjegyű PIN-nel. DevQuake-fiókra nincs szükségük. A PIN a szerepkörük terem-oldalait nyitja meg, soha a beállításokat.',
+        marks: {
+          m1: 'Új PIN adása valakinek.',
+          m2: 'Egy személy törlése.',
+          m3: 'Személy felvétele: név, szerepkör és PIN.',
+          m4: 'A szerepkör dönti el, mit nyithat meg.',
+        },
       },
       tablets: {
         title: 'Tabletek és telefonok',
         body: 'Nyisd meg ezt az oldalt a közös tableten, és válaszd a „Az eszköz engedélyezése tabletként” gombot; a személyzet ezután a PIN-jével jelentkezik be rajta. Egy pincér telefonjához adj neki nevet, mutasd a párosítási kódot, és olvasd be egyszer a Venue appban. Az elveszett tabletet vagy telefont itt azonnal letilthatod.',
+        marks: {
+          m1: 'A közös tablet bekapcsolása itt.',
+          m2: 'Az eszköz engedélyezése tabletként.',
+          m3: 'Egy pincér telefonjának párosítása.',
+          m4: 'A Venue app által beolvasott kódot mutatja.',
+        },
       },
       stock: {
         title: 'Készlet és receptek',
         body: 'Vedd fel az alapanyagokat és italokat napi és heti szinttel, és add meg a tételek receptjét. Minden rendelés levonja a receptet a készletből, a kifogyott tétel pedig magától elérhetetlenné válik. Számold meg a készletet, és küldd a „Mit vegyél” listát a bevásárlólistádra.',
+        marks: {
+          m1: 'Alapanyag keresése.',
+          m2: 'Készlet számolása, beszállítása vagy leírása.',
+          m3: 'Ami a szintje alatt van.',
+          m4: 'Alapanyag vagy ital felvétele.',
+        },
       },
       suppliers: {
         title: 'Beszállítók és rendelések',
         body: 'Vegyél fel beszállítókat az általuk szállított alapanyagokkal. Készíts megrendelést (szerkeszthető piszkozat), jelöld elküldöttnek (másold ki az üzenetet, vagy küldd e-mailben a böngészőből), majd vedd át: az átvétel a mennyiségeket egyszer hozzáadja a készletedhez.',
+        marks: {
+          m1: 'Vissza a készlethez.',
+          m2: 'Beszállítók és amit szállítanak.',
+          m3: 'Beszállítók és rendelések keresése.',
+        },
       },
       floor: {
         title: 'A terem',
         body: 'Minden asztal egy pillantásra: szabad, nyitott számlával vagy foglalt. Keress egy asztalt, és koppints rá a számlája megnyitásához vagy folytatásához. Az értesítések szólnak a pincérnek, ha a vendégek hívnak, vagy ha egy online kártyás fizetés figyelmet kér. Az oldalsó menü a személyzet minden oldalára vezet; a foglalási kérések számként jelennek meg.',
+        marks: {
+          m1: 'Éppen hívó vendégek.',
+          m2: 'Asztal keresése.',
+          m3: 'Nyitott számlás asztal: az összeg és ami még kiviendő.',
+          m4: 'Az oldalsó menü megnyitása a személyzet minden oldalához.',
+        },
       },
       bill: {
         title: 'Egy asztal számlája',
         body: 'Nyiss számlát, add hozzá a rendelteket a keresősávval (megjegyzéssel a konyhának), és pipáld ki, ami ki lett víve. Zárd le készpénzzel, kártyával, mással vagy ezek keverékével. A „Számla szétosztása” lehetővé teszi, hogy a vendégek külön fizessenek, az „Áthelyezés másik asztalhoz” viszi a számlát, a tulajdonos vagy egy menedzser pedig kedvezményt adhat vagy tételt sztornózhat. A QR megmutatja a vendégeknek a számlájukat.',
+        marks: {
+          m1: 'Keresés és a rendeltek hozzáadása.',
+          m2: 'Tétel kipipálása kivittként.',
+          m3: 'A fizetés felvétele és a számla lezárása.',
+          m4: 'A vendégek külön fizethetnek.',
+          m5: 'A QR, ami megmutatja a vendégeknek a számlát.',
+        },
       },
       kitchen: {
         title: 'Konyhai, bár és kávé képernyők',
         body: 'Minden állomás a saját rendeléseit látja, a legrégebbit elöl. Koppints arra, ami elkészült, és a pincér látja, hogy kivihető. Bekapcsolt fogásoknál a későbbi fogások várnak, amíg a pincér el nem küldi őket.',
+        marks: {
+          m1: 'Asztal vagy étel keresése.',
+          m2: 'Egy rendelés: koppints rá, ha elkészült.',
+          m3: 'Az egész jegy készre jelölése.',
+        },
       },
       calls: {
         title: 'Hívások',
         body: 'Az a vendég, aki beolvassa az asztal matricáját, megérintheti a „Pincér hívása” gombot. A hívás itt, a pincér böngészőjében és az appal a telefonján jelenik meg. A konyhának és a bárnak nem megy semmi.',
+        marks: {
+          m1: 'Hívás keresése asztal vagy pincér szerint.',
+          m2: 'A nyitott hívások itt várnak a válaszig.',
+        },
       },
       reservations: {
         title: 'Foglalások',
         body: 'Vegyél fel foglalást időponttal, létszámmal, névvel és igény szerint telefonszámmal, megjegyzéssel és asztallal; jelöld a vendégeket leültetettnek, meg nem érkezettnek vagy lemondottnak. Bekapcsolt online foglalásnál a vendégek kérései itt várnak: fogadd el vagy utasítsd el, és a vendég e-mailt kap, ha megadott címet. Egy asztal 90 percen belül sosem foglalható kétszer.',
+        marks: {
+          m1: 'Rád váró online kérések.',
+          m2: 'Kérés elfogadása.',
+          m3: 'Kérés elutasítása.',
+          m4: 'Foglalás felvétele kézzel.',
+        },
       },
       closing: {
         title: 'Napi zárás',
         body: 'A nap végén nézd meg a bevételt fizetési mód és ÁFA-kulcs szerint (az online kártyás fizetésekkel és borravalókkal együtt), számold meg a fiókban lévő készpénzt ahhoz képest, amennyi lennie kell, és zárd le a napot. Az újabb zárás kijavítja.',
+        marks: {
+          m1: 'Bevétel fizetési mód és ÁFA szerint.',
+          m2: 'A pénzfiók számolása.',
+          m3: 'Írd be a megszámolt készpénzt.',
+          m4: 'A nap lezárása.',
+        },
       },
       guestMenu: {
         title: 'Az online étlap',
@@ -460,10 +945,17 @@ const hu = {
       sticker: {
         title: 'Amit a vendégek az asztalnál látnak',
         body: 'Az asztal matricájának beolvasása megmutatja az étlapot és a „Pincér hívása” gombot. Ha a Beállításokban be van kapcsolva az asztalról rendelés, a vendégek innen rendelhetnek: a rendelés a pincér jóváhagyására vár.',
+        marks: {
+          m1: 'Az asztalhoz hívja a pincért.',
+        },
       },
       guestBill: {
         title: 'A vendégek számlája',
         body: 'A számla QR-kódja megmutatja a rendelést, mi van még úton, az ÁFÁ-t, a borravaló-lehetőségeket és a végösszeget. Bekapcsolt kártyás fizetésnél a vendégek kifizethetik az egész számlát vagy csak a saját részüket (több közül egyet, vagy egy összeget), és fizetés után borravalót is adhatnak. Ez áttekintés, nem adóügyi nyugta.',
+        marks: {
+          m1: 'A vendég borravalót választ.',
+          m2: 'A fizetendő végösszeg.',
+        },
       },
       booking: {
         title: 'Online foglalás',
@@ -472,26 +964,62 @@ const hu = {
       hygiene: {
         title: 'Higiéniai naplók',
         body: 'A tulajdonos vagy egy menedzser felveszi az ellenőrzési pontokat: hűtőket, fagyasztókat és melegentartókat hőmérséklet-határokkal, valamint takarítási feladatokat. A személyzet naponta kétszer rögzíti a hőmérsékleteket és kipipálja a takarítást; a tartományon kívüli értékhez jegyzet kell arról, mi történt. Rögzítsd a szállításokat (elfogadás, vagy indoklással elutasítás), és nyomtasd ki a naplót ellenőrzéshez. A bejegyzéseket 2 évig őrizzük.',
+        marks: {
+          m1: 'A mai rögzítendő ellenőrzések.',
+          m2: 'Hőmérséklet rögzítése.',
+          m3: 'Szállítás rögzítése.',
+          m4: 'Ellenőrzési pont felvétele.',
+        },
       },
       clock: {
         title: 'Munkaórák',
         body: 'A személyzet PIN-nel ki- és beléptet. Mindenki a saját hónapját látja; a tulajdonos és a menedzserek mindenkiét, javíthatják a bejegyzéseket és CSV-fájlt exportálhatnak.',
+        marks: {
+          m1: 'Ki van most műszakban.',
+          m2: 'Az órák exportálása bérszámfejtéshez.',
+          m3: 'Műszak felvétele kézzel.',
+          m4: 'Bejegyzés javítása.',
+        },
       },
       rota: {
         title: 'Beosztás',
         body: 'Tervezd meg a hét műszakjait. Mindenki látja a csapat hetét; a tulajdonos és a menedzserek műszakokat vesznek fel és módosítanak, és az előző hetet átmásolják egy üresre. A tervezett órák a ledolgozottak mellett jelennek meg.',
+        marks: {
+          m1: 'Ugrás az előző hétre.',
+          m2: 'Ugrás a következő hétre.',
+          m3: 'Műszak felvétele.',
+          m4: 'Műszak módosítása.',
+        },
       },
       giftCards: {
         title: 'Ajándékkártyák',
         body: 'Adj el ajándékkártyát összeggel és kóddal. A kasszánál add meg a kódot, és az egyenlege használódik fel először; csak a maradékot kell fizetni. Az eladott pénz megjelenik a napi zárásban.',
+        marks: {
+          m1: 'Kártya eladása: összeg és a fizetés módja.',
+          m2: 'Az eladás befejezése.',
+          m3: 'Az összes eladott kártya.',
+          m4: 'Kártya érvénytelenítése.',
+        },
       },
       loyalty: {
         title: 'Hűségkártyák',
         body: 'A Beállításokban add meg a szükséges bélyegeket, a bélyeget érő legkisebb számlát és a jutalmat. Készíts kártyát (kód és link a vendégnek), fizetéskor add meg a kódját egy bélyegért, és ha betelt, add oda a jutalmat, igény szerint százalékos kedvezményként a számlából.',
+        marks: {
+          m1: 'Új kártya készítése.',
+          m2: 'Kód megadása egy kártya megkereséséhez.',
+          m3: 'Mutatja a bélyegeit és a jutalmat.',
+          m4: 'Az összes kártya.',
+        },
       },
       reports: {
         title: 'Kimutatások',
         body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések és a támogatási rész. Ugyanezek a számok a tulajdonosi appokban is megvannak.',
+        marks: {
+          m1: 'Ugrás a korábbi hónapra.',
+          m2: 'Bevétel naponként.',
+          m3: 'Mi fogyott a legjobban.',
+          m4: 'A hónap minden számlája.',
+        },
       },
       support: {
         title: 'A DevQuake támogatása (nem kötelező)',
@@ -505,7 +1033,7 @@ const it = {
   manual: {
     screens: 'Schermata per schermata',
     screensIntro:
-      'Tutte le schermate di Venue, nell’ordine in cui ti serviranno. Le immagini sono state fatte nella versione inglese con dati di esempio; le schermate sono uguali nella tua lingua.',
+      'Tutte le schermate di Venue, nell’ordine in cui ti serviranno. Le immagini sono state fatte nella versione inglese con dati di esempio; le schermate sono uguali nella tua lingua. I numeri rossi su un’immagine corrispondono all’elenco sotto di essa.',
     quick: 'Avvio rapido',
     contents: 'Indice',
     apps: 'Le app del titolare per Windows e Linux e le app dei camerieri per Android e iPhone usano gli stessi dati di questo sito: ciò che imposti qui compare lì.',
@@ -520,62 +1048,151 @@ const it = {
       overview: {
         title: 'La panoramica',
         body: 'Da qui parti dopo l’accesso: le aree principali (Menu, Personale, Tablet, Impostazioni), ciascuna con un numero. La barra in alto porta alla sala, alla cucina, alle prenotazioni, ai rapporti e al resto. Le pagine delle impostazioni sono solo tue; il personale vede solo le pagine della sala.',
+        marks: {
+          m1: 'Il tuo menu: categorie e piatti.',
+          m2: 'Il tuo team e i loro PIN.',
+          m3: 'Abilita tablet e abbina telefoni.',
+          m4: 'Paese, valuta e aliquote IVA.',
+        },
       },
       settings: {
         title: 'Impostazioni',
         body: 'Scorri la pagina dall’alto in basso: i dati stampati sulla nota di pagamento (ragione sociale, indirizzo, partita IVA; non è uno scontrino fiscale), il logo, le carte fedeltà, il pagamento con carta al tavolo tramite il tuo conto Stripe, il sostegno facoltativo a DevQuake, l’ordine dal tavolo, gli orari, le e-mail agli ospiti, l’happy hour, la mancia e le app collegate. Gli interruttori si salvano da soli.',
+        marks: {
+          m1: 'Dati legali per la nota di pagamento.',
+          m2: 'Pagamenti con carta tramite il tuo conto Stripe.',
+          m3: 'Lascia ordinare gli ospiti dal tavolo.',
+          m4: 'Orari, usati per la prenotazione online.',
+          m5: 'Prezzi più bassi in orari stabiliti.',
+          m6: 'Le mance proposte sul conto.',
+        },
       },
       menu: {
         title: 'Il menu',
         body: 'Costruisci il menu per categorie. Aggiungi un piatto con il prezzo (IVA inclusa), l’aliquota IVA, il luogo di preparazione (cucina, bar o caffè) e gli allergeni. Cerca un piatto, rinomina o rimuovi una categoria e apri «Progetta e stampa il menu» per la versione stampabile.',
+        marks: {
+          m1: 'Trova subito un piatto.',
+          m2: 'Rinomina o rimuovi una categoria.',
+          m3: 'Aggiungi un piatto: prezzo, IVA, postazione e allergeni.',
+          m4: 'Il menu stampabile.',
+        },
       },
       design: {
         title: 'Progetta e stampa il menu',
         body: 'Scegli il formato (A4 o una proporzione), il carattere (dodici inclusi o fino a tre tuoi), fino a cinque immagini e i testi. Ciò che non entra passa da solo a un’altra pagina. Stampalo oppure tienilo online per i tuoi ospiti.',
+        marks: {
+          m1: 'Fino a cinque immagini di sfondo.',
+          m2: 'Il formato della carta.',
+          m3: 'Il carattere: incluso o tuo.',
+          m4: 'Carica fino a tre caratteri tuoi.',
+        },
       },
       tables: {
         title: 'Tavoli e adesivi',
         body: 'Aggiungi i tuoi tavoli con i loro posti e assegna a ciascuno la zona di un cameriere. Stampa l’adesivo QR di ogni tavolo e attaccalo: il personale lo scansiona per aprire il tavolo, gli ospiti per vedere il menu, chiamare il cameriere e seguire il conto.',
+        marks: {
+          m1: 'Aggiungi un tavolo con i suoi posti.',
+          m2: 'Il cameriere a cui appartiene la zona.',
+          m3: 'Stampa un nuovo adesivo QR.',
+          m4: 'Vai alla sala.',
+        },
       },
       staff: {
         title: 'Personale',
         body: 'Aggiungi ogni persona con un nome, un ruolo (responsabile, cameriere, bar o cucina) e un PIN da 4 a 6 cifre. Non serve un account DevQuake. Un PIN apre le pagine della sala del loro ruolo, mai le impostazioni.',
+        marks: {
+          m1: 'Dai un nuovo PIN a qualcuno.',
+          m2: 'Rimuovi una persona.',
+          m3: 'Aggiungi una persona: nome, ruolo e PIN.',
+          m4: 'Il ruolo decide cosa può aprire.',
+        },
       },
       tablets: {
         title: 'Tablet e telefoni',
         body: 'Apri questa pagina sul tablet condiviso e scegli «Abilita questo dispositivo come tablet»; il personale accede poi con il proprio PIN. Per il telefono di un cameriere, dagli un nome, mostra il codice di abbinamento e scansionalo una volta nell’app Venue. Un tablet o un telefono perso può essere disattivato qui subito.',
+        marks: {
+          m1: 'Attiva qui il tablet condiviso.',
+          m2: 'Abilita questo dispositivo come tablet.',
+          m3: 'Abbina il telefono di un cameriere.',
+          m4: 'Mostra il codice che l’app Venue scansiona.',
+        },
       },
       stock: {
         title: 'Magazzino e ricette',
         body: 'Elenca ingredienti e bevande con un livello giornaliero e uno settimanale e dai ai piatti le loro ricette. Ogni ordine scala la ricetta dal magazzino e un piatto esaurito diventa da solo non disponibile. Conta le scorte e invia «Da comprare» alla tua lista della spesa.',
+        marks: {
+          m1: 'Trova un ingrediente.',
+          m2: 'Conta, consegna o scarica le scorte.',
+          m3: 'Cosa è sotto il livello.',
+          m4: 'Aggiungi un ingrediente o una bevanda.',
+        },
       },
       suppliers: {
         title: 'Fornitori e ordini',
         body: 'Aggiungi fornitori con gli ingredienti che consegnano. Crea un ordine (una bozza modificabile), segnalo come inviato (copia il messaggio o invialo per e-mail dal browser) e ricevilo: la ricezione aggiunge le quantità al magazzino, una sola volta.',
+        marks: {
+          m1: 'Torna al magazzino.',
+          m2: 'Fornitori e cosa consegnano.',
+          m3: 'Cerca fornitori e ordini.',
+        },
       },
       floor: {
         title: 'La sala',
         body: 'Ogni tavolo a colpo d’occhio: libero, con un conto aperto o prenotato. Cerca un tavolo e toccalo per aprire o proseguire il suo conto. Le notifiche avvisano il cameriere quando gli ospiti chiamano o quando un pagamento online con carta richiede attenzione. Il menu laterale porta a tutte le pagine del personale; le richieste di prenotazione compaiono come numero.',
+        marks: {
+          m1: 'Ospiti che chiamano adesso.',
+          m2: 'Trova un tavolo.',
+          m3: 'Un tavolo con conto aperto: importo e cosa resta da portare.',
+          m4: 'Apri il menu laterale verso tutte le pagine del personale.',
+        },
       },
       bill: {
         title: 'Il conto di un tavolo',
         body: 'Apri un conto, aggiungi ciò che è stato ordinato con la barra di ricerca (con una nota per la cucina) e spunta ciò che è stato portato. Chiudi con contanti, carta, altro o un misto. «Dividi il conto» permette agli ospiti di pagare separatamente, «Sposta a un altro tavolo» porta con sé il conto e il titolare o un responsabile può fare uno sconto o annullare una voce. Il QR mostra agli ospiti il loro conto.',
+        marks: {
+          m1: 'Cerca e aggiungi ciò che è stato ordinato.',
+          m2: 'Spunta una voce come portata.',
+          m3: 'Incassa e chiudi il conto.',
+          m4: 'Fai pagare gli ospiti separatamente.',
+          m5: 'Il QR che mostra agli ospiti il loro conto.',
+        },
       },
       kitchen: {
         title: 'Schermate di cucina, bar e caffè',
         body: 'Ogni postazione vede i propri ordini, i più vecchi per primi. Tocca ciò che è pronto e il cameriere lo vede pronto da portare. Con le portate attive, quelle successive aspettano finché il cameriere non le manda.',
+        marks: {
+          m1: 'Trova un tavolo o un piatto.',
+          m2: 'Un ordine: toccalo quando è pronto.',
+          m3: 'Segna tutta la comanda come pronta.',
+        },
       },
       calls: {
         title: 'Chiamate',
         body: 'Un ospite che scansiona l’adesivo del tavolo può toccare «Chiama il cameriere». La chiamata compare qui, nel browser del cameriere e, con l’app, sul suo telefono. Niente viene inviato a cucina o bar.',
+        marks: {
+          m1: 'Trova una chiamata per tavolo o cameriere.',
+          m2: 'Le chiamate aperte aspettano qui una risposta.',
+        },
       },
       reservations: {
         title: 'Prenotazioni',
         body: 'Aggiungi una prenotazione con orario, numero di ospiti, un nome e, facoltativamente, telefono, nota e tavolo; segna gli ospiti come seduti, non venuti o annullati. Con la prenotazione online attiva, le richieste degli ospiti aspettano qui: accetta o rifiuta, e l’ospite riceve un’e-mail se ha dato un indirizzo. Un tavolo non viene mai prenotato due volte entro 90 minuti.',
+        marks: {
+          m1: 'Richieste online in attesa di te.',
+          m2: 'Accetta una richiesta.',
+          m3: 'Rifiuta una richiesta.',
+          m4: 'Aggiungi una prenotazione a mano.',
+        },
       },
       closing: {
         title: 'Chiusura giornaliera',
         body: 'A fine giornata vedi gli incassi per metodo di pagamento e aliquota IVA (pagamenti online con carta e mance inclusi), conta i contanti nel cassetto rispetto a quanto dovrebbero essere e chiudi la giornata. Chiudere di nuovo la corregge.',
+        marks: {
+          m1: 'Incassi per metodo di pagamento e IVA.',
+          m2: 'Il conteggio del cassetto.',
+          m3: 'Scrivi i contanti contati.',
+          m4: 'Chiudi la giornata.',
+        },
       },
       guestMenu: {
         title: 'Il menu online',
@@ -584,10 +1201,17 @@ const it = {
       sticker: {
         title: 'Cosa vedono gli ospiti al tavolo',
         body: 'Scansionando l’adesivo del tavolo compaiono il menu e un pulsante «Chiama il cameriere». Con l’ordine dal tavolo attivo nelle Impostazioni, gli ospiti possono ordinare da qui: l’ordine aspetta la conferma del cameriere.',
+        marks: {
+          m1: 'Chiama il cameriere al tavolo.',
+        },
       },
       guestBill: {
         title: 'Il conto degli ospiti',
         body: 'Il QR del conto mostra l’ordine, cosa deve ancora arrivare, l’IVA, le opzioni di mancia e il totale. Con il pagamento con carta attivo, gli ospiti possono pagare tutto il conto o solo la propria parte (una su più, o un importo) e lasciare una mancia dopo aver pagato. È una panoramica, non uno scontrino fiscale.',
+        marks: {
+          m1: 'L’ospite sceglie una mancia.',
+          m2: 'Il totale da pagare.',
+        },
       },
       booking: {
         title: 'Prenotazione online',
@@ -596,26 +1220,62 @@ const it = {
       hygiene: {
         title: 'Registri di igiene',
         body: 'Il titolare o un responsabile aggiunge i punti da controllare: frigoriferi, congelatori e banchi caldi con i loro limiti di temperatura, più compiti di pulizia. Il personale registra le temperature due volte al giorno e spunta le pulizie; un valore fuori limite richiede una nota su cosa è stato fatto. Registra le consegne (accetta, o rifiuta con un motivo) e stampa il registro per un’ispezione. Le registrazioni si conservano 2 anni.',
+        marks: {
+          m1: 'I controlli di oggi da registrare.',
+          m2: 'Registra una temperatura.',
+          m3: 'Registra una consegna.',
+          m4: 'Aggiungi un punto da controllare.',
+        },
       },
       clock: {
         title: 'Ore di lavoro',
         body: 'Il personale timbra entrata e uscita con il PIN. Ognuno vede il proprio mese; il titolare e i responsabili vedono quelli di tutti, correggono le voci ed esportano un file CSV.',
+        marks: {
+          m1: 'Chi è in turno adesso.',
+          m2: 'Esporta le ore per le paghe.',
+          m3: 'Aggiungi un turno a mano.',
+          m4: 'Correggi una voce.',
+        },
       },
       rota: {
         title: 'Turni',
         body: 'Pianifica i turni della settimana. Tutti vedono la settimana del team; il titolare e i responsabili aggiungono e cambiano turni e copiano la settimana scorsa su una vuota. Le ore pianificate compaiono accanto a quelle lavorate.',
+        marks: {
+          m1: 'Vai alla settimana precedente.',
+          m2: 'Vai alla settimana successiva.',
+          m3: 'Aggiungi un turno.',
+          m4: 'Cambia un turno.',
+        },
       },
       giftCards: {
         title: 'Carte regalo',
         body: 'Vendi una carta regalo con un importo e un codice. In cassa inserisci il codice e il suo saldo viene usato per primo; si paga solo il resto. Il denaro venduto compare nella chiusura giornaliera.',
+        marks: {
+          m1: 'Vendi una carta: importo e come è stata pagata.',
+          m2: 'Completa la vendita.',
+          m3: 'Tutte le carte vendute.',
+          m4: 'Annulla una carta.',
+        },
       },
       loyalty: {
         title: 'Carte fedeltà',
         body: 'Nelle Impostazioni imposta i timbri necessari, il conto minimo che ne dà uno e il premio. Crea una carta (un codice e un link per l’ospite), inserisci il codice al pagamento per dare un timbro e consegna il premio quando è piena, a scelta come sconto percentuale sul conto.',
+        marks: {
+          m1: 'Crea una nuova carta.',
+          m2: 'Inserisci un codice per trovare una carta.',
+          m3: 'Mostra i timbri e il premio.',
+          m4: 'Tutte le carte.',
+        },
       },
       reports: {
         title: 'Rapporti',
         body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta e la quota di sostegno. Gli stessi dati sono nelle app del titolare.',
+        marks: {
+          m1: 'Vai al mese precedente.',
+          m2: 'Incassi giorno per giorno.',
+          m3: 'Cosa si è venduto meglio.',
+          m4: 'Ogni conto del mese.',
+        },
       },
       support: {
         title: 'Sostieni DevQuake (facoltativo)',
@@ -629,7 +1289,7 @@ const es = {
   manual: {
     screens: 'Pantalla por pantalla',
     screensIntro:
-      'Todas las pantallas de Venue, en el orden en que las necesitarás. Las imágenes se hicieron en la versión en inglés con datos de ejemplo; las pantallas se ven igual en tu idioma.',
+      'Todas las pantallas de Venue, en el orden en que las necesitarás. Las imágenes se hicieron en la versión en inglés con datos de ejemplo; las pantallas se ven igual en tu idioma. Los números rojos de una imagen corresponden a la lista que hay debajo.',
     quick: 'Inicio rápido',
     contents: 'Contenido',
     apps: 'Las apps del propietario para Windows y Linux y las apps de los camareros para Android y iPhone usan los mismos datos que este sitio: lo que configuras aquí aparece allí.',
@@ -644,62 +1304,151 @@ const es = {
       overview: {
         title: 'El resumen',
         body: 'Aquí empiezas tras iniciar sesión: las áreas principales (Carta, Personal, Tabletas, Ajustes), cada una con un número. La barra superior lleva a la sala, la cocina, las reservas, los informes y el resto. Las páginas de ajustes son solo tuyas; el personal solo ve las páginas de la sala.',
+        marks: {
+          m1: 'Tu carta: categorías y platos.',
+          m2: 'Tu equipo y sus PIN.',
+          m3: 'Activa tabletas y empareja teléfonos.',
+          m4: 'País, moneda y tipos de IVA.',
+        },
       },
       settings: {
         title: 'Ajustes',
         body: 'Recorre la página de arriba abajo: los datos impresos en el justificante de pago (razón social, dirección, número fiscal; no es un ticket fiscal), tu logotipo, las tarjetas de fidelidad, el pago con tarjeta en la mesa con tu propia cuenta de Stripe, el apoyo opcional a DevQuake, pedir desde la mesa, el horario, los correos a los clientes, la happy hour, la propina y las apps conectadas. Los interruptores se guardan solos.',
+        marks: {
+          m1: 'Datos legales del justificante de pago.',
+          m2: 'Pagos con tarjeta con tu propia cuenta de Stripe.',
+          m3: 'Deja que los clientes pidan desde la mesa.',
+          m4: 'Horario, usado para la reserva online.',
+          m5: 'Precios más bajos en horas fijas.',
+          m6: 'Las propinas ofrecidas en la cuenta.',
+        },
       },
       menu: {
         title: 'La carta',
         body: 'Construye la carta por categorías. Añade un plato con su precio (IVA incluido), el tipo de IVA, dónde se prepara (cocina, barra o café) y sus alérgenos. Busca un plato, renombra o elimina una categoría y abre «Diseñar e imprimir la carta» para la versión imprimible.',
+        marks: {
+          m1: 'Encuentra un plato rápido.',
+          m2: 'Renombra o elimina una categoría.',
+          m3: 'Añade un plato: precio, IVA, puesto y alérgenos.',
+          m4: 'La carta imprimible.',
+        },
       },
       design: {
         title: 'Diseñar e imprimir la carta',
         body: 'Elige el formato (A4 o una proporción), la tipografía (doce incluidas o hasta tres propias), hasta cinco imágenes y tus textos. Lo que no cabe pasa solo a otra página. Imprímela o mantenla en línea para tus clientes.',
+        marks: {
+          m1: 'Hasta cinco imágenes de fondo.',
+          m2: 'El formato del papel.',
+          m3: 'La tipografía: incluida o propia.',
+          m4: 'Sube hasta tres tipografías propias.',
+        },
       },
       tables: {
         title: 'Mesas y pegatinas',
         body: 'Añade tus mesas con sus plazas y da a cada una la zona de un camarero. Imprime la pegatina QR de cada mesa y pégala: el personal la escanea para abrir la mesa, los clientes para ver la carta, llamar al camarero y seguir su cuenta.',
+        marks: {
+          m1: 'Añade una mesa con sus plazas.',
+          m2: 'El camarero al que pertenece la zona.',
+          m3: 'Imprime una nueva pegatina QR.',
+          m4: 'Ve a la sala.',
+        },
       },
       staff: {
         title: 'Personal',
         body: 'Añade a cada persona con un nombre, un rol (encargado, camarero, barra o cocina) y un PIN de 4 a 6 dígitos. No necesitan cuenta de DevQuake. Un PIN abre las páginas de la sala de su rol, nunca los ajustes.',
+        marks: {
+          m1: 'Da un PIN nuevo a alguien.',
+          m2: 'Elimina a una persona.',
+          m3: 'Añade a una persona: nombre, rol y PIN.',
+          m4: 'El rol decide qué puede abrir.',
+        },
       },
       tablets: {
         title: 'Tabletas y teléfonos',
         body: 'Abre esta página en la tableta compartida y elige «Activar este dispositivo como tableta»; el personal entra después con su PIN. Para el teléfono de un camarero, dale un nombre, muestra el código de emparejamiento y escanéalo una vez en la app Venue. Una tableta o un teléfono perdido se puede desactivar aquí al instante.',
+        marks: {
+          m1: 'Activa aquí la tableta compartida.',
+          m2: 'Activa este dispositivo como tableta.',
+          m3: 'Empareja el teléfono de un camarero.',
+          m4: 'Muestra el código que escanea la app Venue.',
+        },
       },
       stock: {
         title: 'Existencias y recetas',
         body: 'Anota ingredientes y bebidas con un nivel diario y uno semanal y da a los platos sus recetas. Cada pedido descuenta su receta de las existencias y un plato que se agotó queda no disponible por sí solo. Cuenta las existencias y envía «Qué comprar» a tu lista de la compra.',
+        marks: {
+          m1: 'Encuentra un ingrediente.',
+          m2: 'Cuenta, entrega o da de baja existencias.',
+          m3: 'Lo que está bajo su nivel.',
+          m4: 'Añade un ingrediente o una bebida.',
+        },
       },
       suppliers: {
         title: 'Proveedores y pedidos',
         body: 'Añade proveedores con los ingredientes que entrega cada uno. Haz un pedido (un borrador editable), márcalo como enviado (copia el mensaje o envíalo por correo desde el navegador) y recíbelo: la recepción suma las cantidades a tus existencias, una sola vez.',
+        marks: {
+          m1: 'Volver a las existencias.',
+          m2: 'Proveedores y lo que entregan.',
+          m3: 'Busca proveedores y pedidos.',
+        },
       },
       floor: {
         title: 'La sala',
         body: 'Cada mesa de un vistazo: libre, con cuenta abierta o reservada. Busca una mesa y tócala para abrir o continuar su cuenta. Las notificaciones avisan al camarero cuando los clientes llaman o cuando un pago online con tarjeta necesita atención. El menú lateral lleva a todas las páginas del personal; las solicitudes de reserva aparecen como un número.',
+        marks: {
+          m1: 'Clientes que llaman ahora.',
+          m2: 'Encuentra una mesa.',
+          m3: 'Una mesa con cuenta abierta: el importe y lo que falta por servir.',
+          m4: 'Abre el menú lateral a todas las páginas del personal.',
+        },
       },
       bill: {
         title: 'La cuenta de una mesa',
         body: 'Abre una cuenta, añade lo pedido con la barra de búsqueda (con una nota para la cocina) y marca lo que se ha servido. Cierra con efectivo, tarjeta, otro o una mezcla. «Dividir la cuenta» deja que los clientes paguen por separado, «Mover a otra mesa» lleva la cuenta consigo y el propietario o un encargado puede dar un descuento o anular una línea. El QR muestra a los clientes su cuenta.',
+        marks: {
+          m1: 'Busca y añade lo pedido.',
+          m2: 'Marca una línea como servida.',
+          m3: 'Cobra y cierra la cuenta.',
+          m4: 'Deja que los clientes paguen por separado.',
+          m5: 'El QR que muestra a los clientes su cuenta.',
+        },
       },
       kitchen: {
         title: 'Pantallas de cocina, barra y café',
         body: 'Cada puesto ve sus pedidos, los más antiguos primero. Toca lo que está hecho y el camarero lo ve listo para servir. Con los pases activados, los siguientes esperan hasta que el camarero los envía.',
+        marks: {
+          m1: 'Encuentra una mesa o un plato.',
+          m2: 'Un pedido: tócalo cuando esté hecho.',
+          m3: 'Marca toda la comanda como lista.',
+        },
       },
       calls: {
         title: 'Llamadas',
         body: 'Un cliente que escanea la pegatina de la mesa puede tocar «Llamar al camarero». La llamada aparece aquí, en el navegador del camarero y, con la app, en su teléfono. No se envía nada a la cocina ni a la barra.',
+        marks: {
+          m1: 'Encuentra una llamada por mesa o camarero.',
+          m2: 'Las llamadas abiertas esperan aquí hasta ser atendidas.',
+        },
       },
       reservations: {
         title: 'Reservas',
         body: 'Añade una reserva con la hora, el número de personas, un nombre y, si quieres, teléfono, nota y mesa; marca a los clientes como sentados, no vino o cancelado. Con la reserva online activada, las solicitudes de los clientes esperan aquí: acepta o rechaza, y el cliente recibe un correo si dio una dirección. Una mesa nunca se reserva dos veces en 90 minutos.',
+        marks: {
+          m1: 'Solicitudes online que te esperan.',
+          m2: 'Acepta una solicitud.',
+          m3: 'Rechaza una solicitud.',
+          m4: 'Añade una reserva a mano.',
+        },
       },
       closing: {
         title: 'Cierre diario',
         body: 'Al final del día ves lo ingresado por método de pago y tipo de IVA (pagos online con tarjeta y propinas incluidos), cuentas el efectivo del cajón frente a lo que debería haber y cierras el día. Cerrar de nuevo lo corrige.',
+        marks: {
+          m1: 'Ingresos por método de pago e IVA.',
+          m2: 'El recuento del cajón.',
+          m3: 'Escribe el efectivo contado.',
+          m4: 'Cierra el día.',
+        },
       },
       guestMenu: {
         title: 'La carta online',
@@ -708,10 +1457,17 @@ const es = {
       sticker: {
         title: 'Lo que ven los clientes en la mesa',
         body: 'Al escanear la pegatina de la mesa aparecen la carta y un botón «Llamar al camarero». Con pedir desde la mesa activado en Ajustes, los clientes pueden pedir desde aquí: el pedido espera la confirmación del camarero.',
+        marks: {
+          m1: 'Llama al camarero a la mesa.',
+        },
       },
       guestBill: {
         title: 'La cuenta de los clientes',
         body: 'El QR de la cuenta muestra el pedido, lo que aún viene, el IVA, las opciones de propina y el total. Con el pago con tarjeta activado, los clientes pueden pagar toda la cuenta o solo su parte (una de varias, o un importe) y dejar propina después de pagar. Es un resumen, no un ticket fiscal.',
+        marks: {
+          m1: 'El cliente elige una propina.',
+          m2: 'El total a pagar.',
+        },
       },
       booking: {
         title: 'Reserva online',
@@ -720,26 +1476,62 @@ const es = {
       hygiene: {
         title: 'Registros de higiene',
         body: 'El propietario o un encargado añade los puntos a controlar: neveras, congeladores y mantenedores calientes con sus límites de temperatura, y tareas de limpieza. El personal registra las temperaturas dos veces al día y marca la limpieza; un valor fuera de rango requiere una nota de lo que se hizo. Registra las entregas (acepta, o rechaza con un motivo) e imprime el registro para una inspección. Los registros se guardan 2 años.',
+        marks: {
+          m1: 'Los controles de hoy por registrar.',
+          m2: 'Registra una temperatura.',
+          m3: 'Registra una entrega.',
+          m4: 'Añade un punto de control.',
+        },
       },
       clock: {
         title: 'Horas de trabajo',
         body: 'El personal ficha entrada y salida con su PIN. Cada persona ve su propio mes; el propietario y los encargados ven el de todos, corrigen entradas y exportan un archivo CSV.',
+        marks: {
+          m1: 'Quién está de turno ahora.',
+          m2: 'Exporta las horas para la nómina.',
+          m3: 'Añade un turno a mano.',
+          m4: 'Corrige una entrada.',
+        },
       },
       rota: {
         title: 'Turnos',
         body: 'Planifica los turnos de la semana. Todos ven la semana del equipo; el propietario y los encargados añaden y cambian turnos y copian la semana pasada a una vacía. Las horas planificadas aparecen junto a las trabajadas.',
+        marks: {
+          m1: 'Ve a la semana anterior.',
+          m2: 'Ve a la semana siguiente.',
+          m3: 'Añade un turno.',
+          m4: 'Cambia un turno.',
+        },
       },
       giftCards: {
         title: 'Tarjetas regalo',
         body: 'Vende una tarjeta regalo con un importe y un código. En caja introduce el código y su saldo se usa primero; solo se paga el resto. El dinero vendido aparece en el cierre diario.',
+        marks: {
+          m1: 'Vende una tarjeta: importe y cómo se pagó.',
+          m2: 'Completa la venta.',
+          m3: 'Todas las tarjetas vendidas.',
+          m4: 'Anula una tarjeta.',
+        },
       },
       loyalty: {
         title: 'Tarjetas de fidelidad',
         body: 'En Ajustes fija los sellos necesarios, la cuenta mínima que da uno y la recompensa. Crea una tarjeta (un código y un enlace para el cliente), introduce su código al pagar para dar un sello y entrega la recompensa cuando esté llena, si quieres como descuento porcentual en la cuenta.',
+        marks: {
+          m1: 'Crea una tarjeta nueva.',
+          m2: 'Introduce un código para buscar una tarjeta.',
+          m3: 'Muestra sus sellos y la recompensa.',
+          m4: 'Todas las tarjetas.',
+        },
       },
       reports: {
         title: 'Informes',
         body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta y la parte de apoyo. Las mismas cifras están en las apps del propietario.',
+        marks: {
+          m1: 'Ve al mes anterior.',
+          m2: 'Ingresos día a día.',
+          m3: 'Lo que mejor se vendió.',
+          m4: 'Cada cuenta del mes.',
+        },
       },
       support: {
         title: 'Apoya a DevQuake (opcional)',

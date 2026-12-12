@@ -96,6 +96,13 @@ export default function Help({ ctx }: PluginPageProps) {
                   style={{ maxWidth: w }}
                   className="h-auto w-full rounded-lg border border-ink/15 shadow-sm dark:border-paper/20"
                 />
+                {s.marks > 0 ? (
+                  <ol className="max-w-3xl list-inside list-decimal space-y-1 text-sm">
+                    {Array.from({ length: s.marks }, (_, i) => (
+                      <li key={i}>{m(`sections.${s.id}.marks.m${i + 1}`)}</li>
+                    ))}
+                  </ol>
+                ) : null}
               </section>
             );
           })}

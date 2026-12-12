@@ -47,12 +47,16 @@ describe('the user manual', () => {
     for (const l of LOCALES) {
       const manual = appMessages(l).manual as {
         groups: Record<string, string>;
-        sections: Record<string, { title: string; body: string }>;
+        sections: Record<string, { title: string; body: string; marks?: Record<string, string> }>;
       };
       for (const g of HELP_GROUPS) expect(manual.groups[g], `${l} group ${g}`).toBeTruthy();
       for (const s of HELP_SECTIONS) {
         expect(manual.sections[s.id]?.title, `${l} ${s.id} title`).toBeTruthy();
         expect(manual.sections[s.id]?.body, `${l} ${s.id} body`).toBeTruthy();
+        // The red numbers on the picture: one line of legend per number, in every language.
+        for (let n = 1; n <= s.marks; n++) {
+          expect(manual.sections[s.id]?.marks?.[`m${n}`], `${l} ${s.id} mark ${n}`).toBeTruthy();
+        }
       }
     }
   });
