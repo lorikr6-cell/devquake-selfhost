@@ -280,7 +280,6 @@ export default async function LandingPublic(props: PluginPageProps) {
             ))}
           </ul>
         ) : null}
-        <p style={{ color: p.muted }}>{t('madeWith')}</p>
       </footer>
 
       {orderCode && menu ? (

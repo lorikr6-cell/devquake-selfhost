@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.98.1
+
+- “Made with DevQuake Venue” now sits at the bottom right of every venue page screen (the page and each category), and “DevQuake” links to devquake.com.
+
 ## 0.98.0
 
 - The menu on your venue page now guides guests: with only a few items (up to 7) they are listed on the page; with more, the page shows the categories with the number of items in each, and a click opens that category on its own page with a way back and to the next category. A search field appears only in a category with more than 7 items.

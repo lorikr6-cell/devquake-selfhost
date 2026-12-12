@@ -25,6 +25,8 @@ export function LandingShell({
   children: ReactNode;
 }) {
   void ctx;
+  const credit = translator(locale, 'landing')('madeWith');
+  const at = credit.indexOf('DevQuake');
   return (
     <>
       <style>{'header[data-app-toolbar]{display:none}'}</style>
@@ -41,6 +43,19 @@ export function LandingShell({
         style={{ background: p.bg, color: p.fg }}
       >
         {children}
+        <p className="text-right text-xs" style={{ color: p.muted }}>
+          {at < 0 ? (
+            credit
+          ) : (
+            <>
+              {credit.slice(0, at)}
+              <a href="https://devquake.com" className="font-medium underline">
+                DevQuake
+              </a>
+              {credit.slice(at + 'DevQuake'.length)}
+            </>
+          )}
+        </p>
       </div>
     </>
   );
