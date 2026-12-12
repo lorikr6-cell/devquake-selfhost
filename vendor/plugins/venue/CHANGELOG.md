@@ -3,6 +3,7 @@
 ## 0.102.0
 
 - Accepted takeaway and delivery orders now show on the kitchen, bar and coffee screens, marked 🛍️ (pickup) or 🛵 (delivery) with the guest's name. Each station sees only its own items and taps the order when its part is made. Accepting an order also takes its dishes' recipes off the stock, as a table order does.
+- The QR code on the venue page now looks like the “Share and print” card in the settings (the venue's name above the code) and fits beside the opening hours.
 
 ## 0.101.0
 

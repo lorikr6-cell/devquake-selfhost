@@ -72,7 +72,6 @@ const en = {
     shareOffline:
       'The page is offline right now: guests who scan it see a notice. Switch it on first.',
     qrScan: 'Scan to visit us',
-    qrTitle: 'Visit us on your phone',
     galleryTitle: 'Photos',
     galleryHint:
       'Show up to {max} photos of your place on the venue page. They are shrunk in your browser; a click opens one large for guests.',
@@ -222,7 +221,6 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'Die Seite ist gerade offline: Gäste, die sie scannen, sehen einen Hinweis. Schalte sie zuerst ein.',
       qrScan: 'Scannen und uns besuchen',
-      qrTitle: 'Besuche uns auf dem Handy',
       galleryTitle: 'Fotos',
       galleryHint:
         'Zeige bis zu {max} Fotos deines Lokals auf der Lokalseite. Sie werden in deinem Browser verkleinert; ein Klick öffnet eines groß für die Gäste.',
@@ -373,7 +371,6 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'Pagina este acum offline: oaspeții care o scanează văd un anunț. Pornește-o mai întâi.',
       qrScan: 'Scanează și vizitează-ne',
-      qrTitle: 'Vizitează-ne pe telefon',
       galleryTitle: 'Fotografii',
       galleryHint:
         'Arată până la {max} fotografii ale localului pe pagina localului. Sunt micșorate în browserul tău; un clic deschide una mare pentru oaspeți.',
@@ -520,7 +517,6 @@ export const landingTexts = defineMessages(en, {
         'Nyomtasd ki a QR-kódot az ajtóra, az asztalokra vagy a számlákra, vagy másold ki a hivatkozást a közösségi médiához.',
       shareOffline: 'Az oldal most offline: aki beolvassa, közleményt lát. Előbb kapcsold be.',
       qrScan: 'Olvasd be, és látogass meg minket',
-      qrTitle: 'Látogass meg minket telefonon',
       galleryTitle: 'Fotók',
       galleryHint:
         'Mutass be legfeljebb {max} fotót a helyedről a helyi oldalon. A böngésződ lekicsinyíti őket; egy kattintással nagyban nyílik meg a vendégeknek.',
@@ -669,7 +665,6 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'La pagina è offline in questo momento: gli ospiti che la scansionano vedono un avviso. Attivala prima.',
       qrScan: 'Scansiona e vieni a trovarci',
-      qrTitle: 'Visitaci dal telefono',
       galleryTitle: 'Foto',
       galleryHint:
         'Mostra fino a {max} foto del tuo locale sulla pagina del locale. Vengono ridotte nel tuo browser; un clic ne apre una grande per gli ospiti.',
@@ -818,7 +813,6 @@ export const landingTexts = defineMessages(en, {
       shareOffline:
         'La página está fuera de línea ahora: quien la escanee verá un aviso. Actívala primero.',
       qrScan: 'Escanea y visítanos',
-      qrTitle: 'Visítanos en tu móvil',
       galleryTitle: 'Fotos',
       galleryHint:
         'Muestra hasta {max} fotos de tu local en la página del local. Se reducen en tu navegador; un clic abre una grande para los clientes.',

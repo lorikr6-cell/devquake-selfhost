@@ -243,21 +243,20 @@ export default async function LandingPublic(props: PluginPageProps) {
               </ul>
             </div>
           ) : null}
-          <div className="space-y-2 sm:w-48">
-            <h2 className="font-display text-2xl font-bold">{t('qrTitle')}</h2>
+          {/* The same card as "Share and print" in the editor: the name, our own QR and the invitation to scan. */}
+          <div
+            className="mx-auto w-full max-w-56 self-end rounded-xl border p-4 text-center sm:mx-0 sm:w-56"
+            style={{ borderColor: p.border, background: '#ffffff', color: '#000000' }}
+          >
+            <p className="text-lg font-bold">{venue.name}</p>
             <div
-              className="rounded-xl border p-4 text-center"
-              style={{ ...card_, color: '#000000', background: '#ffffff' }}
-            >
-              <div
-                className="mx-auto w-full bg-white"
-                // Our own SVG made from the page's address (no user content), the one the editor shows.
-                dangerouslySetInnerHTML={{
-                  __html: plainQrSvg(`${ctx.baseUrl}/v/${venue.slug}?s=qr`),
-                }}
-              />
-              <p className="mt-1 text-xs">{t('qrScan')}</p>
-            </div>
+              className="mx-auto my-2 w-full bg-white"
+              // Our own SVG made from the page's address (no user content), the one the editor shows.
+              dangerouslySetInnerHTML={{
+                __html: plainQrSvg(`${ctx.baseUrl}/v/${venue.slug}?s=qr`),
+              }}
+            />
+            <p className="text-xs">{t('qrScan')}</p>
           </div>
         </section>
       ) : null}
