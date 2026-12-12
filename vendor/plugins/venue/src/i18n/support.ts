@@ -24,6 +24,8 @@ const en = {
     lastMonth: 'Last month: {amount}',
     pay: 'Pay with PayPal',
     payNote: 'Please write the name of your venue in the PayPal note, so that we can thank you.',
+    reportTitle: 'Support for DevQuake',
+    reportLine: '{percent} % of your net sales ({net}): {amount}',
   },
   errors: {
     supportSettings:
@@ -55,6 +57,8 @@ export const supportTexts = defineMessages(en, {
       pay: 'Mit PayPal bezahlen',
       payNote:
         'Bitte schreiben Sie den Namen Ihres Lokals in die PayPal-Notiz, damit wir uns bedanken können.',
+      reportTitle: 'Unterstützung für DevQuake',
+      reportLine: '{percent} % Ihres Nettoumsatzes ({net}): {amount}',
     },
     errors: {
       supportSettings:
@@ -82,6 +86,8 @@ export const supportTexts = defineMessages(en, {
       lastMonth: 'Luna trecută: {amount}',
       pay: 'Plătește cu PayPal',
       payNote: 'Vă rugăm să scrieți numele localului în nota PayPal, ca să vă putem mulțumi.',
+      reportTitle: 'Susținere pentru DevQuake',
+      reportLine: '{percent} % din vânzările nete ({net}): {amount}',
     },
     errors: {
       supportSettings:
@@ -110,6 +116,8 @@ export const supportTexts = defineMessages(en, {
       lastMonth: 'Előző hónap: {amount}',
       pay: 'Fizetés PayPallal',
       payNote: 'Kérjük, írja a vendéglátóhelye nevét a PayPal megjegyzésbe, hogy megköszönhessük.',
+      reportTitle: 'Támogatás a DevQuake-nek',
+      reportLine: 'A nettó forgalom {percent} %-a ({net}): {amount}',
     },
     errors: {
       supportSettings:
@@ -138,6 +146,8 @@ export const supportTexts = defineMessages(en, {
       lastMonth: 'Mese scorso: {amount}',
       pay: 'Paga con PayPal',
       payNote: 'Scrivi il nome del tuo locale nella nota di PayPal, così possiamo ringraziarti.',
+      reportTitle: 'Sostegno a DevQuake',
+      reportLine: '{percent} % dell’incasso netto ({net}): {amount}',
     },
     errors: {
       supportSettings:
@@ -167,6 +177,8 @@ export const supportTexts = defineMessages(en, {
       pay: 'Pagar con PayPal',
       payNote:
         'Escribe el nombre de tu local en la nota de PayPal para que podamos darte las gracias.',
+      reportTitle: 'Apoyo a DevQuake',
+      reportLine: '{percent} % de tus ventas netas ({net}): {amount}',
     },
     errors: {
       supportSettings:

@@ -8,6 +8,8 @@ import { BookButton } from '../components/link-pickers';
 import { byCurrency, idsOf, purchases, topPurchases, utilityBills, venueLink } from '../lib/links';
 import { ownVenue } from '../lib/page';
 import { loyaltyOf, loyaltyTotals } from '../lib/loyalty-data';
+import { payLink, supportAmount } from '../lib/support';
+import { supportOf } from '../lib/support-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx))('nav.reports'), robots: { index: false } };
@@ -36,6 +38,9 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
     loyaltyOf(db, venue.id).catch(() => null),
     loyaltyTotals(db, venue.id, first, last),
   ]);
+  const share = await supportOf(db, venue.id);
+  const supportUrl = (await ctx.settings?.value('supportUrl').catch(() => null)) ?? null;
+  const ts = translator(locale, 'support');
   const [days, items, bills, list] = await Promise.all([
     salesDays(db, venue.id, first, last),
     topItems(db, venue.id, month, month),
@@ -110,6 +115,33 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           <p className="text-lg font-semibold tabular-nums">{sum('bills')}</p>
         </div>
       </section>
+      {share.bp > 0
+        ? (() => {
+            const net = sum('net');
+            const amount = supportAmount(net, share.bp);
+            const href =
+              amount > 0 ? payLink(supportUrl, amount, venue.decimals, venue.currency) : null;
+            return (
+              <section className="space-y-1 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+                <h2 className="font-semibold">{ts('reportTitle')}</h2>
+                <p className="flex flex-wrap items-center gap-3 text-sm">
+                  <span>
+                    {ts('reportLine', {
+                      percent: String(share.bp / 100),
+                      net: money(net),
+                      amount: money(amount),
+                    })}
+                  </span>
+                  {href ? (
+                    <a className="underline" href={href} target="_blank" rel="noopener noreferrer">
+                      {ts('pay')}
+                    </a>
+                  ) : null}
+                </p>
+              </section>
+            );
+          })()
+        : null}
       {loyaltyMonth &&
       (loyalty?.on || loyaltyMonth.cards + loyaltyMonth.stamps + loyaltyMonth.rewards > 0) ? (
         <section className="space-y-2">
