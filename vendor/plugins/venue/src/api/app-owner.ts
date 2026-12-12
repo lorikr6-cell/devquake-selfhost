@@ -1,6 +1,6 @@
 import { listStaff, listTablets, menuOf } from '../lib/data';
 import { addDays, todayIn } from '../lib/dates';
-import { listTables, salesDays } from '../lib/floor';
+import { listTables, salesDays, topItems } from '../lib/floor';
 import { openCalls } from '../lib/calls';
 import { ownerApi } from '../lib/api';
 import { allergensOf, formatMinor } from '../lib/model';
@@ -31,6 +31,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     requests,
     orders,
     onShift,
+    best,
   ] = await Promise.all([
     menuOf(db, venue.id),
     listTables(db, venue.id),
@@ -45,6 +46,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     requestCount(db, venue.id, today),
     waitingOrders(db, venue.id),
     onShiftNow(db, venue.id),
+    topItems(db, venue.id, today.slice(0, 7), today.slice(0, 7)),
   ]);
   // For the overview: today's bookings and what the hygiene logs still need (additive fields).
   const active = reservations.filter((r) => r.status === 'booked' || r.status === 'seated');
@@ -89,6 +91,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       // Guests' orders waiting for an answer (0.59.0).
       guestOrdersWaiting: orders.length,
       // Who is clocked in now (0.61.0), earliest first.
+      // This month's five best-selling items by takings (0.63.0; the sales are kept per month).
+      topItems: best.slice(0, 5),
       onShift: onShift.map((e) => ({ name: e.name, since: e.clockIn })),
       // The next bookings of the day for the overview (0.60.0): booked or seated, at most 8.
       bookings: active.slice(0, 8).map((r) => ({

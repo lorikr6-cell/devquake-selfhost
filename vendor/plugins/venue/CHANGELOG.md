@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.63.0
+
+- The overview of the owner’s Windows and Linux apps now lists this month’s five best-selling items with how many were sold.
+
 ## 0.62.0
 
 - The overview of the owner’s Windows and Linux apps now shows the takings of the last seven days next to today’s.
