@@ -8,6 +8,7 @@ import { ingredientsOf } from '../lib/stock';
 import { todayStatus } from '../lib/haccp';
 import { checksOfDay, listPoints } from '../lib/haccp-data';
 import { requestCount } from '../lib/booking-data';
+import { onShiftNow } from '../lib/clock-data';
 import { waitingOrders } from '../lib/guest-orders';
 import { reservationsOfDay } from '../lib/reservations-data';
 
@@ -29,6 +30,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     checks,
     requests,
     orders,
+    onShift,
   ] = await Promise.all([
     menuOf(db, venue.id),
     listTables(db, venue.id),
@@ -42,6 +44,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
     checksOfDay(db, venue.id, today),
     requestCount(db, venue.id, today),
     waitingOrders(db, venue.id),
+    onShiftNow(db, venue.id),
   ]);
   // For the overview: today's bookings and what the hygiene logs still need (additive fields).
   const active = reservations.filter((r) => r.status === 'booked' || r.status === 'seated');
@@ -79,6 +82,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       bookingRequests: requests,
       // Guests' orders waiting for an answer (0.59.0).
       guestOrdersWaiting: orders.length,
+      // Who is clocked in now (0.61.0), earliest first.
+      onShift: onShift.map((e) => ({ name: e.name, since: e.clockIn })),
       // The next bookings of the day for the overview (0.60.0): booked or seated, at most 8.
       bookings: active.slice(0, 8).map((r) => ({
         time: r.time,
