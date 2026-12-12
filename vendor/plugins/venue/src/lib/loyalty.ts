@@ -17,12 +17,23 @@ export interface LoyaltySettings {
   minMinor: number;
   /** What the reward is, in the owner's words. */
   reward: string;
+  /** The reward as a discount on the bill in basis points (1000 = 10 %), given at payment; 0 = handed over, no discount. */
+  rewardBp: number;
 }
 
-export const NO_LOYALTY: LoyaltySettings = { on: false, stamps: 10, minMinor: 0, reward: '' };
+export const NO_LOYALTY: LoyaltySettings = {
+  on: false,
+  stamps: 10,
+  minMinor: 0,
+  reward: '',
+  rewardBp: 0,
+};
 
-/** The owner's form, checked; null when not valid (a reward text is needed once it is switched on). */
-export function checkLoyalty(raw: Record<string, unknown>): LoyaltySettings | null {
+/**
+ * The owner's form, checked; null when not valid (a reward text is needed once it is switched on).
+ * `rewardBp` may be left out (the older apps do not send it): `keepBp`, what is stored now, stays then.
+ */
+export function checkLoyalty(raw: Record<string, unknown>, keepBp = 0): LoyaltySettings | null {
   const on = raw.on === true;
   const stamps = raw.stamps;
   const minMinor = raw.minMinor ?? 0;
@@ -31,7 +42,10 @@ export function checkLoyalty(raw: Record<string, unknown>): LoyaltySettings | nu
   if (stamps < STAMPS_MIN || stamps > STAMPS_MAX) return null;
   if (typeof minMinor !== 'number' || !Number.isSafeInteger(minMinor) || minMinor < 0) return null;
   if (reward.length > REWARD_MAX || (on && !reward)) return null;
-  return { on, stamps, minMinor, reward };
+  const rewardBp = raw.rewardBp ?? keepBp;
+  if (typeof rewardBp !== 'number' || !Number.isInteger(rewardBp)) return null;
+  if (rewardBp < 0 || rewardBp > 10_000) return null;
+  return { on, stamps, minMinor, reward, rewardBp };
 }
 
 /** Does a bill of this size (minor units) earn a stamp? */

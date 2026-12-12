@@ -144,7 +144,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
         decimals={venue.decimals}
         tips={venue.tips}
         baseUrl={ctx.baseUrl}
-        loyalty={{ on: loyalty.on, minMinor: loyalty.minMinor }}
+        loyalty={{ on: loyalty.on, minMinor: loyalty.minMinor, rewardBp: loyalty.rewardBp }}
         canAdjust={found.actor!.role === 'owner' || found.actor!.role === 'manager'}
       />
     </div>

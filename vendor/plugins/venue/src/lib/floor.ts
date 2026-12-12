@@ -28,7 +28,7 @@ import { appliedAmount, cleanCode, split } from './gift-cards';
 import { priceNow } from './happy-hours';
 import { checkParts, type PayParts } from './pay-parts';
 import { cleanCardCode } from './loyalty';
-import { cardByCode, loyaltyOf, stampCard } from './loyalty-data';
+import { cardByCode, loyaltyOf, redeemCard, stampCard } from './loyalty-data';
 
 // Tables, bills and the staff on tablets (venue migration 0003). Every function takes the venue
 // from its caller (the owner's own venue, or the venue of the tablet in use): nothing reaches
@@ -931,6 +931,52 @@ export async function setDiscount(
     [discount.percent, discount.fixedMinor, none ? null : by, billId, venueId],
   );
   return r.affectedRows === 1;
+}
+
+/**
+ * Gives a loyalty card's reward as a discount on an open bill (migration 0033): the stamps for one reward come
+ * off the card and the bill gets the venue's reward percentage as its discount, in one transaction (the card is
+ * taken with a guarded UPDATE, so two tablets cannot spend it twice). Refused when the reward is not a discount,
+ * when the bill already has a discount (a bill has only one), or when the card is short of stamps.
+ */
+export async function giveLoyaltyReward(
+  db: PluginDatabase,
+  venueId: number,
+  billId: number,
+  rawCode: string,
+  by: string,
+  day: string,
+): Promise<
+  | true
+  | 'billClosed'
+  | 'loyaltyOff'
+  | 'loyaltyBad'
+  | 'loyaltyNotReady'
+  | 'rewardNoDiscount'
+  | 'rewardHasDiscount'
+> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx.query<{
+      discount_percent: number | null;
+      discount_minor: number | string;
+    }>(
+      "SELECT discount_percent, discount_minor FROM bills WHERE id = ? AND venue_id = ? AND status = 'open' FOR UPDATE",
+      [billId, venueId],
+    );
+    if (!row) return 'billClosed';
+    const settings = await loyaltyOf(tx, venueId);
+    if (!settings.on) return 'loyaltyOff';
+    if (settings.rewardBp <= 0) return 'rewardNoDiscount';
+    if (row.discount_percent !== null || Number(row.discount_minor) > 0) return 'rewardHasDiscount';
+    const code = cleanCardCode(rawCode);
+    if (!code || !(await cardByCode(tx, venueId, code))) return 'loyaltyBad';
+    if (!(await redeemCard(tx, venueId, code, settings.stamps, day))) return 'loyaltyNotReady';
+    await tx.execute(
+      'UPDATE bills SET discount_percent = ?, discount_minor = 0, discounted_by = ? WHERE id = ? AND venue_id = ?',
+      [settings.rewardBp, by, billId, venueId],
+    );
+    return true;
+  });
 }
 
 /**

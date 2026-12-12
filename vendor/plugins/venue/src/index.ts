@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.48.0',
+    version: '0.49.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -53,6 +53,7 @@ export default definePlugin({
       '/floor/bills/:id/finalize',
       '/floor/bills/:id/split',
       '/floor/bills/:id/discount',
+      '/floor/bills/:id/reward',
       '/floor/lines/:id/void',
       '/floor/bills/:id/move',
       '/floor/bills/:id/course',
@@ -242,6 +243,7 @@ export default definePlugin({
     '/floor/bills/:id/finalize': () => import('./api/floor-finalize'),
     '/floor/bills/:id/split': () => import('./api/floor-bill-split'),
     '/floor/bills/:id/discount': () => import('./api/floor-bill-discount'),
+    '/floor/bills/:id/reward': () => import('./api/floor-bill-reward'),
     '/floor/lines/:id/void': () => import('./api/floor-line-void'),
     '/floor/bills/:id/move': () => import('./api/floor-bill-move'),
     '/floor/closing': () => import('./api/floor-closing'),

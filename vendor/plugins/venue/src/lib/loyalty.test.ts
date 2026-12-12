@@ -19,6 +19,7 @@ describe('checkLoyalty', () => {
       stamps: 10,
       minMinor: 500,
       reward: 'A free coffee',
+      rewardBp: 0,
     });
   });
   it('allows an empty reward only while it is switched off', () => {
@@ -32,6 +33,23 @@ describe('checkLoyalty', () => {
     expect(checkLoyalty({ on: true, stamps: 5, minMinor: -1, reward: 'x' })).toBeNull();
     expect(checkLoyalty({ on: true, stamps: 5, reward: 'x'.repeat(81) })).toBeNull();
     expect(checkLoyalty({ on: true, stamps: '5', reward: 'x' })).toBeNull();
+  });
+});
+
+describe('checkLoyalty reward percentage', () => {
+  const base = { on: true, stamps: 10, reward: 'x' };
+  it('takes the percentage in basis points, from 0 to 100 %', () => {
+    expect(checkLoyalty({ ...base, rewardBp: 1500 })?.rewardBp).toBe(1500);
+    expect(checkLoyalty({ ...base, rewardBp: 10000 })?.rewardBp).toBe(10000);
+    expect(checkLoyalty({ ...base, rewardBp: 0 })?.rewardBp).toBe(0);
+  });
+  it('keeps the stored percentage when the request leaves it out', () => {
+    expect(checkLoyalty(base, 2000)?.rewardBp).toBe(2000);
+    expect(checkLoyalty({ ...base, rewardBp: 0 }, 2000)?.rewardBp).toBe(0);
+  });
+  it('refuses fractions, negatives, more than 100 % and strings', () => {
+    for (const bad of [-1, 10001, 12.5, '1000'])
+      expect(checkLoyalty({ ...base, rewardBp: bad })).toBeNull();
   });
 });
 

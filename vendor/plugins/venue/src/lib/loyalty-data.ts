@@ -50,29 +50,52 @@ const toCard = (r: Row): LoyaltyCard => ({
 
 /** The venue's settings (not part of the venue row: only the pay panel, Settings and the loyalty pages read them). */
 export async function loyaltyOf(db: Db, venueId: number): Promise<LoyaltySettings> {
-  const [r] = await db.query<{
+  type R = {
     loyalty_on: number;
     loyalty_stamps: number;
     loyalty_min_minor: number | string;
     loyalty_reward: string;
-  }>(
-    'SELECT loyalty_on, loyalty_stamps, loyalty_min_minor, loyalty_reward FROM venues WHERE id = ?',
-    [venueId],
-  );
+    loyalty_reward_bp?: number | string;
+  };
+  let r: R | undefined;
+  try {
+    [r] = await db.query<R>(
+      `SELECT loyalty_on, loyalty_stamps, loyalty_min_minor, loyalty_reward, loyalty_reward_bp
+         FROM venues WHERE id = ?`,
+      [venueId],
+    );
+  } catch {
+    // Migration 0033 not applied yet: the reward is not a discount.
+    [r] = await db.query<R>(
+      'SELECT loyalty_on, loyalty_stamps, loyalty_min_minor, loyalty_reward FROM venues WHERE id = ?',
+      [venueId],
+    );
+  }
   if (!r) return NO_LOYALTY;
   return {
     on: Number(r.loyalty_on) === 1,
     stamps: Number(r.loyalty_stamps),
     minMinor: Number(r.loyalty_min_minor),
     reward: r.loyalty_reward,
+    rewardBp: Number(r.loyalty_reward_bp ?? 0),
   };
 }
 
 export async function setLoyalty(db: Db, venueId: number, s: LoyaltySettings) {
-  await db.execute(
-    `UPDATE venues SET loyalty_on = ?, loyalty_stamps = ?, loyalty_min_minor = ?, loyalty_reward = ? WHERE id = ?`,
-    [s.on ? 1 : 0, s.stamps, s.minMinor, s.reward, venueId],
-  );
+  try {
+    await db.execute(
+      `UPDATE venues SET loyalty_on = ?, loyalty_stamps = ?, loyalty_min_minor = ?, loyalty_reward = ?,
+              loyalty_reward_bp = ? WHERE id = ?`,
+      [s.on ? 1 : 0, s.stamps, s.minMinor, s.reward, s.rewardBp, venueId],
+    );
+  } catch (err) {
+    // Migration 0033 not applied yet: save the rest, and refuse a discount that could not be stored.
+    if (s.rewardBp !== 0) throw err;
+    await db.execute(
+      `UPDATE venues SET loyalty_on = ?, loyalty_stamps = ?, loyalty_min_minor = ?, loyalty_reward = ? WHERE id = ?`,
+      [s.on ? 1 : 0, s.stamps, s.minMinor, s.reward, venueId],
+    );
+  }
 }
 
 /** What the report counts (migration 0032): one more of this on the venue's calendar `day`; no card, no guest. */

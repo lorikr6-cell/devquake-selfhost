@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.49.0
+
+- A loyalty reward can now be a discount: in Settings, give the reward a percentage. When a guest’s card is full, the pay panel offers “Give the reward” and takes that percentage off the bill (the stamps come off the card). Leave the percentage empty if the reward is something you hand over, like a free coffee. A bill that already has a discount gets no second one.
+
 ## 0.48.0
 
 - Paying with more than one method now has an “equal shares” helper: type the number of guests (2 to 20), see each guest’s share (a leftover cent goes to the first guests), pick how each one pays, and fill in the amounts with one tap. It works on the whole bill and on a split part.

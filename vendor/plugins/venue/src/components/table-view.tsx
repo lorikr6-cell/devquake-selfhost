@@ -59,7 +59,7 @@ export function TableView({
   tips: TipSettings;
   baseUrl: string;
   /** Loyalty cards on: the pay panel has a card field (a stamp per bill of at least `minMinor`). */
-  loyalty: { on: boolean; minMinor: number };
+  loyalty: { on: boolean; minMinor: number; rewardBp: number };
   /** The owner or a manager: may give discounts and void brought lines. */
   canAdjust: boolean;
 }) {
@@ -73,6 +73,7 @@ export function TableView({
   const tmenu = useT('menu');
   const [cardCode, setCardCode] = useState('');
   const [cardInfo, setCardInfo] = useState<string | null>(null);
+  const [cardReady, setCardReady] = useState(false);
   const [cardMessage, setCardMessage] = useState<string | null>(null);
   const [stampInfo, setStampInfo] = useState<PaidLoyalty | null>(null);
   const [giftCode, setGiftCode] = useState('');
@@ -494,6 +495,7 @@ export function TableView({
                       onChange={(e) => {
                         setCardCode(e.target.value);
                         setCardInfo(null);
+                        setCardReady(false);
                         setCardMessage(null);
                       }}
                     />
@@ -504,13 +506,18 @@ export function TableView({
                     disabled={!cardCode.trim()}
                     onClick={async () => {
                       try {
-                        const r = await call<{ status: { stamps: number; needed: number } }>(
+                        const r = await call<{
+                          status: { stamps: number; needed: number; ready: boolean };
+                        }>(
                           `/api/floor/loyalty/${encodeURIComponent(cardCode.replace(/[\s-]/g, ''))}`,
                           'GET',
                           undefined,
                           tl('failed'),
                         );
-                        setCardInfo(tl('payOk', r.status));
+                        setCardInfo(
+                          tl('payOk', { stamps: r.status.stamps, needed: r.status.needed }),
+                        );
+                        setCardReady(r.status.ready);
                         setCardMessage(null);
                       } catch (err) {
                         setCardInfo(null);
@@ -525,6 +532,37 @@ export function TableView({
                   <p>
                     {cardInfo} {tl('payStampsAfter')}
                   </p>
+                ) : null}
+                {cardReady &&
+                loyalty.rewardBp > 0 &&
+                bill.discount.percent === null &&
+                !bill.discount.fixedMinor ? (
+                  <button
+                    type="button"
+                    className="underline"
+                    disabled={busy}
+                    onClick={async () => {
+                      try {
+                        const r = await call<{ bill: BillView }>(
+                          `/api/floor/bills/${bill.id}/reward`,
+                          'POST',
+                          { code: cardCode },
+                          tl('failed'),
+                        );
+                        setBill(r.bill);
+                        setCardReady(false);
+                        setCardInfo(null);
+                        setMessage({
+                          text: tl('payRewardDone', { percent: loyalty.rewardBp / 100 }),
+                          ok: true,
+                        });
+                      } catch (err) {
+                        setCardMessage(errorText(err, tl('failed')));
+                      }
+                    }}
+                  >
+                    {tl('payReward', { percent: loyalty.rewardBp / 100 })}
+                  </button>
                 ) : null}
                 {cardMessage ? (
                   <p className="text-red-700 dark:text-red-400">{cardMessage}</p>

@@ -55,6 +55,11 @@ const en = {
     tooSmall: 'This bill is below the minimum of {amount}: no stamp.',
     rewardReady: 'Reward ready: {reward}',
     openCard: 'Open the card',
+    rewardPercent: 'Reward as a discount (%)',
+    rewardPercentHint:
+      'Leave empty if the reward is something you hand over. With a percentage, a full card takes it off the bill at payment.',
+    payReward: 'Give the reward: {percent} % off',
+    payRewardDone: 'Reward given: {percent} % off this bill.',
     guestTitle: 'Your stamp card',
     guestStamps: '{stamps} of {needed} stamps',
     guestReady: 'You have earned: {reward}! Show this page at the till.',
@@ -69,6 +74,8 @@ const en = {
       'Check the loyalty settings: stamps from 2 to 30, a reward text of up to 80 characters.',
     loyaltyOff: 'Loyalty cards are switched off.',
     loyaltyNotReady: 'This card does not have enough stamps yet.',
+    rewardNoDiscount: 'This reward is not a discount; hand it over.',
+    rewardHasDiscount: 'This bill already has a discount.',
   },
 };
 
@@ -126,6 +133,11 @@ export const loyaltyTexts = defineMessages(en, {
       tooSmall: 'Diese Rechnung liegt unter dem Mindestbetrag von {amount}: kein Stempel.',
       rewardReady: 'Belohnung bereit: {reward}',
       openCard: 'Karte öffnen',
+      rewardPercent: 'Prämie als Rabatt (%)',
+      rewardPercentHint:
+        'Leer lassen, wenn die Prämie etwas ist, das Sie überreichen. Mit einem Prozentsatz zieht eine volle Karte ihn beim Bezahlen von der Rechnung ab.',
+      payReward: 'Prämie einlösen: {percent} % Rabatt',
+      payRewardDone: 'Prämie eingelöst: {percent} % Rabatt auf diese Rechnung.',
       guestTitle: 'Ihre Stempelkarte',
       guestStamps: '{stamps} von {needed} Stempeln',
       guestReady: 'Sie haben verdient: {reward}! Zeigen Sie diese Seite an der Kasse.',
@@ -141,6 +153,8 @@ export const loyaltyTexts = defineMessages(en, {
         'Prüfen Sie die Treue-Einstellungen: 2 bis 30 Stempel, ein Belohnungstext mit höchstens 80 Zeichen.',
       loyaltyOff: 'Treuekarten sind ausgeschaltet.',
       loyaltyNotReady: 'Diese Karte hat noch nicht genug Stempel.',
+      rewardNoDiscount: 'Diese Prämie ist kein Rabatt; überreichen Sie sie.',
+      rewardHasDiscount: 'Diese Rechnung hat bereits einen Rabatt.',
     },
   },
   ro: {
@@ -197,6 +211,11 @@ export const loyaltyTexts = defineMessages(en, {
       tooSmall: 'Nota e sub minimul de {amount}: nicio ștampilă.',
       rewardReady: 'Recompensă gata: {reward}',
       openCard: 'Deschide cardul',
+      rewardPercent: 'Recompensa ca reducere (%)',
+      rewardPercentHint:
+        'Lasă gol dacă recompensa este ceva ce oferi pe loc. Cu un procent, un card plin îl scade din nota de plată la achitare.',
+      payReward: 'Acordă recompensa: {percent} % reducere',
+      payRewardDone: 'Recompensă acordată: {percent} % reducere la această notă.',
       guestTitle: 'Cardul tău cu ștampile',
       guestStamps: '{stamps} din {needed} ștampile',
       guestReady: 'Ai câștigat: {reward}! Arată această pagină la casă.',
@@ -211,6 +230,8 @@ export const loyaltyTexts = defineMessages(en, {
         'Verificați setările de fidelitate: 2 până la 30 de ștampile, o recompensă de cel mult 80 de caractere.',
       loyaltyOff: 'Cardurile de fidelitate sunt oprite.',
       loyaltyNotReady: 'Acest card nu are încă destule ștampile.',
+      rewardNoDiscount: 'Această recompensă nu este o reducere; oferă-o pe loc.',
+      rewardHasDiscount: 'Această notă are deja o reducere.',
     },
   },
   hu: {
@@ -266,6 +287,11 @@ export const loyaltyTexts = defineMessages(en, {
       tooSmall: 'A számla az {amount} minimum alatt van: nincs bélyegző.',
       rewardReady: 'A jutalom kész: {reward}',
       openCard: 'Kártya megnyitása',
+      rewardPercent: 'Jutalom kedvezményként (%)',
+      rewardPercentHint:
+        'Hagyja üresen, ha a jutalom valami, amit átad. Százalék esetén a teli kártya fizetéskor ennyit levon a számláról.',
+      payReward: 'Jutalom beváltása: {percent} % kedvezmény',
+      payRewardDone: 'Jutalom beváltva: {percent} % kedvezmény erre a számlára.',
       guestTitle: 'Az Ön bélyegzőkártyája',
       guestStamps: '{stamps} / {needed} bélyegző',
       guestReady: 'Megszerezte: {reward}! Mutassa meg ezt az oldalt a pénztárnál.',
@@ -280,6 +306,8 @@ export const loyaltyTexts = defineMessages(en, {
         'Ellenőrizze a hűségbeállításokat: 2–30 bélyegző, legfeljebb 80 karakteres jutalomszöveg.',
       loyaltyOff: 'A hűségkártyák ki vannak kapcsolva.',
       loyaltyNotReady: 'Ezen a kártyán még nincs elég bélyegző.',
+      rewardNoDiscount: 'Ez a jutalom nem kedvezmény; adja át.',
+      rewardHasDiscount: 'Ezen a számlán már van kedvezmény.',
     },
   },
   it: {
@@ -335,6 +363,11 @@ export const loyaltyTexts = defineMessages(en, {
       tooSmall: 'Il conto è sotto il minimo di {amount}: nessun timbro.',
       rewardReady: 'Premio pronto: {reward}',
       openCard: 'Apri la carta',
+      rewardPercent: 'Premio come sconto (%)',
+      rewardPercentHint:
+        'Lascia vuoto se il premio è qualcosa che consegni. Con una percentuale, una carta piena la toglie dal conto al pagamento.',
+      payReward: 'Dai il premio: {percent} % di sconto',
+      payRewardDone: 'Premio dato: {percent} % di sconto su questo conto.',
       guestTitle: 'La tua carta a timbri',
       guestStamps: '{stamps} di {needed} timbri',
       guestReady: 'Hai guadagnato: {reward}! Mostra questa pagina alla cassa.',
@@ -350,6 +383,8 @@ export const loyaltyTexts = defineMessages(en, {
         'Controlla le impostazioni fedeltà: da 2 a 30 timbri, un premio di al massimo 80 caratteri.',
       loyaltyOff: 'Le carte fedeltà sono disattivate.',
       loyaltyNotReady: 'Questa carta non ha ancora abbastanza timbri.',
+      rewardNoDiscount: 'Questo premio non è uno sconto; consegnalo.',
+      rewardHasDiscount: 'Questo conto ha già uno sconto.',
     },
   },
   es: {
@@ -406,6 +441,11 @@ export const loyaltyTexts = defineMessages(en, {
       tooSmall: 'La cuenta está por debajo del mínimo de {amount}: sin sello.',
       rewardReady: 'Premio listo: {reward}',
       openCard: 'Abrir la tarjeta',
+      rewardPercent: 'Premio como descuento (%)',
+      rewardPercentHint:
+        'Déjalo vacío si el premio es algo que entregas. Con un porcentaje, una tarjeta llena lo descuenta de la cuenta al pagar.',
+      payReward: 'Dar el premio: {percent} % de descuento',
+      payRewardDone: 'Premio dado: {percent} % de descuento en esta cuenta.',
       guestTitle: 'Tu tarjeta de sellos',
       guestStamps: '{stamps} de {needed} sellos',
       guestReady: '¡Has ganado: {reward}! Muestra esta página en la caja.',
@@ -420,6 +460,8 @@ export const loyaltyTexts = defineMessages(en, {
         'Revisa los ajustes de fidelidad: de 2 a 30 sellos, un premio de hasta 80 caracteres.',
       loyaltyOff: 'Las tarjetas de fidelidad están desactivadas.',
       loyaltyNotReady: 'Esta tarjeta aún no tiene suficientes sellos.',
+      rewardNoDiscount: 'Este premio no es un descuento; entrégalo.',
+      rewardHasDiscount: 'Esta cuenta ya tiene un descuento.',
     },
   },
 });
