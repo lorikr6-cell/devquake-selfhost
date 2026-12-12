@@ -1,5 +1,13 @@
 # Changelog — Venue
 
+## 0.98.0
+
+- The menu on your venue page now guides guests: with only a few items (up to 7) they are listed on the page; with more, the page shows the categories with the number of items in each, and a click opens that category on its own page with a way back and to the next category. A search field appears only in a category with more than 7 items.
+- Under each dish guests read its short description and what it is made of (from its recipe, names only); a dish with only a description shows it in italics with a small flourish.
+- A new “Good to know” box lists what applies to your venue: prices include VAT, allergens, happy hour, loyalty card, card payment, online booking and ordering at the table.
+- Guests who open the page from the QR code on their table can collect an order across all categories and send it as one order to the waiter (who confirms it, as with the table sticker), call the waiter and rate the visit. The table's sticker page has a “Visit our page” link.
+- On the “Venue page” screen, “Print the page and menu” prints the page first and then every category on a sheet of its own, without the search field.
+
 ## 0.97.1
 
 - You can now switch your venue page on and off right on the overview, in the “Your venue page” box, where it also shows the link that opens the page and the link to customise it.

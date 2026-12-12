@@ -18,6 +18,8 @@ export const TIPS_PAGES: Record<string, string> = {
   '/feedback': 'feedback',
   '/landing': 'landing',
   '/v/:slug': 'venuePage',
+  '/v/:slug/c/:id': 'venuePage',
+  '/landing/print': 'landing',
   '/support': 'vip',
   '/closing': 'closing',
   '/reservations': 'reservations',

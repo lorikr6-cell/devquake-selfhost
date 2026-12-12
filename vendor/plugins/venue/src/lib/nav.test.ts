@@ -10,6 +10,7 @@ const NOT_A_TAB = new Set([
   '/tablet',
   '/menu/design',
   '/menu/print',
+  '/landing/print',
   '/hygiene/print',
   '/receipt/:id',
   '/calls',

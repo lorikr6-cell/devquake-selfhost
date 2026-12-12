@@ -82,6 +82,28 @@ const en = {
     statsMonth: 'Last 30 days: {views} visits, {scans} from the QR code',
     statsHint:
       'Only numbers are counted, nothing about the visitors. Your own visits and previews do not count; the numbers are approximate.',
+    searchItems: 'Search this category',
+    itemsNone: 'Nothing found.',
+    madeWithItems: 'Made with:',
+    closePanel: 'Close',
+    cartBar: 'Your order · {count} · {amount}',
+    cartOpen: 'Review and send',
+    knowTitle: 'Good to know',
+    knowVat: 'Prices include VAT.',
+    knowAllergens:
+      'Allergens are listed under each dish; please tell your waiter about any allergy.',
+    knowHappy: 'Happy hour prices apply at set times and show next to the usual price.',
+    knowLoyalty: 'Loyalty card: collect {stamps} stamps and get {reward}.',
+    knowLoyaltyPlain: 'Loyalty card: collect {stamps} stamps and earn a reward.',
+    knowCard: 'Card payments are possible at your table.',
+    knowBooking: 'Book a table online: groups up to {max}, at least {hours} hours ahead.',
+    knowOrder:
+      'At a table? Scan the QR code on it to order from your phone, call the waiter and rate your visit.',
+    printTitle: 'Our page and menu',
+    printButton: 'Print the page and menu',
+    printHint:
+      'Prints the page first, then every menu category on a sheet of its own, without the search field.',
+    visitUs: 'Visit our page',
     save: 'Save',
     saved: 'Saved.',
     bookCta: 'Book a table',
@@ -193,6 +215,30 @@ export const landingTexts = defineMessages(en, {
       statsMonth: 'Letzte 30 Tage: {views} Besuche, {scans} über den QR-Code',
       statsHint:
         'Es werden nur Zahlen gezählt, nichts über die Besucher. Deine eigenen Besuche und Vorschauen zählen nicht; die Zahlen sind ungefähr.',
+      searchItems: 'In dieser Kategorie suchen',
+      itemsNone: 'Nichts gefunden.',
+      madeWithItems: 'Zubereitet mit:',
+      closePanel: 'Schließen',
+      cartBar: 'Deine Bestellung · {count} · {amount}',
+      cartOpen: 'Prüfen und senden',
+      knowTitle: 'Gut zu wissen',
+      knowVat: 'Die Preise enthalten die Mehrwertsteuer.',
+      knowAllergens:
+        'Allergene stehen bei jedem Gericht; bitte sag deiner Bedienung Bescheid, wenn du eine Allergie hast.',
+      knowHappy:
+        'Happy-Hour-Preise gelten zu bestimmten Zeiten und stehen neben dem üblichen Preis.',
+      knowLoyalty: 'Stempelkarte: sammle {stamps} Stempel und erhalte {reward}.',
+      knowLoyaltyPlain: 'Stempelkarte: sammle {stamps} Stempel und erhalte eine Belohnung.',
+      knowCard: 'Kartenzahlung ist an deinem Tisch möglich.',
+      knowBooking:
+        'Online einen Tisch reservieren: Gruppen bis {max}, mindestens {hours} Stunden im Voraus.',
+      knowOrder:
+        'An einem Tisch? Scanne den QR-Code dort, um mit dem Handy zu bestellen, die Bedienung zu rufen und deinen Besuch zu bewerten.',
+      printTitle: 'Unsere Seite und Karte',
+      printButton: 'Seite und Karte drucken',
+      printHint:
+        'Druckt zuerst die Seite, dann jede Kategorie der Karte auf einem eigenen Blatt, ohne Suchfeld.',
+      visitUs: 'Besuche unsere Seite',
       save: 'Speichern',
       saved: 'Gespeichert.',
       bookCta: 'Tisch reservieren',
@@ -302,6 +348,29 @@ export const landingTexts = defineMessages(en, {
       statsMonth: 'Ultimele 30 de zile: {views} vizite, {scans} prin codul QR',
       statsHint:
         'Se numără doar cifre, nimic despre vizitatori. Propriile tale vizite și previzualizările nu contează; cifrele sunt aproximative.',
+      searchItems: 'Caută în această categorie',
+      itemsNone: 'Nu s-a găsit nimic.',
+      madeWithItems: 'Preparat cu:',
+      closePanel: 'Închide',
+      cartBar: 'Comanda ta · {count} · {amount}',
+      cartOpen: 'Verifică și trimite',
+      knowTitle: 'Bine de știut',
+      knowVat: 'Prețurile includ TVA.',
+      knowAllergens:
+        'Alergenii sunt trecuți la fiecare preparat; spune-i ospătarului dacă ai o alergie.',
+      knowHappy: 'Prețurile din happy hour se aplică la anumite ore și apar lângă prețul obișnuit.',
+      knowLoyalty: 'Card de fidelitate: strânge {stamps} ștampile și primește {reward}.',
+      knowLoyaltyPlain: 'Card de fidelitate: strânge {stamps} ștampile și primește o recompensă.',
+      knowCard: 'Plata cu cardul este posibilă la masa ta.',
+      knowBooking:
+        'Rezervă o masă online: grupuri până la {max}, cu cel puțin {hours} ore înainte.',
+      knowOrder:
+        'La o masă? Scanează codul QR de pe ea ca să comanzi de pe telefon, să chemi ospătarul și să-ți evaluezi vizita.',
+      printTitle: 'Pagina și meniul nostru',
+      printButton: 'Tipărește pagina și meniul',
+      printHint:
+        'Tipărește întâi pagina, apoi fiecare categorie a meniului pe o foaie separată, fără câmpul de căutare.',
+      visitUs: 'Vizitează pagina noastră',
       save: 'Salvează',
       saved: 'Salvat.',
       bookCta: 'Rezervă o masă',
@@ -409,6 +478,30 @@ export const landingTexts = defineMessages(en, {
       statsMonth: 'Elmúlt 30 nap: {views} látogatás, ebből {scans} a QR-kódról',
       statsHint:
         'Csak számokat számolunk, a látogatókról semmit. A saját látogatásaid és az előnézetek nem számítanak; a számok hozzávetőlegesek.',
+      searchItems: 'Keresés ebben a kategóriában',
+      itemsNone: 'Nincs találat.',
+      madeWithItems: 'Ebből készült:',
+      closePanel: 'Bezárás',
+      cartBar: 'A rendelésed · {count} · {amount}',
+      cartOpen: 'Áttekintés és küldés',
+      knowTitle: 'Jó tudni',
+      knowVat: 'Az árak az áfát tartalmazzák.',
+      knowAllergens:
+        'Az allergéneket minden étel alatt feltüntettük; kérjük, jelezd a felszolgálónak, ha allergiád van.',
+      knowHappy:
+        'A happy hour árak meghatározott időszakokban érvényesek, és a szokásos ár mellett láthatók.',
+      knowLoyalty: 'Hűségkártya: gyűjts {stamps} bélyegzőt, és kapsz {reward}.',
+      knowLoyaltyPlain: 'Hűségkártya: gyűjts {stamps} bélyegzőt, és jutalmat kapsz.',
+      knowCard: 'Az asztalodnál kártyával is fizethetsz.',
+      knowBooking:
+        'Asztalfoglalás online: legfeljebb {max} fős csoportok, legalább {hours} órával előre.',
+      knowOrder:
+        'Asztalnál ülsz? Olvasd be a rajta lévő QR-kódot, és telefonról rendelhetsz, hívhatod a felszolgálót és értékelheted a látogatást.',
+      printTitle: 'Oldalunk és étlapunk',
+      printButton: 'Oldal és étlap nyomtatása',
+      printHint:
+        'Először az oldalt nyomtatja, majd az étlap minden kategóriáját külön lapra, keresőmező nélkül.',
+      visitUs: 'Látogasd meg az oldalunkat',
       save: 'Mentés',
       saved: 'Mentve.',
       bookCta: 'Asztalfoglalás',
@@ -517,6 +610,30 @@ export const landingTexts = defineMessages(en, {
       statsMonth: 'Ultimi 30 giorni: {views} visite, {scans} dal codice QR',
       statsHint:
         'Si contano solo numeri, nulla sui visitatori. Le tue visite e le anteprime non contano; i numeri sono approssimativi.',
+      searchItems: 'Cerca in questa categoria',
+      itemsNone: 'Nessun risultato.',
+      madeWithItems: 'Preparato con:',
+      closePanel: 'Chiudi',
+      cartBar: 'Il tuo ordine · {count} · {amount}',
+      cartOpen: 'Controlla e invia',
+      knowTitle: 'Da sapere',
+      knowVat: 'I prezzi includono l’IVA.',
+      knowAllergens:
+        'Gli allergeni sono indicati sotto ogni piatto; avvisa il cameriere in caso di allergie.',
+      knowHappy:
+        'I prezzi dell’happy hour valgono in orari precisi e compaiono accanto al prezzo abituale.',
+      knowLoyalty: 'Carta fedeltà: raccogli {stamps} timbri e ricevi {reward}.',
+      knowLoyaltyPlain: 'Carta fedeltà: raccogli {stamps} timbri e ottieni un premio.',
+      knowCard: 'Al tuo tavolo si può pagare con la carta.',
+      knowBooking:
+        'Prenota un tavolo online: gruppi fino a {max}, con almeno {hours} ore di anticipo.',
+      knowOrder:
+        'Sei a un tavolo? Inquadra il codice QR per ordinare dal telefono, chiamare il cameriere e valutare la visita.',
+      printTitle: 'La nostra pagina e il menu',
+      printButton: 'Stampa la pagina e il menu',
+      printHint:
+        'Stampa prima la pagina, poi ogni categoria del menu su un foglio a parte, senza il campo di ricerca.',
+      visitUs: 'Visita la nostra pagina',
       save: 'Salva',
       saved: 'Salvato.',
       bookCta: 'Prenota un tavolo',
@@ -625,6 +742,30 @@ export const landingTexts = defineMessages(en, {
       statsMonth: 'Últimos 30 días: {views} visitas, {scans} desde el código QR',
       statsHint:
         'Solo se cuentan números, nada de los visitantes. Tus propias visitas y las vistas previas no cuentan; los números son aproximados.',
+      searchItems: 'Buscar en esta categoría',
+      itemsNone: 'No se ha encontrado nada.',
+      madeWithItems: 'Elaborado con:',
+      closePanel: 'Cerrar',
+      cartBar: 'Tu pedido · {count} · {amount}',
+      cartOpen: 'Revisar y enviar',
+      knowTitle: 'Conviene saber',
+      knowVat: 'Los precios incluyen el IVA.',
+      knowAllergens:
+        'Los alérgenos figuran bajo cada plato; avisa al camarero si tienes alguna alergia.',
+      knowHappy:
+        'Los precios de la hora feliz se aplican a ciertas horas y aparecen junto al precio habitual.',
+      knowLoyalty: 'Tarjeta de fidelidad: reúne {stamps} sellos y recibe {reward}.',
+      knowLoyaltyPlain: 'Tarjeta de fidelidad: reúne {stamps} sellos y gana un premio.',
+      knowCard: 'En tu mesa se puede pagar con tarjeta.',
+      knowBooking:
+        'Reserva una mesa en línea: grupos de hasta {max}, con al menos {hours} horas de antelación.',
+      knowOrder:
+        '¿En una mesa? Escanea su código QR para pedir desde el móvil, llamar al camarero y valorar tu visita.',
+      printTitle: 'Nuestra página y carta',
+      printButton: 'Imprimir la página y la carta',
+      printHint:
+        'Imprime primero la página y después cada categoría de la carta en una hoja aparte, sin el campo de búsqueda.',
+      visitUs: 'Visita nuestra página',
       save: 'Guardar',
       saved: 'Guardado.',
       bookCta: 'Reservar una mesa',

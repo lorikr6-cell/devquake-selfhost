@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { landingOf } from '../lib/landing-data';
 import { GuestCall } from '../components/guest-call';
 import { GuestFeedback } from '../components/guest-feedback';
 import { GuestOrder } from '../components/guest-order';
@@ -30,6 +31,7 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
  */
 export default async function TablePage({ ctx, params }: PluginPageProps) {
   const t = translator(localeOf(ctx));
+  const tl = translator(localeOf(ctx), 'landing');
   const code = params.code ?? '';
   const table = ctx.db && TABLE_CODE.test(code) ? await tableByCode(ctx.db, code) : null;
   if (!ctx.db || !table)
@@ -67,6 +69,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
       await waiterFor(ctx.db, venue.id, table.id),
     );
     const last = await lastCallOfTable(ctx.db, venue.id, table.id);
+    const landingOn = (await landingOf(ctx.db, venue.id)).enabled;
     // Guests may order from here when the owner allows it (the waiter confirms each order).
     const ordering = venue.guestOrders
       ? await Promise.all([menuOf(ctx.db, venue.id), lastOrderOfTable(ctx.db, venue.id, table.id)])
@@ -75,6 +78,16 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
     const orderItems = ordering ? await withHappyPrices(ctx.db, venue.id, ordering[0].items) : [];
     return (
       <>
+        {landingOn ? (
+          <p className="mb-4">
+            <a
+              href={`/v/${venue.slug}?t=${code}`}
+              className="inline-flex min-h-10 items-center rounded-md border border-quake px-4 py-2 font-medium text-quake"
+            >
+              {tl('visitUs')}
+            </a>
+          </p>
+        ) : null}
         {venue.booking.online ? (
           <p className="mb-4">
             <Link

@@ -3,6 +3,7 @@ import { Link } from '@devquake/ui';
 import { LandingCover } from '../components/landing-cover';
 import { LandingForm } from '../components/landing-form';
 import { LandingShare } from '../components/landing-share';
+import { PrintButton } from '../components/print-button';
 import { plainQrSvg } from '@devquake/ui/qr';
 import { localeOf, translator } from '../i18n';
 import { coverOf } from '../lib/landing-cover';
@@ -60,6 +61,10 @@ export default async function LandingEditor({ ctx }: PluginPageProps) {
         name={venue.name}
         on={landing.enabled}
       />
+      <p className="flex items-center gap-3 print:hidden">
+        <PrintButton label={t('printButton')} href="/landing/print" />
+        <span className="text-sm text-ink/70 dark:text-paper/70">{t('printHint')}</span>
+      </p>
       <p className="print:hidden">
         <Link href="/" className={navButton}>
           ←

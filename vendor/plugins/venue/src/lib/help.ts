@@ -49,7 +49,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'guestMenu',
     group: 'guests',
     shot: 'guest-menu',
-    covers: ['/m/:slug', '/v/:slug', '/landing'],
+    covers: ['/m/:slug', '/v/:slug', '/v/:slug/c/:id', '/landing', '/landing/print'],
     marks: 0,
   },
   { id: 'sticker', group: 'guests', shot: 'guest-sticker', covers: [], marks: 1 },
