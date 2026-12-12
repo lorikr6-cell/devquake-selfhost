@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.63.0',
+    version: '0.64.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -13,6 +13,18 @@ export default definePlugin({
     database: true,
     // Answers by email to a guest who typed their own address on the booking page (ADR 0118).
     guestEmails: {},
+    // The DevQuake owner's PayPal link for the owners' voluntary support share (ADR 0119): the same
+    // link as /admin-cp > Monetization > PayPal (a plugin cannot read the host's settings).
+    adminSettings: [
+      {
+        key: 'supportUrl',
+        kind: 'text',
+        label: 'PayPal link for the venues’ support share',
+        help: 'An https link on paypal.me or paypal.com, the same as in Monetization. Venue owners who choose to support DevQuake see it in Settings (with the amount added for paypal.me links). Empty: no pay button.',
+        placeholder: 'https://www.paypal.me/yourname',
+        maxLength: 300,
+      },
+    ],
     // Open to everyone and listed in the app's sitemap (ADR 0009).
     publicPages: [{ path: '/help', title: 'User manual' }],
     // For guests and staff tablets, without a DevQuake account (ADR 0047, 0080): the public menu
@@ -210,6 +222,8 @@ export default definePlugin({
     '/health': () => import('./api/health'),
     '/venue': () => import('./api/venue'),
     '/venue/guest-orders': () => import('./api/venue-guest-orders'),
+    '/venue/support': () => import('./api/venue-support'),
+    '/app/support': () => import('./api/app-support'),
     '/demo': () => import('./api/demo'),
     '/app/owner': () => import('./api/app-owner'),
     '/app/reports': () => import('./api/app-reports'),

@@ -7,9 +7,14 @@ import { HappyHoursForm } from '../components/happy-hours-form';
 import { LegalForm } from '../components/legal-form';
 import { LogoForm } from '../components/logo-form';
 import { LoyaltyForm } from '../components/loyalty-form';
+import { SupportForm } from '../components/support-form';
+import { payLink } from '../lib/support';
+import { supportAmounts, supportOf } from '../lib/support-data';
+import { todayIn } from '../lib/dates';
 import { NO_LOYALTY } from '../lib/loyalty';
 import { loyaltyOf } from '../lib/loyalty-data';
 import { logoOf } from '../lib/logo-data';
+import { formatMinor } from '../lib/model';
 import { Connections } from '../components/connections';
 import { GuestOrdersSwitch } from '../components/guest-orders-switch';
 import { TipSettingsForm } from '../components/tip-settings';
@@ -42,6 +47,22 @@ export default async function Settings({ ctx }: PluginPageProps) {
     zoneOf(own.db, venue.id).catch(() => null),
     menuOf(own.db, venue.id),
   ]);
+  // The voluntary support share (ADR 0119): the choice, what it comes to and the PayPal link.
+  const support = await supportOf(own.db, venue.id);
+  const amounts = await supportAmounts(
+    own.db,
+    venue.id,
+    support,
+    todayIn(ctx.timeZone || 'UTC'),
+  ).catch(() => null);
+  const supportUrl = (await ctx.settings?.value('supportUrl').catch(() => null)) ?? null;
+  const supportLine = (a: { amountMinor: number } | undefined) => ({
+    amount: `${formatMinor(a?.amountMinor ?? 0, venue.decimals)} ${venue.currency}`,
+    payUrl:
+      a && a.amountMinor > 0
+        ? payLink(supportUrl, a.amountMinor, venue.decimals, venue.currency)
+        : null,
+  });
   // The default texts, with the placeholders left in, shown as the hint of an empty field.
   const tb = translator(localeOf(ctx), 'booking');
   const keep = { name: '{name}', day: '{day}', time: '{time}', party: '{party}', venue: '{venue}' };
@@ -68,6 +89,13 @@ export default async function Settings({ ctx }: PluginPageProps) {
           initial={await loyaltyOf(own.db, venue.id).catch(() => NO_LOYALTY)}
           currency={venue.currency}
           decimals={venue.decimals}
+        />
+      </section>
+      <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+        <SupportForm
+          initial={support}
+          current={supportLine(amounts?.current)}
+          last={supportLine(amounts?.last)}
         />
       </section>
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">

@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.64.0
+
+- New in Settings: “Support DevQuake (optional)”. If you like Venue, you can choose to give DevQuake a small share of your sales (up to 10 %), every day or every month, to help us improve it and keep supporting it. It is voluntary, off by default and you can change or stop it at any time. Nothing is taken automatically: Venue works out the amount from your net sales (without VAT and tips) and links to PayPal.
+
 ## 0.63.0
 
 - The overview of the owner’s Windows and Linux apps now lists this month’s five best-selling items with how many were sold.
