@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.96.0
+
+- On the “Venue page” screen you can now print the QR code of your venue page, for the door, the tables or the bills, and copy its link for social media. Guests who scan it land on your page.
+
 ## 0.95.1
 
 - On your venue page the menu now looks the way you designed it (your background, font and colours) when you show your design on the online menu; without a design it stays a simple list in the page's colours. The search field is only on the online menu page, not on the venue page.

@@ -66,6 +66,16 @@ const en = {
     noticeTitle: 'Notice at the top',
     noticeHint: 'A short message above everything else, such as holiday hours or “closed today”.',
     noticeOn: 'Show the notice',
+    shareTitle: 'Share and print',
+    shareHint:
+      'Print the QR code for your door, tables or bills, or copy the link for social media.',
+    shareOffline:
+      'The page is offline right now: guests who scan it see a notice. Switch it on first.',
+    qrScan: 'Scan to visit us',
+    printQr: 'Print the QR code',
+    copyLink: 'Copy the link',
+    copied: 'Link copied.',
+    copyFailed: 'Could not copy. Select the address above instead.',
     save: 'Save',
     saved: 'Saved.',
     bookCta: 'Book a table',
@@ -161,6 +171,16 @@ export const landingTexts = defineMessages(en, {
       noticeHint:
         'Eine kurze Nachricht über allem anderen, etwa Feiertagszeiten oder „heute geschlossen“.',
       noticeOn: 'Hinweis anzeigen',
+      shareTitle: 'Teilen und drucken',
+      shareHint:
+        'Drucke den QR-Code für Tür, Tische oder Rechnungen oder kopiere den Link für Social Media.',
+      shareOffline:
+        'Die Seite ist gerade offline: Gäste, die sie scannen, sehen einen Hinweis. Schalte sie zuerst ein.',
+      qrScan: 'Scannen und uns besuchen',
+      printQr: 'QR-Code drucken',
+      copyLink: 'Link kopieren',
+      copied: 'Link kopiert.',
+      copyFailed: 'Kopieren war nicht möglich. Wähle stattdessen die Adresse oben aus.',
       save: 'Speichern',
       saved: 'Gespeichert.',
       bookCta: 'Tisch reservieren',
@@ -254,6 +274,16 @@ export const landingTexts = defineMessages(en, {
       noticeHint:
         'Un mesaj scurt deasupra a tot, de exemplu program de sărbători sau „închis azi”.',
       noticeOn: 'Arată anunțul',
+      shareTitle: 'Distribuie și tipărește',
+      shareHint:
+        'Tipărește codul QR pentru ușă, mese sau note de plată sau copiază linkul pentru rețelele sociale.',
+      shareOffline:
+        'Pagina este acum offline: oaspeții care o scanează văd un anunț. Pornește-o mai întâi.',
+      qrScan: 'Scanează și vizitează-ne',
+      printQr: 'Tipărește codul QR',
+      copyLink: 'Copiază linkul',
+      copied: 'Link copiat.',
+      copyFailed: 'Nu s-a putut copia. Selectează adresa de mai sus.',
       save: 'Salvează',
       saved: 'Salvat.',
       bookCta: 'Rezervă o masă',
@@ -346,6 +376,15 @@ export const landingTexts = defineMessages(en, {
       noticeTitle: 'Közlemény felül',
       noticeHint: 'Rövid üzenet mindenek felett, például ünnepnapi nyitva tartás vagy „ma zárva”.',
       noticeOn: 'Közlemény megjelenítése',
+      shareTitle: 'Megosztás és nyomtatás',
+      shareHint:
+        'Nyomtasd ki a QR-kódot az ajtóra, az asztalokra vagy a számlákra, vagy másold ki a hivatkozást a közösségi médiához.',
+      shareOffline: 'Az oldal most offline: aki beolvassa, közleményt lát. Előbb kapcsold be.',
+      qrScan: 'Olvasd be, és látogass meg minket',
+      printQr: 'QR-kód nyomtatása',
+      copyLink: 'Hivatkozás másolása',
+      copied: 'Hivatkozás átmásolva.',
+      copyFailed: 'A másolás nem sikerült. Jelöld ki inkább a fenti címet.',
       save: 'Mentés',
       saved: 'Mentve.',
       bookCta: 'Asztalfoglalás',
@@ -438,6 +477,16 @@ export const landingTexts = defineMessages(en, {
       noticeTitle: 'Avviso in cima',
       noticeHint: 'Un breve messaggio sopra tutto, per esempio orari festivi o «oggi chiuso».',
       noticeOn: 'Mostra l’avviso',
+      shareTitle: 'Condividi e stampa',
+      shareHint:
+        'Stampa il codice QR per la porta, i tavoli o i conti, oppure copia il link per i social.',
+      shareOffline:
+        'La pagina è offline in questo momento: gli ospiti che la scansionano vedono un avviso. Attivala prima.',
+      qrScan: 'Scansiona e vieni a trovarci',
+      printQr: 'Stampa il codice QR',
+      copyLink: 'Copia il link',
+      copied: 'Link copiato.',
+      copyFailed: 'Impossibile copiare. Seleziona invece l’indirizzo qui sopra.',
       save: 'Salva',
       saved: 'Salvato.',
       bookCta: 'Prenota un tavolo',
@@ -530,6 +579,16 @@ export const landingTexts = defineMessages(en, {
       noticeHint:
         'Un mensaje breve sobre todo lo demás, como el horario de festivos o «hoy cerrado».',
       noticeOn: 'Mostrar el aviso',
+      shareTitle: 'Compartir e imprimir',
+      shareHint:
+        'Imprime el código QR para la puerta, las mesas o las cuentas, o copia el enlace para las redes sociales.',
+      shareOffline:
+        'La página está fuera de línea ahora: quien la escanee verá un aviso. Actívala primero.',
+      qrScan: 'Escanea y visítanos',
+      printQr: 'Imprimir el código QR',
+      copyLink: 'Copiar el enlace',
+      copied: 'Enlace copiado.',
+      copyFailed: 'No se pudo copiar. Selecciona la dirección de arriba.',
       save: 'Guardar',
       saved: 'Guardado.',
       bookCta: 'Reservar una mesa',
