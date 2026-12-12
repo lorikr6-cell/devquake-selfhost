@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.97.0
+
+- The “Venue page” screen now shows how many times your page was opened in the last 7 and 30 days, and how many of those came from the QR code you print there. Only numbers are counted, nothing about the visitors; your own visits do not count. Needs migration 0046 in the venue database.
+
 ## 0.96.0
 
 - On the “Venue page” screen you can now print the QR code of your venue page, for the door, the tables or the bills, and copy its link for social media. Guests who scan it land on your page.

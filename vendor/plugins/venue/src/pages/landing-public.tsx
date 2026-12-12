@@ -11,7 +11,9 @@ import { landingOf } from '../lib/landing-data';
 import { noticeOf } from '../lib/landing-notice';
 import { logoOf } from '../lib/logo-data';
 import { formatMinor } from '../lib/model';
+import { headers } from 'next/headers';
 import { designOf } from '../lib/design';
+import { countView } from '../lib/landing-views';
 import { DesignedMenu, publicMenu } from './public-menu';
 
 async function load({ ctx, params }: PluginPageProps) {
@@ -52,6 +54,12 @@ export default async function LandingPublic(props: PluginPageProps) {
     );
   const { venue, landing } = found;
   const db = ctx.db!;
+  // One count per opening (numbers only, see migration 0046): not the owner looking at their own page, not a browser's
+  // prefetch of the link. `?s=qr` marks the printed QR code.
+  const h = await headers();
+  const prefetch = h.has('next-router-prefetch') || /prefetch/i.test(h.get('sec-purpose') ?? '');
+  if (ctx.user?.id !== venue.ownerUserId && !prefetch)
+    await countView(db, venue.id, props.searchParams.s === 'qr');
   const p = paletteOf(landing.theme, landing.accent);
   const [notice, cover, week, stats, logo, menu, designed] = await Promise.all([
     noticeOf(db, venue.id),

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0045_venue_landing_notice
+-- Requires venue migrations up to: 0046_venue_landing_views
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0045_venue_landing_notice');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0046_venue_landing_views');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -342,6 +342,12 @@ SELECT @v, 1, 'light', 'amber', 'Small-batch coffee and fresh pastries',
   'A neighbourhood coffee shop: beans roasted nearby, pastries baked every morning and a table for everyone.',
   '[{"label":"Our website","url":"https://example.com","icon":"website"}]', UTC_TIMESTAMP()
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing x WHERE x.venue_id = @v);
+
+-- ---- Visit numbers of the venue page (numbers only), only while the venue has none ------------------------------------------
+INSERT INTO venue_landing_views (venue_id, day, views, scans)
+SELECT @v, UTC_DATE() - INTERVAL n.d DAY, 8 + n.d * 3 % 11, n.d % 4
+FROM (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) n
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing_views x WHERE x.venue_id = @v);
 
 -- ---- Gift cards and loyalty cards ----------------------------------------------------------------------------------------
 INSERT IGNORE INTO gift_cards (venue_id, code, initial_minor, balance_minor, sold_payment, sold_by)

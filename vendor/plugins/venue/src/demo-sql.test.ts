@@ -67,6 +67,7 @@ describe('demo SQL', () => {
       'bill_lines',
       'venue_feedback',
       'venue_landing',
+      'venue_landing_views',
     ];
     for (const table of feature)
       expect(demo, table).toMatch(new RegExp(`INSERT (?:IGNORE )?INTO ${table}\\b`));
