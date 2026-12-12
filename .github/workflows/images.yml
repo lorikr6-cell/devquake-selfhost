@@ -2,6 +2,12 @@
 # the first run works, then publishes it to GHCR (main branch and version tags only).
 name: images
 
+# The runner is a shared machine and its ports 80/443 are sometimes already taken ("address already in use"
+# on 443 failed pulse and household at random), so the stack is published on 8080/8443 instead.
+env:
+  HTTP_PORT: 8080
+  HTTPS_PORT: 8443
+
 on:
   push:
     branches: [main]
@@ -38,13 +44,13 @@ jobs:
       - name: First run works (health, setup page, sign-in gate)
         run: |
           for i in $(seq 1 60); do
-            if curl -fsS http://localhost/api/_health; then break; fi
+            if curl -fsS http://localhost:8080/api/_health; then break; fi
             sleep 3
           done
-          curl -fsS http://localhost/api/_health
-          curl -fsS http://localhost/instance/setup | grep -q 'name="password"'
+          curl -fsS http://localhost:8080/api/_health
+          curl -fsS http://localhost:8080/instance/setup | grep -q 'name="password"'
           # Before setup, every page leads to the setup page.
-          test "$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost/)" != ""
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' http://localhost:8080/)" != ""
 
       - name: Logs
         if: always()
