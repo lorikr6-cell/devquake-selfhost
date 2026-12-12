@@ -11,6 +11,8 @@ import { requestCount } from '../lib/booking-data';
 import { onShiftNow } from '../lib/clock-data';
 import { waitingOrders } from '../lib/guest-orders';
 import { reservationsOfDay } from '../lib/reservations-data';
+import { secretKeyFrom } from '../lib/secret-box';
+import { cardPayStateOf } from '../lib/stripe-data';
 
 // GET /api/app/owner: everything the owner's Windows app shows in one answer (the venue, the
 // menu with every field to edit, tables, staff, devices, stock and today's takings). The owner
@@ -51,6 +53,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
   // For the overview: today's bookings and what the hygiene logs still need (additive fields).
   const active = reservations.filter((r) => r.status === 'booked' || r.status === 'seated');
   const hygiene = todayStatus(points, checks);
+  // Card payments (0.70.0): state only, the keys are set up on the website.
+  const cardPay = await cardPayStateOf(db, venue.id, secretKeyFrom() !== null);
   return {
     format: 1,
     venue: {
@@ -102,6 +106,8 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
         tableName: r.tableName,
       })),
     },
+    // Card payments at the table (0.70.0, additive): `available` false means this server does not offer them.
+    cardPay,
     categories: menu.categories,
     items: menu.items.map((i) => ({
       id: i.id,

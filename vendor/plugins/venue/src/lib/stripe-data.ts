@@ -285,3 +285,52 @@ export async function flaggedBills(db: Db, venueId: number): Promise<FlaggedBill
     return [];
   }
 }
+
+export interface CardPayState {
+  /** The server can keep keys (VENUE_SECRET_KEY is set): without it the venue has no such settings at all. */
+  available: boolean;
+  /** Keys saved and the switch on. */
+  on: boolean;
+  mode: 'test' | 'live';
+  /** Online card payments that closed bills in the last 24 hours. */
+  last24h: { count: number; amountMinor: number };
+  /** Money that arrived online but could not be applied to a bill (the same list as in Settings). */
+  flagged: { id: number; tableName: string | null; at: string; flag: string }[];
+}
+
+/** What the owner's apps show about card payments (read only: they are set up on the website). */
+export async function cardPayStateOf(
+  db: Db,
+  venueId: number,
+  hasServerKey: boolean,
+): Promise<CardPayState> {
+  const none: CardPayState = {
+    available: hasServerKey,
+    on: false,
+    mode: 'test',
+    last24h: { count: 0, amountMinor: 0 },
+    flagged: [],
+  };
+  if (!hasServerKey) return none;
+  try {
+    const [account] = await db.query<{ enabled: number; mode: string }>(
+      'SELECT enabled, mode FROM venue_payment_accounts WHERE venue_id = ?',
+      [venueId],
+    );
+    const [sum] = await db.query<{ n: number; total: number | null }>(
+      `SELECT COUNT(*) AS n, SUM(pay_card_minor) AS total FROM bills
+        WHERE venue_id = ? AND online_paid = 1 AND finalized_at > UTC_TIMESTAMP() - INTERVAL 1 DAY`,
+      [venueId],
+    );
+    const flagged = await flaggedBills(db, venueId);
+    return {
+      available: true,
+      on: Number(account?.enabled) === 1,
+      mode: account?.mode === 'live' ? 'live' : 'test',
+      last24h: { count: Number(sum?.n ?? 0), amountMinor: Number(sum?.total ?? 0) },
+      flagged: flagged.map((b) => ({ ...b, at: b.at.toISOString() })),
+    };
+  } catch {
+    return none;
+  }
+}

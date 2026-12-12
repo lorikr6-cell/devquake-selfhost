@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.70.0
+
+- The overview of the owner’s Windows and Linux apps now has a “Card payments at the table” card: whether card payments are on (and in test or live mode), how many online card payments came in over the last 24 hours and their total, and any online payment that could not be applied to a bill, so you can refund it in Stripe. It is read-only: the keys are still set up in Settings on the website.
+
 ## 0.69.0
 
 - New “Support” page in Settings for venues that support DevQuake with a share of their sales (VIP venues): send a problem or a feature request straight from your venue. We read every message and email you when it is resolved. Other venues see how to become a VIP. Supporting stays voluntary and Venue works the same without it.
