@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.94.0
+
+- The Windows and Linux owner apps get a “Guests’ feedback” screen: the average rating, how many ratings and the newest comments with their stars, with a search box. It shows what the website's “Guests’ feedback” page shows.
+
 ## 0.93.0
 
 - Your venue page now looks like your own website: the DevQuake bar at the top is hidden for guests, and only a small language picker stays. Signed in as the owner you also see an edit link above the page.
