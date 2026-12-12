@@ -517,6 +517,36 @@ export async function setTip(db: Db, billId: number, choice: TipChoice) {
 }
 
 /**
+ * A gift card pays up to `due` of a bill (migration 0026): the card is locked and its balance taken with a guarded
+ * UPDATE, so two tills cannot spend it twice. Null when the code is not a card of this venue, is cancelled or has
+ * nothing left. Runs inside the payment's transaction.
+ */
+async function takeGift(
+  tx: Omit<PluginDatabase, 'transaction'>,
+  venueId: number,
+  giftCode: string,
+  due: number,
+): Promise<{ cardId: number; amount: number } | null> {
+  const code = cleanCode(giftCode);
+  const [card] = code
+    ? await tx.query<{ id: number; balance_minor: number | string }>(
+        `SELECT id, balance_minor FROM gift_cards
+          WHERE venue_id = ? AND code = ? AND voided_at IS NULL FOR UPDATE`,
+        [venueId, code],
+      )
+    : [];
+  const amount = card ? appliedAmount(Number(card.balance_minor), due) : 0;
+  if (!card || amount <= 0) return null;
+  const used = await tx.execute(
+    `UPDATE gift_cards SET balance_minor = balance_minor - ?, last_used_at = UTC_TIMESTAMP()
+      WHERE id = ? AND venue_id = ? AND balance_minor >= ?`,
+    [amount, card.id, venueId, amount],
+  );
+  if (used.affectedRows !== 1) return null;
+  return { cardId: Number(card.id), amount };
+}
+
+/**
  * Finalises an open bill: its totals are fixed, the day's and the items' numbers are added up for
  * the reports (they stay after the bill is deleted), and the table is free for the next guests.
  * `day` is the venue's calendar day of the payment.
@@ -543,24 +573,14 @@ export async function finalizeBill(
     if (!bill) return false;
     let gift: { cardId: number; amount: number } | undefined;
     if (giftCode) {
-      const code = cleanCode(giftCode);
-      const [card] = code
-        ? await tx.query<{ id: number; balance_minor: number | string }>(
-            `SELECT id, balance_minor FROM gift_cards
-              WHERE venue_id = ? AND code = ? AND voided_at IS NULL FOR UPDATE`,
-            [venue.id, code],
-          )
-        : [];
-      const due = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
-      const amount = card ? appliedAmount(Number(card.balance_minor), due) : 0;
-      if (!card || amount <= 0) return 'giftBad';
-      const used = await tx.execute(
-        `UPDATE gift_cards SET balance_minor = balance_minor - ?, last_used_at = UTC_TIMESTAMP()
-          WHERE id = ? AND venue_id = ? AND balance_minor >= ?`,
-        [amount, card.id, venue.id, amount],
+      const taken = await takeGift(
+        tx,
+        venue.id,
+        giftCode,
+        billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total,
       );
-      if (used.affectedRows !== 1) return 'giftBad';
-      gift = { cardId: Number(card.id), amount };
+      if (!taken) return 'giftBad';
+      gift = taken;
     }
     let mixed: { parts: PayParts; main: Payment } | undefined;
     if (rawParts !== undefined) {
@@ -729,7 +749,10 @@ async function recordPayment(
 
 export type SplitResult =
   | { ok: true; paidBillId: number; billOpen: boolean }
-  | { ok: false; error: 'billClosed' | 'splitEmpty' | 'splitBad' | 'loyaltyBad' | 'partsBad' };
+  | {
+      ok: false;
+      error: 'billClosed' | 'splitEmpty' | 'splitBad' | 'loyaltyBad' | 'partsBad' | 'giftBad';
+    };
 
 /**
  * Some guests pay their part of an open bill: the chosen lines (or part of a line's quantity)
@@ -749,16 +772,30 @@ export async function splitAndPay(
   loyaltyCode?: string,
   /** The paid part is paid with more than one method (migration 0029): amounts that must add up to its total. */
   rawParts?: unknown,
+  /** A gift card that pays all or part of the paid part (migration 0026); the rest is paid by `payment` or `rawParts`. */
+  giftCode?: string,
 ): Promise<SplitResult> {
-  // The amounts are checked once the paid part exists (its total depends on the tip and discount); a wrong sum
-  // throws to undo what was moved, and is answered here.
-  const wrong = new Error('partsBad');
-  const checked = (paid: Bill) => {
-    if (rawParts === undefined) return undefined;
-    const due = billTotals(paid.lines, venue.tips, paid.tip, paid.discount).total;
-    const mixed = checkParts(rawParts, due);
-    if (!mixed) throw wrong;
-    return mixed;
+  // The gift card and the amounts are checked once the paid part exists (its total depends on the tip and the
+  // discount); a refusal throws to undo what was moved, and is answered here.
+  class Refused extends Error {
+    constructor(readonly error: 'partsBad' | 'giftBad') {
+      super(error);
+    }
+  }
+  const settle = async (tx: Omit<PluginDatabase, 'transaction'>, paid: Bill) => {
+    const total = billTotals(paid.lines, venue.tips, paid.tip, paid.discount).total;
+    let gift: { cardId: number; amount: number } | undefined;
+    if (giftCode) {
+      const taken = await takeGift(tx, venue.id, giftCode, total);
+      if (!taken) throw new Refused('giftBad');
+      gift = taken;
+    }
+    let mixed: { parts: PayParts; main: Payment } | undefined;
+    if (rawParts !== undefined) {
+      mixed = checkParts(rawParts, total - (gift?.amount ?? 0)) ?? undefined;
+      if (!mixed) throw new Refused('partsBad');
+    }
+    return { gift, mixed };
   };
   return db
     .transaction(async (tx): Promise<SplitResult> => {
@@ -786,18 +823,9 @@ export async function splitAndPay(
           );
       };
       if (plan.everything) {
-        const mixed = checked(bill);
+        const { gift, mixed } = await settle(tx, bill);
         await stamp(bill);
-        await recordPayment(
-          tx,
-          venue,
-          bill,
-          mixed?.main ?? payment,
-          by,
-          day,
-          undefined,
-          mixed?.parts,
-        );
+        await recordPayment(tx, venue, bill, mixed?.main ?? payment, by, day, gift, mixed?.parts);
         await freeTableOfBooking(tx, venue.id, bill.tableId, day);
         return { ok: true, paidBillId: bill.id, billOpen: false };
       }
@@ -844,22 +872,13 @@ export async function splitAndPay(
         ]);
       }
       const paid = await billWhere(tx, 'id = ? FOR UPDATE', [newId]);
-      const mixed = checked(paid!);
+      const { gift, mixed } = await settle(tx, paid!);
       await stamp(paid!);
-      await recordPayment(
-        tx,
-        venue,
-        paid!,
-        mixed?.main ?? payment,
-        by,
-        day,
-        undefined,
-        mixed?.parts,
-      );
+      await recordPayment(tx, venue, paid!, mixed?.main ?? payment, by, day, gift, mixed?.parts);
       return { ok: true, paidBillId: newId, billOpen: true };
     })
     .catch((err): SplitResult => {
-      if (err === wrong) return { ok: false, error: 'partsBad' };
+      if (err instanceof Refused) return { ok: false, error: err.error };
       throw err;
     });
 }

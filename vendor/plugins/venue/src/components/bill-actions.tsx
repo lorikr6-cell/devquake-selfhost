@@ -36,6 +36,10 @@ export function SplitPanel({
   const tl = useT('loyalty');
   const [card, setCard] = useState('');
   const tr = useT('receipt');
+  const tg = useT('gift');
+  const [giftCode, setGiftCode] = useState('');
+  const [giftBalance, setGiftBalance] = useState<number | null>(null);
+  const [giftMessage, setGiftMessage] = useState<string | null>(null);
   const [mixed, setMixed] = useState<Record<'cash' | 'card' | 'other', string> | null>(null);
   const [qty, setQty] = useState<Record<number, number>>({});
   const [busy, setBusy] = useState(false);
@@ -73,6 +77,7 @@ export function SplitPanel({
           lines: chosen.map((l) => ({ id: l.id, qty: l.qty })),
           tipPercent: bill.tip.percent,
           loyaltyCode: loyaltyOn && card.trim() ? card : undefined,
+          giftCode: giftBalance !== null ? giftCode : undefined,
         },
         tt('failed'),
       );
@@ -125,9 +130,58 @@ export function SplitPanel({
           />
         </label>
       ) : null}
+      <div className="space-y-1 text-sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2">
+            {tg('code')}
+            <input
+              className={`${fieldClass} !mt-0 !w-44 uppercase`}
+              value={giftCode}
+              maxLength={14}
+              autoComplete="off"
+              onChange={(e) => {
+                setGiftCode(e.target.value);
+                setGiftBalance(null);
+                setGiftMessage(null);
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            className="underline"
+            disabled={!giftCode.trim()}
+            onClick={async () => {
+              try {
+                const r = await call<{ balance: number }>(
+                  `/api/floor/gift-cards/${encodeURIComponent(giftCode.trim())}`,
+                  'GET',
+                  undefined,
+                  tg('failed'),
+                );
+                setGiftBalance(r.balance);
+                setGiftMessage(null);
+              } catch (err) {
+                setGiftBalance(null);
+                setGiftMessage(errorText(err, tg('failed')));
+              }
+            }}
+          >
+            {tg('check')}
+          </button>
+        </div>
+        {giftBalance !== null ? (
+          <p>
+            {tg('balance', { amount: money(giftBalance) })}{' '}
+            {giftBalance >= amount
+              ? tg('covers')
+              : tg('rest', { amount: money(amount - giftBalance) })}
+          </p>
+        ) : null}
+        {giftMessage ? <p className="text-red-700 dark:text-red-400">{giftMessage}</p> : null}
+      </div>
       {mixed ? (
         <MixedPay
-          due={amount}
+          due={amount - (giftBalance !== null ? Math.min(giftBalance, amount) : 0)}
           values={mixed}
           onChange={setMixed}
           busy={busy}

@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.46.0
+
+- A gift card can now pay a part of a split bill: the split panel has a “Gift card code” field with Check, like paying a whole bill. The card pays what it can of that part and the rest is paid in cash, by card or with several methods. A wrong code is caught before anything is moved or paid.
+
 ## 0.45.0
 
 - When some guests pay their part of a bill, they can now pay it with more than one method (for example part cash, part card): the split panel has “Pay with several methods”, with the same amounts check as paying a whole bill. A wrong sum is caught before anything is moved or paid.
