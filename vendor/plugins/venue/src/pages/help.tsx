@@ -1,36 +1,12 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { localeOf, translator } from '../i18n';
+import { QUICK_STEPS } from '../lib/help-quick';
 import { HELP_GROUPS, HELP_SECTIONS } from '../lib/help';
 import { HELP_SHOT_SIZES } from '../lib/help-shots.generated';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx))('help.title') };
 }
-
-const STEPS = [
-  's1',
-  's2',
-  's3',
-  's4',
-  's5',
-  's6',
-  's8',
-  's9',
-  's10',
-  's11',
-  's12',
-  's13',
-  's14',
-  's15',
-  's16',
-  's17',
-  's18',
-  's19',
-  's20',
-  's21',
-  's22',
-  's7',
-];
 
 /** The user manual (public): the quick start, then every screen with its picture. */
 export default function Help({ ctx }: PluginPageProps) {
@@ -65,7 +41,7 @@ export default function Help({ ctx }: PluginPageProps) {
       <section id="quick" className="scroll-mt-24 space-y-3">
         <h2 className="font-display text-2xl font-bold">{m('quick')}</h2>
         <ol className="list-inside list-decimal space-y-2">
-          {STEPS.map((k) => (
+          {QUICK_STEPS.map((k) => (
             <li key={k}>{t(k)}</li>
           ))}
         </ol>

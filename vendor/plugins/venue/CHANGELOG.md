@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.84.0
+
+- The Windows and Linux owner apps get a Help screen with the user manual: the quick start and what every screen is for, with its numbered notes, in your language. The pictures stay on the website manual, which the screen links to.
+
 ## 0.83.0
 
 - The monthly report's “Paid by card online” box now also says how many of those payments were shares or items that guests paid for, and how many were tips, each with its amount. The owner apps for Windows and Linux show the same line.
