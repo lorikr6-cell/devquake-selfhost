@@ -7,6 +7,7 @@ import { venueById } from '../lib/data';
 import { billByCode } from '../lib/floor';
 import { billTotals } from '../lib/bill';
 import { secretKeyFrom } from '../lib/secret-box';
+import { venueAsPaid } from '../lib/seller-data';
 import { cardPayOffered } from '../lib/stripe-data';
 import { partPayStateOf } from '../lib/part-pay-data';
 import { tipOfferFor } from '../lib/tip-data';
@@ -23,14 +24,16 @@ export default async function BillPage({ ctx, params }: PluginPageProps) {
   const t = translator(localeOf(ctx));
   const code = params.code ?? '';
   const bill = ctx.db && BILL_CODE.test(code) ? await billByCode(ctx.db, code) : null;
-  const venue = bill && ctx.db ? await venueById(ctx.db, bill.venueId) : null;
-  if (!bill || !venue)
+  const current = bill && ctx.db ? await venueById(ctx.db, bill.venueId) : null;
+  if (!bill || !current)
     return (
       <section className="space-y-3">
         <h1 className="font-display text-3xl font-bold">{t('guest.goneTitle')}</h1>
         <p>{t('guest.goneBody')}</p>
       </section>
     );
+  // A paid bill is shown with the name, currency and tip settings of the day it was paid.
+  const { venue } = await venueAsPaid(ctx.db!, current, bill);
   const cardPay =
     bill.status === 'open' &&
     (await cardPayOffered(

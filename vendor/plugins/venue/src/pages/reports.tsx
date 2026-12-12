@@ -3,6 +3,7 @@ import { LOCALE_TAGS, Link, formatDateTime } from '@devquake/ui';
 import { localeOf, translator } from '../i18n';
 import { addDays, todayIn } from '../lib/dates';
 import { salesDays, searchBills, topItems } from '../lib/floor';
+import { keptPrefixes } from '../lib/seller-data';
 import { serialOf } from '../lib/receipt';
 import { formatMinor } from '../lib/model';
 import { BookButton } from '../components/link-pickers';
@@ -51,6 +52,12 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
     searchBills(db, venue.id, q, 50, venue.legal.prefix),
     venueLink(db, venue.id, 'shoppingList'),
   ]);
+  // Each note's number as printed: with the prefix the bill was paid under.
+  const prefixes = await keptPrefixes(
+    db,
+    venue.id,
+    bills.map((b) => b.id),
+  );
   const [utilities, group] = await Promise.all([
     venueLink(db, venue.id, 'utilities'),
     venueLink(db, venue.id, 'expensesGroup'),
@@ -365,7 +372,8 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
                 </span>
                 {b.status === 'final' && b.receiptNo !== null ? (
                   <span className="tabular-nums">
-                    {t('receipt.serial')} {serialOf(venue.legal.prefix, b.receiptNo)}
+                    {t('receipt.serial')}{' '}
+                    {serialOf(prefixes.get(b.id) ?? venue.legal.prefix, b.receiptNo)}
                   </span>
                 ) : null}
                 {b.status === 'final' ? (

@@ -8,6 +8,7 @@ import { billByCode, setTip } from '../lib/floor';
 import { cardPayOffered } from '../lib/stripe-data';
 import { tipOfferFor } from '../lib/tip-data';
 import { secretKeyFrom } from '../lib/secret-box';
+import { venueAsPaid } from '../lib/seller-data';
 import { billTotals } from '../lib/bill';
 import { partPayStateOf } from '../lib/part-pay-data';
 
@@ -20,7 +21,7 @@ async function load(code: string, db: NonNullable<Parameters<PluginApiHandler>[1
   const bill = await billByCode(db, code);
   if (!bill) return null;
   const venue = await venueById(db, bill.venueId);
-  return venue ? { bill, venue } : null;
+  return venue ? { bill, venue: (await venueAsPaid(db, venue, bill)).venue } : null;
 }
 
 export const GET: PluginApiHandler = async (_request, { params, ctx }) => {

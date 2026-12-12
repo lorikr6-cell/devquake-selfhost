@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { serialNumberOf } from './receipt';
+import { keepSeller } from './seller-data';
 import { lineCourse, nextCourse } from './courses';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import {
@@ -798,6 +799,7 @@ async function recordPayment(
       bill.id,
       venue.id,
     ]);
+  await keepSeller(tx, venue, bill.id);
   await tx.execute(
     `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, tip_minor,
                              cash_minor, card_minor, other_minor, discount_minor, gift_used_minor)
@@ -1157,7 +1159,12 @@ export async function searchBills(
   /** The venue's payment note prefix: a search for a note number ("A000123" or "123") finds that bill. */
   prefix = '',
 ) {
-  const serial = serialNumberOf(prefix, q);
+  const serial =
+    serialNumberOf(prefix, q) ??
+    // A number with a prefix the venue used before: the digits at its end.
+    (/^[A-Za-z\-/.]{1,8}\d{6,9}$/.test(q.trim())
+      ? serialNumberOf('', q.replace(/^\D+/, ''))
+      : null);
   const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const rows = await db.query<{
     id: number;

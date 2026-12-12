@@ -8,6 +8,7 @@ import { translator, localeOf } from '../i18n';
 import { formatMinor } from '../lib/model';
 import { prebillOf, receiptLines, serialOf } from '../lib/receipt';
 import { receiptText } from '../lib/receipt-text';
+import { venueAsPaid } from '../lib/seller-data';
 
 // GET /api/floor/bills/:id/receipt?lang=de: the bill (or the payment note once paid) as 32-column plain text for the
 // waiter's phone to share or print. Owner, managers and waiters (never kitchen or bar). `lang` is the app's language.
@@ -22,12 +23,13 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
     (await issuePrebill(db, venue.id, bill.id))
   )
     bill = (await billOfVenue(db, venue.id, bill.id)) ?? bill;
+  const { venue: seller } = await venueAsPaid(db, venue, bill);
   const asked = new URL(request.url).searchParams.get('lang');
   const locale = isLocale(asked) ? asked : localeOf(ctx);
   const t = translator(locale, 'receipt');
   const tz = (await zoneOf(db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
-  const totals = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
-  const money = (m: number) => `${formatMinor(m, venue.decimals)} ${venue.currency}`;
+  const totals = billTotals(bill.lines, seller.tips, bill.tip, bill.discount);
+  const money = (m: number) => `${formatMinor(m, seller.decimals)} ${seller.currency}`;
   const inMoney = totals.total - bill.giftMinor;
   const payments = (
     bill.pay
@@ -39,12 +41,13 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
   const paid = bill.status === 'final';
   const text = receiptText(
     {
-      venueName: venue.name,
-      country: venue.country,
-      legal: venue.legal,
+      venueName: seller.name,
+      country: seller.country,
+      legal: seller.legal,
       paid,
-      serial: paid && bill.receiptNo !== null ? serialOf(venue.legal.prefix, bill.receiptNo) : null,
-      prebill: bill.prebillNo === null ? null : prebillOf(venue.legal.prefix, bill.prebillNo),
+      serial:
+        paid && bill.receiptNo !== null ? serialOf(seller.legal.prefix, bill.receiptNo) : null,
+      prebill: bill.prebillNo === null ? null : prebillOf(seller.legal.prefix, bill.prebillNo),
       date: formatDateTime(bill.finalizedAt ?? new Date(), tz, 'datetime', locale),
       table: bill.tableName,
       waiter: bill.waiterName,
@@ -65,7 +68,7 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
     },
     t,
     money,
-    (m) => formatMinor(m, venue.decimals),
+    (m) => formatMinor(m, seller.decimals),
   );
   return { text, paid };
 });

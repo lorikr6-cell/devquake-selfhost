@@ -18,6 +18,7 @@ import {
   serialOf,
   taxLabelKey,
 } from '../lib/receipt';
+import { venueAsPaid } from '../lib/seller-data';
 import { TABLET_COOKIE } from '../lib/secure';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -35,7 +36,8 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
   const found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
   const id = Number(params.id);
   if (!found || !ctx.db || !found.actor || !mayBook(found.actor)) return <p>{t('staffOnly')}</p>;
-  const { venue, actor } = found;
+  const { actor } = found;
+  let { venue } = found;
   let bill = Number.isSafeInteger(id) ? await billOfVenue(ctx.db, venue.id, id) : null;
   if (!bill) return <p>{t('gone')}</p>;
   // An unpaid bill gets its own number the first time it is opened to print (the same on every reprint); a
@@ -46,7 +48,11 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
     if (await issuePrebill(ctx.db, venue.id, bill.id))
       bill = (await billOfVenue(ctx.db, venue.id, bill.id)) ?? bill;
 
-  const logo = await logoOf(ctx.db, venue.id).catch(() => null);
+  // A paid bill's note shows the seller as it was when it was paid.
+  const current = await logoOf(ctx.db, venue.id).catch(() => null);
+  const asPaidNow = await venueAsPaid(ctx.db, venue, bill, current);
+  venue = asPaidNow.venue;
+  const logo = asPaidNow.logo;
   const tz = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
   const totals = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
   const lines = receiptLines(bill.lines);

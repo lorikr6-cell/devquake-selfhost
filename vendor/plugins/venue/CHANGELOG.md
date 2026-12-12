@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.106.0
+
+- A payment note now stays as it was when the bill was paid. If you later change your address, legal name, logo, currency or tip settings, old notes don't change. Bills paid before this update still follow your current details.
+
 ## 0.105.0
 
 - In Reports, every paid bill now shows its payment note number and a "Payment note" link that opens the note as it is printed for the guest. The bill search also finds a bill by that number, with or without your prefix (for example 123 or A000123).
