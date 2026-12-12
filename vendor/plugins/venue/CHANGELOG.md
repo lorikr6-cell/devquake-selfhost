@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.103.0
+
+- You can now move the photos of your venue page's gallery earlier or later: each photo in the editor has Earlier and Later buttons, and guests see them in that order.
+
 ## 0.102.0
 
 - Accepted takeaway and delivery orders now show on the kitchen, bar and coffee screens, marked 🛍️ (pickup) or 🛵 (delivery) with the guest's name. Each station sees only its own items and taps the order when its part is made. Accepting an order also takes its dishes' recipes off the stock, as a table order does.

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0049_venue_takeaway_stations
+-- Requires venue migrations up to: 0050_venue_landing_photos_order
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0049_venue_takeaway_stations');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0050_venue_landing_photos_order');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -344,10 +344,10 @@ SELECT @v, 1, 'light', 'amber', 'Small-batch coffee and fresh pastries',
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing x WHERE x.venue_id = @v);
 
 -- ---- Gallery of the venue page (two plain sample pictures to replace with real photos), only while the venue has none ------
-INSERT INTO venue_landing_photos (venue_id, photo, caption, created_at)
-SELECT @v, p.photo, p.caption, UTC_TIMESTAMP()
-FROM (SELECT 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' AS photo, 'Our counter' AS caption
-      UNION ALL SELECT 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'The terrace') p
+INSERT INTO venue_landing_photos (venue_id, photo, caption, sort_order, created_at)
+SELECT @v, p.photo, p.caption, p.place, UTC_TIMESTAMP()
+FROM (SELECT 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' AS photo, 'Our counter' AS caption, 1 AS place
+      UNION ALL SELECT 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'The terrace', 2) p
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing_photos x WHERE x.venue_id = @v);
 
 -- ---- Visit numbers of the venue page (numbers only), only while the venue has none ------------------------------------------

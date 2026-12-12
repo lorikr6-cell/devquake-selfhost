@@ -58,6 +58,18 @@ export function LandingGallery({ slug, initial }: { slug: string; initial: Photo
     }
   }
 
+  const move = (id: number, dir: 'earlier' | 'later') =>
+    run(
+      () =>
+        call<{ photos: Photo[] }>(
+          `/api/venue/landing-photos/${id}`,
+          'PUT',
+          { move: dir },
+          t('failed'),
+        ),
+      t('galleryMoved'),
+    );
+
   return (
     <div className="space-y-2 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
       <h2 className="font-semibold">{t('galleryTitle')}</h2>
@@ -66,7 +78,7 @@ export function LandingGallery({ slug, initial }: { slug: string; initial: Photo
       </p>
       {photos.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-2">
-          {photos.map((p) => (
+          {photos.map((p, i) => (
             <li
               key={p.id}
               className="space-y-1 rounded-lg border border-ink/10 p-2 dark:border-paper/10"
@@ -99,25 +111,43 @@ export function LandingGallery({ slug, initial }: { slug: string; initial: Photo
                 }}
                 className={fieldClass}
               />
-              <button
-                type="button"
-                className="text-sm underline"
-                disabled={busy}
-                onClick={() =>
-                  void run(
-                    () =>
-                      call<{ photos: Photo[] }>(
-                        `/api/venue/landing-photos/${p.id}`,
-                        'DELETE',
-                        undefined,
-                        t('failed'),
-                      ),
-                    t('galleryRemoved'),
-                  )
-                }
-              >
-                {t('galleryRemove')}
-              </button>
+              <div className="flex flex-wrap gap-3 text-sm">
+                <button
+                  type="button"
+                  className="underline disabled:opacity-40 disabled:no-underline"
+                  disabled={busy || i === 0}
+                  onClick={() => void move(p.id, 'earlier')}
+                >
+                  ← {t('galleryEarlier')}
+                </button>
+                <button
+                  type="button"
+                  className="underline disabled:opacity-40 disabled:no-underline"
+                  disabled={busy || i === photos.length - 1}
+                  onClick={() => void move(p.id, 'later')}
+                >
+                  {t('galleryLater')} →
+                </button>
+                <button
+                  type="button"
+                  className="text-sm underline"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(
+                      () =>
+                        call<{ photos: Photo[] }>(
+                          `/api/venue/landing-photos/${p.id}`,
+                          'DELETE',
+                          undefined,
+                          t('failed'),
+                        ),
+                      t('galleryRemoved'),
+                    )
+                  }
+                >
+                  {t('galleryRemove')}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
