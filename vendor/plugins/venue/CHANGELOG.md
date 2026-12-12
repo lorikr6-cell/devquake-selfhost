@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.55.0
+
+- The owner’s Windows and Linux apps have a new “Venue settings” screen: change the venue’s name, switch the public menu on or off, and allow or stop guests ordering from the table. Country, currency and VAT rates stay on the website.
+
 ## 0.54.0
 
 - The owner’s Windows and Linux apps have a new “Tips” screen: choose no tips, percentages to choose from, or one fixed amount, as on the website.
