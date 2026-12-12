@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useT } from '@devquake/ui';
 import type { BillView } from '../lib/bill-view';
 import { formatMinor, type TipSettings } from '../lib/model';
@@ -12,6 +12,7 @@ import { useVisibleInterval } from './floor-view';
  */
 export function GuestBill({
   initial,
+  initialCardPay,
   venueName,
   currency,
   decimals,
@@ -19,6 +20,7 @@ export function GuestBill({
   joinUrl,
 }: {
   initial: BillView;
+  initialCardPay: boolean;
   venueName: string;
   currency: string;
   decimals: number;
@@ -27,6 +29,14 @@ export function GuestBill({
 }) {
   const t = useT('guest');
   const td = useT('discount');
+  const tc = useT('cardpay');
+  const [cardPay, setCardPay] = useState(initialCardPay);
+  const [opening, setOpening] = useState(false);
+  // Back from Stripe's page (?paid=1): the bill closes when Stripe's signed message arrives, usually in seconds.
+  const [returned, setReturned] = useState(false);
+  useEffect(() => {
+    setReturned(new URLSearchParams(window.location.search).get('paid') === '1');
+  }, []);
   const [bill, setBill] = useState(initial);
   const [error, setError] = useState('');
   const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
@@ -35,9 +45,26 @@ export function GuestBill({
   const reload = useCallback(async () => {
     if (!open) return;
     const res = await fetch(`/api/guest/${bill.code}`, { cache: 'no-store' }).catch(() => null);
-    if (res?.ok) setBill(((await res.json()) as { bill: BillView }).bill);
+    if (res?.ok) {
+      const data = (await res.json()) as { bill: BillView; cardPay?: boolean };
+      setBill(data.bill);
+      setCardPay(data.cardPay === true);
+    }
   }, [bill.code, open]);
-  useVisibleInterval(reload, 15_000);
+  useVisibleInterval(reload, returned ? 4_000 : 15_000);
+
+  async function payByCard() {
+    setError('');
+    setOpening(true);
+    const res = await fetch(`/api/guest-pay/${bill.code}`, { method: 'POST' }).catch(() => null);
+    const data = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
+    if (res?.ok && data?.url?.startsWith('https://checkout.stripe.com/')) {
+      window.location.href = data.url;
+      return;
+    }
+    setOpening(false);
+    setError(data?.error || t('failed'));
+  }
 
   async function chooseTip(percent: number | null, fixed: boolean) {
     setError('');
@@ -149,6 +176,24 @@ export function GuestBill({
           </p>
         ) : null}
       </section>
+      {open && returned ? (
+        <p role="status" className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
+          {tc('processing')}
+        </p>
+      ) : null}
+      {open && cardPay ? (
+        <div className="space-y-1">
+          <button
+            type="button"
+            disabled={opening}
+            onClick={() => void payByCard()}
+            className="w-full rounded-lg bg-quake px-4 py-3 text-lg font-semibold text-white disabled:opacity-60"
+          >
+            {opening ? tc('paying') : `${tc('pay')} · ${money(tot.total)}`}
+          </button>
+          <p className="text-xs text-ink/60 dark:text-paper/60">{tc('secureNote')}</p>
+        </div>
+      ) : null}
       <p className="text-xs text-ink/60 dark:text-paper/60">{t('notFiscal')}</p>
       <aside className="rounded-lg border border-quake/30 bg-quake/5 p-4 text-sm">
         <p className="font-medium">{t('joinTitle')}</p>

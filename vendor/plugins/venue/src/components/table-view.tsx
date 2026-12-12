@@ -71,6 +71,7 @@ export function TableView({
   const tr = useT('receipt');
   const tl = useT('loyalty');
   const tmenu = useT('menu');
+  const tcard = useT('cardpay');
   const [cardCode, setCardCode] = useState('');
   const [cardInfo, setCardInfo] = useState<string | null>(null);
   const [cardReady, setCardReady] = useState(false);
@@ -82,6 +83,8 @@ export function TableView({
   const [giftMessage, setGiftMessage] = useState<string | null>(null);
   const td = useT('discount');
   const [bill, setBill] = useState<BillView | null>(initial);
+  // Card payment made on the guests' phones (the polled bill carries it): paid, or money the bill could not take.
+  const [online, setOnline] = useState<{ paid: boolean; flag: string | null } | null>(null);
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -94,7 +97,14 @@ export function TableView({
   const reload = useCallback(async () => {
     if (!bill || bill.status !== 'open') return;
     const res = await fetch(`/api/floor/bills/${bill.id}`, { cache: 'no-store' }).catch(() => null);
-    if (res?.ok) setBill(((await res.json()) as { bill: BillView }).bill);
+    if (res?.ok) {
+      const data = (await res.json()) as {
+        bill: BillView;
+        online?: { paid: boolean; flag: string | null };
+      };
+      setBill(data.bill);
+      setOnline(data.online ?? null);
+    }
   }, [bill]);
   useVisibleInterval(reload, 10_000);
 
@@ -159,7 +169,8 @@ export function TableView({
       <div className="space-y-4">
         {bill?.status === 'final' ? (
           <p className="rounded-lg bg-green-50 p-3 dark:bg-green-950/30">
-            ✓ {t('finalized', { total: money(bill.totals.total) })}{' '}
+            ✓ {t('finalized', { total: money(bill.totals.total) })}
+            {online?.paid ? ` · ${tcard('paidOnline')}` : ''}{' '}
             <PrintButton label={tr('printBill')} href={`/receipt/${bill.id}`} />
             {stampInfo ? (
               <span className="mt-1 block text-sm">
@@ -209,6 +220,11 @@ export function TableView({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <div className="space-y-5">
+        {online?.flag === 'amountDiffers' || online?.flag === 'billClosed' ? (
+          <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
+            {online.flag === 'amountDiffers' ? tcard('flagAmountDiffers') : tcard('flagBillClosed')}
+          </p>
+        ) : null}
         <WaiterHandover key={bill.id} billId={bill.id} initial={bill.waiterName} />
         <section className="space-y-2">
           <label className="block text-sm font-medium">

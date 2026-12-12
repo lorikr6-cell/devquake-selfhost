@@ -1,5 +1,15 @@
 # Changelog — Venue
 
+## 0.68.0
+
+- The Settings pages (General, Menu, Stock, Suppliers, Tables, Staff, Tablets) now have a floating menu on the left on wide screens. It starts collapsed, showing only icons; the « » button opens it to show the names, and Venue remembers your choice. It never covers the page (the page makes room for it) and marks the page you are on. On narrow screens you still get the row of tabs.
+
+## 0.67.0
+
+- Guests can now pay their bill by card on their phone. Once your DevQuake server has switched it on and you have saved your Stripe keys and switched card payments on in Settings, the guests’ bill page shows a “Pay by card” button that opens Stripe’s secure payment page. The money goes straight to your own Stripe account; DevQuake never holds it and nobody at the venue sees the card. The bill closes by itself as paid by card as soon as Stripe confirms the payment, and the tablet shows “Paid by card online”.
+- Settings shows the address to add as a webhook in your Stripe account. If money ever arrives that the bill cannot take (the bill changed after the guest started paying, or it was paid at the table meanwhile), the tablet warns the staff and Settings lists it until you mark it handled; you refund it in your Stripe dashboard.
+- This is not a fiscal receipt; refunds are made in your Stripe dashboard.
+
 ## 0.66.0
 
 - Preparing card payments at the table: once your DevQuake server has switched it on, Settings gets a “Card payments at the table (Stripe)” card where you save your own Stripe keys. They are stored encrypted and never shown again. Guests cannot pay by card yet; paying comes in a later update.

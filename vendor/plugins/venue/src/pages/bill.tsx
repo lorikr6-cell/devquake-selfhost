@@ -5,6 +5,9 @@ import { BILL_CODE } from '../lib/bill';
 import { billView } from '../lib/bill-view';
 import { venueById } from '../lib/data';
 import { billByCode } from '../lib/floor';
+import { billTotals } from '../lib/bill';
+import { secretKeyFrom } from '../lib/secret-box';
+import { cardPayOffered } from '../lib/stripe-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return {
@@ -29,6 +32,15 @@ export default async function BillPage({ ctx, params }: PluginPageProps) {
   return (
     <GuestBill
       initial={billView(bill, venue)}
+      initialCardPay={
+        bill.status === 'open' &&
+        (await cardPayOffered(
+          ctx.db!,
+          venue,
+          billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total,
+          secretKeyFrom() !== null,
+        ))
+      }
       venueName={venue.name}
       currency={venue.currency}
       decimals={venue.decimals}

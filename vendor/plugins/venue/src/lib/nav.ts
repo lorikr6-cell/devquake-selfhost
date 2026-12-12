@@ -17,14 +17,15 @@ export const TOP_LINKS = [
   ['/settings', 'nav.settings'],
 ] as const;
 
+/** The Settings area's pages: path, label key and the icon shown when the side menu is collapsed. */
 export const SETTINGS_LINKS = [
-  ['/settings', 'nav.settingsGeneral'],
-  ['/menu', 'nav.menu'],
-  ['/stock', 'nav.stock'],
-  ['/suppliers', 'suppliers.nav'],
-  ['/tables', 'nav.tables'],
-  ['/staff', 'nav.staff'],
-  ['/tablets', 'nav.tablets'],
+  ['/settings', 'nav.settingsGeneral', '⚙️'],
+  ['/menu', 'nav.menu', '🍽️'],
+  ['/stock', 'nav.stock', '📦'],
+  ['/suppliers', 'suppliers.nav', '🚚'],
+  ['/tables', 'nav.tables', '🪑'],
+  ['/staff', 'nav.staff', '👥'],
+  ['/tablets', 'nav.tablets', '📱'],
 ] as const;
 
 /** Pages that are part of a tab (the menu's design and print views), so their tab stays marked. */

@@ -18,6 +18,10 @@ const NOT_A_TAB = new Set([
 ]);
 
 describe('navigation', () => {
+  it('gives every Settings page an icon for the collapsed side menu', () => {
+    for (const [href, , icon] of SETTINGS_LINKS) expect(icon.length, href).toBeGreaterThan(0);
+  });
+
   const pages = Object.keys(plugin.pages ?? {});
   const links = new Set<string>([...TOP_LINKS, ...SETTINGS_LINKS].map(([href]) => href));
 

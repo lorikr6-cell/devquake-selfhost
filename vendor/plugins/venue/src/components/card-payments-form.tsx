@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useT } from '@devquake/ui';
+import { formatDateTime, useLocale, useT } from '@devquake/ui';
 import type { CardAccount } from '../lib/card-payments-data';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { Status } from './status';
@@ -10,16 +10,30 @@ import { Status } from './status';
  * The venue's own Stripe keys for card payments at the table (ADR 0119, stage 1: keys and the switch). The
  * keys are sent once and never come back: the page only shows what the server saved as a hint.
  */
-export function CardPaymentsForm({ initial }: { initial: CardAccount }) {
+export function CardPaymentsForm({
+  initial,
+  webhookUrl,
+  flagged,
+  timeZone,
+}: {
+  initial: CardAccount;
+  /** The address to add as the webhook endpoint in Stripe. */
+  webhookUrl: string;
+  /** Bills with money that arrived online but could not be applied (ISO times). */
+  flagged: { id: number; tableName: string | null; at: string; flag: string }[];
+  timeZone: string;
+}) {
   const t = useT('cardpay');
+  const locale = useLocale();
   const [account, setAccount] = useState(initial);
   const [apiKey, setApiKey] = useState('');
   const [webhook, setWebhook] = useState('');
   const [enabled, setEnabled] = useState(initial.enabled);
+  const [open, setOpen] = useState(flagged);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
-  async function send(body: Record<string, unknown>, done: string) {
+  async function send(body: Record<string, unknown>, done: string): Promise<boolean> {
     setBusy(true);
     setMessage(null);
     try {
@@ -29,8 +43,10 @@ export function CardPaymentsForm({ initial }: { initial: CardAccount }) {
       setApiKey('');
       setWebhook('');
       setMessage({ text: done, ok: true });
+      return true;
     } catch (err) {
       setMessage({ text: errorText(err, t('failed')), ok: false });
+      return false;
     } finally {
       setBusy(false);
     }
@@ -47,6 +63,9 @@ export function CardPaymentsForm({ initial }: { initial: CardAccount }) {
     >
       <h2 className="font-semibold">{t('title')}</h2>
       <p className="text-sm opacity-70">{t('hint')}</p>
+      <p className="text-sm">
+        {t('webhookUrl')}: <code className="break-all select-all">{webhookUrl}</code>
+      </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           {t('apiKey')}
@@ -103,6 +122,34 @@ export function CardPaymentsForm({ initial }: { initial: CardAccount }) {
         ) : null}
         <Status message={message} />
       </div>
+      {open.length > 0 ? (
+        <div className="space-y-2 rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
+          <h3 className="font-semibold">{t('attentionTitle')}</h3>
+          <ul className="space-y-2">
+            {open.map((b) => (
+              <li key={b.id} className="flex flex-wrap items-center gap-2">
+                <span>
+                  {b.tableName ? `${b.tableName} · ` : ''}
+                  {formatDateTime(b.at, timeZone, 'datetime', locale)}:{' '}
+                  {b.flag === 'amountDiffers' ? t('flagAmountDiffers') : t('flagBillClosed')}
+                </span>
+                <button
+                  type="button"
+                  className="underline"
+                  disabled={busy}
+                  onClick={() => {
+                    void send({ clearFlag: b.id }, t('done')).then((ok) => {
+                      if (ok) setOpen((list) => list.filter((x) => x.id !== b.id));
+                    });
+                  }}
+                >
+                  {t('attentionDone')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </form>
   );
 }

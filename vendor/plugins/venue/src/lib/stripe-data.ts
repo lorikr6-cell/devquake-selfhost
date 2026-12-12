@@ -1,0 +1,287 @@
+import type { PluginDatabase } from '@devquake/plugin-sdk';
+import { billTotals } from './bill';
+import type { Venue } from './data';
+import { billOfVenue, finalizeBill } from './floor';
+import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
+import type { StripeMode } from './card-payments';
+
+type Db = Omit<PluginDatabase, 'transaction'>;
+
+// Card payments, database and network parts (ADR 0119, stages 2 and 3). The pure parts are in stripe.ts and
+// stripe-sign.ts. Everything here fails closed: when anything is unclear the bill stays open and the guests
+// pay at the table.
+
+/** At most this many sessions per bill, and this many seconds between two. */
+export const MAX_SESSIONS_PER_BILL = 10;
+export const SESSION_GAP_SECONDS = 20;
+/** A session lives 30 minutes (Stripe's shortest); an unpaid one younger than this is reused. */
+export const SESSION_MINUTES = 30;
+const REUSE_MINUTES = 25;
+export const EVENT_KEEP_DAYS = 90;
+
+export type StartResult =
+  | { ok: true; url: string }
+  | {
+      ok: false;
+      error: 'cardPayOff' | 'cardPayNotNow' | 'cardPayWait' | 'cardPayFailed' | 'billClosed';
+    };
+
+interface SessionRow {
+  session_id: string;
+  url: string;
+  amount_minor: number;
+  age_seconds: number;
+}
+
+async function sessionsOf(db: Db, billId: number): Promise<SessionRow[]> {
+  return db.query<SessionRow>(
+    `SELECT session_id, url, amount_minor, TIMESTAMPDIFF(SECOND, created_at, UTC_TIMESTAMP()) AS age_seconds
+       FROM bill_pay_sessions WHERE bill_id = ? ORDER BY id DESC LIMIT ?`,
+    [billId, MAX_SESSIONS_PER_BILL + 1],
+  );
+}
+
+/** Whether guests may be offered "Pay by card" for this bill now (the venue switched it on, keys saved, amount payable). */
+export async function cardPayAvailable(
+  db: Db,
+  venue: Venue,
+  totalMinor: number,
+  hasKey: boolean,
+): Promise<boolean> {
+  if (!hasKey) return false;
+  try {
+    const [r] = await db.query<{
+      enabled: number;
+      api_key_enc: string | null;
+      webhook_enc: string | null;
+    }>('SELECT enabled, api_key_enc, webhook_enc FROM venue_payment_accounts WHERE venue_id = ?', [
+      venue.id,
+    ]);
+    if (!r || Number(r.enabled) !== 1 || !r.api_key_enc || !r.webhook_enc) return false;
+  } catch {
+    return false;
+  }
+  return stripeAmount(totalMinor, venue.currency, venue.decimals) !== null && totalMinor > 0;
+}
+
+/**
+ * Makes (or reuses) the Checkout Session for an open bill and returns Stripe's page. The amount is always
+ * worked out here from the bill; the browser sends nothing but the bill's code.
+ */
+export async function startCheckout(
+  db: Db,
+  venue: Venue,
+  billId: number,
+  keys: { apiKey: string; mode: StripeMode },
+  baseUrl: string,
+  fetcher: typeof fetch = fetch,
+): Promise<StartResult> {
+  const bill = await billOfVenue(db as PluginDatabase, venue.id, billId);
+  if (!bill || bill.status !== 'open') return { ok: false, error: 'billClosed' };
+  const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+  const amount = stripeAmount(total, venue.currency, venue.decimals);
+  if (amount === null || total <= 0) return { ok: false, error: 'cardPayNotNow' };
+  // Stripe's smallest charge: below it the guests pay at the table.
+  if (venue.currency.toUpperCase() === 'HUF' ? amount < 17500 : amount < 50)
+    return { ok: false, error: 'cardPayNotNow' };
+
+  const past = await sessionsOf(db, billId);
+  const last = past[0];
+  if (last && Number(last.amount_minor) === total && last.age_seconds < REUSE_MINUTES * 60)
+    return { ok: true, url: last.url };
+  if (last && last.age_seconds < SESSION_GAP_SECONDS) return { ok: false, error: 'cardPayWait' };
+  if (past.length >= MAX_SESSIONS_PER_BILL) return { ok: false, error: 'cardPayNotNow' };
+
+  const code = bill.code;
+  const form = sessionForm({
+    billId,
+    venueId: venue.id,
+    venueName: venue.name,
+    tableName: bill.tableName,
+    amount,
+    currency: venue.currency,
+    successUrl: `${baseUrl}/b/${code}?paid=1`,
+    cancelUrl: `${baseUrl}/b/${code}`,
+    expiresAt: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60 + 60,
+  });
+  let created;
+  try {
+    const res = await fetcher('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${keys.apiKey}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Idempotency-Key': `venue-${venue.id}-bill-${billId}-${total}-${past.length}`,
+      },
+      body: form.toString(),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return { ok: false, error: 'cardPayFailed' };
+    created = readCreated(await res.json());
+  } catch {
+    return { ok: false, error: 'cardPayFailed' };
+  }
+  if (!created) return { ok: false, error: 'cardPayFailed' };
+  await db.execute(
+    'INSERT INTO bill_pay_sessions (bill_id, venue_id, session_id, url, amount_minor, created_at) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())',
+    [billId, venue.id, created.id, created.url, total],
+  );
+  // An older unpaid session of this bill must not stay payable: best effort, never blocks the guest.
+  if (last) {
+    void fetcher(`https://api.stripe.com/v1/checkout/sessions/${last.session_id}/expire`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${keys.apiKey}` },
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => undefined);
+  }
+  return { ok: true, url: created.url };
+}
+
+export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown';
+
+/**
+ * Applies a verified, paid Checkout Session. The bill is closed as paid by card only when the session is one
+ * we made for this venue's bill, the bill is still open and the amount is still exactly the bill's total;
+ * otherwise the bill is flagged for the staff (they refund in the Stripe dashboard) and nothing is closed.
+ */
+export async function applyPaidEvent(
+  db: PluginDatabase,
+  venue: Venue,
+  event: PaidEvent,
+  day: string,
+): Promise<EventOutcome> {
+  const [seen] = await db.query('SELECT 1 AS x FROM payment_events WHERE event_id = ?', [
+    event.eventId,
+  ]);
+  if (seen) return 'duplicate';
+  if (event.venueId !== venue.id) return 'unknown';
+  const [session] = await db.query<{ bill_id: number }>(
+    'SELECT bill_id FROM bill_pay_sessions WHERE session_id = ? AND venue_id = ?',
+    [event.sessionId, venue.id],
+  );
+  if (!session || Number(session.bill_id) !== event.billId) return 'unknown';
+
+  const bill = await billOfVenue(db, venue.id, event.billId);
+  let outcome: EventOutcome;
+  if (!bill) {
+    outcome = 'unknown';
+  } else if (bill.status !== 'open') {
+    // Paid at the table while the guest was paying on the phone: money to give back.
+    await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
+      'billClosed',
+      bill.id,
+      venue.id,
+    ]);
+    outcome = 'flagged';
+  } else {
+    const total = billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total;
+    if (!coversBill(event, total, venue.currency, venue.decimals)) {
+      await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
+        'amountDiffers',
+        bill.id,
+        venue.id,
+      ]);
+      outcome = 'flagged';
+    } else {
+      const done = await finalizeBill(db, venue, bill.id, 'card', 'Card (online)', day);
+      if (done === true) {
+        await db.execute('UPDATE bills SET online_paid = 1 WHERE id = ? AND venue_id = ?', [
+          bill.id,
+          venue.id,
+        ]);
+        outcome = 'paid';
+      } else {
+        // Closed by someone between our look and the payment.
+        await db.execute('UPDATE bills SET online_flag = ? WHERE id = ? AND venue_id = ?', [
+          'billClosed',
+          bill.id,
+          venue.id,
+        ]);
+        outcome = 'flagged';
+      }
+    }
+  }
+  await db.execute(
+    'INSERT IGNORE INTO payment_events (event_id, venue_id, created_at) VALUES (?, ?, UTC_TIMESTAMP())',
+    [event.eventId, venue.id],
+  );
+  return outcome;
+}
+
+/** What the staff see of a bill's card payment (null before migration 0036). */
+export async function onlineStateOf(
+  db: Db,
+  venueId: number,
+  billId: number,
+): Promise<{ paid: boolean; flag: string | null }> {
+  try {
+    const [r] = await db.query<{ online_paid: number; online_flag: string | null }>(
+      'SELECT online_paid, online_flag FROM bills WHERE id = ? AND venue_id = ?',
+      [billId, venueId],
+    );
+    return { paid: Number(r?.online_paid) === 1, flag: r?.online_flag ?? null };
+  } catch {
+    return { paid: false, flag: null };
+  }
+}
+
+/** A staff member has dealt with the flag (refunded in Stripe, or checked it). */
+export async function clearOnlineFlag(db: Db, venueId: number, billId: number) {
+  await db.execute('UPDATE bills SET online_flag = NULL WHERE id = ? AND venue_id = ?', [
+    billId,
+    venueId,
+  ]);
+}
+
+/** The scheduled run: handled event ids older than EVENT_KEEP_DAYS go. */
+export async function deleteOldEvents(db: Db) {
+  try {
+    await db.execute(
+      'DELETE FROM payment_events WHERE created_at < UTC_TIMESTAMP() - INTERVAL ? DAY LIMIT 5000',
+      [EVENT_KEEP_DAYS],
+    );
+  } catch {
+    /* migration 0036 not applied yet */
+  }
+}
+
+/** Whether this server and venue offer "Pay by card" on this open bill (the guests' page asks). */
+export async function cardPayOffered(
+  db: Db,
+  venue: Venue,
+  totalMinor: number,
+  hasServerKey: boolean,
+): Promise<boolean> {
+  return cardPayAvailable(db, venue, totalMinor, hasServerKey);
+}
+
+export interface FlaggedBill {
+  id: number;
+  tableName: string | null;
+  at: Date;
+  flag: string;
+}
+
+/** Bills with money that arrived online but could not be applied, newest first (migration 0036). */
+export async function flaggedBills(db: Db, venueId: number): Promise<FlaggedBill[]> {
+  try {
+    const rows = await db.query<{
+      id: number;
+      table_name: string | null;
+      at: string | Date;
+      online_flag: string;
+    }>(
+      `SELECT id, table_name, COALESCE(finalized_at, opened_at) AS at, online_flag
+         FROM bills WHERE venue_id = ? AND online_flag IS NOT NULL ORDER BY id DESC LIMIT 20`,
+      [venueId],
+    );
+    return rows.map((r) => ({
+      id: Number(r.id),
+      tableName: r.table_name,
+      at: new Date(r.at),
+      flag: r.online_flag,
+    }));
+  } catch {
+    return [];
+  }
+}

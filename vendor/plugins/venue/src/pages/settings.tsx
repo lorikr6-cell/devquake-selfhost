@@ -10,6 +10,7 @@ import { LoyaltyForm } from '../components/loyalty-form';
 import { CardPaymentsForm } from '../components/card-payments-form';
 import { accountOf } from '../lib/card-payments-data';
 import { secretKeyFrom } from '../lib/secret-box';
+import { flaggedBills } from '../lib/stripe-data';
 import { SupportForm } from '../components/support-form';
 import { payLink } from '../lib/support';
 import { supportAmounts, supportOf } from '../lib/support-data';
@@ -52,6 +53,7 @@ export default async function Settings({ ctx }: PluginPageProps) {
   ]);
   // Card payments (ADR 0119): the form only exists once the server has VENUE_SECRET_KEY, so keys are never taken unencrypted.
   const cardAccount = secretKeyFrom() ? await accountOf(own.db, venue.id) : null;
+  const cardFlagged = cardAccount ? await flaggedBills(own.db, venue.id) : [];
   // The voluntary support share (ADR 0119): the choice, what it comes to and the PayPal link.
   const support = await supportOf(own.db, venue.id);
   const amounts = await supportAmounts(
@@ -98,7 +100,12 @@ export default async function Settings({ ctx }: PluginPageProps) {
       </section>
       {cardAccount ? (
         <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
-          <CardPaymentsForm initial={cardAccount} />
+          <CardPaymentsForm
+            initial={cardAccount}
+            webhookUrl={`${ctx.baseUrl}/api/stripe-webhook/${venue.slug}`}
+            flagged={cardFlagged.map((b) => ({ ...b, at: b.at.toISOString() }))}
+            timeZone={ctx.timeZone || 'UTC'}
+          />
         </section>
       ) : null}
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">

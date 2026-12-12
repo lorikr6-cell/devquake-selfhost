@@ -5,6 +5,9 @@ import { BILL_CODE } from '../lib/bill';
 import { billView } from '../lib/bill-view';
 import { venueById } from '../lib/data';
 import { billByCode, setTip } from '../lib/floor';
+import { cardPayOffered } from '../lib/stripe-data';
+import { secretKeyFrom } from '../lib/secret-box';
+import { billTotals } from '../lib/bill';
 
 // The guests' bill behind its own code (/b/:code), without an account: GET it (the page refreshes
 // it), PUT { percent, fixed } to choose the tip while it is open. Key route: the code is the key;
@@ -23,8 +26,16 @@ export const GET: PluginApiHandler = async (_request, { params, ctx }) => {
   if (!ctx.db) return Response.json({ error: t('errors.unavailable') }, { status: 503 });
   const found = await load(params.code ?? '', ctx.db);
   if (!found) return Response.json({ error: t('errors.billGone') }, { status: 404 });
+  const cardPay =
+    found.bill.status === 'open' &&
+    (await cardPayOffered(
+      ctx.db,
+      found.venue,
+      billTotals(found.bill.lines, found.venue.tips, found.bill.tip, found.bill.discount).total,
+      secretKeyFrom() !== null,
+    ));
   return Response.json(
-    { bill: billView(found.bill, found.venue) },
+    { bill: billView(found.bill, found.venue), cardPay },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 };

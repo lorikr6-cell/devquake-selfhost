@@ -1,0 +1,164 @@
+// Card payments through the venue's own Stripe account (ADR 0119, stages 2 and 3): the amount Stripe is asked
+// for, the Checkout Session's form fields, and what is read back from Stripe's answers. Pure and tested; the
+// calls themselves are in stripe-data.ts.
+
+/** Currencies Stripe counts in whole units (no cents). ISK and UGX are not here: Stripe still takes them with two decimals. */
+const ZERO_DECIMAL = new Set([
+  'BIF',
+  'CLP',
+  'DJF',
+  'GNF',
+  'JPY',
+  'KMF',
+  'KRW',
+  'MGA',
+  'PYG',
+  'RWF',
+  'VND',
+  'VUV',
+  'XAF',
+  'XOF',
+  'XPF',
+]);
+/** Currencies with three decimals: not offered (the venue's `decimals` is only 0 or 2). */
+const THREE_DECIMAL = new Set(['BHD', 'JOD', 'KWD', 'OMR', 'TND']);
+
+/**
+ * The amount in Stripe's smallest unit for a venue amount in minor units, or null when it cannot be paid
+ * by card. A venue with 0 decimals (HUF) counts whole forints, but Stripe wants HUF as two-decimal, so x100.
+ */
+export function stripeAmount(minor: number, currency: string, decimals: number): number | null {
+  const cur = currency.trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(cur) || !Number.isInteger(minor) || minor <= 0) return null;
+  if (THREE_DECIMAL.has(cur)) return null;
+  if (decimals !== 0 && decimals !== 2) return null;
+  if (ZERO_DECIMAL.has(cur)) return decimals === 0 ? minor : null;
+  return decimals === 0 ? minor * 100 : minor;
+}
+
+/** Stripe's smallest charge is about 0.50 of the currency; below this the guest pays at the table. */
+export function mayPayByCard(minor: number, currency: string, decimals: number): boolean {
+  const amount = stripeAmount(minor, currency, decimals);
+  if (amount === null) return false;
+  const cur = currency.toUpperCase();
+  if (cur === 'HUF') return amount >= 17500; // Stripe's minimum for HUF is 175 Ft
+  return ZERO_DECIMAL.has(cur) ? amount >= 50 : amount >= 50;
+}
+
+export interface SessionInput {
+  billId: number;
+  venueId: number;
+  venueName: string;
+  tableName: string | null;
+  amount: number;
+  currency: string;
+  successUrl: string;
+  cancelUrl: string;
+  /** Unix seconds; Stripe wants 30 minutes to 24 hours ahead. */
+  expiresAt: number;
+}
+
+/** The form fields for POST /v1/checkout/sessions (one payment of the whole bill, cards only). */
+export function sessionForm(i: SessionInput): URLSearchParams {
+  const p = new URLSearchParams();
+  p.set('mode', 'payment');
+  p.set('payment_method_types[0]', 'card');
+  p.set('line_items[0][quantity]', '1');
+  p.set('line_items[0][price_data][currency]', i.currency.toLowerCase());
+  p.set('line_items[0][price_data][unit_amount]', String(i.amount));
+  p.set(
+    'line_items[0][price_data][product_data][name]',
+    (i.tableName ? `${i.venueName} · ${i.tableName}` : i.venueName).slice(0, 120),
+  );
+  p.set('success_url', i.successUrl);
+  p.set('cancel_url', i.cancelUrl);
+  p.set('expires_at', String(i.expiresAt));
+  p.set('client_reference_id', `bill-${i.billId}`);
+  p.set('metadata[bill]', String(i.billId));
+  p.set('metadata[venue]', String(i.venueId));
+  p.set('payment_intent_data[metadata][bill]', String(i.billId));
+  p.set('payment_intent_data[metadata][venue]', String(i.venueId));
+  return p;
+}
+
+export interface CreatedSession {
+  id: string;
+  url: string;
+}
+
+/** The id and hosted page of Stripe's answer; null when it is not a usable session (never trust the shape). */
+export function readCreated(body: unknown): CreatedSession | null {
+  if (!body || typeof body !== 'object') return null;
+  const b = body as Record<string, unknown>;
+  if (typeof b.id !== 'string' || !/^cs_(test|live)_[A-Za-z0-9]{8,200}$/.test(b.id)) return null;
+  if (typeof b.url !== 'string' || !/^https:\/\/checkout\.stripe\.com\//.test(b.url)) return null;
+  return { id: b.id, url: b.url };
+}
+
+export interface PaidEvent {
+  eventId: string;
+  sessionId: string;
+  billId: number;
+  venueId: number;
+  amountTotal: number;
+  currency: string;
+}
+
+export type ReadEvent = { kind: 'paid'; event: PaidEvent } | { kind: 'ignored' } | { kind: 'bad' };
+
+/** What a verified webhook body means for us: a paid Checkout Session, something to ignore, or garbage. */
+export function readEvent(raw: string): ReadEvent {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return { kind: 'bad' };
+  }
+  if (!json || typeof json !== 'object') return { kind: 'bad' };
+  const e = json as Record<string, unknown>;
+  if (typeof e.id !== 'string' || e.id.length > 80 || typeof e.type !== 'string')
+    return { kind: 'bad' };
+  if (e.type !== 'checkout.session.completed') return { kind: 'ignored' };
+  const obj = (e.data as { object?: Record<string, unknown> } | undefined)?.object;
+  if (!obj || typeof obj.id !== 'string') return { kind: 'bad' };
+  if (obj.payment_status !== 'paid') return { kind: 'ignored' };
+  const meta = (obj.metadata ?? {}) as Record<string, unknown>;
+  const billId = Number(meta.bill);
+  const venueId = Number(meta.venue);
+  const amountTotal = Number(obj.amount_total);
+  if (
+    !Number.isInteger(billId) ||
+    billId <= 0 ||
+    !Number.isInteger(venueId) ||
+    venueId <= 0 ||
+    !Number.isInteger(amountTotal) ||
+    typeof obj.currency !== 'string'
+  )
+    return { kind: 'bad' };
+  return {
+    kind: 'paid',
+    event: {
+      eventId: e.id,
+      sessionId: obj.id,
+      billId,
+      venueId,
+      amountTotal,
+      currency: obj.currency.toUpperCase(),
+    },
+  };
+}
+
+/** Whether a paid session covers the bill as it stands now (amount in Stripe's unit and the currency). */
+export function coversBill(
+  event: Pick<PaidEvent, 'amountTotal' | 'currency'>,
+  billMinor: number,
+  currency: string,
+  decimals: number,
+): boolean {
+  const expected = stripeAmount(billMinor, currency, decimals);
+  return (
+    expected !== null &&
+    event.amountTotal === expected &&
+    event.currency === currency.trim().toUpperCase()
+  );
+}

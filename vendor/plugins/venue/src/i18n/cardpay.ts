@@ -5,7 +5,7 @@ import { defineMessages } from './define';
 const en = {
   cardpay: {
     title: 'Card payments at the table (Stripe)',
-    hint: 'Guests will be able to pay their bill by card on their phone, through your own Stripe account: the money goes straight to you and DevQuake never holds it. Paste a restricted Stripe API key (Checkout Sessions: write) and the webhook signing secret. They are stored encrypted and never shown again. Paying by card is not switched on yet; for now this only saves your keys.',
+    hint: 'Guests will be able to pay their bill by card on their phone, through your own Stripe account: the money goes straight to you and DevQuake never holds it. Paste a restricted Stripe API key (Checkout Sessions: write) and the webhook signing secret. They are stored encrypted and never shown again. In Stripe, add a webhook endpoint for the event checkout.session.completed.',
     apiKey: 'Restricted API key (rk_…)',
     webhook: 'Webhook signing secret (whsec_…)',
     saved: 'Saved: {hint}',
@@ -20,11 +20,27 @@ const en = {
     removeConfirm: 'Remove both keys and switch card payments off?',
     removed: 'Keys removed.',
     failed: 'That did not work. Please check the keys and try again.',
+    webhookUrl: 'Webhook address to add in Stripe',
+    pay: 'Pay by card',
+    paying: 'Opening the secure payment page…',
+    processing: 'Thank you! Waiting for the card payment to be confirmed…',
+    secureNote: 'You pay on Stripe’s secure page. The venue never sees your card.',
+    paidOnline: 'Paid by card online',
+    flagAmountDiffers:
+      'The guests paid by card online, but the bill changed afterwards, so it was not closed. Refund them in your Stripe dashboard, or close the bill yourself.',
+    flagBillClosed:
+      'The guests paid by card online, but the bill had already been paid here. Refund the online payment in your Stripe dashboard.',
+    attentionTitle: 'Card payments that need your attention',
+    attentionDone: 'Handled',
   },
   errors: {
     cardPaySettings:
       'Check the Stripe keys (a restricted key starting rk_ and a webhook secret starting whsec_), and add both before switching card payments on.',
     cardPayNoKey: 'Card payments are not available on this server yet.',
+    cardPayOff: 'Paying by card is not available for this bill.',
+    cardPayNotNow: 'This bill cannot be paid by card right now. Please pay at the table.',
+    cardPayWait: 'Please wait a moment and try again.',
+    cardPayFailed: 'The card payment page could not be opened. Please pay at the table.',
   },
 };
 
@@ -32,7 +48,7 @@ export const cardpayTexts = defineMessages(en, {
   de: {
     cardpay: {
       title: 'Kartenzahlung am Tisch (Stripe)',
-      hint: 'Gäste können künftig ihre Rechnung mit der Karte auf dem Handy bezahlen, über Ihr eigenes Stripe-Konto: Das Geld geht direkt an Sie, DevQuake hält es nie. Fügen Sie einen eingeschränkten Stripe-API-Schlüssel (Checkout Sessions: Schreiben) und das Webhook-Signaturgeheimnis ein. Sie werden verschlüsselt gespeichert und nie wieder angezeigt. Die Kartenzahlung ist noch nicht eingeschaltet; vorerst speichert dies nur Ihre Schlüssel.',
+      hint: 'Gäste können künftig ihre Rechnung mit der Karte auf dem Handy bezahlen, über Ihr eigenes Stripe-Konto: Das Geld geht direkt an Sie, DevQuake hält es nie. Fügen Sie einen eingeschränkten Stripe-API-Schlüssel (Checkout Sessions: Schreiben) und das Webhook-Signaturgeheimnis ein. Sie werden verschlüsselt gespeichert und nie wieder angezeigt. Legen Sie in Stripe einen Webhook-Endpunkt für das Ereignis checkout.session.completed an.',
       apiKey: 'Eingeschränkter API-Schlüssel (rk_…)',
       webhook: 'Webhook-Signaturgeheimnis (whsec_…)',
       saved: 'Gespeichert: {hint}',
@@ -47,17 +63,34 @@ export const cardpayTexts = defineMessages(en, {
       removeConfirm: 'Beide Schlüssel entfernen und die Kartenzahlung ausschalten?',
       removed: 'Schlüssel entfernt.',
       failed: 'Das hat nicht geklappt. Bitte prüfen Sie die Schlüssel und versuchen Sie es erneut.',
+      webhookUrl: 'Webhook-Adresse für Stripe',
+      pay: 'Mit Karte bezahlen',
+      paying: 'Die sichere Zahlungsseite wird geöffnet…',
+      processing: 'Danke! Wir warten auf die Bestätigung der Kartenzahlung…',
+      secureNote: 'Sie zahlen auf der sicheren Seite von Stripe. Das Lokal sieht Ihre Karte nie.',
+      paidOnline: 'Online mit Karte bezahlt',
+      flagAmountDiffers:
+        'Die Gäste haben online mit Karte bezahlt, aber die Rechnung hat sich danach geändert und wurde nicht abgeschlossen. Erstatten Sie den Betrag in Ihrem Stripe-Dashboard oder schließen Sie die Rechnung selbst ab.',
+      flagBillClosed:
+        'Die Gäste haben online mit Karte bezahlt, aber die Rechnung war hier schon bezahlt. Erstatten Sie die Online-Zahlung in Ihrem Stripe-Dashboard.',
+      attentionTitle: 'Kartenzahlungen, die Ihre Aufmerksamkeit brauchen',
+      attentionDone: 'Erledigt',
     },
     errors: {
       cardPaySettings:
         'Prüfen Sie die Stripe-Schlüssel (ein eingeschränkter Schlüssel mit rk_ und ein Webhook-Geheimnis mit whsec_) und tragen Sie beide ein, bevor Sie die Kartenzahlung einschalten.',
       cardPayNoKey: 'Kartenzahlung ist auf diesem Server noch nicht verfügbar.',
+      cardPayOff: 'Für diese Rechnung ist keine Kartenzahlung möglich.',
+      cardPayNotNow:
+        'Diese Rechnung kann gerade nicht mit Karte bezahlt werden. Bitte zahlen Sie am Tisch.',
+      cardPayWait: 'Bitte einen Moment warten und es erneut versuchen.',
+      cardPayFailed: 'Die Zahlungsseite konnte nicht geöffnet werden. Bitte zahlen Sie am Tisch.',
     },
   },
   ro: {
     cardpay: {
       title: 'Plata cu cardul la masă (Stripe)',
-      hint: 'Oaspeții vor putea plăti nota cu cardul de pe telefon, prin contul dvs. Stripe: banii merg direct la dvs., iar DevQuake nu îi ține niciodată. Lipiți o cheie API Stripe restricționată (Checkout Sessions: scriere) și secretul de semnare al webhook-ului. Sunt stocate criptat și nu se mai afișează. Plata cu cardul nu este încă activată; deocamdată aici doar se salvează cheile.',
+      hint: 'Oaspeții vor putea plăti nota cu cardul de pe telefon, prin contul dvs. Stripe: banii merg direct la dvs., iar DevQuake nu îi ține niciodată. Lipiți o cheie API Stripe restricționată (Checkout Sessions: scriere) și secretul de semnare al webhook-ului. Sunt stocate criptat și nu se mai afișează. În Stripe, adăugați un endpoint webhook pentru evenimentul checkout.session.completed.',
       apiKey: 'Cheie API restricționată (rk_…)',
       webhook: 'Secret de semnare webhook (whsec_…)',
       saved: 'Salvat: {hint}',
@@ -72,17 +105,34 @@ export const cardpayTexts = defineMessages(en, {
       removeConfirm: 'Ștergeți ambele chei și opriți plata cu cardul?',
       removed: 'Chei șterse.',
       failed: 'Nu a mers. Verificați cheile și încercați din nou.',
+      webhookUrl: 'Adresa webhook de adăugat în Stripe',
+      pay: 'Plătește cu cardul',
+      paying: 'Se deschide pagina de plată securizată…',
+      processing: 'Mulțumim! Așteptăm confirmarea plății cu cardul…',
+      secureNote: 'Plătiți pe pagina securizată Stripe. Localul nu vă vede niciodată cardul.',
+      paidOnline: 'Plătit online cu cardul',
+      flagAmountDiffers:
+        'Oaspeții au plătit online cu cardul, dar nota s-a schimbat după aceea, așa că nu a fost închisă. Rambursați-le în panoul Stripe sau închideți nota dvs.',
+      flagBillClosed:
+        'Oaspeții au plătit online cu cardul, dar nota fusese deja plătită aici. Rambursați plata online în panoul Stripe.',
+      attentionTitle: 'Plăți cu cardul care necesită atenția dvs.',
+      attentionDone: 'Rezolvat',
     },
     errors: {
       cardPaySettings:
         'Verificați cheile Stripe (o cheie restricționată care începe cu rk_ și un secret webhook care începe cu whsec_) și adăugați-le pe ambele înainte de a activa plata cu cardul.',
       cardPayNoKey: 'Plata cu cardul nu este încă disponibilă pe acest server.',
+      cardPayOff: 'Plata cu cardul nu este disponibilă pentru această notă.',
+      cardPayNotNow:
+        'Această notă nu poate fi plătită acum cu cardul. Vă rugăm să plătiți la masă.',
+      cardPayWait: 'Așteptați puțin și încercați din nou.',
+      cardPayFailed: 'Pagina de plată nu a putut fi deschisă. Vă rugăm să plătiți la masă.',
     },
   },
   hu: {
     cardpay: {
       title: 'Kártyás fizetés az asztalnál (Stripe)',
-      hint: 'A vendégek a jövőben a telefonjukon kártyával fizethetik ki a számlát, a saját Stripe-fiókján keresztül: a pénz közvetlenül Önhöz érkezik, a DevQuake soha nem kezeli. Illesszen be egy korlátozott Stripe API-kulcsot (Checkout Sessions: írás) és a webhook aláírási titkát. Titkosítva tároljuk őket, és soha többé nem mutatjuk meg. A kártyás fizetés még nincs bekapcsolva; egyelőre csak a kulcsokat menti.',
+      hint: 'A vendégek a jövőben a telefonjukon kártyával fizethetik ki a számlát, a saját Stripe-fiókján keresztül: a pénz közvetlenül Önhöz érkezik, a DevQuake soha nem kezeli. Illesszen be egy korlátozott Stripe API-kulcsot (Checkout Sessions: írás) és a webhook aláírási titkát. Titkosítva tároljuk őket, és soha többé nem mutatjuk meg. A Stripe-ban vegyen fel egy webhook végpontot a checkout.session.completed eseményhez.',
       apiKey: 'Korlátozott API-kulcs (rk_…)',
       webhook: 'Webhook aláírási titok (whsec_…)',
       saved: 'Mentve: {hint}',
@@ -97,17 +147,33 @@ export const cardpayTexts = defineMessages(en, {
       removeConfirm: 'Törli mindkét kulcsot és kikapcsolja a kártyás fizetést?',
       removed: 'Kulcsok törölve.',
       failed: 'Nem sikerült. Ellenőrizze a kulcsokat, és próbálja újra.',
+      webhookUrl: 'A Stripe-ban megadandó webhook-cím',
+      pay: 'Fizetés kártyával',
+      paying: 'A biztonságos fizetési oldal megnyitása…',
+      processing: 'Köszönjük! Várjuk a kártyás fizetés visszaigazolását…',
+      secureNote: 'A Stripe biztonságos oldalán fizet. A hely sosem látja a kártyáját.',
+      paidOnline: 'Online kártyával fizetve',
+      flagAmountDiffers:
+        'A vendégek online kártyával fizettek, de a számla utána megváltozott, ezért nem zárult le. Térítse vissza a Stripe-irányítópulton, vagy zárja le Ön a számlát.',
+      flagBillClosed:
+        'A vendégek online kártyával fizettek, de a számla itt már ki volt fizetve. Térítse vissza az online fizetést a Stripe-irányítópulton.',
+      attentionTitle: 'Figyelmet igénylő kártyás fizetések',
+      attentionDone: 'Kezelve',
     },
     errors: {
       cardPaySettings:
         'Ellenőrizze a Stripe-kulcsokat (rk_-val kezdődő korlátozott kulcs és whsec_-kel kezdődő webhook-titok), és mindkettőt adja meg a kártyás fizetés bekapcsolása előtt.',
       cardPayNoKey: 'A kártyás fizetés ezen a szerveren még nem érhető el.',
+      cardPayOff: 'Ennél a számlánál nem érhető el a kártyás fizetés.',
+      cardPayNotNow: 'Ez a számla most nem fizethető kártyával. Kérjük, fizessen az asztalnál.',
+      cardPayWait: 'Várjon egy pillanatot, és próbálja újra.',
+      cardPayFailed: 'A fizetési oldalt nem sikerült megnyitni. Kérjük, fizessen az asztalnál.',
     },
   },
   it: {
     cardpay: {
       title: 'Pagamento con carta al tavolo (Stripe)',
-      hint: 'Gli ospiti potranno pagare il conto con la carta dal telefono, tramite il tuo account Stripe: il denaro arriva direttamente a te e DevQuake non lo tiene mai. Incolla una chiave API Stripe con restrizioni (Checkout Sessions: scrittura) e il segreto di firma del webhook. Vengono salvati cifrati e non più mostrati. Il pagamento con carta non è ancora attivo; per ora qui si salvano solo le chiavi.',
+      hint: 'Gli ospiti potranno pagare il conto con la carta dal telefono, tramite il tuo account Stripe: il denaro arriva direttamente a te e DevQuake non lo tiene mai. Incolla una chiave API Stripe con restrizioni (Checkout Sessions: scrittura) e il segreto di firma del webhook. Vengono salvati cifrati e non più mostrati. In Stripe, aggiungi un endpoint webhook per l’evento checkout.session.completed.',
       apiKey: 'Chiave API con restrizioni (rk_…)',
       webhook: 'Segreto di firma del webhook (whsec_…)',
       saved: 'Salvata: {hint}',
@@ -122,17 +188,34 @@ export const cardpayTexts = defineMessages(en, {
       removeConfirm: 'Rimuovere entrambe le chiavi e disattivare il pagamento con carta?',
       removed: 'Chiavi rimosse.',
       failed: 'Non ha funzionato. Controlla le chiavi e riprova.',
+      webhookUrl: 'Indirizzo webhook da aggiungere in Stripe',
+      pay: 'Paga con carta',
+      paying: 'Apertura della pagina di pagamento sicura…',
+      processing: 'Grazie! Attendiamo la conferma del pagamento con carta…',
+      secureNote: 'Paghi sulla pagina sicura di Stripe. Il locale non vede mai la tua carta.',
+      paidOnline: 'Pagato online con carta',
+      flagAmountDiffers:
+        'Gli ospiti hanno pagato online con carta, ma il conto è cambiato dopo e non è stato chiuso. Rimborsali dalla dashboard di Stripe oppure chiudi tu il conto.',
+      flagBillClosed:
+        'Gli ospiti hanno pagato online con carta, ma il conto era già stato pagato qui. Rimborsa il pagamento online dalla dashboard di Stripe.',
+      attentionTitle: 'Pagamenti con carta che richiedono la tua attenzione',
+      attentionDone: 'Gestito',
     },
     errors: {
       cardPaySettings:
         'Controlla le chiavi Stripe (una chiave con restrizioni che inizia con rk_ e un segreto webhook che inizia con whsec_) e inseriscile entrambe prima di attivare il pagamento con carta.',
       cardPayNoKey: 'Il pagamento con carta non è ancora disponibile su questo server.',
+      cardPayOff: 'Il pagamento con carta non è disponibile per questo conto.',
+      cardPayNotNow:
+        'Questo conto non può essere pagato con carta in questo momento. Paga al tavolo.',
+      cardPayWait: 'Attendi un momento e riprova.',
+      cardPayFailed: 'Non è stato possibile aprire la pagina di pagamento. Paga al tavolo.',
     },
   },
   es: {
     cardpay: {
       title: 'Pago con tarjeta en la mesa (Stripe)',
-      hint: 'Los clientes podrán pagar su cuenta con tarjeta desde el móvil, con tu propia cuenta de Stripe: el dinero va directo a ti y DevQuake nunca lo retiene. Pega una clave de API de Stripe restringida (Checkout Sessions: escritura) y el secreto de firma del webhook. Se guardan cifrados y no se vuelven a mostrar. El pago con tarjeta aún no está activado; por ahora esto solo guarda tus claves.',
+      hint: 'Los clientes podrán pagar su cuenta con tarjeta desde el móvil, con tu propia cuenta de Stripe: el dinero va directo a ti y DevQuake nunca lo retiene. Pega una clave de API de Stripe restringida (Checkout Sessions: escritura) y el secreto de firma del webhook. Se guardan cifrados y no se vuelven a mostrar. En Stripe, añade un endpoint de webhook para el evento checkout.session.completed.',
       apiKey: 'Clave de API restringida (rk_…)',
       webhook: 'Secreto de firma del webhook (whsec_…)',
       saved: 'Guardada: {hint}',
@@ -147,11 +230,27 @@ export const cardpayTexts = defineMessages(en, {
       removeConfirm: '¿Quitar ambas claves y desactivar el pago con tarjeta?',
       removed: 'Claves quitadas.',
       failed: 'No ha funcionado. Revisa las claves e inténtalo de nuevo.',
+      webhookUrl: 'Dirección de webhook para añadir en Stripe',
+      pay: 'Pagar con tarjeta',
+      paying: 'Abriendo la página de pago segura…',
+      processing: '¡Gracias! Esperando la confirmación del pago con tarjeta…',
+      secureNote: 'Pagas en la página segura de Stripe. El local nunca ve tu tarjeta.',
+      paidOnline: 'Pagado online con tarjeta',
+      flagAmountDiffers:
+        'Los clientes pagaron online con tarjeta, pero la cuenta cambió después y no se cerró. Devuélveles el dinero en tu panel de Stripe o cierra tú la cuenta.',
+      flagBillClosed:
+        'Los clientes pagaron online con tarjeta, pero la cuenta ya estaba pagada aquí. Devuelve el pago online en tu panel de Stripe.',
+      attentionTitle: 'Pagos con tarjeta que necesitan tu atención',
+      attentionDone: 'Gestionado',
     },
     errors: {
       cardPaySettings:
         'Revisa las claves de Stripe (una clave restringida que empiece por rk_ y un secreto de webhook que empiece por whsec_) y añade ambas antes de activar el pago con tarjeta.',
       cardPayNoKey: 'El pago con tarjeta aún no está disponible en este servidor.',
+      cardPayOff: 'El pago con tarjeta no está disponible para esta cuenta.',
+      cardPayNotNow: 'Esta cuenta no se puede pagar con tarjeta ahora. Paga en la mesa.',
+      cardPayWait: 'Espera un momento e inténtalo de nuevo.',
+      cardPayFailed: 'No se pudo abrir la página de pago. Paga en la mesa.',
     },
   },
 });
