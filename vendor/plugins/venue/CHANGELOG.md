@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.56.0
+
+- The owner’s Windows and Linux apps can now sell a gift card from the “Gift cards” screen: type the amount and how it was paid, and the app shows the code to hand to the guest. The money goes into today’s drawer like a sale at the till.
+
 ## 0.55.0
 
 - The owner’s Windows and Linux apps have a new “Venue settings” screen: change the venue’s name, switch the public menu on or off, and allow or stop guests ordering from the table. Country, currency and VAT rates stay on the website.
