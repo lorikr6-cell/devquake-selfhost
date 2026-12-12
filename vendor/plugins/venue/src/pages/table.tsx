@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
+import { Link } from '@devquake/ui';
 import { GuestCall } from '../components/guest-call';
+import { GuestFeedback } from '../components/guest-feedback';
 import { GuestOrder } from '../components/guest-order';
 import { lastOrderOfTable } from '../lib/guest-orders';
 import { TableView } from '../components/table-view';
@@ -73,6 +75,16 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
     const orderItems = ordering ? await withHappyPrices(ctx.db, venue.id, ordering[0].items) : [];
     return (
       <>
+        {venue.booking.online ? (
+          <p className="mb-4">
+            <Link
+              href={`/book/${venue.slug}`}
+              className="inline-flex min-h-10 items-center rounded-md bg-quake px-4 py-2 font-medium text-white"
+            >
+              {t('booking.bookLink')}
+            </Link>
+          </p>
+        ) : null}
         <DesignedMenu db={ctx.db} venue={venue} intro={t('table.guestIntro')} t={t} />
         {ordering ? (
           <GuestOrder
@@ -103,6 +115,7 @@ export default async function TablePage({ ctx, params }: PluginPageProps) {
             }
           />
         ) : null}
+        <GuestFeedback code={code} />
         <GuestCall
           code={code}
           waiterName={bill?.waiterName ?? null}

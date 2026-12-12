@@ -176,7 +176,7 @@ const en = {
       },
       sticker: {
         title: 'What guests see at the table',
-        body: 'Scanning a table’s sticker shows the menu and a “Call the waiter” button. When guests ordering is on in Settings, guests can order from here: the order waits for the waiter to confirm it.',
+        body: 'Scanning a table’s sticker shows the menu and a “Call the waiter” button. When guests ordering is on in Settings, guests can order from here: the order waits for the waiter to confirm it. It also has a button to book a table (when online booking is on) and a form to rate the visit with stars and leave a comment for you.',
         marks: {
           m1: 'Calls the waiter to the table.',
         },
@@ -432,7 +432,7 @@ const de = {
       },
       sticker: {
         title: 'Was Gäste am Tisch sehen',
-        body: 'Das Scannen des Tischaufklebers zeigt die Speisekarte und einen Knopf „Kellner rufen“. Ist Bestellen vom Tisch aus in den Einstellungen aktiviert, können Gäste hier bestellen: Die Bestellung wartet auf die Bestätigung des Kellners.',
+        body: 'Das Scannen des Tischaufklebers zeigt die Speisekarte und einen Knopf „Kellner rufen“. Ist Bestellen vom Tisch aus in den Einstellungen aktiviert, können Gäste hier bestellen: Die Bestellung wartet auf die Bestätigung des Kellners. Außerdem gibt es einen Knopf zum Reservieren eines Tisches (wenn die Online-Reservierung eingeschaltet ist) und ein Formular, um den Besuch mit Sternen zu bewerten und einen Kommentar zu hinterlassen.',
         marks: {
           m1: 'Ruft den Kellner an den Tisch.',
         },
@@ -688,7 +688,7 @@ const ro = {
       },
       sticker: {
         title: 'Ce văd oaspeții la masă',
-        body: 'Scanarea autocolantului mesei arată meniul și un buton „Cheamă ospătarul”. Cu comanda de la masă activă în Setări, oaspeții pot comanda de aici: comanda așteaptă confirmarea ospătarului.',
+        body: 'Scanarea autocolantului mesei arată meniul și un buton „Cheamă ospătarul”. Cu comanda de la masă activă în Setări, oaspeții pot comanda de aici: comanda așteaptă confirmarea ospătarului. Mai are un buton pentru a rezerva o masă (când rezervarea online este pornită) și un formular pentru a evalua vizita cu stele și a lăsa un comentariu.',
         marks: {
           m1: 'Cheamă ospătarul la masă.',
         },
@@ -944,7 +944,7 @@ const hu = {
       },
       sticker: {
         title: 'Amit a vendégek az asztalnál látnak',
-        body: 'Az asztal matricájának beolvasása megmutatja az étlapot és a „Pincér hívása” gombot. Ha a Beállításokban be van kapcsolva az asztalról rendelés, a vendégek innen rendelhetnek: a rendelés a pincér jóváhagyására vár.',
+        body: 'Az asztal matricájának beolvasása megmutatja az étlapot és a „Pincér hívása” gombot. Ha a Beállításokban be van kapcsolva az asztalról rendelés, a vendégek innen rendelhetnek: a rendelés a pincér jóváhagyására vár. Van rajta egy gomb asztalfoglaláshoz (ha az online foglalás be van kapcsolva), és egy űrlap, amellyel csillagokkal értékelhetik a látogatást, és megjegyzést hagyhatnak.',
         marks: {
           m1: 'Az asztalhoz hívja a pincért.',
         },
@@ -1200,7 +1200,7 @@ const it = {
       },
       sticker: {
         title: 'Cosa vedono gli ospiti al tavolo',
-        body: 'Scansionando l’adesivo del tavolo compaiono il menu e un pulsante «Chiama il cameriere». Con l’ordine dal tavolo attivo nelle Impostazioni, gli ospiti possono ordinare da qui: l’ordine aspetta la conferma del cameriere.',
+        body: 'Scansionando l’adesivo del tavolo compaiono il menu e un pulsante «Chiama il cameriere». Con l’ordine dal tavolo attivo nelle Impostazioni, gli ospiti possono ordinare da qui: l’ordine aspetta la conferma del cameriere. C’è anche un pulsante per prenotare un tavolo (quando la prenotazione online è attiva) e un modulo per valutare la visita con le stelle e lasciare un commento.',
         marks: {
           m1: 'Chiama il cameriere al tavolo.',
         },
@@ -1456,7 +1456,7 @@ const es = {
       },
       sticker: {
         title: 'Lo que ven los clientes en la mesa',
-        body: 'Al escanear la pegatina de la mesa aparecen la carta y un botón «Llamar al camarero». Con pedir desde la mesa activado en Ajustes, los clientes pueden pedir desde aquí: el pedido espera la confirmación del camarero.',
+        body: 'Al escanear la pegatina de la mesa aparecen la carta y un botón «Llamar al camarero». Con pedir desde la mesa activado en Ajustes, los clientes pueden pedir desde aquí: el pedido espera la confirmación del camarero. También tiene un botón para reservar una mesa (cuando la reserva en línea está activada) y un formulario para valorar la visita con estrellas y dejar un comentario.',
         marks: {
           m1: 'Llama al camarero a la mesa.',
         },

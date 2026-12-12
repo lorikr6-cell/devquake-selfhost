@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.90.0
+
+- The page a table's QR sticker opens now has everything in one place: the menu, the “Call the waiter” button and ordering as before, plus a button to book a table (when online booking is on) and the form to rate the visit and leave a comment. Print a sticker per table on the Tables page; you read the ratings under “Guests’ feedback”.
+
 ## 0.89.0
 
 - Your venue now has its own page for guests at `venue.devquake.com/v/<your address>`, made from what Venue already knows: your name and logo, a tagline and a few words about you, the menu with prices, the opening hours, the average rating (from three ratings, never the comments), a button to book a table (or to call you) and a footer with your address, phone, email and your own links with a small icon and a label (up to 8, https only). Switch it on under “Venue page” in the settings, choose a light or dark look and an accent colour, and decide which sections show. The overview has a tile and a link that opens the page. Needs migration 0043 in the venue database.
