@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.108.0
+
+- The Linux and Windows owner apps can now say how a takeaway or delivery order was paid, which puts it on a bill, and open its payment note on the website. You need the next version of the app for this.
+
 ## 0.107.0
 
 - Takeaway and delivery orders can now go on a bill: when you hand one over, say whether the guest paid in cash, by card or another way. It then counts in your sales, the daily closing and the reports, and has its own payment note. You can still hand an order over without a bill, and add it to one later.
