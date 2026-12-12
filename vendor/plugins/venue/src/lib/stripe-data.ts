@@ -596,3 +596,78 @@ export async function onlineCardOfMonth(
     };
   }
 }
+
+export type OnlinePaymentKind = 'bill' | 'share' | 'items' | 'tip';
+
+export interface OnlinePayment {
+  kind: OnlinePaymentKind;
+  at: Date;
+  tableName: string | null;
+  amountMinor: number;
+  /** Stripe's Checkout session number (to find it in the dashboard); null for a whole bill, which keeps none. */
+  sessionId: string | null;
+}
+
+/**
+ * The venue's most recent online card payments, newest first: whole bills, shares, items and tips (the bills are
+ * kept for six months, so this is what the owner can match with Stripe's own list). A table that does not exist yet
+ * (migration not applied) just adds nothing.
+ */
+export async function onlinePaymentsOf(
+  db: Db,
+  venueId: number,
+  limit = 60,
+): Promise<OnlinePayment[]> {
+  // The queries below read at most 60 rows each (the most the list shows).
+  type Row = { at: string | Date; tbl: string | null; amount: number | string; session?: string };
+  const out: OnlinePayment[] = [];
+  const whole = await db
+    .query<Row>(
+      `SELECT finalized_at AS at, table_name AS tbl, pay_card_minor AS amount FROM bills
+        WHERE venue_id = ? AND online_paid = 1 AND finalized_at IS NOT NULL ORDER BY finalized_at DESC LIMIT 60`,
+      [venueId],
+    )
+    .catch(() => [] as Row[]);
+  for (const r of whole)
+    out.push({
+      kind: 'bill',
+      at: new Date(r.at),
+      tableName: r.tbl,
+      amountMinor: Number(r.amount ?? 0),
+      sessionId: null,
+    });
+  const partRows = async (withItems: boolean) =>
+    db.query<Row & { items?: string | null }>(
+      `SELECT p.paid_at AS at, b.table_name AS tbl, p.amount_minor AS amount, p.session_id AS session${
+        withItems ? ', p.items AS items' : ''
+      } FROM bill_part_pays p JOIN bills b ON b.id = p.bill_id
+        WHERE p.venue_id = ? AND p.status = 'paid' AND p.paid_at IS NOT NULL ORDER BY p.paid_at DESC LIMIT 60`,
+      [venueId],
+    );
+  const parts = await partRows(true).catch(() => partRows(false).catch(() => []));
+  for (const r of parts)
+    out.push({
+      kind: 'items' in r && r.items ? 'items' : 'share',
+      at: new Date(r.at),
+      tableName: r.tbl,
+      amountMinor: Number(r.amount ?? 0),
+      sessionId: r.session ?? null,
+    });
+  const tips = await db
+    .query<Row>(
+      `SELECT t.paid_at AS at, b.table_name AS tbl, t.amount_minor AS amount, t.session_id AS session
+         FROM bill_tips t JOIN bills b ON b.id = t.bill_id
+        WHERE t.venue_id = ? AND t.status = 'paid' AND t.paid_at IS NOT NULL ORDER BY t.paid_at DESC LIMIT 60`,
+      [venueId],
+    )
+    .catch(() => [] as Row[]);
+  for (const r of tips)
+    out.push({
+      kind: 'tip',
+      at: new Date(r.at),
+      tableName: r.tbl,
+      amountMinor: Number(r.amount ?? 0),
+      sessionId: r.session ?? null,
+    });
+  return out.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, limit);
+}

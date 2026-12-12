@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.86.0
+
+- The Windows and Linux owner apps get an “Online payments” list: the last 60 card payments guests made on their phones (whole bills, shares, items and tips) with the time, the table, the amount and Stripe's reference, so you can match them with your Stripe dashboard. (Needs the next app version.)
+
 ## 0.85.0
 
 - The Help screen of the Windows and Linux owner apps can now show each screen's picture with its numbered notes, as the website manual does. (Needs the next app version.)
