@@ -39,6 +39,8 @@ const en = {
     tipTitle: 'Leave a tip',
     tipCustom: 'Another amount',
     tipSend: 'Tip',
+    tipNoticeTitle: 'Tips left after paying',
+    tipNoticeDismiss: 'Got it',
     tipThanks: 'Thank you for the tip!',
     tipNote:
       'Paid by card on Stripe’s secure page, straight to the venue. It is not part of the bill.',
@@ -121,6 +123,8 @@ export const cardpayTexts = defineMessages(en, {
       tipTitle: 'Trinkgeld geben',
       tipCustom: 'Anderer Betrag',
       tipSend: 'Trinkgeld',
+      tipNoticeTitle: 'Nach dem Bezahlen hinterlassenes Trinkgeld',
+      tipNoticeDismiss: 'Verstanden',
       tipThanks: 'Danke für das Trinkgeld!',
       tipNote:
         'Bezahlt mit Karte auf der sicheren Seite von Stripe, direkt an das Lokal. Es gehört nicht zur Rechnung.',
@@ -202,6 +206,8 @@ export const cardpayTexts = defineMessages(en, {
       tipTitle: 'Lasă un bacșiș',
       tipCustom: 'Altă sumă',
       tipSend: 'Bacșiș',
+      tipNoticeTitle: 'Bacșișuri lăsate după plată',
+      tipNoticeDismiss: 'Am înțeles',
       tipThanks: 'Mulțumim pentru bacșiș!',
       tipNote:
         'Plătit cu cardul pe pagina securizată Stripe, direct localului. Nu face parte din notă.',
@@ -283,6 +289,8 @@ export const cardpayTexts = defineMessages(en, {
       tipTitle: 'Borravaló adása',
       tipCustom: 'Más összeg',
       tipSend: 'Borravaló',
+      tipNoticeTitle: 'Fizetés után hagyott borravalók',
+      tipNoticeDismiss: 'Értem',
       tipThanks: 'Köszönjük a borravalót!',
       tipNote:
         'Kártyával fizetve a Stripe biztonságos oldalán, közvetlenül a helynek. Nem része a számlának.',
@@ -363,6 +371,8 @@ export const cardpayTexts = defineMessages(en, {
       tipTitle: 'Lascia una mancia',
       tipCustom: 'Altro importo',
       tipSend: 'Mancia',
+      tipNoticeTitle: 'Mance lasciate dopo il pagamento',
+      tipNoticeDismiss: 'Ho capito',
       tipThanks: 'Grazie per la mancia!',
       tipNote:
         'Pagata con carta sulla pagina sicura di Stripe, direttamente al locale. Non fa parte del conto.',
@@ -445,6 +455,8 @@ export const cardpayTexts = defineMessages(en, {
       tipTitle: 'Dejar propina',
       tipCustom: 'Otro importe',
       tipSend: 'Propina',
+      tipNoticeTitle: 'Propinas dejadas tras pagar',
+      tipNoticeDismiss: 'Entendido',
       tipThanks: '¡Gracias por la propina!',
       tipNote:
         'Pagada con tarjeta en la página segura de Stripe, directamente al local. No forma parte de la cuenta.',

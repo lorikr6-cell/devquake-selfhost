@@ -7,6 +7,8 @@ import { formatMinor } from '../lib/model';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import type { Call } from '../lib/calls';
 import { CallsPanel, PushToggle } from './calls-panel';
+import { TipsPanel } from './tips-panel';
+import type { RecentTip } from '../lib/tip-data';
 import type { GuestOrder } from '../lib/guest-orders';
 import { OrdersPanel } from './orders-panel';
 import { Status } from './status';
@@ -142,6 +144,7 @@ export function StaffPicker({
 export function FloorView({
   initial,
   initialCalls = [],
+  initialTips = [],
   initialOrders = [],
   initialRequests = 0,
   currency,
@@ -154,6 +157,7 @@ export function FloorView({
   initial: FloorTable[];
   /** The tables calling now (guests raised a hand). */
   initialCalls?: Call[];
+  initialTips?: RecentTip[];
   /** Guests' orders waiting for a waiter. */
   initialOrders?: GuestOrder[];
   /** Booking requests from the public page waiting for an answer. */
@@ -172,6 +176,7 @@ export function FloorView({
   const [calls, setCalls] = useState(initialCalls);
   const [orders, setOrders] = useState(initialOrders);
   const [requests, setRequests] = useState(initialRequests);
+  const [tips, setTips] = useState(initialTips);
   const [q, setQ] = useState('');
   const refresh = useCallback(async () => {
     const res = await fetch('/api/floor/tables', { cache: 'no-store' }).catch(() => null);
@@ -181,11 +186,13 @@ export function FloorView({
       calls?: Call[];
       orders?: GuestOrder[];
       requests?: number;
+      tips?: RecentTip[];
     };
     setTables(data.tables);
     if (data.calls) setCalls(data.calls);
     if (data.orders) setOrders(data.orders);
     if (typeof data.requests === 'number') setRequests(data.requests);
+    if (data.tips) setTips(data.tips);
   }, []);
   useVisibleInterval(refresh, 10_000);
   const query = q.trim().toLowerCase();
@@ -207,6 +214,7 @@ export function FloorView({
       />
       <OrdersPanel orders={orders} onChange={setOrders} currency={currency} decimals={decimals} />
       <CallsPanel calls={calls} onChange={setCalls} />
+      <TipsPanel tips={tips} currency={currency} decimals={decimals} />
       <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"

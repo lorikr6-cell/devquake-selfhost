@@ -4,7 +4,14 @@ import type { StripeMode } from './card-payments';
 import type { Venue } from './data';
 import { cardPayAvailable, SESSION_GAP_SECONDS, SESSION_MINUTES } from './stripe-data';
 import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
-import { MAX_TIPS_PER_BILL, tipOffer, withinTipWindow, type TipOffer } from './tip-later';
+import {
+  MAX_TIPS_PER_BILL,
+  TIP_NOTICE_HOURS,
+  TIP_NOTICE_MAX,
+  tipOffer,
+  withinTipWindow,
+  type TipOffer,
+} from './tip-later';
 import type { Bill } from './floor';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
@@ -156,4 +163,42 @@ export async function applyTipEvent(
     [event.eventId, venue.id],
   );
   return counted ? 'tip' : 'duplicate';
+}
+
+export interface RecentTip {
+  id: number;
+  tableName: string;
+  amountMinor: number;
+  /** When it was paid (UTC, ISO). */
+  paidAt: string;
+}
+
+/**
+ * The tips guests left after paying in the last few hours (newest first), for the floor's notice: the table's name
+ * (kept on the bill) and the amount. No guest data. Empty before migration 0038.
+ */
+export async function recentTips(db: Db, venueId: number): Promise<RecentTip[]> {
+  try {
+    const rows = await db.query<{
+      id: number;
+      table_name: string | null;
+      amount_minor: number;
+      paid_at: Date;
+    }>(
+      `SELECT t.id, b.table_name, t.amount_minor, t.paid_at
+         FROM bill_tips t JOIN bills b ON b.id = t.bill_id
+        WHERE t.venue_id = ? AND t.status = 'paid'
+          AND t.paid_at > UTC_TIMESTAMP() - INTERVAL ${TIP_NOTICE_HOURS} HOUR
+        ORDER BY t.paid_at DESC, t.id DESC LIMIT ${TIP_NOTICE_MAX}`,
+      [venueId],
+    );
+    return rows.map((r) => ({
+      id: Number(r.id),
+      tableName: r.table_name ?? '',
+      amountMinor: Number(r.amount_minor),
+      paidAt: new Date(r.paid_at).toISOString(),
+    }));
+  } catch {
+    return [];
+  }
 }

@@ -10,6 +10,7 @@ import { waitingOrders } from '../lib/guest-orders';
 import { listTables, staffList } from '../lib/floor';
 import { floorActor } from '../lib/floor-api';
 import { TABLET_COOKIE } from '../lib/secure';
+import { recentTips } from '../lib/tip-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx))('nav.floor'), robots: { index: false } };
@@ -64,11 +65,12 @@ export default async function Floor({ ctx }: PluginPageProps) {
       openCalls(ctx.db, found.venue.id),
       waitingOrders(ctx.db, found.venue.id),
       requestCount(ctx.db, found.venue.id, todayIn(ctx.timeZone || 'UTC')),
+      recentTips(ctx.db, found.venue.id),
     ]);
   } catch (err) {
     return fail('data', err, true);
   }
-  const [tables, calls, orders, requests] = loaded;
+  const [tables, calls, orders, requests, tips] = loaded;
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl font-bold">
@@ -92,6 +94,7 @@ export default async function Floor({ ctx }: PluginPageProps) {
         initialCalls={calls}
         initialOrders={orders}
         initialRequests={requests}
+        initialTips={tips}
         currency={found.venue.currency}
         decimals={found.venue.decimals}
         actorName={found.actor.name}

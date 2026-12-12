@@ -7,6 +7,9 @@ import { mayPayByCard } from './stripe';
 
 export const TIP_WINDOW_HOURS = 24;
 export const MAX_TIPS_PER_BILL = 5;
+/** How long a paid tip stays on the floor's notice (hours) and at most how many are shown. */
+export const TIP_NOTICE_HOURS = 3;
+export const TIP_NOTICE_MAX = 5;
 
 /** Whether a bill finalised at `finalizedAt` still accepts a tip at `now`. */
 export function withinTipWindow(finalizedAt: Date | null, now: Date = new Date()): boolean {

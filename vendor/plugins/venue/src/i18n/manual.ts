@@ -114,7 +114,7 @@ const en = {
       },
       floor: {
         title: 'The floor',
-        body: 'Every table at a glance: free, with an open bill or booked. Search for a table and tap it to open or continue its bill. Notifications tell the waiter when guests call or when an online card payment needs attention. The side menu goes to every staff page; booking requests show as a number.',
+        body: 'Every table at a glance: free, with an open bill or booked. Search for a table and tap it to open or continue its bill. Notifications tell the waiter when guests call or when an online card payment needs attention. The side menu goes to every staff page; booking requests show as a number. When a guest leaves a tip by card after paying, a green notice lists the table and the amount until you tap “Got it”.',
         marks: {
           m1: 'Guests calling right now.',
           m2: 'Find a table.',
@@ -370,7 +370,7 @@ const de = {
       },
       floor: {
         title: 'Der Service',
-        body: 'Jeder Tisch auf einen Blick: frei, mit offener Rechnung oder reserviert. Suche einen Tisch und tippe ihn an, um seine Rechnung zu öffnen oder fortzusetzen. Benachrichtigungen melden dem Kellner, wenn Gäste rufen oder eine Online-Kartenzahlung Aufmerksamkeit braucht. Das Seitenmenü führt zu allen Personalseiten; Buchungsanfragen erscheinen als Zahl.',
+        body: 'Jeder Tisch auf einen Blick: frei, mit offener Rechnung oder reserviert. Suche einen Tisch und tippe ihn an, um seine Rechnung zu öffnen oder fortzusetzen. Benachrichtigungen melden dem Kellner, wenn Gäste rufen oder eine Online-Kartenzahlung Aufmerksamkeit braucht. Das Seitenmenü führt zu allen Personalseiten; Buchungsanfragen erscheinen als Zahl. Gibt ein Gast nach dem Bezahlen per Karte Trinkgeld, listet ein grüner Hinweis Tisch und Betrag, bis du „Verstanden“ antippst.',
         marks: {
           m1: 'Gäste, die gerade rufen.',
           m2: 'Einen Tisch finden.',
@@ -626,7 +626,7 @@ const ro = {
       },
       floor: {
         title: 'Sala',
-        body: 'Fiecare masă dintr-o privire: liberă, cu notă deschisă sau rezervată. Caută o masă și atinge-o pentru a deschide sau continua nota. Notificările anunță ospătarul când oaspeții cheamă sau când o plată online cu cardul cere atenție. Meniul lateral duce la toate paginile personalului; cererile de rezervare apar ca un număr.',
+        body: 'Fiecare masă dintr-o privire: liberă, cu notă deschisă sau rezervată. Caută o masă și atinge-o pentru a deschide sau continua nota. Notificările anunță ospătarul când oaspeții cheamă sau când o plată online cu cardul cere atenție. Meniul lateral duce la toate paginile personalului; cererile de rezervare apar ca un număr. Când un oaspete lasă bacșiș cu cardul după plată, o notificare verde arată masa și suma până atingi „Am înțeles”.',
         marks: {
           m1: 'Oaspeți care cheamă acum.',
           m2: 'Găsește o masă.',
@@ -882,7 +882,7 @@ const hu = {
       },
       floor: {
         title: 'A terem',
-        body: 'Minden asztal egy pillantásra: szabad, nyitott számlával vagy foglalt. Keress egy asztalt, és koppints rá a számlája megnyitásához vagy folytatásához. Az értesítések szólnak a pincérnek, ha a vendégek hívnak, vagy ha egy online kártyás fizetés figyelmet kér. Az oldalsó menü a személyzet minden oldalára vezet; a foglalási kérések számként jelennek meg.',
+        body: 'Minden asztal egy pillantásra: szabad, nyitott számlával vagy foglalt. Keress egy asztalt, és koppints rá a számlája megnyitásához vagy folytatásához. Az értesítések szólnak a pincérnek, ha a vendégek hívnak, vagy ha egy online kártyás fizetés figyelmet kér. Az oldalsó menü a személyzet minden oldalára vezet; a foglalási kérések számként jelennek meg. Ha egy vendég fizetés után kártyával borravalót hagy, egy zöld értesítés mutatja az asztalt és az összeget, amíg az „Értem” gombra nem koppintasz.',
         marks: {
           m1: 'Éppen hívó vendégek.',
           m2: 'Asztal keresése.',
@@ -1138,7 +1138,7 @@ const it = {
       },
       floor: {
         title: 'La sala',
-        body: 'Ogni tavolo a colpo d’occhio: libero, con un conto aperto o prenotato. Cerca un tavolo e toccalo per aprire o proseguire il suo conto. Le notifiche avvisano il cameriere quando gli ospiti chiamano o quando un pagamento online con carta richiede attenzione. Il menu laterale porta a tutte le pagine del personale; le richieste di prenotazione compaiono come numero.',
+        body: 'Ogni tavolo a colpo d’occhio: libero, con un conto aperto o prenotato. Cerca un tavolo e toccalo per aprire o proseguire il suo conto. Le notifiche avvisano il cameriere quando gli ospiti chiamano o quando un pagamento online con carta richiede attenzione. Il menu laterale porta a tutte le pagine del personale; le richieste di prenotazione compaiono come numero. Quando un ospite lascia una mancia con la carta dopo aver pagato, un avviso verde mostra il tavolo e l’importo finché tocchi «Ho capito».',
         marks: {
           m1: 'Ospiti che chiamano adesso.',
           m2: 'Trova un tavolo.',
@@ -1394,7 +1394,7 @@ const es = {
       },
       floor: {
         title: 'La sala',
-        body: 'Cada mesa de un vistazo: libre, con cuenta abierta o reservada. Busca una mesa y tócala para abrir o continuar su cuenta. Las notificaciones avisan al camarero cuando los clientes llaman o cuando un pago online con tarjeta necesita atención. El menú lateral lleva a todas las páginas del personal; las solicitudes de reserva aparecen como un número.',
+        body: 'Cada mesa de un vistazo: libre, con cuenta abierta o reservada. Busca una mesa y tócala para abrir o continuar su cuenta. Las notificaciones avisan al camarero cuando los clientes llaman o cuando un pago online con tarjeta necesita atención. El menú lateral lleva a todas las páginas del personal; las solicitudes de reserva aparecen como un número. Cuando un cliente deja una propina con tarjeta tras pagar, un aviso verde muestra la mesa y el importe hasta que toques «Entendido».',
         marks: {
           m1: 'Clientes que llaman ahora.',
           m2: 'Encuentra una mesa.',

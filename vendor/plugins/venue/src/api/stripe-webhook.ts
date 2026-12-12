@@ -69,6 +69,23 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
         'cardflag',
       ).catch(() => undefined);
     }
+    if (outcome === 'tip') {
+      // A guest left a tip after paying: tell the table's waiter (else the waiters and managers on shift and the
+      // owner), this venue only, without words: a coin, the table and the amount. The floor also lists it.
+      const bill = await billOfVenue(ctx.db, venue.id, read.event.billId).catch(() => null);
+      const tip = fromStripeAmount(read.event.amountTotal, venue.currency, venue.decimals);
+      await pushCall(
+        ctx.db,
+        venue.id,
+        { tableId: bill?.tableId ?? 0, waiterStaffId: bill?.waiterStaffId ?? null },
+        {
+          title: `💶 ${bill?.tableName ?? venue.name}`,
+          body: `+${formatMinor(tip, venue.decimals)} ${venue.currency}`,
+          url: '/floor',
+          tag: `tip-${read.event.billId}`,
+        },
+      ).catch(() => undefined);
+    }
     return Response.json({ received: true, outcome });
   } catch (error) {
     // Stripe will retry later; the bill stays open meanwhile.

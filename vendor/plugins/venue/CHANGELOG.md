@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.80.0
+
+- When a guest leaves a tip by card after paying, the floor now shows a green notice with the table and the amount (with a sound) until you tap “Got it”, and the table’s waiter, or the waiters and managers on shift and the owner, get a browser notification. The tips were only in the day’s closing before.
+
 ## 0.79.1
 
 - The pictures in the user manual now carry red numbers, with a short list under each picture saying what every number is, so you can see exactly where to tap. The pictures also show real examples: open bills, a guest calling, shifts and bookings.
