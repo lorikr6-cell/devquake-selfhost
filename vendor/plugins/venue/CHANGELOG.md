@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.97.1
+
+- You can now switch your venue page on and off right on the overview, in the “Your venue page” box, where it also shows the link that opens the page and the link to customise it.
+
 ## 0.97.0
 
 - The “Venue page” screen now shows how many times your page was opened in the last 7 and 30 days, and how many of those came from the QR code you print there. Only numbers are counted, nothing about the visitors; your own visits do not count. Needs migration 0046 in the venue database.
