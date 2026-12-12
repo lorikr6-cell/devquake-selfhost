@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.85.0
+
+- The Help screen of the Windows and Linux owner apps can now show each screen's picture with its numbered notes, as the website manual does. (Needs the next app version.)
+
 ## 0.84.0
 
 - The Windows and Linux owner apps get a Help screen with the user manual: the quick start and what every screen is for, with its numbered notes, in your language. The pictures stay on the website manual, which the screen links to.

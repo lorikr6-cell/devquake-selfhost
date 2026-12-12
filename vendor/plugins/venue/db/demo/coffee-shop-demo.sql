@@ -15,7 +15,7 @@
 --   items (stations, VAT, allergens, courses), stock ingredients with levels and recipes for every item, suppliers
 --   with what each delivers, sample purchase orders (draft, sent, received), hygiene points, today's and the coming
 --   days' reservations (booked and online requests), this week's rota, a happy hour, gift cards, loyalty cards,
---   and (with @with_history = 1) the last 14 days of takings with VAT, the month's best sellers and the last
+--   three open bills, and (with @with_history = 1) the last 14 days of takings with VAT, the month's best sellers and the last
 --   closings, for the reports and the closing screen.
 --
 -- Staff PINs: Anna (manager) 1111, Ben (waiter) 2222, Cora (waiter) 3333, Dani (bar) 4444, Eli (kitchen) 5555.
@@ -23,8 +23,9 @@
 -- already has is skipped); loyalty cards KAFE2345 (3 stamps) and BEAN6789 (8 = a
 -- reward is ready).
 --
--- Not filled (do these in the app): card payments (Stripe keys are secret), logo, pairing tablets and phones, open
--- bills and guest orders (make them on the tablet or the guest pages), courses (switch them on in Settings: the
+-- Open bills: T3, T4 and T5 get one (items already brought) to try paying by card: shares, "pay for my items" and a tip
+-- after paying. Not filled (do these in the app): card payments (Stripe keys are secret), logo, pairing tablets and
+-- phones, guest orders (make them on the guest pages), courses (switch them on in Settings: the
 -- items already carry their course), support share. Prices are scaled to your currency (HUF x400, RON x5).
 --
 -- KEEP THIS FILE UP TO DATE: every Venue change that adds or changes a feature or a table must update it too, and
@@ -297,6 +298,30 @@ SELECT @v, 'Afternoon cake', 31, '15:00:00', '17:00:00', 2000, c.id
 FROM menu_categories c
 WHERE @v IS NOT NULL AND c.venue_id = @v AND c.name = 'Pastries'
   AND NOT EXISTS (SELECT 1 FROM happy_hours x WHERE x.venue_id = @v);
+
+-- ---- Open bills to try paying by card (shares, items, a tip after paying) ------------------------------------------------
+-- Three tables with an open bill, everything already brought: T3 (two guests' worth of items), T4 (four items for
+-- "pay for my items") and T5 (a bigger round for equal shares). Added only for a table that has no open bill now.
+DROP TEMPORARY TABLE IF EXISTS seed_bills;
+CREATE TEMPORARY TABLE seed_bills (tbl VARCHAR(40), item VARCHAR(80), qty SMALLINT) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO seed_bills VALUES
+  ('T3', 'Cappuccino', 2), ('T3', 'Butter croissant', 1), ('T3', 'Cheesecake slice', 1),
+  ('T4', 'Latte macchiato', 1), ('T4', 'Fresh orange juice', 1), ('T4', 'Avocado toast', 1), ('T4', 'Chocolate brownie', 1),
+  ('T5', 'Flat white', 2), ('T5', 'Cappuccino', 2), ('T5', 'Ham and cheese sandwich', 2), ('T5', 'Granola bowl', 1), ('T5', 'Banana bread', 2);
+INSERT INTO bills (venue_id, table_id, table_name, code, status, opened_by, waiter_staff_id, waiter_name)
+SELECT @v, t.id, t.name, SUBSTRING(MD5(CONCAT(UUID(), t.name)), 1, 12), 'open', 'Ben',
+       (SELECT id FROM staff WHERE venue_id = @v AND name = 'Ben' LIMIT 1), 'Ben'
+FROM venue_tables t
+WHERE @v IS NOT NULL AND t.venue_id = @v AND t.name IN ('T3', 'T4', 'T5')
+  AND EXISTS (SELECT 1 FROM menu_items i JOIN seed_bills b ON b.item = i.name WHERE i.venue_id = @v AND b.tbl = t.name)
+  AND NOT EXISTS (SELECT 1 FROM bills x WHERE x.venue_id = @v AND x.table_id = t.id AND x.status = 'open');
+INSERT INTO bill_lines (bill_id, item_id, name, price_minor, vat_rate, station, qty, ready, delivered, added_by)
+SELECT bl.id, i.id, i.name, i.price_minor, i.vat_rate, i.station, b.qty, b.qty, b.qty, 'Ben'
+FROM seed_bills b
+JOIN menu_items i ON i.venue_id = @v AND i.name = b.item
+JOIN bills bl ON bl.venue_id = @v AND bl.table_name = b.tbl AND bl.status = 'open' AND bl.opened_by = 'Ben'
+WHERE @v IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM bill_lines x WHERE x.bill_id = bl.id);
 
 -- ---- Gift cards and loyalty cards ----------------------------------------------------------------------------------------
 INSERT IGNORE INTO gift_cards (venue_id, code, initial_minor, balance_minor, sold_payment, sold_by)

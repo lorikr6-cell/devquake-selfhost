@@ -6,7 +6,7 @@ import { localeOf, translator } from '../i18n';
 
 // The user manual's texts for the owner's Windows and Linux apps (device sign-in): the quick start and every
 // screen's title, description and numbered legend, in the language of `?lang=` (else the page language). The
-// pictures stay on the website (`/help`, `/api/help-shot/:name`); the apps link to them.
+// pictures are `/api/help-shot/:name` (an open route, WebP, cached); each section names its `shot`.
 // GET /api/app/help?lang=de
 export const GET = ownerApi(async ({ request, ctx }) => {
   const asked = new URL(request.url).searchParams.get('lang') ?? '';
@@ -23,6 +23,8 @@ export const GET = ownerApi(async ({ request, ctx }) => {
         id: s.id,
         title: m(`sections.${s.id}.title`),
         body: m(`sections.${s.id}.body`),
+        // The picture's name: the apps fetch /api/help-shot/<shot> (an open route) and show it under the text.
+        shot: s.shot,
         marks: Array.from({ length: s.marks }, (_, i) => m(`sections.${s.id}.marks.m${i + 1}`)),
       })),
     })),
