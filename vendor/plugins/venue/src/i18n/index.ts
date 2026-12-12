@@ -17,6 +17,7 @@ import { receiptTexts } from './receipt';
 import { screens } from './screens';
 import { supplierTexts } from './suppliers';
 import { supportTexts } from './support';
+import { cardpayTexts } from './cardpay';
 import { tips } from './tips';
 
 // The app's texts in every language (ADR 0011). The host gives each page and API call the
@@ -37,6 +38,7 @@ const catalogOf = (l: Locale): Messages => {
     gift: giftTexts[l].gift as Messages,
     loyalty: loyaltyTexts[l].loyalty as Messages,
     support: supportTexts[l].support as Messages,
+    cardpay: cardpayTexts[l].cardpay as Messages,
     receipt: receiptTexts[l].receipt as Messages,
     booking: bookingTexts[l].booking as Messages,
     // Online booking adds texts to the reservations page: its namespace and its `status` merge.
@@ -56,6 +58,7 @@ const catalogOf = (l: Locale): Messages => {
       ...(giftTexts[l].errors as Messages),
       ...(loyaltyTexts[l].errors as Messages),
       ...(supportTexts[l].errors as Messages),
+      ...(cardpayTexts[l].errors as Messages),
       ...(receiptTexts[l].errors as Messages),
     },
   };

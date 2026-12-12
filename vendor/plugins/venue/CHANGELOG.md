@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.66.0
+
+- Preparing card payments at the table: once your DevQuake server has switched it on, Settings gets a “Card payments at the table (Stripe)” card where you save your own Stripe keys. They are stored encrypted and never shown again. Guests cannot pay by card yet; paying comes in a later update.
+
 ## 0.65.0
 
 - When you support DevQuake with a share of your sales, the monthly report now shows it: the share, the month’s net sales and the amount, with the PayPal link. The owner’s Windows and Linux apps show it in their reports too.

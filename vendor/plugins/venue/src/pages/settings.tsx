@@ -7,6 +7,9 @@ import { HappyHoursForm } from '../components/happy-hours-form';
 import { LegalForm } from '../components/legal-form';
 import { LogoForm } from '../components/logo-form';
 import { LoyaltyForm } from '../components/loyalty-form';
+import { CardPaymentsForm } from '../components/card-payments-form';
+import { accountOf } from '../lib/card-payments-data';
+import { secretKeyFrom } from '../lib/secret-box';
 import { SupportForm } from '../components/support-form';
 import { payLink } from '../lib/support';
 import { supportAmounts, supportOf } from '../lib/support-data';
@@ -47,6 +50,8 @@ export default async function Settings({ ctx }: PluginPageProps) {
     zoneOf(own.db, venue.id).catch(() => null),
     menuOf(own.db, venue.id),
   ]);
+  // Card payments (ADR 0119): the form only exists once the server has VENUE_SECRET_KEY, so keys are never taken unencrypted.
+  const cardAccount = secretKeyFrom() ? await accountOf(own.db, venue.id) : null;
   // The voluntary support share (ADR 0119): the choice, what it comes to and the PayPal link.
   const support = await supportOf(own.db, venue.id);
   const amounts = await supportAmounts(
@@ -91,6 +96,11 @@ export default async function Settings({ ctx }: PluginPageProps) {
           decimals={venue.decimals}
         />
       </section>
+      {cardAccount ? (
+        <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+          <CardPaymentsForm initial={cardAccount} />
+        </section>
+      ) : null}
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <SupportForm
           initial={support}
