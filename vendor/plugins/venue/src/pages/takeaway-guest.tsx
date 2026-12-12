@@ -36,7 +36,13 @@ export default async function TakeawayGuest({ ctx, params }: PluginPageProps) {
     <div className="mx-auto max-w-xl space-y-5">
       <h1 className="font-display text-3xl font-bold">{venue.name}</h1>
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
-        <TakeawayStatus code={code} kind={order.kind} initial={order.status} />
+        <TakeawayStatus
+          code={code}
+          kind={order.kind}
+          initial={order.status}
+          initialEta={order.etaAt}
+          timeZone={ctx.timeZone || 'UTC'}
+        />
         <p className="text-sm">
           {order.kind === 'delivery' ? '🛵' : '🛍️'}{' '}
           {t(order.kind === 'delivery' ? 'kindDelivery' : 'kindPickup')} · {order.name}

@@ -23,14 +23,18 @@ export function TakeawayBoard({
   currency,
   decimals,
   timeZone,
+  prepMinutes,
 }: {
   initial: TakeawayOrder[];
   currency: string;
   decimals: number;
   timeZone: string;
+  /** The venue's usual preparation time: what the minutes field starts at. */
+  prepMinutes: number;
 }) {
   const t = useT('takeaway');
   const locale = useLocale();
+  const [minutes, setMinutes] = useState<Record<number, string>>({});
   const [orders, setOrders] = useState(initial);
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState<number | null>(null);
@@ -43,14 +47,14 @@ export function TakeawayBoard({
   }, []);
   useVisibleInterval(refresh, 15_000);
 
-  async function move(id: number, to: TakeawayStatus) {
+  async function move(id: number, to: TakeawayStatus, minutes?: number) {
     setBusy(id);
     setError(null);
     try {
       const data = await call<{ orders: TakeawayOrder[] }>(
         `/api/floor/takeaway/${id}`,
         'PUT',
-        { status: to },
+        { status: to, minutes },
         t('failed'),
       );
       setOrders(data.orders);
@@ -118,6 +122,24 @@ export function TakeawayBoard({
               {t('total', { amount: money(o.totalMinor) })} · {t('payOnHandover')} ·{' '}
               {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
             </p>
+            {o.etaAt && (o.status === 'accepted' || o.status === 'ready') ? (
+              <p className="text-sm font-medium">
+                {t('etaStaff', { time: formatDateTime(o.etaAt, timeZone, 'time', locale) })}
+              </p>
+            ) : null}
+            {o.status === 'waiting' ? (
+              <label className="block text-sm">
+                {t('etaLabel')}
+                <input
+                  type="number"
+                  min={5}
+                  max={240}
+                  value={minutes[o.id] ?? String(prepMinutes)}
+                  onChange={(e) => setMinutes({ ...minutes, [o.id]: e.target.value })}
+                  className={`${fieldClass} max-w-24`}
+                />
+              </label>
+            ) : null}
             {NEXT_ACTION[o.status] ? (
               <div className="flex flex-wrap gap-2">
                 {NEXT_ACTION[o.status]!.map((a) => (
@@ -125,7 +147,13 @@ export function TakeawayBoard({
                     key={a.to}
                     type="button"
                     disabled={busy === o.id}
-                    onClick={() => void move(o.id, a.to)}
+                    onClick={() =>
+                      void move(
+                        o.id,
+                        a.to,
+                        a.to === 'accepted' ? Number(minutes[o.id] ?? prepMinutes) : undefined,
+                      )
+                    }
                     className={
                       a.to === 'refused'
                         ? 'rounded-md border border-red-700 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50'

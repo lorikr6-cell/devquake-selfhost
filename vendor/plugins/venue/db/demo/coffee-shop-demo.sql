@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0050_venue_landing_photos_order
+-- Requires venue migrations up to: 0051_venue_takeaway_eta
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0050_venue_landing_photos_order');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0051_venue_takeaway_eta');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -360,9 +360,9 @@ WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing_views x WHERE x
 INSERT INTO venue_takeaway (venue_id, pickup_on, delivery_on, min_minor, prep_minutes, delivery_note)
 SELECT @v, 1, 1, ROUND(5 * @mult * @unit), 15, 'We deliver within 3 km of the shop.'
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_takeaway x WHERE x.venue_id = @v);
-INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, status, answered_by, answered_at, created_at)
+INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, status, answered_by, answered_at, eta_at, created_at)
 SELECT @v, o.code, o.kind, o.guest_name, o.phone, o.address, o.note, o.items, ROUND(o.total * @mult * @unit), o.status,
-  o.answered_by, o.answered_at, UTC_TIMESTAMP() - INTERVAL o.ago MINUTE
+  o.answered_by, o.answered_at, IF(o.status = 'accepted', UTC_TIMESTAMP() + INTERVAL 9 MINUTE, NULL), UTC_TIMESTAMP() - INTERVAL o.ago MINUTE
 FROM (
   SELECT 'DemoPick2345' AS code, 'pickup' AS kind, 'Kata Nagy' AS guest_name, '+36 30 555 0101' AS phone, NULL AS address,
          'No sugar please' AS note,

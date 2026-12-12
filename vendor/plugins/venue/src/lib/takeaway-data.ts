@@ -10,6 +10,7 @@ import {
   PER_PHONE_WAITING,
   WAITING_MAX,
   linesFor,
+  checkMinutes,
   mayMove,
   type KeptLine,
   type Contact,
@@ -36,6 +37,8 @@ export interface TakeawayOrder {
   createdAt: string;
   /** The stations that already made their part (0.102.0). */
   made: string;
+  /** When the staff said it will be ready (0.104.0), an ISO time; null when none was set. */
+  etaAt: string | null;
 }
 
 interface Row {
@@ -77,6 +80,7 @@ const toOrder = (r: Row): TakeawayOrder => ({
   answeredBy: r.answered_by,
   createdAt: new Date(r.created_at).toISOString(),
   made: r.made ?? '',
+  etaAt: null,
 });
 
 /** The venue's takeaway settings; everything off before the migration (never an error, so the page keeps working). */
@@ -179,7 +183,38 @@ export async function takeawayByCode(
     `SELECT venue_id, ${COLS} FROM takeaway_orders WHERE code = ?`,
     [code],
   );
-  return r ? { venueId: Number(r.venue_id), order: toOrder(r) } : null;
+  if (!r) return null;
+  const [order] = await withEta(db, [toOrder(r)], { code });
+  return { venueId: Number(r.venue_id), order: order! };
+}
+
+/**
+ * Fills in `etaAt` of the orders (a column of migration 0051: without it every order simply has none): the venue's
+ * recent orders at once for the staff's list, or the one order a guest follows by its code.
+ */
+async function withEta(
+  db: Db,
+  orders: TakeawayOrder[],
+  scope: { venueId: number } | { code: string },
+): Promise<TakeawayOrder[]> {
+  if (orders.length === 0) return orders;
+  try {
+    const rows =
+      'venueId' in scope
+        ? await db.query<{ code: string; eta_at: Date | string }>(
+            `SELECT code, eta_at FROM takeaway_orders
+              WHERE venue_id = ? AND eta_at IS NOT NULL AND created_at > UTC_TIMESTAMP() - INTERVAL 3 DAY`,
+            [scope.venueId],
+          )
+        : await db.query<{ code: string; eta_at: Date | string }>(
+            'SELECT code, eta_at FROM takeaway_orders WHERE code = ? AND eta_at IS NOT NULL',
+            [scope.code],
+          );
+    const eta = new Map(rows.map((r) => [r.code, new Date(r.eta_at).toISOString()]));
+    return orders.map((o) => ({ ...o, etaAt: eta.get(o.code) ?? null }));
+  } catch {
+    return orders;
+  }
 }
 
 /** The staff's list: open orders first (oldest first), then the finished ones of the last two days. */
@@ -192,7 +227,7 @@ export async function takeawayList(db: Db, venueId: number): Promise<TakeawayOrd
         ORDER BY status IN ('done', 'refused'), id DESC LIMIT 100`,
       [venueId],
     );
-    return rows.map(toOrder);
+    return await withEta(db, rows.map(toOrder), { venueId });
   } catch {
     return [];
   }
@@ -221,6 +256,8 @@ export async function moveTakeaway(
   id: number,
   to: TakeawayStatus,
   by: string,
+  /** When accepting: the minutes the staff gave (else the venue's usual preparation time). */
+  minutes?: number,
 ): Promise<TakeawayOrder | null> {
   const [row] = await db.query<Row>(
     `SELECT ${COLS} FROM takeaway_orders WHERE id = ? AND venue_id = ?`,
@@ -233,6 +270,16 @@ export async function moveTakeaway(
     [to, by, id, venueId, row.status],
   );
   if (done.affectedRows !== 1) return null;
+  // Accepting sets the time it should be ready (tolerant: the column exists after migration 0051).
+  if (to === 'accepted') {
+    const wait = checkMinutes(minutes, (await takeawayOf(db, venueId)).prepMinutes);
+    await db
+      .execute(
+        'UPDATE takeaway_orders SET eta_at = UTC_TIMESTAMP() + INTERVAL ? MINUTE WHERE id = ? AND venue_id = ?',
+        [wait, id, venueId],
+      )
+      .catch(() => undefined);
+  }
   // Accepting takes each dish's recipe off the stock, as a table order does when it is added to a bill.
   if (to === 'accepted') {
     const kept = (() => {
@@ -249,7 +296,8 @@ export async function moveTakeaway(
         );
   }
   const [after] = await db.query<Row>(`SELECT ${COLS} FROM takeaway_orders WHERE id = ?`, [id]);
-  return toOrder(after!);
+  const [order] = await withEta(db, [toOrder(after!)], { code: after!.code });
+  return order!;
 }
 
 /** The scheduled run: orders (and the guests' contact in them) older than KEEP_DAYS go. */

@@ -55,6 +55,7 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
         currency={venue.currency}
         decimals={venue.decimals}
         timeZone={ctx.timeZone || 'UTC'}
+        prepMinutes={settings.prepMinutes}
       />
     </div>
   );

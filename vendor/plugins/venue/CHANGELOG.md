@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.104.0
+
+- When you accept a takeaway or delivery order you can say in how many minutes it will be ready (the field starts at your usual preparation time). The guest sees "Estimated ready around 14:35" on their order page, and you see the time on the Takeaway screen.
+
 ## 0.103.0
 
 - You can now move the photos of your venue page's gallery earlier or later: each photo in the editor has Earlier and Later buttons, and guests see them in that order.

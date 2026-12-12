@@ -8,7 +8,7 @@ export const GET: PluginApiHandler = async (_request, { params, ctx }) => {
   const found = await takeawayByCode(ctx.db, code).catch(() => null);
   if (!found) return new Response(null, { status: 404 });
   return Response.json(
-    { status: found.order.status, kind: found.order.kind },
+    { status: found.order.status, kind: found.order.kind, etaAt: found.order.etaAt },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 };

@@ -131,3 +131,9 @@ export const linesFor = (lines: KeptLine[], station: string) =>
 
 /** Whether a station's part is already made, from the `made` list ("kitchen,bar"). */
 export const isMade = (made: string, station: string) => made.split(',').includes(station);
+
+/** The minutes the staff say an order will take: a whole number from PREP_MIN to PREP_MAX, else `fallback`. */
+export function checkMinutes(raw: unknown, fallback: number): number {
+  const n = Math.round(Number(raw));
+  return Number.isFinite(n) && n >= PREP_MIN && n <= PREP_MAX ? n : fallback;
+}

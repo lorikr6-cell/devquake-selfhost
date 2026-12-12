@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checkMinutes,
   isMade,
   linesFor,
   checkContact,
@@ -122,5 +123,15 @@ describe('station parts', () => {
     expect(isMade('', 'kitchen')).toBe(false);
     expect(isMade('kitchen,bar', 'bar')).toBe(true);
     expect(isMade('kitchen', 'coffee')).toBe(false);
+  });
+});
+
+describe('checkMinutes', () => {
+  it('takes 5 to 240 and else the fallback', () => {
+    expect(checkMinutes(30, 20)).toBe(30);
+    expect(checkMinutes('45', 20)).toBe(45);
+    expect(checkMinutes(2, 20)).toBe(20);
+    expect(checkMinutes(999, 20)).toBe(20);
+    expect(checkMinutes(undefined, 20)).toBe(20);
   });
 });
