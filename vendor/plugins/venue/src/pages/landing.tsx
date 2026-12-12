@@ -1,6 +1,8 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { LandingCover } from '../components/landing-cover';
+import { LandingGallery } from '../components/landing-gallery';
+import { photosOf } from '../lib/landing-photos';
 import { LandingForm } from '../components/landing-form';
 import { LandingShare } from '../components/landing-share';
 import { PrintButton } from '../components/print-button';
@@ -26,11 +28,12 @@ export default async function LandingEditor({ ctx }: PluginPageProps) {
   const own = await ownVenue(ctx);
   if ('blocked' in own) return own.blocked;
   const { venue, db } = own;
-  const [landing, cover, notice, month] = await Promise.all([
+  const [landing, cover, notice, month, photos] = await Promise.all([
     landingOf(db, venue.id),
     coverOf(db, venue.id),
     noticeOf(db, venue.id),
     viewsOf(db, venue.id, 30),
+    photosOf(db, venue.id),
   ]);
   const week = sumViews(month.filter((r) => r.day > weekAgo()));
   const all = sumViews(month);
@@ -41,6 +44,7 @@ export default async function LandingEditor({ ctx }: PluginPageProps) {
         <h1 className="font-display text-3xl font-bold">{t('title')}</h1>
         <p className="text-ink/80 dark:text-paper/80">{t('intro')}</p>
         <LandingCover initial={cover} />
+        <LandingGallery slug={venue.slug} initial={photos} />
         <LandingForm notice={notice} initial={landing} url={url} />
       </div>
       <section className="space-y-1 rounded-lg border border-ink/10 p-4 print:hidden dark:border-paper/10">

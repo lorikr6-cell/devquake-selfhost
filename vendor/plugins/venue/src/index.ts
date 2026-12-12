@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.99.0',
+    version: '0.100.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -67,6 +67,7 @@ export default definePlugin({
       ],
       api: [
         '/landing-cover/:slug',
+        '/landing-photo/:slug/:id',
         '/menu-bg/:slug',
         '/menu-font/:file',
         '/menu-font-own/:slug/:id',
@@ -365,6 +366,9 @@ export default definePlugin({
     '/menu/design/background': () => import('./api/menu-background'),
     '/menu-bg/:slug': () => import('./api/public-background'),
     '/landing-cover/:slug': () => import('./api/landing-cover'),
+    '/landing-photo/:slug/:id': () => import('./api/landing-photo'),
+    '/venue/landing-photos': () => import('./api/venue-landing-photos'),
+    '/venue/landing-photos/:id': () => import('./api/venue-landing-photo'),
     '/venue/landing-cover': () => import('./api/venue-landing-cover'),
     '/menu-font/:file': () => import('./api/menu-font'),
     '/help-shot/:name': () => import('./api/help-shot'),

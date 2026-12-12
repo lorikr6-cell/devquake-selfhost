@@ -73,6 +73,19 @@ const en = {
       'The page is offline right now: guests who scan it see a notice. Switch it on first.',
     qrScan: 'Scan to visit us',
     qrTitle: 'Visit us on your phone',
+    galleryTitle: 'Photos',
+    galleryHint:
+      'Show up to {max} photos of your place on the venue page. They are shrunk in your browser; a click opens one large for guests.',
+    galleryAdd: 'Add a photo',
+    galleryFull: 'You have {max} photos, the most there is room for. Remove one to add another.',
+    galleryAdded: 'Photo added.',
+    galleryRemoved: 'Photo removed.',
+    galleryRemove: 'Remove',
+    galleryCaption: 'Caption (optional)',
+    galleryCaptionSaved: 'Caption saved.',
+    galleryBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
+    galleryPrev: 'Previous photo',
+    galleryNext: 'Next photo',
     printQr: 'Print the QR code',
     copyLink: 'Copy the link',
     copied: 'Link copied.',
@@ -129,6 +142,9 @@ const en = {
     landingBad:
       'Check the page settings: a light or dark look, one of the colours, https links with a label, a valid phone number and email.',
     landingCoverBad: 'That picture could not be used. Choose another PNG, JPEG or WebP.',
+    landingPhotoBad:
+      'That photo or caption cannot be used: choose a PNG, JPEG or WebP, and leave web addresses out of the caption.',
+    landingPhotosFull: 'The gallery is full. Remove a photo first.',
   },
 };
 
@@ -207,6 +223,20 @@ export const landingTexts = defineMessages(en, {
         'Die Seite ist gerade offline: Gäste, die sie scannen, sehen einen Hinweis. Schalte sie zuerst ein.',
       qrScan: 'Scannen und uns besuchen',
       qrTitle: 'Besuche uns auf dem Handy',
+      galleryTitle: 'Fotos',
+      galleryHint:
+        'Zeige bis zu {max} Fotos deines Lokals auf der Lokalseite. Sie werden in deinem Browser verkleinert; ein Klick öffnet eines groß für die Gäste.',
+      galleryAdd: 'Foto hinzufügen',
+      galleryFull:
+        'Du hast {max} Fotos, mehr passen nicht. Entferne eines, um ein neues hinzuzufügen.',
+      galleryAdded: 'Foto hinzugefügt.',
+      galleryRemoved: 'Foto entfernt.',
+      galleryRemove: 'Entfernen',
+      galleryCaption: 'Beschriftung (optional)',
+      galleryCaptionSaved: 'Beschriftung gespeichert.',
+      galleryBad: 'Dieses Bild ließ sich nicht verwenden. Wähle ein anderes PNG, JPEG oder WebP.',
+      galleryPrev: 'Vorheriges Foto',
+      galleryNext: 'Nächstes Foto',
       printQr: 'QR-Code drucken',
       copyLink: 'Link kopieren',
       copied: 'Link kopiert.',
@@ -266,6 +296,9 @@ export const landingTexts = defineMessages(en, {
         'Prüfe die Einstellungen der Seite: helles oder dunkles Aussehen, eine der Farben, https-Links mit Beschriftung, gültige Telefonnummer und E-Mail.',
       landingCoverBad:
         'Dieses Bild konnte nicht verwendet werden. Wähle ein anderes PNG, JPEG oder WebP.',
+      landingPhotoBad:
+        'Dieses Foto oder diese Beschriftung geht nicht: wähle ein PNG, JPEG oder WebP und lass Webadressen in der Beschriftung weg.',
+      landingPhotosFull: 'Die Galerie ist voll. Entferne zuerst ein Foto.',
     },
   },
   ro: {
@@ -341,6 +374,19 @@ export const landingTexts = defineMessages(en, {
         'Pagina este acum offline: oaspeții care o scanează văd un anunț. Pornește-o mai întâi.',
       qrScan: 'Scanează și vizitează-ne',
       qrTitle: 'Vizitează-ne pe telefon',
+      galleryTitle: 'Fotografii',
+      galleryHint:
+        'Arată până la {max} fotografii ale localului pe pagina localului. Sunt micșorate în browserul tău; un clic deschide una mare pentru oaspeți.',
+      galleryAdd: 'Adaugă o fotografie',
+      galleryFull: 'Ai {max} fotografii, cât încape. Șterge una ca să adaugi alta.',
+      galleryAdded: 'Fotografie adăugată.',
+      galleryRemoved: 'Fotografie ștearsă.',
+      galleryRemove: 'Șterge',
+      galleryCaption: 'Legendă (opțional)',
+      galleryCaptionSaved: 'Legendă salvată.',
+      galleryBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
+      galleryPrev: 'Fotografia anterioară',
+      galleryNext: 'Fotografia următoare',
       printQr: 'Tipărește codul QR',
       copyLink: 'Copiază linkul',
       copied: 'Link copiat.',
@@ -398,6 +444,9 @@ export const landingTexts = defineMessages(en, {
       landingBad:
         'Verifică setările paginii: aspect luminos sau întunecat, una dintre culori, linkuri https cu etichetă, număr de telefon și email valide.',
       landingCoverBad: 'Imaginea nu a putut fi folosită. Alege alt PNG, JPEG sau WebP.',
+      landingPhotoBad:
+        'Fotografia sau legenda nu pot fi folosite: alege un PNG, JPEG sau WebP și nu pune adrese web în legendă.',
+      landingPhotosFull: 'Galeria este plină. Șterge mai întâi o fotografie.',
     },
   },
   hu: {
@@ -472,6 +521,19 @@ export const landingTexts = defineMessages(en, {
       shareOffline: 'Az oldal most offline: aki beolvassa, közleményt lát. Előbb kapcsold be.',
       qrScan: 'Olvasd be, és látogass meg minket',
       qrTitle: 'Látogass meg minket telefonon',
+      galleryTitle: 'Fotók',
+      galleryHint:
+        'Mutass be legfeljebb {max} fotót a helyedről a helyi oldalon. A böngésződ lekicsinyíti őket; egy kattintással nagyban nyílik meg a vendégeknek.',
+      galleryAdd: 'Fotó hozzáadása',
+      galleryFull: '{max} fotód van, többre nincs hely. Törölj egyet, hogy újat adhass hozzá.',
+      galleryAdded: 'Fotó hozzáadva.',
+      galleryRemoved: 'Fotó törölve.',
+      galleryRemove: 'Törlés',
+      galleryCaption: 'Felirat (nem kötelező)',
+      galleryCaptionSaved: 'Felirat mentve.',
+      galleryBad: 'Ezt a képet nem lehetett használni. Válassz másik PNG, JPEG vagy WebP képet.',
+      galleryPrev: 'Előző fotó',
+      galleryNext: 'Következő fotó',
       printQr: 'QR-kód nyomtatása',
       copyLink: 'Hivatkozás másolása',
       copied: 'Hivatkozás átmásolva.',
@@ -530,6 +592,9 @@ export const landingTexts = defineMessages(en, {
       landingBad:
         'Ellenőrizd az oldal beállításait: világos vagy sötét megjelenés, az egyik szín, feliratos https-hivatkozások, érvényes telefonszám és e-mail.',
       landingCoverBad: 'Ez a kép nem használható. Válassz másik PNG, JPEG vagy WebP képet.',
+      landingPhotoBad:
+        'Ez a fotó vagy felirat nem használható: válassz PNG, JPEG vagy WebP képet, és ne írj webcímet a feliratba.',
+      landingPhotosFull: 'A galéria megtelt. Előbb törölj egy fotót.',
     },
   },
   it: {
@@ -605,6 +670,19 @@ export const landingTexts = defineMessages(en, {
         'La pagina è offline in questo momento: gli ospiti che la scansionano vedono un avviso. Attivala prima.',
       qrScan: 'Scansiona e vieni a trovarci',
       qrTitle: 'Visitaci dal telefono',
+      galleryTitle: 'Foto',
+      galleryHint:
+        'Mostra fino a {max} foto del tuo locale sulla pagina del locale. Vengono ridotte nel tuo browser; un clic ne apre una grande per gli ospiti.',
+      galleryAdd: 'Aggiungi una foto',
+      galleryFull: 'Hai {max} foto, il massimo possibile. Rimuovine una per aggiungerne un’altra.',
+      galleryAdded: 'Foto aggiunta.',
+      galleryRemoved: 'Foto rimossa.',
+      galleryRemove: 'Rimuovi',
+      galleryCaption: 'Didascalia (facoltativa)',
+      galleryCaptionSaved: 'Didascalia salvata.',
+      galleryBad: 'Non è stato possibile usare quell’immagine. Scegline un’altra PNG, JPEG o WebP.',
+      galleryPrev: 'Foto precedente',
+      galleryNext: 'Foto successiva',
       printQr: 'Stampa il codice QR',
       copyLink: 'Copia il link',
       copied: 'Link copiato.',
@@ -663,6 +741,9 @@ export const landingTexts = defineMessages(en, {
       landingBad:
         'Controlla le impostazioni della pagina: aspetto chiaro o scuro, uno dei colori, link https con etichetta, numero di telefono ed email validi.',
       landingCoverBad: 'Questa immagine non può essere usata. Scegli un altro PNG, JPEG o WebP.',
+      landingPhotoBad:
+        'Questa foto o didascalia non può essere usata: scegli un PNG, JPEG o WebP e non mettere indirizzi web nella didascalia.',
+      landingPhotosFull: 'La galleria è piena. Rimuovi prima una foto.',
     },
   },
   es: {
@@ -738,6 +819,19 @@ export const landingTexts = defineMessages(en, {
         'La página está fuera de línea ahora: quien la escanee verá un aviso. Actívala primero.',
       qrScan: 'Escanea y visítanos',
       qrTitle: 'Visítanos en tu móvil',
+      galleryTitle: 'Fotos',
+      galleryHint:
+        'Muestra hasta {max} fotos de tu local en la página del local. Se reducen en tu navegador; un clic abre una grande para los clientes.',
+      galleryAdd: 'Añadir una foto',
+      galleryFull: 'Tienes {max} fotos, el máximo posible. Quita una para añadir otra.',
+      galleryAdded: 'Foto añadida.',
+      galleryRemoved: 'Foto quitada.',
+      galleryRemove: 'Quitar',
+      galleryCaption: 'Pie de foto (opcional)',
+      galleryCaptionSaved: 'Pie de foto guardado.',
+      galleryBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
+      galleryPrev: 'Foto anterior',
+      galleryNext: 'Foto siguiente',
       printQr: 'Imprimir el código QR',
       copyLink: 'Copiar el enlace',
       copied: 'Enlace copiado.',
@@ -796,6 +890,9 @@ export const landingTexts = defineMessages(en, {
       landingBad:
         'Revisa los ajustes de la página: aspecto claro u oscuro, uno de los colores, enlaces https con etiqueta, teléfono y correo válidos.',
       landingCoverBad: 'No se pudo usar esa imagen. Elige otro PNG, JPEG o WebP.',
+      landingPhotoBad:
+        'Esa foto o ese pie no se pueden usar: elige un PNG, JPEG o WebP y no pongas direcciones web en el pie.',
+      landingPhotosFull: 'La galería está llena. Quita primero una foto.',
     },
   },
 });

@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.100.0
+
+- Your venue page can now show a photo gallery: add up to 8 photos on the “Venue page” screen (they are shrunk in your browser), give each a short caption and remove any of them. Guests see them as a grid and open one large with a click.
+
 ## 0.99.0
 
 - Guests without a table can now order for pickup or delivery from your venue page. Switch it on in the new Takeaway screen (staff menu): pickup and delivery separately, an optional minimum order, the usual preparation time and a note about where you deliver. The guest gives a name and a phone number (and an address for a delivery) and follows the order on their own page; they pay when it is handed over.

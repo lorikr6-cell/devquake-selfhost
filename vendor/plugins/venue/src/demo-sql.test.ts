@@ -68,6 +68,7 @@ describe('demo SQL', () => {
       'venue_feedback',
       'venue_landing',
       'venue_landing_views',
+      'venue_landing_photos',
       'venue_takeaway',
       'takeaway_orders',
     ];

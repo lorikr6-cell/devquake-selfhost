@@ -17,6 +17,8 @@ import { weekHoursOf } from '../lib/hours-data';
 import { ingredientNamesOf } from '../lib/ingredient-names';
 import { ICONS, paletteOf, showRating } from '../lib/landing';
 import { plainQrSvg } from '@devquake/ui/qr';
+import { photosOf } from '../lib/landing-photos';
+import { LandingPhotosView } from '../components/landing-photos-view';
 import { offersAny } from '../lib/takeaway';
 import { takeawayOf } from '../lib/takeaway-data';
 import { coverVersion } from '../lib/landing-cover';
@@ -84,6 +86,7 @@ export default async function LandingPublic(props: PluginPageProps) {
     loyalty,
     card,
     takeaway,
+    photos,
   ] = await Promise.all([
     noticeOf(db, venue.id),
     coverVersion(db, venue.id),
@@ -98,6 +101,7 @@ export default async function LandingPublic(props: PluginPageProps) {
     loyaltyOf(db, venue.id).catch(() => null),
     cardPayStateOf(db, venue.id, secretKeyFrom() !== null).catch(() => null),
     takeawayOf(db, venue.id),
+    photosOf(db, venue.id),
   ]);
   const tag = LOCALE_TAGS[locale];
   // 2024-01-01 was a Monday: the day names come from the page language.
@@ -192,6 +196,18 @@ export default async function LandingPublic(props: PluginPageProps) {
         <section className="mx-auto max-w-2xl space-y-2">
           <h2 className="font-display text-2xl font-bold">{t('aboutTitle')}</h2>
           <p className="whitespace-pre-wrap">{landing.about}</p>
+        </section>
+      ) : null}
+
+      {photos.length > 0 ? (
+        <section className="mx-auto max-w-2xl space-y-2">
+          <h2 className="font-display text-2xl font-bold">{t('galleryTitle')}</h2>
+          <LandingPhotosView
+            slug={venue.slug}
+            photos={photos}
+            muted={{ color: p.muted }}
+            card={{ background: p.card, borderColor: p.border }}
+          />
         </section>
       ) : null}
 
