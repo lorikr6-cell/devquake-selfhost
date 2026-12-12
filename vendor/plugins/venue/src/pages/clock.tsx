@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { ClockView } from '../components/clock-view';
 import { localeOf, translator } from '../i18n';
 import { monthOf } from '../lib/clock';
@@ -39,6 +40,12 @@ export default async function Clock({ ctx, searchParams }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={t}
+        role={actor.role}
+        current="/clock"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('clock.title')} · {venue.name}
       </h1>

@@ -1,3 +1,4 @@
+import { FloorNav } from '../components/floor-nav';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { SuppliersManager } from '../components/suppliers-manager';
@@ -24,7 +25,11 @@ export default async function Suppliers({ ctx }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
-      {own.owner ? <SettingsNav t={t} current="/suppliers" /> : null}
+      {own.owner ? (
+        <SettingsNav t={t} current="/suppliers" />
+      ) : (
+        <FloorNav t={t} role={own.actor.role} current="/suppliers" />
+      )}
       <header className="space-y-2">
         <h1 className="font-display text-3xl font-bold">{t('suppliers.title')}</h1>
         <p className="text-ink/70 dark:text-paper/70">{t('suppliers.intro')}</p>

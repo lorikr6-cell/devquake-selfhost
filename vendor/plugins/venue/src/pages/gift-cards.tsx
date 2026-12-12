@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { GiftCardsView } from '../components/gift-cards-view';
 import { localeOf, translator } from '../i18n';
 import { floorActor } from '../lib/floor-api';
@@ -32,6 +33,12 @@ export default async function GiftCards({ ctx }: PluginPageProps) {
   const cards = manager ? await listCards(ctx.db, venue.id) : [];
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={t}
+        role={actor.role}
+        current="/gift-cards"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('gift.title')} · {venue.name}
       </h1>

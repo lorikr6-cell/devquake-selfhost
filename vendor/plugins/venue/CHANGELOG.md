@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.75.0
+
+- The menu on the left of the floor now follows you: it is also on the Kitchen, Bar and Coffee machine screens, Calls, Reservations, Hygiene, Hours, Rota, Gift cards, Loyalty cards, Closing, Stock and Suppliers (for managers), with the page you are on marked. Move between them without going back to the floor. The “back to floor” buttons in the page headers are gone (the Floor entry in the menu does the same).
+
 ## 0.74.0
 
 - Guests can now leave a tip by card after the bill was paid. For 24 hours the paid bill’s page offers your tip choices (or an amount of their own), paid on Stripe’s secure page straight to your Stripe account. It needs card payments switched on and tips not off. A tip counts as tips and card takings of the day it arrives and shows in the month’s “Paid by card online”; it is not part of the bill.

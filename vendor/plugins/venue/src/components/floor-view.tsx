@@ -197,11 +197,11 @@ export function FloorView({
         label={tn('nav.floor')}
         openLabel={tn('nav.sidebarOpen')}
         closeLabel={tn('nav.sidebarClose')}
-        items={floorLinksFor(!!canBook, !!canClose).map((l) => ({
+        items={floorLinksFor(!!canBook, !!canClose, onTablet ? '/tablet' : '/floor').map((l) => ({
           href: l.href,
           icon: l.icon,
           label: tn(l.key),
-          current: l.href === '/floor',
+          current: l.key === 'nav.floor',
           badge: l.href === '/reservations' ? requests : 0,
         }))}
       />

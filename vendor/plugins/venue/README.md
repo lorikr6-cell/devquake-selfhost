@@ -153,3 +153,5 @@ book), `/links/utilities` (GET, PUT), `/links/darts` (PUT).
 ```bash
 pnpm dev   # from the repo root, then open http://venue.localhost:3000
 ```
+
+Staff pages (stations, calls, reservations, hygiene, hours, rota, gift cards, loyalty, closing, stock, suppliers) share the floating left menu `FloorNav` (0.75.0).

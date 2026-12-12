@@ -4,6 +4,7 @@ import { openRequests } from '../lib/booking-data';
 import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { ReservationsView } from '../components/reservations-view';
 import { localeOf, translator } from '../i18n';
 import { isIsoDate, todayIn } from '../lib/dates';
@@ -41,6 +42,13 @@ export default async function Reservations({ ctx, searchParams }: PluginPageProp
   ]);
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={t}
+        role={found.actor!.role}
+        current="/reservations"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+        requests={requests.length}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('reservations.title')} · {found.venue.name}
       </h1>

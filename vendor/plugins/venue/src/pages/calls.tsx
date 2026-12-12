@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers';
-import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
-import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { CallHistory } from '../components/call-history';
 import { TabletStaff } from '../components/tablet-staff';
 import { localeOf, translator } from '../i18n';
@@ -28,11 +27,14 @@ export default async function Calls({ ctx }: PluginPageProps) {
     );
   return (
     <div className="space-y-4">
+      <FloorNav
+        t={t}
+        role={found.actor.role}
+        current="/calls"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{t('call.historyTitle')}</h1>
-        <Link href={found.tabletId !== null ? '/tablet' : '/floor'} className={navButton}>
-          {t('nav.floor')}
-        </Link>
       </header>
       <CallHistory
         calls={await callHistory(ctx.db, found.venue.id)}

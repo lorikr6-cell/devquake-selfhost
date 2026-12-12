@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { ClosingView } from '../components/closing-view';
 import { localeOf, translator } from '../i18n';
 import { dayReport, recentClosings } from '../lib/closing-data';
@@ -40,6 +41,12 @@ export default async function Closing({ ctx, searchParams }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={t}
+        role={found.actor!.role}
+        current="/closing"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('closing.title')} · {found.venue.name}
       </h1>

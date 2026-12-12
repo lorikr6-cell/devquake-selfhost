@@ -1,14 +1,13 @@
 import { cookies } from 'next/headers';
-import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
-import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { StationScreen } from '../components/station-screen';
 import { TabletStaff } from '../components/tablet-staff';
 import { localeOf, translator } from '../i18n';
 import { staffList } from '../lib/floor';
 import { floorActor } from '../lib/floor-api';
 import { TABLET_COOKIE } from '../lib/secure';
-import { STATION_SCREENS, isStation, stationTickets } from '../lib/station';
+import { isStation, stationTickets } from '../lib/station';
 
 export async function generateMetadata({ ctx, params }: PluginPageProps) {
   const t = translator(localeOf(ctx));
@@ -35,18 +34,14 @@ export default async function StationPage({ ctx, params }: PluginPageProps) {
     );
   return (
     <div className="space-y-4">
+      <FloorNav
+        t={t}
+        role={found.actor.role}
+        current={`/station/${station}`}
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{t(`menu.stations.${station}`)}</h1>
-        <nav className="flex flex-wrap gap-3 text-sm">
-          {STATION_SCREENS.filter((s) => s !== station).map((s) => (
-            <Link key={s} href={`/station/${s}`} className="underline">
-              {t(`menu.stations.${s}`)}
-            </Link>
-          ))}
-          <Link href={found.tabletId !== null ? '/tablet' : '/floor'} className={navButton}>
-            {t('nav.floor')}
-          </Link>
-        </nav>
       </header>
       <StationScreen
         station={station}

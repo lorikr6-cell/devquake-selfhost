@@ -61,5 +61,7 @@ export const FLOOR_LINKS: readonly FloorLink[] = [
 ];
 
 /** The floor's links this person may use. */
-export const floorLinksFor = (canBook: boolean, canClose: boolean) =>
-  FLOOR_LINKS.filter((l) => l.need === 'all' || (l.need === 'book' ? canBook : canClose));
+export const floorLinksFor = (canBook: boolean, canClose: boolean, floorHref = '/floor') =>
+  FLOOR_LINKS.filter((l) => l.need === 'all' || (l.need === 'book' ? canBook : canClose)).map(
+    (l) => (l.key === 'nav.floor' ? { ...l, href: floorHref } : l),
+  );

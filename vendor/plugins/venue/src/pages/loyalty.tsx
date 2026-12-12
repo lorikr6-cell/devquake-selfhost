@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { LoyaltyView } from '../components/loyalty-view';
 import { localeOf, translator } from '../i18n';
 import { floorActor } from '../lib/floor-api';
@@ -29,6 +30,7 @@ export default async function Loyalty({ ctx, searchParams }: PluginPageProps) {
       </section>
     );
   const { venue, actor } = found;
+  const tRoot = translator(localeOf(ctx));
   const settings = await loyaltyOf(ctx.db, venue.id).catch(() => null);
   const manager = actor.role === 'owner' || actor.role === 'manager';
   const wanted = cleanCardCode(searchParams.code);
@@ -38,6 +40,12 @@ export default async function Loyalty({ ctx, searchParams }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={tRoot}
+        role={actor.role}
+        current="/loyalty"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('title')} · {venue.name}
       </h1>

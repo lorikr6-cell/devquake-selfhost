@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { navButton } from '../lib/ui-classes';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { HygieneView } from '../components/hygiene-view';
 import { localeOf, translator } from '../i18n';
 import { isIsoDate, todayIn } from '../lib/dates';
@@ -36,6 +37,12 @@ export default async function Hygiene({ ctx, searchParams }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={t}
+        role={found.actor.role}
+        current="/hygiene"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('hygiene.title')} · {found.venue.name}
       </h1>

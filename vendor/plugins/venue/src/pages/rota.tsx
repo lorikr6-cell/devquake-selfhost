@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
+import { FloorNav } from '../components/floor-nav';
 import { RotaView } from '../components/rota-view';
 import { localeOf, translator } from '../i18n';
 import { rotaOf } from '../api/floor-rota';
@@ -35,6 +36,12 @@ export default async function Rota({ ctx, searchParams }: PluginPageProps) {
   const initial = await rotaOf(ctx.db, venue.id, monday, manager);
   return (
     <div className="space-y-6">
+      <FloorNav
+        t={t}
+        role={actor.role}
+        current="/rota"
+        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+      />
       <h1 className="font-display text-3xl font-bold">
         {t('rota.title')} · {venue.name}
       </h1>
