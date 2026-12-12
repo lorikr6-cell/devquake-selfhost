@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.88.0',
+    version: '0.89.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -40,6 +40,7 @@ export default definePlugin({
     openRoutes: {
       pages: [
         '/m/:slug',
+        '/v/:slug',
         '/t/:code',
         '/b/:code',
         '/tablet',
@@ -213,6 +214,8 @@ export default definePlugin({
     '/support': () => import('./pages/support'),
     '/online-payments': () => import('./pages/online-payments'),
     '/feedback': () => import('./pages/feedback'),
+    '/landing': () => import('./pages/landing'),
+    '/v/:slug': () => import('./pages/landing-public'),
     '/station/:station': () => import('./pages/station'),
     '/calls': () => import('./pages/calls'),
     '/closing': () => import('./pages/closing'),
@@ -238,6 +241,8 @@ export default definePlugin({
     '/health': () => import('./api/health'),
     '/venue': () => import('./api/venue'),
     '/venue/guest-orders': () => import('./api/venue-guest-orders'),
+    '/venue/landing': () => import('./api/venue-landing'),
+    '/venue/landing-on': () => import('./api/venue-landing-on'),
     '/venue/support': () => import('./api/venue-support'),
     '/venue/card-payments': () => import('./api/venue-card-payments'),
     '/app/support': () => import('./api/app-support'),

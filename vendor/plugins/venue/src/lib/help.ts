@@ -45,7 +45,13 @@ export const HELP_SECTIONS: HelpSection[] = [
   { id: 'calls', group: 'floor', shot: 'calls', covers: ['/calls'], marks: 2 },
   { id: 'reservations', group: 'floor', shot: 'reservations', covers: ['/reservations'], marks: 4 },
   { id: 'closing', group: 'floor', shot: 'closing', covers: ['/closing'], marks: 4 },
-  { id: 'guestMenu', group: 'guests', shot: 'guest-menu', covers: ['/m/:slug'], marks: 0 },
+  {
+    id: 'guestMenu',
+    group: 'guests',
+    shot: 'guest-menu',
+    covers: ['/m/:slug', '/v/:slug', '/landing'],
+    marks: 0,
+  },
   { id: 'sticker', group: 'guests', shot: 'guest-sticker', covers: [], marks: 1 },
   { id: 'guestBill', group: 'guests', shot: 'guest-bill', covers: ['/b/:code'], marks: 2 },
   {

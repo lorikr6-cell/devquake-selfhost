@@ -172,7 +172,7 @@ const en = {
       },
       guestMenu: {
         title: 'The online menu',
-        body: 'Anyone with the address or the QR code can read your menu with its allergens, while you keep it public. During a happy hour the lower price shows with the list price crossed out. Opened from the QR code on a table (which carries the table), the page also has a Call the waiter button, a link to book a table (when online booking is on) and a form to rate the visit with stars and leave a comment; you read the ratings under Guests’ feedback (a tile on the overview).',
+        body: 'Anyone with the address or the QR code can read your menu with its allergens, while you keep it public. During a happy hour the lower price shows with the list price crossed out. Opened from the QR code on a table (which carries the table), the page also has a Call the waiter button, a link to book a table (when online booking is on) and a form to rate the visit with stars and leave a comment; you read the ratings under Guests’ feedback (a tile on the overview). Your venue page (Settings, Venue page; switched on by you) is a presentation page at /v/<your address> with the menu and prices, the opening hours, the average rating, a button to book or call, your contact details and links; choose a light or dark look and an accent colour.',
       },
       sticker: {
         title: 'What guests see at the table',
@@ -428,7 +428,7 @@ const de = {
       },
       guestMenu: {
         title: 'Die Online-Speisekarte',
-        body: 'Jeder mit der Adresse oder dem QR-Code kann deine Speisekarte mit Allergenen lesen, solange du sie öffentlich lässt. Während einer Happy Hour erscheint der niedrigere Preis, der Listenpreis ist durchgestrichen. Vom QR-Code auf einem Tisch geöffnet (der den Tisch mitbringt), hat die Seite außerdem einen Knopf „Bedienung rufen“, einen Link zum Reservieren (wenn die Online-Reservierung an ist) und ein Formular, um den Besuch mit Sternen zu bewerten und einen Kommentar zu hinterlassen; die Bewertungen liest du unter „Feedback der Gäste“ (eine Kachel auf der Übersicht).',
+        body: 'Jeder mit der Adresse oder dem QR-Code kann deine Speisekarte mit Allergenen lesen, solange du sie öffentlich lässt. Während einer Happy Hour erscheint der niedrigere Preis, der Listenpreis ist durchgestrichen. Vom QR-Code auf einem Tisch geöffnet (der den Tisch mitbringt), hat die Seite außerdem einen Knopf „Bedienung rufen“, einen Link zum Reservieren (wenn die Online-Reservierung an ist) und ein Formular, um den Besuch mit Sternen zu bewerten und einen Kommentar zu hinterlassen; die Bewertungen liest du unter „Feedback der Gäste“ (eine Kachel auf der Übersicht). Deine Lokalseite (Einstellungen, Lokalseite; von dir eingeschaltet) ist eine Präsentationsseite unter /v/<deine Adresse> mit Speisekarte und Preisen, Öffnungszeiten, Durchschnittsbewertung, einem Knopf zum Reservieren oder Anrufen, deinen Kontaktdaten und Links; wähle ein helles oder dunkles Aussehen und eine Akzentfarbe.',
       },
       sticker: {
         title: 'Was Gäste am Tisch sehen',
@@ -684,7 +684,7 @@ const ro = {
       },
       guestMenu: {
         title: 'Meniul online',
-        body: 'Oricine are adresa sau codul QR poate citi meniul tău cu alergeni, cât timp îl ții public. În timpul unui happy hour apare prețul mai mic, cu prețul de listă tăiat. Deschisă de la codul QR de pe o masă (care aduce masa), pagina are și butonul Cheamă ospătarul, un link pentru rezervare (când rezervările online sunt pornite) și un formular pentru a evalua vizita cu stele și a lăsa un comentariu; evaluările le citești la Părerile clienților (un panou pe prezentare).',
+        body: 'Oricine are adresa sau codul QR poate citi meniul tău cu alergeni, cât timp îl ții public. În timpul unui happy hour apare prețul mai mic, cu prețul de listă tăiat. Deschisă de la codul QR de pe o masă (care aduce masa), pagina are și butonul Cheamă ospătarul, un link pentru rezervare (când rezervările online sunt pornite) și un formular pentru a evalua vizita cu stele și a lăsa un comentariu; evaluările le citești la Părerile clienților (un panou pe prezentare). Pagina localului tău (Setări, Pagina localului; pornită de tine) este o pagină de prezentare la /v/<adresa ta> cu meniul și prețurile, programul, evaluarea medie, un buton de rezervare sau apel, datele tale de contact și linkuri; alege un aspect luminos sau întunecat și o culoare de accent.',
       },
       sticker: {
         title: 'Ce văd oaspeții la masă',
@@ -940,7 +940,7 @@ const hu = {
       },
       guestMenu: {
         title: 'Az online étlap',
-        body: 'Bárki elolvashatja az étlapodat allergénekkel, akinél a cím vagy a QR-kód van, amíg nyilvánosan tartod. Happy hour alatt az alacsonyabb ár látszik, az eredeti ár áthúzva. Az asztalon lévő QR-kódról megnyitva (ami az asztalt is hozza) az oldalon van Pincér hívása gomb, foglalási link (ha az online foglalás be van kapcsolva), valamint űrlap, amelyen csillagokkal értékelheti a látogatást és megjegyzést hagyhat; az értékeléseket A vendégek véleménye alatt olvasod (egy csempe az áttekintésen).',
+        body: 'Bárki elolvashatja az étlapodat allergénekkel, akinél a cím vagy a QR-kód van, amíg nyilvánosan tartod. Happy hour alatt az alacsonyabb ár látszik, az eredeti ár áthúzva. Az asztalon lévő QR-kódról megnyitva (ami az asztalt is hozza) az oldalon van Pincér hívása gomb, foglalási link (ha az online foglalás be van kapcsolva), valamint űrlap, amelyen csillagokkal értékelheti a látogatást és megjegyzést hagyhat; az értékeléseket A vendégek véleménye alatt olvasod (egy csempe az áttekintésen). A helyed oldala (Beállítások, Helyi oldal; te kapcsolod be) bemutatkozó oldal a /v/<a te címed> címen az étlappal és az árakkal, a nyitva tartással, az átlagos értékeléssel, foglalás vagy hívás gombbal, az elérhetőségeiddel és hivatkozásokkal; válassz világos vagy sötét megjelenést és kiemelő színt.',
       },
       sticker: {
         title: 'Amit a vendégek az asztalnál látnak',
@@ -1196,7 +1196,7 @@ const it = {
       },
       guestMenu: {
         title: 'Il menu online',
-        body: 'Chiunque abbia l’indirizzo o il codice QR può leggere il tuo menu con gli allergeni, finché lo tieni pubblico. Durante un happy hour compare il prezzo più basso con il prezzo di listino barrato. Aperta dal codice QR di un tavolo (che porta con sé il tavolo), la pagina ha anche il pulsante Chiama il cameriere, un link per prenotare (quando la prenotazione online è attiva) e un modulo per valutare la visita con le stelle e lasciare un commento; leggi le valutazioni in I pareri degli ospiti (un riquadro nella panoramica).',
+        body: 'Chiunque abbia l’indirizzo o il codice QR può leggere il tuo menu con gli allergeni, finché lo tieni pubblico. Durante un happy hour compare il prezzo più basso con il prezzo di listino barrato. Aperta dal codice QR di un tavolo (che porta con sé il tavolo), la pagina ha anche il pulsante Chiama il cameriere, un link per prenotare (quando la prenotazione online è attiva) e un modulo per valutare la visita con le stelle e lasciare un commento; leggi le valutazioni in I pareri degli ospiti (un riquadro nella panoramica). La pagina del tuo locale (Impostazioni, Pagina del locale; la attivi tu) è una pagina di presentazione su /v/<il tuo indirizzo> con menu e prezzi, orari, valutazione media, un pulsante per prenotare o chiamare, i tuoi contatti e i link; scegli un aspetto chiaro o scuro e un colore d’accento.',
       },
       sticker: {
         title: 'Cosa vedono gli ospiti al tavolo',
@@ -1452,7 +1452,7 @@ const es = {
       },
       guestMenu: {
         title: 'La carta online',
-        body: 'Cualquiera con la dirección o el código QR puede leer tu carta con sus alérgenos, mientras la mantengas pública. Durante una happy hour aparece el precio más bajo con el precio de lista tachado. Abierta desde el código QR de una mesa (que lleva la mesa), la página también tiene el botón Llamar al camarero, un enlace para reservar (cuando la reserva online está activa) y un formulario para valorar la visita con estrellas y dejar un comentario; lees las valoraciones en Opiniones de los clientes (un recuadro en el resumen).',
+        body: 'Cualquiera con la dirección o el código QR puede leer tu carta con sus alérgenos, mientras la mantengas pública. Durante una happy hour aparece el precio más bajo con el precio de lista tachado. Abierta desde el código QR de una mesa (que lleva la mesa), la página también tiene el botón Llamar al camarero, un enlace para reservar (cuando la reserva online está activa) y un formulario para valorar la visita con estrellas y dejar un comentario; lees las valoraciones en Opiniones de los clientes (un recuadro en el resumen). La página de tu local (Ajustes, Página del local; la activas tú) es una página de presentación en /v/<tu dirección> con la carta y los precios, el horario, la valoración media, un botón para reservar o llamar, tus datos de contacto y enlaces; elige un aspecto claro u oscuro y un color de acento.',
       },
       sticker: {
         title: 'Lo que ven los clientes en la mesa',

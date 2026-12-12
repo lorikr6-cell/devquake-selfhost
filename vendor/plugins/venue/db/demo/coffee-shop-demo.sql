@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0042_venue_feedback
+-- Requires venue migrations up to: 0043_venue_landing
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0042_venue_feedback');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0043_venue_landing');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -335,6 +335,13 @@ FROM (
   UNION ALL SELECT 'T2', 2, 'My cappuccino was lukewarm.', 190) f
 JOIN venue_tables t ON t.venue_id = @v AND t.name = f.tbl
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_feedback x WHERE x.venue_id = @v);
+
+-- ---- The venue page (/v/<slug>): switched on with a tagline, only while the venue has no page settings ----------------------
+INSERT INTO venue_landing (venue_id, enabled, theme, accent, tagline, about, links, updated_at)
+SELECT @v, 1, 'light', 'amber', 'Small-batch coffee and fresh pastries',
+  'A neighbourhood coffee shop: beans roasted nearby, pastries baked every morning and a table for everyone.',
+  '[{"label":"Our website","url":"https://example.com","icon":"website"}]', UTC_TIMESTAMP()
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing x WHERE x.venue_id = @v);
 
 -- ---- Gift cards and loyalty cards ----------------------------------------------------------------------------------------
 INSERT IGNORE INTO gift_cards (venue_id, code, initial_minor, balance_minor, sold_payment, sold_by)

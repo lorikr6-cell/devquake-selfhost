@@ -16,6 +16,8 @@ export const TIPS_PAGES: Record<string, string> = {
   '/reports': 'reports',
   '/online-payments': 'onlinePayments',
   '/feedback': 'feedback',
+  '/landing': 'landing',
+  '/v/:slug': 'venuePage',
   '/support': 'vip',
   '/closing': 'closing',
   '/reservations': 'reservations',
@@ -127,6 +129,17 @@ export const tips = defineMessages(
         see: "The average rating and every comment guests sent from the table's menu page.",
         create: 'Guests send feedback by scanning the QR code on their table.',
         edit: 'Search the comments or pick a number of stars.',
+      },
+      landing: {
+        see: 'Switch your venue page on, then open it with the link under the switch.',
+        create:
+          'Pick light or dark, an accent colour, and write a tagline and a few words about you.',
+        edit: 'Add up to 8 links with a label and an icon, and your contact details for the footer.',
+      },
+      venuePage: {
+        see: 'The menu, opening hours and rating of this venue.',
+        create: 'Book a table or call the venue with the big button.',
+        edit: 'The links at the bottom lead to the venue’s other pages.',
       },
       vip: {
         see: 'What you sent is listed in your DevQuake account’s feedback; you are told when it is resolved.',
@@ -307,6 +320,17 @@ export const tips = defineMessages(
           create: 'Gäste senden Feedback, indem sie den QR-Code an ihrem Tisch scannen.',
           edit: 'Durchsuche die Kommentare oder wähle eine Sternezahl.',
         },
+        landing: {
+          see: 'Schalte deine Lokalseite ein und öffne sie über den Link unter dem Schalter.',
+          create:
+            'Wähle hell oder dunkel und eine Akzentfarbe und schreibe einen Slogan und ein paar Worte über euch.',
+          edit: 'Füge bis zu 8 Links mit Beschriftung und Symbol sowie deine Kontaktdaten für die Fußzeile hinzu.',
+        },
+        venuePage: {
+          see: 'Speisekarte, Öffnungszeiten und Bewertung dieses Lokals.',
+          create: 'Reserviere einen Tisch oder ruf das Lokal über den großen Knopf an.',
+          edit: 'Die Links unten führen zu den anderen Seiten des Lokals.',
+        },
         vip: {
           see: 'Was du gesendet hast, steht im Feedback deines DevQuake-Kontos; du erfährst, wenn es erledigt ist.',
           create: 'Wähle das Thema, schreibe einen Betreff und ein paar Sätze und sende.',
@@ -486,6 +510,17 @@ export const tips = defineMessages(
           create: 'Clienții trimit păreri scanând codul QR de la masă.',
           edit: 'Caută în comentarii sau alege un număr de stele.',
         },
+        landing: {
+          see: 'Pornește pagina localului, apoi deschide-o cu linkul de sub comutator.',
+          create:
+            'Alege luminos sau întunecat, o culoare de accent și scrie un slogan și câteva cuvinte despre voi.',
+          edit: 'Adaugă până la 8 linkuri cu etichetă și pictogramă și datele tale de contact pentru subsol.',
+        },
+        venuePage: {
+          see: 'Meniul, programul și evaluarea acestui local.',
+          create: 'Rezervă o masă sau sună localul cu butonul mare.',
+          edit: 'Linkurile din subsol duc la celelalte pagini ale localului.',
+        },
         vip: {
           see: 'Ce ai trimis apare în feedbackul contului tău DevQuake; ești anunțat când e rezolvat.',
           create: 'Alege subiectul, scrie un titlu și câteva propoziții, apoi trimite.',
@@ -662,6 +697,17 @@ export const tips = defineMessages(
           see: 'Az átlagos értékelés és minden megjegyzés, amit a vendégek az asztaluk étlapoldaláról küldtek.',
           create: 'A vendégek az asztalukon lévő QR-kód beolvasásával küldenek véleményt.',
           edit: 'Keress a megjegyzések között, vagy válassz csillagszámot.',
+        },
+        landing: {
+          see: 'Kapcsold be a helyed oldalát, majd nyisd meg a kapcsoló alatti hivatkozással.',
+          create:
+            'Válassz világos vagy sötét megjelenést és kiemelő színt, írj szlogent és néhány szót magatokról.',
+          edit: 'Adj hozzá legfeljebb 8 hivatkozást felirattal és ikonnal, valamint elérhetőséget a láblécbe.',
+        },
+        venuePage: {
+          see: 'A hely étlapja, nyitva tartása és értékelése.',
+          create: 'Foglalj asztalt vagy hívd a helyet a nagy gombbal.',
+          edit: 'Az alul lévő hivatkozások a hely további oldalaira visznek.',
         },
         vip: {
           see: 'Amit küldtél, megjelenik a DevQuake-fiókod visszajelzései között; értesítünk, ha megoldottuk.',
@@ -843,6 +889,17 @@ export const tips = defineMessages(
           create: 'Gli ospiti inviano un parere inquadrando il codice QR del tavolo.',
           edit: 'Cerca nei commenti o scegli un numero di stelle.',
         },
+        landing: {
+          see: 'Attiva la pagina del locale, poi aprila con il link sotto l’interruttore.',
+          create:
+            'Scegli chiaro o scuro, un colore d’accento e scrivi uno slogan e due parole su di voi.',
+          edit: 'Aggiungi fino a 8 link con etichetta e icona e i tuoi contatti per il piè di pagina.',
+        },
+        venuePage: {
+          see: 'Il menu, gli orari e la valutazione di questo locale.',
+          create: 'Prenota un tavolo o chiama il locale con il pulsante grande.',
+          edit: 'I link in fondo portano alle altre pagine del locale.',
+        },
         vip: {
           see: 'Ciò che hai inviato compare nel feedback del tuo account DevQuake; vieni avvisato quando è risolto.',
           create: 'Scegli l’argomento, scrivi un oggetto e qualche frase, poi invia.',
@@ -1021,6 +1078,17 @@ export const tips = defineMessages(
           see: 'La valoración media y cada comentario que los clientes enviaron desde la página de la carta de su mesa.',
           create: 'Los clientes envían su opinión escaneando el código QR de su mesa.',
           edit: 'Busca en los comentarios o elige un número de estrellas.',
+        },
+        landing: {
+          see: 'Activa la página del local y ábrela con el enlace bajo el interruptor.',
+          create:
+            'Elige claro u oscuro, un color de acento y escribe un lema y unas palabras sobre vosotros.',
+          edit: 'Añade hasta 8 enlaces con etiqueta e icono y tus datos de contacto para el pie de página.',
+        },
+        venuePage: {
+          see: 'La carta, el horario y la valoración de este local.',
+          create: 'Reserva una mesa o llama al local con el botón grande.',
+          edit: 'Los enlaces de abajo llevan a las demás páginas del local.',
         },
         vip: {
           see: 'Lo que enviaste aparece en los comentarios de tu cuenta DevQuake; te avisamos cuando esté resuelto.',

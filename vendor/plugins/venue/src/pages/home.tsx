@@ -5,6 +5,7 @@ import { VenueForm } from '../components/venue-form';
 import { localeOf, translator } from '../i18n';
 import { listStaff, listTablets, menuOf, venueOfOwner, venuesOfOwner } from '../lib/data';
 import { feedbackStats } from '../lib/feedback-data';
+import { landingOf } from '../lib/landing-data';
 import { syncDarts } from '../lib/links';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -54,6 +55,8 @@ export default async function Home({ ctx }: PluginPageProps) {
     feedbackStats(ctx.db, venue.id),
   ]);
   const tf = translator(localeOf(ctx), 'feedback');
+  const tl = translator(localeOf(ctx), 'landing');
+  const landing = await landingOf(ctx.db, venue.id);
   const cards = [
     {
       href: '/menu',
@@ -73,6 +76,11 @@ export default async function Home({ ctx }: PluginPageProps) {
         feedback.count > 0
           ? `★ ${tf('average', { average: String(feedback.average) })} · ${tf('count', { count: String(feedback.count) })} · ${tf('lastWeek', { count: String(feedback.lastWeek) })}`
           : tf('tileNone'),
+    },
+    {
+      href: '/landing',
+      title: tl('homeTitle'),
+      body: landing.enabled ? tl('homeOn', { url: `/v/${venue.slug}` }) : tl('homeOff'),
     },
     {
       href: '/settings',
@@ -110,6 +118,19 @@ export default async function Home({ ctx }: PluginPageProps) {
           </p>
         ) : (
           <p className="text-sm">{t('home.publicMenuOff')}</p>
+        )}
+      </section>
+      <section className="space-y-2 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+        <h2 className="font-semibold">{tl('homeTitle')}</h2>
+        {landing.enabled ? (
+          <p className="text-sm">
+            <a href={`/v/${venue.slug}`} className="font-medium text-quake underline">
+              {tl('homeOpen')}
+            </a>{' '}
+            · {`${ctx.baseUrl}/v/${venue.slug}`}
+          </p>
+        ) : (
+          <p className="text-sm">{tl('homeOff')}</p>
         )}
       </section>
       {venue.isDemo ? null : (

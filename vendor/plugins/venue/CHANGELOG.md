@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.89.0
+
+- Your venue now has its own page for guests at `venue.devquake.com/v/<your address>`, made from what Venue already knows: your name and logo, a tagline and a few words about you, the menu with prices, the opening hours, the average rating (from three ratings, never the comments), a button to book a table (or to call you) and a footer with your address, phone, email and your own links with a small icon and a label (up to 8, https only). Switch it on under “Venue page” in the settings, choose a light or dark look and an accent colour, and decide which sections show. The overview has a tile and a link that opens the page. Needs migration 0043 in the venue database.
+
 ## 0.88.0
 
 - Guests who scan the QR code on their table can now rate their visit with 1 to 5 stars and leave a comment for you, on the same menu page that has the “Call the waiter” button and the link to book a table. You read it all under “Guests’ feedback”, a new tile on the overview with the average rating, the number of ratings and the newest comments, which you can search and filter by stars. Nothing about the guest is kept, not even a name; a table can send one every 30 minutes, and feedback is deleted after 400 days. Needs migration 0042 in the venue database.
