@@ -8,6 +8,7 @@ import { createOnlineRequest } from '../lib/booking-data';
 import { pushCall } from '../lib/calls';
 import { pushPhones } from '../lib/phones';
 import { venueBySlug } from '../lib/data';
+import { closedDemo } from '../lib/demo-access';
 import { daysBetween, isIsoDate, minutesNowIn, todayIn } from '../lib/dates';
 
 // POST /api/book/:slug { day, time, partySize, guestName, phone, note?, website? }: a guest's booking
@@ -22,7 +23,8 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   if (request.headers.get('origin') !== ctx.baseUrl) return fail(403, 'crossSite');
   if (!ctx.db) return fail(503, 'unavailable');
   const venue = await venueBySlug(ctx.db, params.slug ?? '').catch(() => null);
-  if (!venue || !venue.booking.online) return fail(404, 'bookingClosed');
+  if (!venue || !venue.booking.online || (await closedDemo(ctx.db, ctx, venue)))
+    return fail(404, 'bookingClosed');
   const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!raw || typeof raw !== 'object') return fail(400, 'bookingBad');
   const timeZone = ctx.timeZone || 'UTC';
@@ -98,7 +100,8 @@ export const GET: PluginApiHandler = async (request, { params, ctx }) => {
     Response.json({ error: t(`errors.${key}`), code: key }, { status });
   if (!ctx.db) return fail(503, 'unavailable');
   const venue = await venueBySlug(ctx.db, params.slug ?? '').catch(() => null);
-  if (!venue || !venue.booking.online) return fail(404, 'bookingClosed');
+  if (!venue || !venue.booking.online || (await closedDemo(ctx.db, ctx, venue)))
+    return fail(404, 'bookingClosed');
   const url = new URL(request.url);
   const day = url.searchParams.get('day') ?? '';
   const party = Number(url.searchParams.get('party'));

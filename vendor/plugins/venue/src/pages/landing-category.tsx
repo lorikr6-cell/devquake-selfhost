@@ -16,7 +16,7 @@ import { categoryCounts, needsSearch, neighbours, withTable } from '../lib/landi
 import { publicMenu } from './public-menu';
 
 async function find(props: PluginPageProps) {
-  const found = await loadLanding(props.ctx, props.params.slug);
+  const found = await loadLanding(props.ctx, props.params.slug, props.searchParams.t);
   if (!found || !found.venue.menuPublic || !found.landing.showMenu) return null;
   const menu = await publicMenu(props.ctx.db!, found.venue).catch(() => null);
   const id = Number(props.params.id);

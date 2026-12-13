@@ -2,6 +2,7 @@ import type { PluginApiHandler } from '@devquake/plugin-sdk';
 import { localeOf, translator } from '../i18n';
 import { pushCall } from '../lib/calls';
 import { menuOf, venueBySlug } from '../lib/data';
+import { closedDemo } from '../lib/demo-access';
 import { checkOrder } from '../lib/guest-orders';
 import { formatMinor } from '../lib/model';
 import { pushPhones } from '../lib/phones';
@@ -22,7 +23,13 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const db = ctx.db;
   const venue = await venueBySlug(db, params.slug ?? '').catch(() => null);
   const settings = venue ? await takeawayOf(db, venue.id) : null;
-  if (!venue || !settings || !venue.menuPublic || !offersAny(settings))
+  if (
+    !venue ||
+    !settings ||
+    !venue.menuPublic ||
+    !offersAny(settings) ||
+    (await closedDemo(db, ctx, venue))
+  )
     return fail(404, 'takeawayOff');
   const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!raw || typeof raw !== 'object') return fail(400, 'takeawayKind');

@@ -34,7 +34,7 @@ import { publicMenu } from './public-menu';
 
 export async function generateMetadata(props: PluginPageProps): Promise<Metadata> {
   const t = translator(localeOf(props.ctx), 'landing');
-  const found = await loadLanding(props.ctx, props.params.slug);
+  const found = await loadLanding(props.ctx, props.params.slug, props.searchParams.t);
   if (!found) return { title: t('goneTitle'), robots: { index: false, follow: false } };
   const { venue, landing } = found;
   return {
@@ -54,7 +54,7 @@ export default async function LandingPublic(props: PluginPageProps) {
   const { ctx } = props;
   const locale = localeOf(ctx);
   const t = translator(locale, 'landing');
-  const found = await loadLanding(ctx, props.params.slug);
+  const found = await loadLanding(ctx, props.params.slug, props.searchParams.t);
   if (!found)
     return (
       <section className="space-y-3">

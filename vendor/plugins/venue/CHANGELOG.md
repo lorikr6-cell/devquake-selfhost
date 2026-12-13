@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.113.0
+
+- The public pages of a demo venue (its menu, venue page and booking form) now open only for you, signed in, or from one of its table codes. Nobody else can send a demo a test order or booking.
+
 ## 0.112.0
 
 - The demo venue now also shows takeaway and delivery orders, the venue page with ratings, opening hours and an online booking request, a happy hour, gift and loyalty cards, suppliers with orders, worked hours and the rota. If you already have a demo, delete it and make it again to see them.

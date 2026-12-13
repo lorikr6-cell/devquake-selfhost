@@ -1,6 +1,7 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { TABLE_CODE } from './bill';
 import { venueBySlug, type Venue } from './data';
+import { closedDemo } from './demo-access';
 import { tableByCode } from './floor';
 import { lastOrderOfTable } from './guest-orders';
 import { landingOf } from './landing-data';
@@ -9,14 +10,18 @@ import type { Landing } from './landing';
 type Ctx = PluginPageProps['ctx'];
 type Db = NonNullable<Ctx['db']>;
 
-/** The venue and its page settings when the page is online; null when there is no such venue or it is switched off. */
+/**
+ * The venue and its page settings when the page is online; null when there is no such venue, it is switched off or it
+ * is a demo this visitor may not see (`tableCode`: the `?t=` of the address).
+ */
 export async function loadLanding(
   ctx: Ctx,
   slug: string | undefined,
+  tableCode?: string | string[],
 ): Promise<{ venue: Venue; landing: Landing } | null> {
   if (!ctx.db) return null;
   const venue = await venueBySlug(ctx.db, slug ?? '').catch(() => null);
-  if (!venue) return null;
+  if (!venue || (await closedDemo(ctx.db, ctx, venue, tableCode))) return null;
   const landing = await landingOf(ctx.db, venue.id);
   return landing.enabled ? { venue, landing } : null;
 }

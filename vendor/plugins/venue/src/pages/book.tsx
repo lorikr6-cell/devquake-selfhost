@@ -4,13 +4,15 @@ import { LOCALE_TAGS, Link } from '@devquake/ui';
 import { BookingForm } from '../components/booking-form';
 import { localeOf, translator } from '../i18n';
 import { venueBySlug } from '../lib/data';
+import { closedDemo } from '../lib/demo-access';
 import { weekHoursOf } from '../lib/hours-data';
 import { todayIn } from '../lib/dates';
 
 async function load({ ctx, params }: PluginPageProps) {
   if (!ctx.db) return null;
   const venue = await venueBySlug(ctx.db, params.slug ?? '').catch(() => null);
-  return venue && venue.booking.online ? venue : null;
+  if (!venue || !venue.booking.online) return null;
+  return (await closedDemo(ctx.db, ctx, venue)) ? null : venue;
 }
 
 export async function generateMetadata(props: PluginPageProps): Promise<Metadata> {

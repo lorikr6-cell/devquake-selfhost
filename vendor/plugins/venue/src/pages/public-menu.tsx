@@ -7,6 +7,7 @@ import { MenuBrowser, type PublicMenuData } from '../components/menu-browser';
 import { panelStyle, sheetStyle } from '../components/menu-sheet';
 import { localeOf, translator } from '../i18n';
 import { TABLE_CODE } from '../lib/bill';
+import { closedDemo } from '../lib/demo-access';
 import { lastCallOfTable } from '../lib/calls';
 import { menuOf, venueBySlug, type Venue } from '../lib/data';
 import { withHappyPrices } from '../lib/happy-data';
@@ -136,10 +137,11 @@ function Tournaments({
 }
 
 /** A venue whose menu is public, or null (also without the database). */
-async function load({ ctx, params }: PluginPageProps) {
+async function load({ ctx, params, searchParams }: PluginPageProps) {
   if (!ctx.db) return null;
   const venue = await venueBySlug(ctx.db, params.slug ?? '').catch(() => null);
-  if (!venue || !venue.menuPublic) return null;
+  if (!venue || !venue.menuPublic || (await closedDemo(ctx.db, ctx, venue, searchParams.t)))
+    return null;
   return publicMenu(ctx.db, venue);
 }
 
@@ -157,7 +159,12 @@ export default async function PublicMenu(props: PluginPageProps) {
   const t = translator(localeOf(props.ctx));
   const db = props.ctx.db;
   const venue = db ? await venueBySlug(db, props.params.slug ?? '').catch(() => null) : null;
-  if (!db || !venue || !venue.menuPublic)
+  if (
+    !db ||
+    !venue ||
+    !venue.menuPublic ||
+    (await closedDemo(db, props.ctx, venue, props.searchParams.t))
+  )
     return (
       <section className="space-y-3">
         <h1 className="font-display text-3xl font-bold">{t('publicMenu.goneTitle')}</h1>
