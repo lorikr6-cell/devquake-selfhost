@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.122.1
+
+- Single dishes can be taken off a takeaway order in the apps too: the waiters’ app 0.8.0 and the owner’s app for Linux 0.7.0.
+
 ## 0.122.0
 
 - Take single dishes off a takeaway or delivery order, or refund them, instead of the whole order: choose how many of each and write why. Card payments are refunded in part through Stripe; counter payments you give back yourself. Your guest sees what was taken off.
