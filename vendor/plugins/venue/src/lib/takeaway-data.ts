@@ -12,6 +12,7 @@ import {
   linesFor,
   checkMinutes,
   mayMove,
+  offersAny,
   type KeptLine,
   type Contact,
   type TakeawayKind,
@@ -262,6 +263,24 @@ export async function takeawayWaiting(db: Db, venueId: number): Promise<number> 
     return Number(r?.n ?? 0);
   } catch {
     return 0;
+  }
+}
+
+/**
+ * What the waiters' phones need for their Takeaway tab: how many orders wait, or null when there is nothing to show
+ * (takeaway is switched off and no order is still open).
+ */
+export async function takeawayBadge(db: Db, venueId: number): Promise<number | null> {
+  const on = offersAny(await takeawayOf(db, venueId));
+  try {
+    const [r] = await db.query<{ waiting: number | string | null; open: number | string }>(
+      `SELECT SUM(status = 'waiting') AS waiting, COUNT(*) AS open
+         FROM takeaway_orders WHERE venue_id = ? AND status IN ('waiting', 'accepted', 'ready')`,
+      [venueId],
+    );
+    return on || Number(r?.open ?? 0) > 0 ? Number(r?.waiting ?? 0) : null;
+  } catch {
+    return null;
   }
 }
 

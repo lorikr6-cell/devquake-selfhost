@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.111.0
+
+- Waiters can now answer takeaway and delivery orders on their phones: accept or refuse, mark ready and record the payment. This needs version 0.5.0 of the waiters' app.
+
 ## 0.110.0
 
 - A new takeaway or delivery order now also notifies the waiters' phones, not only the browsers. Phones need version 0.4.1 of the waiters' app.
