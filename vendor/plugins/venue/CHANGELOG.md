@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.127.0
+
+- A busy kitchen can pause new takeaway and delivery orders for 30 or 60 minutes or until tomorrow, on the Takeaway screen. The venue page says until when. Orders already sent are not affected.
+
 ## 0.126.0
 
 - A takeaway guest who left an email address now also hears when the order is accepted (with the time it should be ready), refused or cancelled. The address is deleted once the order is handed over, refused or cancelled.

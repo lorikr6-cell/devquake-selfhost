@@ -18,6 +18,8 @@ import { takeawayOf } from '../lib/takeaway-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { takeawayPayOffer } from '../lib/takeaway-pay-data';
 import { publicMenu } from './public-menu';
+import { TakeawayPaused } from '../components/takeaway-paused';
+import { pausedUntil } from '../lib/takeaway-pause';
 
 async function find(props: PluginPageProps) {
   const found = await loadLanding(props.ctx, props.params.slug, props.searchParams.t);
@@ -61,7 +63,10 @@ export default async function LandingFull(props: PluginPageProps) {
   ]);
   const tableCode = table?.code ?? null;
   const tableOrderCode = venue.guestOrders ? tableCode : null;
-  const takeawayKey = !table && offersAny(takeaway) ? takeawayCartKey(venue.slug) : null;
+  // A running pause takes the order bar away and says until when.
+  const offered = !table && offersAny(takeaway);
+  const paused = offered ? await pausedUntil(db, venue.id) : null;
+  const takeawayKey = offered && !paused ? takeawayCartKey(venue.slug) : null;
   const orderCode = tableOrderCode ?? takeawayKey;
   const initialOrder = tableOrderCode && table ? await orderView(db, venue.id, table.id) : null;
   const items = listItems(menu, names);
@@ -107,6 +112,8 @@ export default async function LandingFull(props: PluginPageProps) {
           sticky={p.bg}
         />
       </section>
+      {paused ? <TakeawayPaused ctx={ctx} until={paused} /> : null}
+
       {takeawayKey ? (
         <LandingTakeaway
           askEmail={Boolean(ctx.guestMail)}

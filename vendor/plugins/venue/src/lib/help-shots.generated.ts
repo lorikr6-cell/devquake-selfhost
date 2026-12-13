@@ -27,7 +27,7 @@ export const HELP_SHOT_SIZES: Record<string, [number, number]> = {
   'table-bill': [900, 630],
   'tables': [900, 975],
   'tablets': [900, 725],
-  'takeaway': [900, 1285],
+  'takeaway': [900, 1342],
   'venue-page': [900, 1950],
 };
 

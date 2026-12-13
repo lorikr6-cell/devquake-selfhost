@@ -60,6 +60,8 @@ export function TakeawayBoard({
   loyaltyOn = false,
   rewardBp = 0,
   scanned = null,
+  pausedUntil = null,
+  canPause = false,
 }: {
   initial: TakeawayOrder[];
   currency: string;
@@ -72,6 +74,10 @@ export function TakeawayBoard({
   rewardBp?: number;
   /** The order whose QR code was just scanned: only it is shown until the staff ask for all. */
   scanned?: TakeawayOrder | null;
+  /** New orders are paused until then. */
+  pausedUntil?: string | null;
+  /** The venue takes takeaway or delivery orders, so there is something to pause. */
+  canPause?: boolean;
 }) {
   const t = useT('takeaway');
   const locale = useLocale();
@@ -89,10 +95,14 @@ export function TakeawayBoard({
   /** When the list was last fetched, and the status of a failed try: a stale list must never look current. */
   const [updated, setUpdated] = useState<string | null>(null);
   const [stale, setStale] = useState<number | null>(null);
+  const [paused, setPaused] = useState(pausedUntil);
+  const [pausing, setPausing] = useState(false);
   const refresh = useCallback(async () => {
     const r = await fetch('/api/floor/takeaway', { cache: 'no-store' }).catch(() => null);
     if (r?.ok) {
-      setOrders(((await r.json()) as { orders: TakeawayOrder[] }).orders);
+      const data = (await r.json()) as { orders: TakeawayOrder[]; pausedUntil: string | null };
+      setOrders(data.orders);
+      setPaused(data.pausedUntil);
       setUpdated(new Date().toISOString());
       setStale(null);
     } else setStale(r?.status ?? 0);
@@ -126,6 +136,24 @@ export function TakeawayBoard({
       gone = true;
     };
   }, [wantsAll]);
+
+  async function pause(choice: '30' | '60' | 'tomorrow' | 'off') {
+    setPausing(true);
+    setError(null);
+    try {
+      const data = await call<{ pausedUntil: string | null }>(
+        '/api/floor/takeaway-pause',
+        'PUT',
+        { pause: choice },
+        t('failed'),
+      );
+      setPaused(data.pausedUntil);
+    } catch (err) {
+      setError(errorText(err, t('failed')));
+    } finally {
+      setPausing(false);
+    }
+  }
 
   async function move(id: number, to: TakeawayStatus, minutes?: number) {
     setBusy(id);
@@ -257,6 +285,41 @@ export function TakeawayBoard({
           >
             {t('scanShowAll')}
           </button>
+        </div>
+      ) : null}
+      {canPause && focus === null ? (
+        <div
+          className={`flex flex-wrap items-center gap-2 rounded-lg border p-3 ${paused ? 'border-red-700' : 'border-ink/20 dark:border-paper/20'}`}
+        >
+          <p role="status" className={`text-sm font-medium ${paused ? 'text-red-700' : ''}`}>
+            {paused
+              ? t('pausedStaff', { time: formatDateTime(paused, timeZone, 'datetime', locale) })
+              : t('pauseLabel')}
+          </p>
+          {paused ? (
+            <button
+              type="button"
+              className={plainButton}
+              disabled={pausing}
+              onClick={() => void pause('off')}
+            >
+              {t('pauseOff')}
+            </button>
+          ) : (
+            (['30', '60', 'tomorrow'] as const).map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                className={plainButton}
+                disabled={pausing}
+                onClick={() => void pause(choice)}
+              >
+                {choice === 'tomorrow'
+                  ? t('pauseTomorrow')
+                  : t('pauseMinutes', { minutes: choice })}
+              </button>
+            ))
+          )}
         </div>
       ) : null}
       <div className={`flex flex-wrap items-end gap-3 ${focus !== null ? 'hidden' : ''}`}>

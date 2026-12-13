@@ -16,6 +16,8 @@ import { TABLET_COOKIE } from '../lib/secure';
 import { cardPayAvailable } from '../lib/stripe-data';
 import { takeawayByCode, takeawayList, takeawayOf } from '../lib/takeaway-data';
 import { onlinePayOf } from '../lib/takeaway-pay-data';
+import { pausedUntil } from '../lib/takeaway-pause';
+import { offersAny } from '../lib/takeaway';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx), 'takeaway')('title'), robots: { index: false } };
@@ -67,12 +69,13 @@ export default async function Takeaway({ ctx, searchParams }: PluginPageProps) {
   const { venue, actor } = found;
   const scanned = scan ? await takeawayByCode(ctx.db, scan).catch(() => null) : null;
   const ownScan = scanned && scanned.venueId === venue.id ? scanned.order : null;
-  const [orders, settings, onlinePay, cardReady, loyalty] = await Promise.all([
+  const [orders, settings, onlinePay, cardReady, loyalty, paused] = await Promise.all([
     takeawayList(ctx.db, venue.id),
     takeawayOf(ctx.db, venue.id),
     onlinePayOf(ctx.db, venue.id),
     cardPayAvailable(ctx.db, venue, Number.MAX_SAFE_INTEGER, !!secretKeyFrom()),
     loyaltyOf(ctx.db, venue.id),
+    pausedUntil(ctx.db, venue.id),
   ]);
   return (
     <div className="space-y-4">
@@ -120,6 +123,8 @@ export default async function Takeaway({ ctx, searchParams }: PluginPageProps) {
         prepMinutes={settings.prepMinutes}
         loyaltyOn={loyalty.on}
         rewardBp={loyalty.rewardBp}
+        pausedUntil={paused}
+        canPause={offersAny(settings)}
       />
     </div>
   );

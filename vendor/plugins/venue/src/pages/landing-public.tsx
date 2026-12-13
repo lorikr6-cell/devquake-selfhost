@@ -34,6 +34,8 @@ import { logoOf } from '../lib/logo-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { cardPayStateOf } from '../lib/stripe-data';
 import { publicMenu } from './public-menu';
+import { TakeawayPaused } from '../components/takeaway-paused';
+import { pausedUntil } from '../lib/takeaway-pause';
 
 export async function generateMetadata(props: PluginPageProps): Promise<Metadata> {
   const t = translator(localeOf(props.ctx), 'landing');
@@ -121,7 +123,10 @@ export default async function LandingPublic(props: PluginPageProps) {
   // Guests order from their table only when the venue allows it and the page carries the table.
   const tableOrderCode = venue.guestOrders && menu ? tableCode : null;
   // A guest without a table can order for pickup or delivery when the venue offers it.
-  const takeawayKey = !table && menu && offersAny(takeaway) ? takeawayCartKey(venue.slug) : null;
+  // A running pause takes the order bar away and says until when.
+  const offered = !table && menu && offersAny(takeaway);
+  const paused = offered ? await pausedUntil(db, venue.id) : null;
+  const takeawayKey = offered && !paused ? takeawayCartKey(venue.slug) : null;
   const orderCode = tableOrderCode ?? takeawayKey;
   const [initialOrder, lastCall] = await Promise.all([
     tableOrderCode && table ? orderView(db, venue.id, table.id) : null,
@@ -340,6 +345,8 @@ export default async function LandingPublic(props: PluginPageProps) {
           </ul>
         ) : null}
       </footer>
+
+      {paused ? <TakeawayPaused ctx={ctx} until={paused} /> : null}
 
       {takeawayKey && menu ? (
         <LandingTakeaway

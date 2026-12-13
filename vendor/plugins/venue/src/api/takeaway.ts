@@ -10,6 +10,7 @@ import { secretKeyFrom } from '../lib/secret-box';
 import { checkContact, meetsMinimum, minimumOrder, offersAny } from '../lib/takeaway';
 import { cardMinimum } from '../lib/stripe';
 import { placeTakeaway, takeawayOf } from '../lib/takeaway-data';
+import { pausedUntil } from '../lib/takeaway-pause';
 import { startTakeawayPay, takeawayPayOffer, tellStaffOfOrder } from '../lib/takeaway-pay-data';
 
 // POST /api/takeaway/:slug { kind, name, phone, address?, note?, email?, items: [{ itemId, qty, note }], website? }: a guest's
@@ -35,6 +36,7 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
     (await closedDemo(db, ctx, venue))
   )
     return fail(404, 'takeawayOff');
+  if (await pausedUntil(db, venue.id)) return fail(409, 'takeawayPaused');
   const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!raw || typeof raw !== 'object') return fail(400, 'takeawayKind');
   if (typeof raw.website === 'string' && raw.website !== '')
