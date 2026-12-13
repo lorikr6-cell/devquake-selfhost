@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.114.0
+
+- Settings: the card payments box has a **?** button in its corner. It opens step-by-step instructions for setting up a Stripe test account, with your webhook address ready to copy.
+
 ## 0.113.1
 
 - Fixed: paying by card at the table, leaving a tip and paying a share failed with newer Stripe accounts ("The card payment page could not be opened"). Trying again after a failed attempt now works too.

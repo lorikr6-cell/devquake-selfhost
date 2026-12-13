@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { formatDateTime, useLocale, useT } from '@devquake/ui';
 import { RefundHint } from './refund-hint';
+import { StripeHelp } from './stripe-help';
 import type { CardAccount } from '../lib/card-payments-data';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { Status } from './status';
@@ -72,7 +73,10 @@ export function CardPaymentsForm({
         void send({ apiKey, webhookSecret: webhook, enabled }, t('done'));
       }}
     >
-      <h2 className="font-semibold">{t('title')}</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="font-semibold">{t('title')}</h2>
+        <StripeHelp webhookUrl={webhookUrl} />
+      </div>
       <p className="text-sm opacity-70">{t('hint')}</p>
       <p className="text-sm">
         {t('webhookUrl')}: <code className="break-all select-all">{webhookUrl}</code>

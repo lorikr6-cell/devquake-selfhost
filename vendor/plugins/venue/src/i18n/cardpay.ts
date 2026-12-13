@@ -88,6 +88,51 @@ const en = {
     payRest: 'Pay the rest by card ({amount})',
     prepaidBanner:
       'Guests already paid {amount} by card online. Only the rest, {rest}, is due here.',
+    helpOpen: 'How to set up Stripe',
+    helpTitle: 'Set up a Stripe test account',
+    helpClose: 'Close',
+    helpIntro:
+      'Try card payments with test money first: no real money moves. Button names are given as on Stripe’s English dashboard.',
+    helpAccountTitle: 'Create the account',
+    helpAccount1: 'Sign up for free at Stripe. Test mode needs no business documents.',
+    helpAccount2:
+      'If Stripe asks for an account or business name, enter one: payment pages do not open without it.',
+    helpAccount3: 'Stay in test mode (Stripe may call it a sandbox) for every step below.',
+    helpKeyTitle: 'Create the key',
+    helpKey1: 'In Stripe, open Developers, then API keys, and choose Create restricted key.',
+    helpKey2:
+      'Name it, for example Venue, and set only Checkout Sessions to Write. Leave everything else as it is.',
+    helpKey3: 'Create the key and copy it. It starts with rk_test_.',
+    helpHookTitle: 'Add the webhook',
+    helpHook1:
+      'Open Developers, then Webhooks, and choose Add destination. Keep Your account and Snapshot.',
+    helpHook2:
+      'Select only the event checkout.session.completed, continue and choose Webhook endpoint.',
+    helpHook3: 'As the endpoint URL, paste this address, then choose Create destination:',
+    helpHook4:
+      'On the new destination’s page, reveal the Signing secret and copy it. It starts with whsec_.',
+    helpPasteTitle: 'Save both here',
+    helpPaste1: 'Paste the key and the signing secret into the two fields of this card.',
+    helpPaste2: 'Tick Card payments switched on and press Save. The card should say Test mode.',
+    helpTryTitle: 'Try it',
+    helpTry1: 'Open a table with a bill and open the guests’ QR code or link on your phone.',
+    helpTry2:
+      'Pay by card with 4242 4242 4242 4242, any future date and any CVC: the bill closes as paid online.',
+    helpTry3: 'With 4000 0000 0000 0002 the card is declined and the bill stays open.',
+    helpFailTitle: 'If something fails',
+    helpFail1:
+      'The payment page does not open: in Stripe, open Developers, then Logs, and read the error of the red request.',
+    helpFail2:
+      'Paid, but the bill stays open: under Webhooks, open your destination and check the answer of the delivery.',
+    helpLiveTitle: 'Going live',
+    helpLive1: 'When the tests pass, activate your Stripe account and switch to live mode.',
+    helpLive2:
+      'Create a live restricted key and a live webhook the same way and save them here: they replace the test ones.',
+    helpSecret: 'Never send these keys to anyone, not even to support.',
+    helpLinkAccount: 'Create a Stripe account',
+    helpLinkKeys: 'Open API keys (test mode)',
+    helpLinkHooks: 'Open webhooks (test mode)',
+    helpCopyAddress: 'Copy address',
   },
   errors: {
     cardPaySettings:
@@ -195,6 +240,56 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Rest mit Karte bezahlen ({amount})',
       prepaidBanner:
         'Gäste haben bereits {amount} online mit Karte bezahlt. Hier ist nur der Rest fällig: {rest}.',
+      helpOpen: 'So richtest du Stripe ein',
+      helpTitle: 'Ein Stripe-Testkonto einrichten',
+      helpClose: 'Schließen',
+      helpIntro:
+        'Probiere Kartenzahlungen zuerst mit Testgeld aus: es fließt kein echtes Geld. Die Namen der Schaltflächen stehen wie im englischen Stripe-Dashboard.',
+      helpAccountTitle: 'Konto anlegen',
+      helpAccount1:
+        'Registriere dich kostenlos bei Stripe. Für den Testmodus brauchst du keine Unternehmensunterlagen.',
+      helpAccount2:
+        'Wenn Stripe nach einem Konto- oder Firmennamen fragt, trage einen ein: ohne ihn öffnen sich keine Zahlungsseiten.',
+      helpAccount3:
+        'Bleib bei allen folgenden Schritten im Testmodus (bei Stripe auch Sandbox genannt).',
+      helpKeyTitle: 'Schlüssel erstellen',
+      helpKey1: 'Öffne in Stripe Developers, dann API keys, und wähle Create restricted key.',
+      helpKey2:
+        'Gib ihm einen Namen, zum Beispiel Venue, und stelle nur Checkout Sessions auf Write. Alles andere bleibt, wie es ist.',
+      helpKey3: 'Erstelle den Schlüssel und kopiere ihn. Er beginnt mit rk_test_.',
+      helpHookTitle: 'Webhook hinzufügen',
+      helpHook1:
+        'Öffne Developers, dann Webhooks, und wähle Add destination. Lass Your account und Snapshot ausgewählt.',
+      helpHook2:
+        'Wähle nur das Ereignis checkout.session.completed, gehe weiter und wähle Webhook endpoint.',
+      helpHook3: 'Füge als Endpoint URL diese Adresse ein und wähle dann Create destination:',
+      helpHook4:
+        'Zeige auf der Seite des neuen Ziels das Signing secret an und kopiere es. Es beginnt mit whsec_.',
+      helpPasteTitle: 'Beides hier speichern',
+      helpPaste1: 'Füge den Schlüssel und das Signing secret in die zwei Felder dieser Karte ein.',
+      helpPaste2:
+        'Hake „Kartenzahlung eingeschaltet“ an und drücke Speichern. Die Karte sollte „Testmodus“ anzeigen.',
+      helpTryTitle: 'Ausprobieren',
+      helpTry1:
+        'Öffne einen Tisch mit Rechnung und dann den QR-Code oder Link für Gäste auf deinem Telefon.',
+      helpTry2:
+        'Zahle mit 4242 4242 4242 4242, einem beliebigen künftigen Datum und beliebigem CVC: die Rechnung wird als online bezahlt geschlossen.',
+      helpTry3: 'Mit 4000 0000 0000 0002 wird die Karte abgelehnt und die Rechnung bleibt offen.',
+      helpFailTitle: 'Wenn etwas nicht klappt',
+      helpFail1:
+        'Die Zahlungsseite öffnet sich nicht: öffne in Stripe Developers, dann Logs, und lies den Fehler der roten Anfrage.',
+      helpFail2:
+        'Bezahlt, aber die Rechnung bleibt offen: öffne unter Webhooks dein Ziel und prüfe die Antwort der Zustellung.',
+      helpLiveTitle: 'Echtbetrieb',
+      helpLive1:
+        'Wenn die Tests klappen, aktiviere dein Stripe-Konto und wechsle in den Live-Modus.',
+      helpLive2:
+        'Erstelle auf dieselbe Weise einen eingeschränkten Live-Schlüssel und einen Live-Webhook und speichere sie hier: sie ersetzen die Testwerte.',
+      helpSecret: 'Sende diese Schlüssel nie an jemanden, auch nicht an den Support.',
+      helpLinkAccount: 'Stripe-Konto anlegen',
+      helpLinkKeys: 'API-Schlüssel öffnen (Testmodus)',
+      helpLinkHooks: 'Webhooks öffnen (Testmodus)',
+      helpCopyAddress: 'Adresse kopieren',
     },
     errors: {
       cardPaySettings:
@@ -300,6 +395,54 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Plătesc restul cu cardul ({amount})',
       prepaidBanner:
         'Clienții au plătit deja {amount} online cu cardul. Aici mai rămâne de plătit doar restul: {rest}.',
+      helpOpen: 'Cum configurezi Stripe',
+      helpTitle: 'Configurează un cont Stripe de test',
+      helpClose: 'Închide',
+      helpIntro:
+        'Încearcă întâi plata cu cardul cu bani de test: nu se mișcă bani reali. Numele butoanelor sunt date ca în panoul Stripe în engleză.',
+      helpAccountTitle: 'Creează contul',
+      helpAccount1: 'Înregistrează-te gratuit la Stripe. Modul de test nu cere documente de firmă.',
+      helpAccount2:
+        'Dacă Stripe cere un nume de cont sau de firmă, completează-l: fără el paginile de plată nu se deschid.',
+      helpAccount3:
+        'Rămâi în modul de test (Stripe îl poate numi sandbox) la toți pașii de mai jos.',
+      helpKeyTitle: 'Creează cheia',
+      helpKey1: 'În Stripe, deschide Developers, apoi API keys, și alege Create restricted key.',
+      helpKey2:
+        'Dă-i un nume, de exemplu Venue, și pune doar Checkout Sessions pe Write. Restul rămâne neschimbat.',
+      helpKey3: 'Creează cheia și copiaz-o. Începe cu rk_test_.',
+      helpHookTitle: 'Adaugă webhook-ul',
+      helpHook1:
+        'Deschide Developers, apoi Webhooks, și alege Add destination. Lasă Your account și Snapshot.',
+      helpHook2:
+        'Alege doar evenimentul checkout.session.completed, continuă și alege Webhook endpoint.',
+      helpHook3: 'La Endpoint URL lipește această adresă, apoi alege Create destination:',
+      helpHook4:
+        'În pagina noii destinații, afișează Signing secret și copiază-l. Începe cu whsec_.',
+      helpPasteTitle: 'Salvează-le aici',
+      helpPaste1: 'Lipește cheia și secretul în cele două câmpuri ale acestui panou.',
+      helpPaste2:
+        'Bifează „Plata cu cardul activată” și apasă Salvează. Panoul trebuie să arate „Mod test”.',
+      helpTryTitle: 'Încearcă',
+      helpTry1:
+        'Deschide o masă cu notă și apoi codul QR sau linkul pentru oaspeți pe telefonul tău.',
+      helpTry2:
+        'Plătește cu 4242 4242 4242 4242, orice dată din viitor și orice CVC: nota se închide ca plătită online.',
+      helpTry3: 'Cu 4000 0000 0000 0002 cardul este refuzat și nota rămâne deschisă.',
+      helpFailTitle: 'Dacă ceva nu merge',
+      helpFail1:
+        'Pagina de plată nu se deschide: în Stripe, deschide Developers, apoi Logs, și citește eroarea cererii roșii.',
+      helpFail2:
+        'Ai plătit, dar nota rămâne deschisă: la Webhooks, deschide destinația ta și verifică răspunsul livrării.',
+      helpLiveTitle: 'Trecerea în modul live',
+      helpLive1: 'Când testele reușesc, activează-ți contul Stripe și treci în modul live.',
+      helpLive2:
+        'Creează la fel o cheie restricționată live și un webhook live și salvează-le aici: le înlocuiesc pe cele de test.',
+      helpSecret: 'Nu trimite niciodată aceste chei nimănui, nici măcar suportului.',
+      helpLinkAccount: 'Creează un cont Stripe',
+      helpLinkKeys: 'Deschide cheile API (mod test)',
+      helpLinkHooks: 'Deschide webhook-urile (mod test)',
+      helpCopyAddress: 'Copiază adresa',
     },
     errors: {
       cardPaySettings:
@@ -406,6 +549,56 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'A maradék kifizetése kártyával ({amount})',
       prepaidBanner:
         'A vendégek már online kifizettek {amount} összeget kártyával. Itt csak a maradék esedékes: {rest}.',
+      helpOpen: 'Hogyan állítsd be a Stripe-ot',
+      helpTitle: 'Stripe tesztfiók beállítása',
+      helpClose: 'Bezárás',
+      helpIntro:
+        'Először tesztpénzzel próbáld ki a kártyás fizetést: valódi pénz nem mozog. A gombok nevei az angol Stripe-felület szerint szerepelnek.',
+      helpAccountTitle: 'Fiók létrehozása',
+      helpAccount1: 'Regisztrálj ingyen a Stripe-nál. A teszt módhoz nem kellenek céges iratok.',
+      helpAccount2:
+        'Ha a Stripe fiók- vagy cégnevet kér, add meg: enélkül a fizetési oldalak nem nyílnak meg.',
+      helpAccount3:
+        'Az alábbi lépések során végig maradj teszt módban (a Stripe sandboxnak is hívhatja).',
+      helpKeyTitle: 'Kulcs létrehozása',
+      helpKey1:
+        'A Stripe-ban nyisd meg a Developers, majd az API keys részt, és válaszd a Create restricted key gombot.',
+      helpKey2:
+        'Adj neki nevet, például Venue, és csak a Checkout Sessions legyen Write. A többit hagyd változatlanul.',
+      helpKey3: 'Hozd létre a kulcsot, és másold ki. rk_test_ kezdetű.',
+      helpHookTitle: 'Webhook hozzáadása',
+      helpHook1:
+        'Nyisd meg a Developers, majd a Webhooks részt, és válaszd az Add destination gombot. Maradjon a Your account és a Snapshot.',
+      helpHook2:
+        'Csak a checkout.session.completed eseményt jelöld ki, lépj tovább, és válaszd a Webhook endpoint típust.',
+      helpHook3:
+        'Az Endpoint URL mezőbe illeszd be ezt a címet, majd válaszd a Create destination gombot:',
+      helpHook4:
+        'Az új célpont oldalán jelenítsd meg a Signing secret értékét, és másold ki. whsec_ kezdetű.',
+      helpPasteTitle: 'Mentsd el itt',
+      helpPaste1: 'Illeszd be a kulcsot és a titkot ennek a kártyának a két mezőjébe.',
+      helpPaste2:
+        'Pipáld ki a „Kártyás fizetés bekapcsolva” mezőt, és nyomd meg a Mentés gombot. A kártyán „Teszt mód” jelenik meg.',
+      helpTryTitle: 'Próbáld ki',
+      helpTry1:
+        'Nyiss meg egy asztalt számlával, majd a vendégeknek szóló QR-kódot vagy hivatkozást a telefonodon.',
+      helpTry2:
+        'Fizess a 4242 4242 4242 4242 kártyával, tetszőleges jövőbeli dátummal és CVC-vel: a számla online fizetettként zárul.',
+      helpTry3: 'A 4000 0000 0000 0002 kártyát elutasítják, és a számla nyitva marad.',
+      helpFailTitle: 'Ha valami nem sikerül',
+      helpFail1:
+        'Nem nyílik meg a fizetési oldal: a Stripe-ban nyisd meg a Developers, majd a Logs részt, és olvasd el a piros kérés hibáját.',
+      helpFail2:
+        'Fizettél, de a számla nyitva maradt: a Webhooks alatt nyisd meg a célpontot, és nézd meg a kézbesítés válaszát.',
+      helpLiveTitle: 'Éles üzem',
+      helpLive1: 'Ha a tesztek sikerülnek, aktiváld a Stripe-fiókodat, és válts éles módra.',
+      helpLive2:
+        'Ugyanígy hozz létre éles korlátozott kulcsot és éles webhookot, és mentsd el itt: a tesztértékek helyére kerülnek.',
+      helpSecret: 'Ezeket a kulcsokat soha ne küldd el senkinek, az ügyfélszolgálatnak sem.',
+      helpLinkAccount: 'Stripe-fiók létrehozása',
+      helpLinkKeys: 'API-kulcsok megnyitása (teszt mód)',
+      helpLinkHooks: 'Webhookok megnyitása (teszt mód)',
+      helpCopyAddress: 'Cím másolása',
     },
     errors: {
       cardPaySettings:
@@ -512,6 +705,55 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Paga il resto con la carta ({amount})',
       prepaidBanner:
         'Gli ospiti hanno già pagato {amount} online con la carta. Qui resta da pagare solo il resto: {rest}.',
+      helpOpen: 'Come configurare Stripe',
+      helpTitle: 'Configurare un account di prova Stripe',
+      helpClose: 'Chiudi',
+      helpIntro:
+        'Prova prima i pagamenti con carta con denaro di prova: non si muove denaro vero. I nomi dei pulsanti sono quelli del pannello Stripe in inglese.',
+      helpAccountTitle: 'Crea l’account',
+      helpAccount1:
+        'Registrati gratis su Stripe. La modalità di prova non richiede documenti aziendali.',
+      helpAccount2:
+        'Se Stripe chiede un nome dell’account o dell’attività, inseriscilo: senza, le pagine di pagamento non si aprono.',
+      helpAccount3:
+        'Resta in modalità di prova (Stripe può chiamarla sandbox) in tutti i passaggi seguenti.',
+      helpKeyTitle: 'Crea la chiave',
+      helpKey1: 'In Stripe apri Developers, poi API keys, e scegli Create restricted key.',
+      helpKey2:
+        'Dalle un nome, per esempio Venue, e imposta solo Checkout Sessions su Write. Lascia il resto com’è.',
+      helpKey3: 'Crea la chiave e copiala. Inizia con rk_test_.',
+      helpHookTitle: 'Aggiungi il webhook',
+      helpHook1:
+        'Apri Developers, poi Webhooks, e scegli Add destination. Lascia Your account e Snapshot.',
+      helpHook2:
+        'Seleziona solo l’evento checkout.session.completed, continua e scegli Webhook endpoint.',
+      helpHook3: 'Come Endpoint URL incolla questo indirizzo, poi scegli Create destination:',
+      helpHook4:
+        'Nella pagina della nuova destinazione, mostra il Signing secret e copialo. Inizia con whsec_.',
+      helpPasteTitle: 'Salvali qui',
+      helpPaste1: 'Incolla la chiave e il segreto nei due campi di questo riquadro.',
+      helpPaste2:
+        'Spunta «Pagamenti con carta attivi» e premi Salva. Il riquadro deve indicare «Modalità di prova».',
+      helpTryTitle: 'Provalo',
+      helpTry1: 'Apri un tavolo con un conto, poi il QR o il link per gli ospiti sul tuo telefono.',
+      helpTry2:
+        'Paga con 4242 4242 4242 4242, una data futura e un CVC qualsiasi: il conto si chiude come pagato online.',
+      helpTry3: 'Con 4000 0000 0000 0002 la carta è rifiutata e il conto resta aperto.',
+      helpFailTitle: 'Se qualcosa non va',
+      helpFail1:
+        'La pagina di pagamento non si apre: in Stripe apri Developers, poi Logs, e leggi l’errore della richiesta in rosso.',
+      helpFail2:
+        'Hai pagato ma il conto resta aperto: in Webhooks apri la tua destinazione e controlla la risposta della consegna.',
+      helpLiveTitle: 'Passare ai pagamenti veri',
+      helpLive1:
+        'Quando le prove riescono, attiva il tuo account Stripe e passa alla modalità live.',
+      helpLive2:
+        'Crea allo stesso modo una chiave limitata live e un webhook live e salvali qui: sostituiscono quelli di prova.',
+      helpSecret: 'Non inviare mai queste chiavi a nessuno, nemmeno all’assistenza.',
+      helpLinkAccount: 'Crea un account Stripe',
+      helpLinkKeys: 'Apri le chiavi API (modalità di prova)',
+      helpLinkHooks: 'Apri i webhook (modalità di prova)',
+      helpCopyAddress: 'Copia indirizzo',
     },
     errors: {
       cardPaySettings:
@@ -618,6 +860,55 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Pagar el resto con tarjeta ({amount})',
       prepaidBanner:
         'Los clientes ya pagaron {amount} en línea con tarjeta. Aquí solo queda el resto: {rest}.',
+      helpOpen: 'Cómo configurar Stripe',
+      helpTitle: 'Configurar una cuenta de prueba de Stripe',
+      helpClose: 'Cerrar',
+      helpIntro:
+        'Prueba primero los pagos con tarjeta con dinero de prueba: no se mueve dinero real. Los nombres de los botones son los del panel de Stripe en inglés.',
+      helpAccountTitle: 'Crea la cuenta',
+      helpAccount1:
+        'Regístrate gratis en Stripe. El modo de prueba no pide documentos de la empresa.',
+      helpAccount2:
+        'Si Stripe pide un nombre de cuenta o de empresa, escríbelo: sin él las páginas de pago no se abren.',
+      helpAccount3:
+        'Sigue en modo de prueba (Stripe puede llamarlo sandbox) en todos los pasos siguientes.',
+      helpKeyTitle: 'Crea la clave',
+      helpKey1: 'En Stripe abre Developers, luego API keys, y elige Create restricted key.',
+      helpKey2:
+        'Ponle un nombre, por ejemplo Venue, y pon solo Checkout Sessions en Write. Deja lo demás como está.',
+      helpKey3: 'Crea la clave y cópiala. Empieza por rk_test_.',
+      helpHookTitle: 'Añade el webhook',
+      helpHook1:
+        'Abre Developers, luego Webhooks, y elige Add destination. Deja Your account y Snapshot.',
+      helpHook2:
+        'Selecciona solo el evento checkout.session.completed, continúa y elige Webhook endpoint.',
+      helpHook3: 'Como Endpoint URL pega esta dirección y elige Create destination:',
+      helpHook4:
+        'En la página del nuevo destino, muestra el Signing secret y cópialo. Empieza por whsec_.',
+      helpPasteTitle: 'Guárdalos aquí',
+      helpPaste1: 'Pega la clave y el secreto en los dos campos de este cuadro.',
+      helpPaste2:
+        'Marca «Pagos con tarjeta activados» y pulsa Guardar. El cuadro debe decir «Modo de prueba».',
+      helpTryTitle: 'Pruébalo',
+      helpTry1:
+        'Abre una mesa con cuenta y después el QR o el enlace para clientes en tu teléfono.',
+      helpTry2:
+        'Paga con 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC: la cuenta se cierra como pagada en línea.',
+      helpTry3: 'Con 4000 0000 0000 0002 la tarjeta se rechaza y la cuenta sigue abierta.',
+      helpFailTitle: 'Si algo falla',
+      helpFail1:
+        'La página de pago no se abre: en Stripe abre Developers, luego Logs, y lee el error de la petición en rojo.',
+      helpFail2:
+        'Pagaste pero la cuenta sigue abierta: en Webhooks abre tu destino y revisa la respuesta del envío.',
+      helpLiveTitle: 'Pasar a cobros reales',
+      helpLive1: 'Cuando las pruebas salgan bien, activa tu cuenta de Stripe y pasa al modo live.',
+      helpLive2:
+        'Crea del mismo modo una clave restringida live y un webhook live y guárdalos aquí: sustituyen a los de prueba.',
+      helpSecret: 'No envíes nunca estas claves a nadie, ni siquiera al soporte.',
+      helpLinkAccount: 'Crear una cuenta de Stripe',
+      helpLinkKeys: 'Abrir las claves API (modo de prueba)',
+      helpLinkHooks: 'Abrir los webhooks (modo de prueba)',
+      helpCopyAddress: 'Copiar dirección',
     },
     errors: {
       cardPaySettings:

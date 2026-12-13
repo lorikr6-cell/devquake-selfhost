@@ -33,7 +33,7 @@ const en = {
       },
       settings: {
         title: 'Settings',
-        body: 'Work down the page: the details printed on the payment note (legal name, address, tax number; it is not a fiscal receipt), your logo, loyalty cards, card payments at the table through your own Stripe account, optional support for DevQuake, guests ordering from the table, opening hours, emails to guests, happy hours, tips and connected apps. Switches save by themselves.',
+        body: 'Work down the page: the details printed on the payment note (legal name, address, tax number; it is not a fiscal receipt), your logo, loyalty cards, card payments at the table through your own Stripe account, optional support for DevQuake, guests ordering from the table, opening hours, emails to guests, happy hours, tips and connected apps. Switches save by themselves. The ? button on the card payments box opens step-by-step instructions for setting up a Stripe test account.',
         marks: {
           m1: 'Legal details for the payment note.',
           m2: 'Card payments through your own Stripe account.',
@@ -309,7 +309,7 @@ const de = {
       },
       settings: {
         title: 'Einstellungen',
-        body: 'Gehe die Seite von oben nach unten durch: die Angaben auf dem Zahlungsbeleg (Firmenname, Adresse, Steuernummer; er ist kein Fiskalbeleg), dein Logo, Treuekarten, Kartenzahlung am Tisch über dein eigenes Stripe-Konto, die freiwillige Unterstützung von DevQuake, Bestellen vom Tisch aus, Öffnungszeiten, E-Mails an Gäste, Happy Hours, Trinkgeld und verbundene Apps. Schalter speichern von selbst.',
+        body: 'Gehe die Seite von oben nach unten durch: die Angaben auf dem Zahlungsbeleg (Firmenname, Adresse, Steuernummer; er ist kein Fiskalbeleg), dein Logo, Treuekarten, Kartenzahlung am Tisch über dein eigenes Stripe-Konto, die freiwillige Unterstützung von DevQuake, Bestellen vom Tisch aus, Öffnungszeiten, E-Mails an Gäste, Happy Hours, Trinkgeld und verbundene Apps. Schalter speichern von selbst. Die Schaltfläche ? im Feld für Kartenzahlungen öffnet eine Schritt-für-Schritt-Anleitung zum Einrichten eines Stripe-Testkontos.',
         marks: {
           m1: 'Rechtliche Angaben für den Zahlungsbeleg.',
           m2: 'Kartenzahlung über dein eigenes Stripe-Konto.',
@@ -585,7 +585,7 @@ const ro = {
       },
       settings: {
         title: 'Setări',
-        body: 'Parcurge pagina de sus în jos: datele de pe nota de plată (denumire legală, adresă, cod fiscal; nu este bon fiscal), sigla, cardurile de fidelitate, plata cu cardul la masă prin propriul tău cont Stripe, susținerea opțională a DevQuake, comanda de la masă, programul, e-mailurile către oaspeți, happy hour, bacșișul și aplicațiile conectate. Comutatoarele se salvează singure.',
+        body: 'Parcurge pagina de sus în jos: datele de pe nota de plată (denumire legală, adresă, cod fiscal; nu este bon fiscal), sigla, cardurile de fidelitate, plata cu cardul la masă prin propriul tău cont Stripe, susținerea opțională a DevQuake, comanda de la masă, programul, e-mailurile către oaspeți, happy hour, bacșișul și aplicațiile conectate. Comutatoarele se salvează singure. Butonul ? din panoul de plată cu cardul deschide instrucțiuni pas cu pas pentru un cont Stripe de test.',
         marks: {
           m1: 'Datele legale pentru nota de plată.',
           m2: 'Plata cu cardul prin propriul tău cont Stripe.',
@@ -861,7 +861,7 @@ const hu = {
       },
       settings: {
         title: 'Beállítások',
-        body: 'Haladj végig az oldalon fentről lefelé: a fizetési bizonylaton szereplő adatok (cégnév, cím, adószám; nem adóügyi nyugta), a logód, a hűségkártyák, a kártyás fizetés az asztalnál a saját Stripe-fiókodon át, a DevQuake önkéntes támogatása, az asztalról rendelés, a nyitvatartás, a vendégeknek küldött e-mailek, a happy hour, a borravaló és a kapcsolt appok. A kapcsolók maguktól mentenek.',
+        body: 'Haladj végig az oldalon fentről lefelé: a fizetési bizonylaton szereplő adatok (cégnév, cím, adószám; nem adóügyi nyugta), a logód, a hűségkártyák, a kártyás fizetés az asztalnál a saját Stripe-fiókodon át, a DevQuake önkéntes támogatása, az asztalról rendelés, a nyitvatartás, a vendégeknek küldött e-mailek, a happy hour, a borravaló és a kapcsolt appok. A kapcsolók maguktól mentenek. A kártyás fizetés dobozának ? gombja lépésről lépésre megmutatja, hogyan állíts be egy Stripe tesztfiókot.',
         marks: {
           m1: 'A fizetési bizonylat jogi adatai.',
           m2: 'Kártyás fizetés a saját Stripe-fiókodon át.',
@@ -1137,7 +1137,7 @@ const it = {
       },
       settings: {
         title: 'Impostazioni',
-        body: 'Scorri la pagina dall’alto in basso: i dati stampati sulla nota di pagamento (ragione sociale, indirizzo, partita IVA; non è uno scontrino fiscale), il logo, le carte fedeltà, il pagamento con carta al tavolo tramite il tuo conto Stripe, il sostegno facoltativo a DevQuake, l’ordine dal tavolo, gli orari, le e-mail agli ospiti, l’happy hour, la mancia e le app collegate. Gli interruttori si salvano da soli.',
+        body: 'Scorri la pagina dall’alto in basso: i dati stampati sulla nota di pagamento (ragione sociale, indirizzo, partita IVA; non è uno scontrino fiscale), il logo, le carte fedeltà, il pagamento con carta al tavolo tramite il tuo conto Stripe, il sostegno facoltativo a DevQuake, l’ordine dal tavolo, gli orari, le e-mail agli ospiti, l’happy hour, la mancia e le app collegate. Gli interruttori si salvano da soli. Il pulsante ? nel riquadro dei pagamenti con carta apre le istruzioni passo passo per configurare un account di prova Stripe.',
         marks: {
           m1: 'Dati legali per la nota di pagamento.',
           m2: 'Pagamenti con carta tramite il tuo conto Stripe.',
@@ -1413,7 +1413,7 @@ const es = {
       },
       settings: {
         title: 'Ajustes',
-        body: 'Recorre la página de arriba abajo: los datos impresos en el justificante de pago (razón social, dirección, número fiscal; no es un ticket fiscal), tu logotipo, las tarjetas de fidelidad, el pago con tarjeta en la mesa con tu propia cuenta de Stripe, el apoyo opcional a DevQuake, pedir desde la mesa, el horario, los correos a los clientes, la happy hour, la propina y las apps conectadas. Los interruptores se guardan solos.',
+        body: 'Recorre la página de arriba abajo: los datos impresos en el justificante de pago (razón social, dirección, número fiscal; no es un ticket fiscal), tu logotipo, las tarjetas de fidelidad, el pago con tarjeta en la mesa con tu propia cuenta de Stripe, el apoyo opcional a DevQuake, pedir desde la mesa, el horario, los correos a los clientes, la happy hour, la propina y las apps conectadas. Los interruptores se guardan solos. El botón ? del cuadro de pagos con tarjeta abre instrucciones paso a paso para configurar una cuenta de prueba de Stripe.',
         marks: {
           m1: 'Datos legales del justificante de pago.',
           m2: 'Pagos con tarjeta con tu propia cuenta de Stripe.',
