@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.120.0
+
+- Cancel and refund takeaway orders from the apps too: the waiters’ app 0.7.0 and the owner’s app for Linux 0.6.0. When an order is paid “another way”, they also ask how.
+
 ## 0.119.0
 
 - Reports now have three tabs. General: revenue today, this week and this month, by day, by week and for the last 12 months. Staff and shifts: planned and worked hours, shifts and bills closed. Ingredients: what is in stock or running low, its value and what you invested (type each ingredient’s price there).

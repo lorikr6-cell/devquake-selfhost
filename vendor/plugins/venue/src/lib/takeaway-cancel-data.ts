@@ -6,6 +6,7 @@ import type { PluginDatabase } from '@devquake/plugin-sdk';
 import { keysOf } from './card-payments-data';
 import type { Venue } from './data';
 import { reverseSale } from './floor';
+import { HttpError } from './http';
 import { secretKeyFrom } from './secret-box';
 import { applyRecipe } from './stock';
 import { refundSession } from './stripe-api';
@@ -114,4 +115,25 @@ export async function refundOrder(
   }
   await markRefunded(db, venue.id, id);
   return true;
+}
+
+/**
+ * What the website, the phones and the owner apps send: { reason } cancels or refunds, { retry } sends a card refund
+ * that is still due, { byHand } says it was made in Stripe. `refunded` false: the card money is still to give back.
+ */
+export async function cancelRequest(
+  db: PluginDatabase,
+  venue: Venue,
+  id: number,
+  body: Record<string, unknown>,
+  by: string,
+  day: string,
+): Promise<boolean> {
+  if (body.retry === true || body.byHand === true)
+    return refundOrder(db, venue, id, body.byHand === true);
+  const reason = cleanReason(body.reason);
+  if (!reason) throw new HttpError(400, 'takeawayReason');
+  const done = await cancelTakeaway(db, venue, id, reason, by, day);
+  if (!done) throw new HttpError(409, 'takeawayAnswered');
+  return done.moneyBack === 'due' ? refundOrder(db, venue, id) : true;
 }
