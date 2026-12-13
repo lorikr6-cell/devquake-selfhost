@@ -6,8 +6,11 @@ import { TakeawayBoard, TakeawaySettingsForm } from '../components/takeaway-boar
 import { localeOf, translator } from '../i18n';
 import { staffList } from '../lib/floor';
 import { floorActor, mayBook } from '../lib/floor-api';
+import { secretKeyFrom } from '../lib/secret-box';
 import { TABLET_COOKIE } from '../lib/secure';
+import { cardPayAvailable } from '../lib/stripe-data';
 import { takeawayList, takeawayOf } from '../lib/takeaway-data';
+import { onlinePayOf } from '../lib/takeaway-pay-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
   return { title: translator(localeOf(ctx), 'takeaway')('title'), robots: { index: false } };
@@ -28,9 +31,11 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
     );
   if (!mayBook(found.actor)) return <p>{t('errors.notWaiter')}</p>;
   const { venue, actor } = found;
-  const [orders, settings] = await Promise.all([
+  const [orders, settings, onlinePay, cardReady] = await Promise.all([
     takeawayList(ctx.db, venue.id),
     takeawayOf(ctx.db, venue.id),
+    onlinePayOf(ctx.db, venue.id),
+    cardPayAvailable(ctx.db, venue, Number.MAX_SAFE_INTEGER, !!secretKeyFrom()),
   ]);
   return (
     <div className="space-y-4">
@@ -48,7 +53,12 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
         <p className="opacity-80">{tt('intro')}</p>
       </header>
       {actor.role === 'owner' ? (
-        <TakeawaySettingsForm initial={settings} decimals={venue.decimals} />
+        <TakeawaySettingsForm
+          initial={settings}
+          decimals={venue.decimals}
+          onlinePay={onlinePay}
+          cardReady={cardReady}
+        />
       ) : null}
       <TakeawayBoard
         initial={orders}

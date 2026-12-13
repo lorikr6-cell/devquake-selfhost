@@ -62,3 +62,9 @@ export const cartCount = (lines: readonly { qty: number }[]) =>
   lines.reduce((s, l) => s + l.qty, 0);
 export const cartTotal = (lines: readonly { qty: number; priceMinor: number }[]) =>
   lines.reduce((s, l) => s + l.qty * l.priceMinor, 0);
+
+/**
+ * The cart's storage key for takeaway orders of one venue (a table's code is 10 letters, so never the same). Here and
+ * not in the client component: the server pages call it (0.117.0 fixed the crash that caused).
+ */
+export const takeawayCartKey = (slug: string) => `takeaway-${slug}`;

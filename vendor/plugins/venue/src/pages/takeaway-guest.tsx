@@ -5,7 +5,9 @@ import { TakeawayStatus } from '../components/takeaway-status';
 import { localeOf, translator } from '../i18n';
 import { venueById } from '../lib/data';
 import { formatMinor } from '../lib/model';
+import { secretKeyFrom } from '../lib/secret-box';
 import { takeawayByCode } from '../lib/takeaway-data';
+import { onlinePayOf, takeawayCardOk } from '../lib/takeaway-pay-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps): Promise<Metadata> {
   return {
@@ -15,7 +17,7 @@ export async function generateMetadata({ ctx }: PluginPageProps): Promise<Metada
 }
 
 /** The guest's own takeaway or delivery order (its random code is the key): what it is and where it stands. */
-export default async function TakeawayGuest({ ctx, params }: PluginPageProps) {
+export default async function TakeawayGuest({ ctx, params, searchParams }: PluginPageProps) {
   const t = translator(localeOf(ctx), 'takeaway');
   const code = params.code ?? '';
   const found =
@@ -31,6 +33,9 @@ export default async function TakeawayGuest({ ctx, params }: PluginPageProps) {
       </section>
     );
   const { order } = found;
+  const canPay =
+    (await onlinePayOf(ctx.db!, venue.id)) !== 'off' &&
+    (await takeawayCardOk(ctx.db!, venue, order.totalMinor, !!secretKeyFrom()));
   const money = (m: number) => `${formatMinor(m, venue.decimals)} ${venue.currency}`;
   return (
     <div className="mx-auto max-w-xl space-y-5">
@@ -42,6 +47,9 @@ export default async function TakeawayGuest({ ctx, params }: PluginPageProps) {
           initial={order.status}
           initialEta={order.etaAt}
           timeZone={ctx.timeZone || 'UTC'}
+          initialPaid={order.paid === true}
+          canPay={canPay}
+          returned={searchParams.paid === '1'}
         />
         <p className="text-sm">
           {order.kind === 'delivery' ? '🛵' : '🛍️'}{' '}
@@ -57,7 +65,8 @@ export default async function TakeawayGuest({ ctx, params }: PluginPageProps) {
           ))}
         </ul>
         <p className="text-sm font-medium">
-          {t('total', { amount: money(order.totalMinor) })} · {t('payOnHandover')}
+          {t('total', { amount: money(order.totalMinor) })}
+          {order.paid || order.status === 'unpaid' ? '' : ` · ${t('payOnHandover')}`}
         </p>
       </section>
       <p className="text-xs opacity-70">{t('keepLink')}</p>

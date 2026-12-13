@@ -1,5 +1,5 @@
 // Takeaway and delivery orders from the venue page (0.99.0): pure checks. The guest gives a name and a phone number
-// (and, for a delivery, an address); the venue accepts or refuses and the guest pays when it is handed over.
+// (and, for a delivery, an address); the venue accepts or refuses and the guest pays when it is handed over, or by card when ordering if the venue offers it (0.117.0).
 
 export type TakeawayKind = 'pickup' | 'delivery';
 export const NAME_MAX = 60;
@@ -15,7 +15,10 @@ export const PER_PHONE_WAITING = 2;
 export const PER_HOUR_MAX = 30;
 /** Orders (with the guest's contact) are deleted after this many days. */
 export const KEEP_DAYS = 30;
-export const STATUSES = ['waiting', 'accepted', 'ready', 'done', 'refused'] as const;
+export const STATUSES = ['waiting', 'accepted', 'ready', 'done', 'refused', 'unpaid'] as const;
+/** Paying by card when ordering: not offered, the guest may, or the order is only sent once paid. */
+export const ONLINE_PAYS = ['off', 'may', 'required'] as const;
+export type OnlinePay = (typeof ONLINE_PAYS)[number];
 export type TakeawayStatus = (typeof STATUSES)[number];
 
 export interface Contact {
@@ -110,6 +113,8 @@ export const NEXT: Record<TakeawayStatus, TakeawayStatus[]> = {
   ready: ['done'],
   done: [],
   refused: [],
+  // Waits for the guest's payment: only Stripe's confirmation moves it on, never the staff.
+  unpaid: [],
 };
 export const mayMove = (from: TakeawayStatus, to: TakeawayStatus) => NEXT[from].includes(to);
 

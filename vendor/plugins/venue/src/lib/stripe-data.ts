@@ -168,7 +168,8 @@ export async function flagBill(
     .catch(() => undefined);
 }
 
-export type EventOutcome = 'paid' | 'duplicate' | 'flagged' | 'unknown' | 'tip' | 'part';
+export type EventOutcome =
+  'paid' | 'duplicate' | 'flagged' | 'unknown' | 'tip' | 'part' | 'takeaway';
 
 /**
  * Applies a verified, paid Checkout Session. The bill is closed as paid by card only when the session is one
@@ -184,6 +185,14 @@ export async function applyPaidEvent(
   // A tip left after the bill was paid is its own thing (tip-data.ts).
   if (event.payKind === 'tip')
     return (await import('./tip-data')).applyTipEvent(db, venue, event, day);
+  // A takeaway order paid when ordering (takeaway-pay-data.ts): no bill yet, the order's id in its place.
+  if (event.payKind === 'takeaway') {
+    const outcome = await (
+      await import('./takeaway-pay-data')
+    ).applyTakeawayEvent(db, venue, event);
+    // Its staff are told there: 'flagged' below would tell them about a table's bill.
+    return outcome === 'flagged' ? 'takeaway' : outcome;
+  }
   // A guest's share of an open bill (part-pay-data.ts).
   if (event.payKind === 'part')
     return (await import('./part-pay-data')).applyPartEvent(db, venue, event, day);

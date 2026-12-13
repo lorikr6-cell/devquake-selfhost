@@ -3,6 +3,7 @@ import { localeOf, translator } from '../i18n';
 import { jsonBody } from '../lib/api';
 import { PAYMENTS, type Payment } from '../lib/bill';
 import { billTakeaway } from '../lib/floor';
+import { forDevice } from '../lib/takeaway-device';
 import { floorApi, mayBook } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
 import { takeawayList } from '../lib/takeaway-data';
@@ -24,5 +25,5 @@ export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) 
     (kind) => t(kind === 'delivery' ? 'kindDelivery' : 'kindPickup'),
   );
   if (billId === null) throw new HttpError(409, 'takeawayAnswered');
-  return { orders: await takeawayList(db, venue.id) };
+  return { orders: forDevice(await takeawayList(db, venue.id), request, ctx) };
 });

@@ -5,7 +5,7 @@ import { jsonBody, ownerApi } from '../lib/api';
 import { PAYMENTS, type Payment } from '../lib/bill';
 import { billTakeaway } from '../lib/floor';
 import { HttpError } from '../lib/http';
-import { takeawayList } from '../lib/takeaway-data';
+import { markPaid, takeawayList } from '../lib/takeaway-data';
 
 // POST /api/app/takeaway/:id/bill { payment, lang? }: the owner's app twin of /api/floor/takeaway/:id/bill. `lang` is
 // the app's language, for the word that stands on the bill in the table's place.
@@ -26,5 +26,10 @@ export const POST = ownerApi(async ({ request, params, db, ctx, venue, user }) =
     (kind) => t(kind === 'delivery' ? 'kindDelivery' : 'kindPickup'),
   );
   if (billId === null) throw new HttpError(409, 'takeawayAnswered');
-  return { orders: await takeawayList(db, venue.id) };
+  return {
+    orders: markPaid(
+      await takeawayList(db, venue.id),
+      translator(localeOf(ctx), 'takeaway')('paidOnline'),
+    ),
+  };
 });

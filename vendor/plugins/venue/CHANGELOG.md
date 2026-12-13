@@ -1,5 +1,11 @@
 # Changelog — Venue
 
+## 0.117.0
+
+- Fixed: with pickup or delivery switched on, the menu pages of your venue page failed to open for a guest without a table.
+- Guests can now pay a pickup or delivery order by card when they order, through your own Stripe account. On the Takeaway screen you choose: not offered, guests may, or payment required (you then get the order once it is paid).
+- A paid order goes on its bill by itself when you hand it over. If you refuse a paid order, give the money back in Stripe: the Online payments page lists it.
+
 ## 0.116.1
 
 - Fixed: the floor’s table list now shows each bill’s total with its discount and tip, as on the payment note.

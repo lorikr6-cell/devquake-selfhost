@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { serialNumberOf } from './receipt';
 import { keepSeller } from './seller-data';
+import { isPaidOrder } from './takeaway-pay-data';
 import type { KeptLine, TakeawayKind } from './takeaway';
 import { lineCourse, nextCourse } from './courses';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
@@ -718,7 +719,14 @@ export async function billTakeaway(
         ],
       );
     const bill = await billWhere(tx, 'id = ? AND venue_id = ?', [billId, venue.id]);
-    await recordPayment(tx, venue, bill!, payment, by, day);
+    // Paid by card when ordering: whatever the staff tapped, it is that card payment.
+    const online = await isPaidOrder(tx, venue.id, orderId);
+    await recordPayment(tx, venue, bill!, online ? 'card' : payment, by, day);
+    if (online)
+      await tx.execute('UPDATE bills SET online_paid = 1 WHERE id = ? AND venue_id = ?', [
+        billId,
+        venue.id,
+      ]);
     await tx.execute(
       `UPDATE takeaway_orders SET status = 'done', bill_id = ? WHERE id = ? AND venue_id = ?`,
       [billId, orderId, venue.id],

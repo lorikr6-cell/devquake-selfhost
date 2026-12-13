@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
 import { formatMinor } from '../lib/model';
-import type { TakeawaySettings, TakeawayStatus } from '../lib/takeaway';
+import type { OnlinePay, TakeawaySettings, TakeawayStatus } from '../lib/takeaway';
 import type { TakeawayOrder } from '../lib/takeaway-data';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
@@ -138,8 +138,15 @@ export function TakeawayBoard({
             </ul>
             {o.note ? <p className="text-sm italic">“{o.note}”</p> : null}
             <p className="text-sm opacity-80">
-              {t('total', { amount: money(o.totalMinor) })} · {t('payOnHandover')} ·{' '}
-              {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
+              {t('total', { amount: money(o.totalMinor) })} ·{' '}
+              {o.paid ? (
+                <strong className="text-emerald-700 dark:text-emerald-400">
+                  💳 ✅ {t('paidOnline')}
+                </strong>
+              ) : (
+                t('payOnHandover')
+              )}{' '}
+              · {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
             </p>
             {o.etaAt && (o.status === 'accepted' || o.status === 'ready') ? (
               <p className="text-sm font-medium">
@@ -160,7 +167,7 @@ export function TakeawayBoard({
               </label>
             ) : null}
             {/* Paid on handover: the payment puts the order on a bill (billId is undefined before migration 0053). */}
-            {o.billId === null && (o.status === 'ready' || o.status === 'done') ? (
+            {!o.paid && o.billId === null && (o.status === 'ready' || o.status === 'done') ? (
               <div className="space-y-1">
                 <p className="text-sm font-medium">
                   {t(o.status === 'ready' ? 'payAsk' : 'notOnBill')}
@@ -179,6 +186,14 @@ export function TakeawayBoard({
                   ))}
                 </div>
               </div>
+            ) : null}
+            {o.paid && o.status === 'refused' ? (
+              <p className="text-sm font-medium text-red-700">
+                {t('refundDue')}{' '}
+                <Link href="/online-payments" className="underline">
+                  {t('refundWhere')}
+                </Link>
+              </p>
             ) : null}
             {o.billId ? (
               <p className="text-sm">
@@ -204,12 +219,12 @@ export function TakeawayBoard({
                     className={
                       a.to === 'refused'
                         ? 'rounded-md border border-red-700 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50'
-                        : a.to === 'done' && o.billId === null
+                        : a.to === 'done' && o.billId === null && !o.paid
                           ? 'rounded-md border border-ink/20 px-4 py-2 text-sm disabled:opacity-50 dark:border-paper/20'
                           : primaryButton
                     }
                   >
-                    {t(a.to === 'done' && o.billId === null ? 'doneNoBill' : a.label)}
+                    {t(a.to === 'done' && o.billId === null && !o.paid ? 'doneNoBill' : a.label)}
                   </button>
                 ))}
               </div>
@@ -225,9 +240,14 @@ export function TakeawayBoard({
 export function TakeawaySettingsForm({
   initial,
   decimals,
+  onlinePay,
+  cardReady,
 }: {
   initial: TakeawaySettings;
   decimals: number;
+  onlinePay: OnlinePay;
+  /** Whether card payments are set up and switched on (else the choice has no effect yet). */
+  cardReady: boolean;
 }) {
   const t = useT('takeaway');
   const [s, setS] = useState({
@@ -236,6 +256,7 @@ export function TakeawaySettingsForm({
     min: initial.minMinor ? formatMinor(initial.minMinor, decimals) : '',
     prepMinutes: String(initial.prepMinutes),
     deliveryNote: initial.deliveryNote,
+    onlinePay,
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
@@ -308,6 +329,21 @@ export function TakeawaySettingsForm({
           className={fieldClass}
         />
         <span className="text-xs opacity-70">{t('deliveryNoteHint')}</span>
+      </label>
+      <label className="block text-sm">
+        {t('onlinePayLabel')}
+        <select
+          value={s.onlinePay}
+          onChange={(e) => setS({ ...s, onlinePay: e.target.value as OnlinePay })}
+          className={fieldClass}
+        >
+          <option value="off">{t('onlinePayOff')}</option>
+          <option value="may">{t('onlinePayMay')}</option>
+          <option value="required">{t('onlinePayRequired')}</option>
+        </select>
+        <span className="text-xs opacity-70">
+          {cardReady ? t('onlinePayHint') : t('onlinePayNoCards')}
+        </span>
       </label>
       <div className="flex items-center gap-3">
         <button type="submit" disabled={busy} className={primaryButton}>

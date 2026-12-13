@@ -4,6 +4,7 @@ import { localeOf, translator } from '../i18n';
 import { formatMinor } from '../lib/model';
 import { ownVenue } from '../lib/page';
 import { onlinePaymentsOf } from '../lib/stripe-data';
+import { takeawayRefunds } from '../lib/takeaway-pay-data';
 import { navButton } from '../lib/ui-classes';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -24,15 +25,27 @@ export default async function OnlinePayments({ ctx, searchParams }: PluginPagePr
     typeof searchParams.q === 'string' ? searchParams.q.trim().slice(0, 60).toLowerCase() : '';
   const kindText = (k: string) =>
     t(
-      k === 'share'
-        ? 'kindShare'
-        : k === 'items'
-          ? 'kindItems'
-          : k === 'tip'
-            ? 'kindTip'
-            : 'kindBill',
+      k === 'refund'
+        ? 'kindRefund'
+        : k === 'share'
+          ? 'kindShare'
+          : k === 'items'
+            ? 'kindItems'
+            : k === 'tip'
+              ? 'kindTip'
+              : 'kindBill',
     );
-  const all = await onlinePaymentsOf(db, venue.id);
+  // Takeaway money to give back comes first: it needs doing.
+  const all = [
+    ...(await takeawayRefunds(db, venue.id)).map((r) => ({
+      kind: 'refund',
+      at: r.at,
+      tableName: null,
+      amountMinor: r.amountMinor,
+      sessionId: r.sessionId,
+    })),
+    ...(await onlinePaymentsOf(db, venue.id)),
+  ];
   const shown = all.filter(
     (p) =>
       !q ||
@@ -63,7 +76,12 @@ export default async function OnlinePayments({ ctx, searchParams }: PluginPagePr
       ) : (
         <ul className="space-y-2">
           {shown.map((p, i) => (
-            <li key={i} className="rounded-lg border border-ink/10 p-3 dark:border-paper/10">
+            <li
+              key={i}
+              className={`rounded-lg border p-3 ${
+                p.kind === 'refund' ? 'border-red-700' : 'border-ink/10 dark:border-paper/10'
+              }`}
+            >
               <p className="font-semibold">
                 {kindText(p.kind)} · {formatMinor(p.amountMinor, venue.decimals)} {venue.currency}
               </p>

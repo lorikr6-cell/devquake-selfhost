@@ -6,7 +6,8 @@ import { GuestCall } from '../components/guest-call';
 import { GuestFeedback } from '../components/guest-feedback';
 import { LandingMenu } from '../components/landing-menu-view';
 import { LandingOrder } from '../components/landing-order';
-import { LandingTakeaway, takeawayCartKey } from '../components/landing-takeaway';
+import { LandingTakeaway } from '../components/landing-takeaway';
+import { takeawayCartKey } from '../lib/landing-cart';
 import { LandingShell } from '../components/landing-shell';
 import { loadSkin } from '../components/landing-skin';
 import { localeOf, translator } from '../i18n';
@@ -21,6 +22,7 @@ import { photosOf } from '../lib/landing-photos';
 import { LandingPhotosView } from '../components/landing-photos-view';
 import { offersAny } from '../lib/takeaway';
 import { takeawayOf } from '../lib/takeaway-data';
+import { takeawayPayOffer } from '../lib/takeaway-pay-data';
 import { coverVersion } from '../lib/landing-cover';
 import { guestTable, loadLanding, orderView } from '../lib/landing-load';
 import { notesOf } from '../lib/landing-notes';
@@ -352,6 +354,7 @@ export default async function LandingPublic(props: PluginPageProps) {
           prepMinutes={takeaway.prepMinutes}
           deliveryNote={takeaway.deliveryNote}
           accent={skin.bar}
+          pay={await takeawayPayOffer(db, venue, secretKeyFrom() !== null)}
         />
       ) : null}
 

@@ -1,17 +1,23 @@
 import type { PluginApiHandler } from '@devquake/plugin-sdk';
 import { localeOf, translator } from '../i18n';
-import { pushCall } from '../lib/calls';
+import { keysOf } from '../lib/card-payments-data';
 import { menuOf, venueBySlug } from '../lib/data';
 import { closedDemo } from '../lib/demo-access';
 import { checkOrder } from '../lib/guest-orders';
-import { formatMinor } from '../lib/model';
-import { pushPhones } from '../lib/phones';
+import { secretKeyFrom } from '../lib/secret-box';
 import { checkContact, meetsMinimum, offersAny } from '../lib/takeaway';
 import { placeTakeaway, takeawayOf } from '../lib/takeaway-data';
+import {
+  onlinePayOf,
+  startTakeawayPay,
+  takeawayCardOk,
+  tellStaffOfOrder,
+} from '../lib/takeaway-pay-data';
 
 // POST /api/takeaway/:slug { kind, name, phone, address?, note?, items: [{ itemId, qty, note }], website? }: a guest's
 // takeaway or delivery order from the venue page (an open route: no account; the Origin must be this site). It waits
-// as `waiting` until the staff accept it; the guest pays when it is handed over. A filled hidden `website` field is a
+// as `waiting` until the staff accept it; the guest pays when it is handed over, or by card (0.117.0): when the venue
+// requires that, the order is `unpaid` until Stripe confirms, and the answer holds `payUrl`. A filled hidden `website` field is a
 // bot (answered as success, stored nowhere). Limits per venue, per hour and per phone number keep one venue from
 // being flooded. The answer holds the code of the guest's status page.
 export const POST: PluginApiHandler = async (request, { params, ctx }) => {
@@ -43,27 +49,25 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const byId = new Map(menu.items.map((i) => [i.id, i.priceMinor]));
   const total = lines.reduce((a, l) => a + (byId.get(l.itemId) ?? 0) * l.qty, 0);
   if (!meetsMinimum(total, settings.minMinor)) return fail(400, 'takeawayMin');
-  const order = await placeTakeaway(db, venue.id, contact.contact, lines, menu.items);
+  // Paying by card when ordering: only when the venue offers it and Stripe can take this amount.
+  const offer = await onlinePayOf(db, venue.id);
+  const secret = offer === 'off' ? null : secretKeyFrom();
+  const cardOk = offer !== 'off' && (await takeawayCardOk(db, venue, total, !!secret));
+  const payFirst = cardOk && offer === 'required';
+  const order = await placeTakeaway(db, venue.id, contact.contact, lines, menu.items, payFirst);
   if (order === 'busy') return fail(429, 'takeawayBusy');
-  // The staff hear it at once (no text of ours: the sign and the amount are enough): every waiter and manager on
-  // shift and the owner's browser, this venue only (never kitchen or bar).
-  await pushCall(
-    db,
-    venue.id,
-    { tableId: 0, waiterStaffId: null },
-    {
-      title: `${order.kind === 'delivery' ? '🛵' : '🛍️'} ${order.name}`,
-      body: `${formatMinor(order.totalMinor, venue.decimals)} ${venue.currency}`,
-      url: '/takeaway',
-      tag: `takeaway-${order.id}`,
-    },
-  ).catch(() => undefined);
-  // The waiters' phones too (apps that know this kind): no guest data in the message.
-  await pushPhones(
-    db,
-    venue.id,
-    { id: order.id, tableId: 0, tableName: '', waiterStaffId: null },
-    'takeaway',
-  ).catch(() => undefined);
+  if (payFirst) {
+    // Straight to Stripe's page; if that fails, the guest's own page has the button to try again.
+    const keys = await keysOf(db, venue.id, secret!);
+    const started = keys
+      ? await startTakeawayPay(db, venue, order.code, keys.apiKey, ctx.baseUrl)
+      : null;
+    return Response.json(
+      { code: order.code, payUrl: started?.ok ? started.url : undefined },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
+  // The staff hear it at once: every waiter and manager on shift and the owner, this venue only.
+  await tellStaffOfOrder(db, venue, order, false);
   return Response.json({ code: order.code }, { headers: { 'Cache-Control': 'no-store' } });
 };

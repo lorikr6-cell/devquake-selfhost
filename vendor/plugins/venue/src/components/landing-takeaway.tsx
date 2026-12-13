@@ -9,21 +9,19 @@ import {
   cartTotal,
   changeQty,
   setNote,
+  takeawayCartKey,
   NOTE_MAX,
   type CatalogItem,
 } from '../lib/landing-cart';
 import { formatMinor } from '../lib/model';
-import type { TakeawayKind } from '../lib/takeaway';
+import type { OnlinePay, TakeawayKind } from '../lib/takeaway';
 import { call, errorText, fieldClass } from './client';
 import { useCart } from './use-cart';
-
-/** The cart's storage key for takeaway orders of one venue (a table's code is 10 letters, so never the same). */
-export const takeawayCartKey = (slug: string) => `takeaway-${slug}`;
 
 /**
  * Takeaway and delivery on the venue page for a guest without a table: the same bar at the bottom ("Your order · 3 ·
  * 12.40") opens the list and the guest's contact form, and the order goes to the venue as ONE order; the guest then
- * follows it on their own page (`/o/<code>`) and pays when it is handed over.
+ * follows it on their own page (`/o/<code>`) and pays when it is handed over, or by card when ordering.
  */
 export function LandingTakeaway({
   slug,
@@ -36,6 +34,7 @@ export function LandingTakeaway({
   prepMinutes,
   deliveryNote,
   accent,
+  pay,
 }: {
   slug: string;
   catalog: CatalogItem[];
@@ -47,6 +46,8 @@ export function LandingTakeaway({
   prepMinutes: number;
   deliveryNote: string;
   accent: { background: string; color: string };
+  /** Paying by card when ordering, when it works at this venue now. */
+  pay: OnlinePay;
 }) {
   const t = useT('landing');
   const to = useT('order');
@@ -70,7 +71,7 @@ export function LandingTakeaway({
     setBusy(true);
     setError(null);
     try {
-      const data = await call<{ code: string }>(
+      const data = await call<{ code: string; payUrl?: string }>(
         `/api/takeaway/${slug}`,
         'POST',
         {
@@ -89,7 +90,9 @@ export function LandingTakeaway({
         setOpen(false);
         return;
       }
-      router.push(localizePath(`/o/${data.code}`, locale));
+      // The venue asks for the payment first: straight to Stripe's page.
+      if (data.payUrl) window.location.assign(data.payUrl);
+      else router.push(localizePath(`/o/${data.code}`, locale));
     } catch (err) {
       setError(errorText(err, tt('failed')));
       setBusy(false);
@@ -219,7 +222,9 @@ export function LandingTakeaway({
             {tt('prepLine', { minutes: prepMinutes })}
             {minMinor > 0 ? ` ${tt('minLine', { amount: money(minMinor) })}` : ''}
           </p>
-          <p className="text-xs text-black/70">{tt('payLine')}</p>
+          <p className="text-xs text-black/70">
+            {tt(pay === 'required' ? 'payLineRequired' : pay === 'may' ? 'payLineMay' : 'payLine')}
+          </p>
           {error ? <p className="text-sm text-red-700">{error}</p> : null}
           <button
             type="submit"
@@ -227,7 +232,7 @@ export function LandingTakeaway({
             className="w-full rounded-md px-4 py-3 font-semibold disabled:opacity-50"
             style={accent}
           >
-            {busy ? tt('sending') : tt('send')}
+            {busy ? tt('sending') : tt(pay === 'required' ? 'sendAndPay' : 'send')}
           </button>
         </form>
       ) : null}

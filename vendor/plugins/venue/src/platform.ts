@@ -90,4 +90,7 @@ export const scheduled: PluginPlatformModule['scheduled'] = async ({ db }) => {
   await deleteOldViews(db);
   const { deleteOldTakeaway } = await import('./lib/takeaway-data');
   await deleteOldTakeaway(db);
+  const { deleteOldTakeawayPays } = await import('./lib/takeaway-pay-data');
+  const { KEEP_DAYS: takeawayDays } = await import('./lib/takeaway');
+  await deleteOldTakeawayPays(db, takeawayDays);
 };

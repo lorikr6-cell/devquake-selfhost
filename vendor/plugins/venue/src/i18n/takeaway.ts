@@ -4,10 +4,32 @@ import { defineMessages } from './define';
 
 const en = {
   takeaway: {
+    paidOnline: 'Paid online',
+    refundDue: 'Paid and refused: give the money back in Stripe.',
+    refundWhere: 'See the payment',
+    onlinePayLabel: 'Card payment when ordering',
+    onlinePayOff: 'Not offered: guests pay at handover',
+    onlinePayMay: 'Guests may pay by card when ordering',
+    onlinePayRequired: 'Payment required: you get the order once it is paid',
+    onlinePayHint:
+      'Paid with your own Stripe account. If you refuse a paid order, give the money back in Stripe.',
+    onlinePayNoCards: 'Works once card payments are set up and switched on in Settings.',
+    payLineMay:
+      'After sending you can pay by card, or pay when you collect it or when it arrives. We keep your name, phone and address only to hand the order over, for 30 days.',
+    payLineRequired:
+      'You pay by card now, on Stripe’s page; the venue gets the order once it is paid. We keep your name, phone and address only to hand the order over, for 30 days.',
+    sendAndPay: 'Pay and send the order',
+    sUnpaid: 'Not sent yet: the venue gets your order once it is paid.',
+    payNow: 'Pay by card',
+    payStripe: 'You pay on Stripe’s page; we never see your card.',
+    payChecking: 'Checking your payment… this takes a few seconds.',
+    paidGuest: 'Paid by card. Thank you!',
+    paidRefused:
+      'You paid for this order: the venue has to give you the money back. Please call them.',
     nav: 'Takeaway',
     title: 'Takeaway and delivery',
     intro:
-      'Orders guests send from your venue page without a table. Accept or refuse each one, mark it ready and then handed over. The guest pays when they collect it or when it arrives.',
+      'Orders guests send from your venue page without a table. Accept or refuse each one, mark it ready and then handed over. The guest pays when they collect it or when it arrives. Some may already have paid by card when ordering.',
     search: 'Search orders by name, phone or item',
     none: 'No orders yet.',
     settingsTitle: 'Settings',
@@ -71,6 +93,8 @@ const en = {
     notFoundBody: 'This link is wrong or the order was deleted after 30 days.',
   },
   errors: {
+    takeawayPaid: 'This order is already paid.',
+    takeawayNoCard: 'This order cannot be paid by card right now. Please call the venue.',
     takeawayKind: 'Choose pickup or delivery.',
     takeawayName: 'Please enter your name (no web addresses).',
     takeawayPhone: 'Enter a phone number the venue can call.',
@@ -89,10 +113,34 @@ const en = {
 export const takeawayTexts = defineMessages(en, {
   de: {
     takeaway: {
+      paidOnline: 'Online bezahlt',
+      refundDue: 'Bezahlt und abgelehnt: Gib das Geld in Stripe zurück.',
+      refundWhere: 'Zahlung ansehen',
+      onlinePayLabel: 'Kartenzahlung bei der Bestellung',
+      onlinePayOff: 'Nicht anbieten: Gäste zahlen bei der Übergabe',
+      onlinePayMay: 'Gäste können bei der Bestellung mit Karte zahlen',
+      onlinePayRequired:
+        'Zahlung erforderlich: Du erhältst die Bestellung erst, wenn sie bezahlt ist',
+      onlinePayHint:
+        'Bezahlt wird über dein eigenes Stripe-Konto. Lehnst du eine bezahlte Bestellung ab, gib das Geld in Stripe zurück.',
+      onlinePayNoCards:
+        'Wirkt, sobald Kartenzahlungen in den Einstellungen eingerichtet und eingeschaltet sind.',
+      payLineMay:
+        'Nach dem Senden kannst du mit Karte zahlen oder bei Abholung bzw. Lieferung. Name, Telefonnummer und Adresse speichern wir nur zur Übergabe, 30 Tage lang.',
+      payLineRequired:
+        'Du zahlst jetzt mit Karte auf der Seite von Stripe; das Lokal erhält die Bestellung, sobald sie bezahlt ist. Name, Telefonnummer und Adresse speichern wir nur zur Übergabe, 30 Tage lang.',
+      sendAndPay: 'Bezahlen und bestellen',
+      sUnpaid: 'Noch nicht gesendet: Das Lokal erhält deine Bestellung, sobald sie bezahlt ist.',
+      payNow: 'Mit Karte zahlen',
+      payStripe: 'Du zahlst auf der Seite von Stripe; wir sehen deine Karte nie.',
+      payChecking: 'Deine Zahlung wird geprüft … das dauert ein paar Sekunden.',
+      paidGuest: 'Mit Karte bezahlt. Danke!',
+      paidRefused:
+        'Du hast diese Bestellung bezahlt: Das Lokal muss dir das Geld zurückgeben. Bitte ruf dort an.',
       nav: 'Außer Haus',
       title: 'Abholung und Lieferung',
       intro:
-        'Bestellungen, die Gäste ohne Tisch von deiner Lokalseite schicken. Nimm jede an oder lehne sie ab, markiere sie als fertig und dann als übergeben. Bezahlt wird bei Abholung oder Lieferung.',
+        'Bestellungen, die Gäste ohne Tisch von deiner Lokalseite schicken. Nimm jede an oder lehne sie ab, markiere sie als fertig und dann als übergeben. Bezahlt wird bei Abholung oder Lieferung. Manche haben vielleicht schon bei der Bestellung mit Karte bezahlt.',
       search: 'Bestellungen nach Name, Telefon oder Gericht suchen',
       none: 'Noch keine Bestellungen.',
       settingsTitle: 'Einstellungen',
@@ -156,6 +204,9 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Der Link ist falsch oder die Bestellung wurde nach 30 Tagen gelöscht.',
     },
     errors: {
+      takeawayPaid: 'Diese Bestellung ist bereits bezahlt.',
+      takeawayNoCard:
+        'Diese Bestellung kann gerade nicht mit Karte bezahlt werden. Bitte ruf das Lokal an.',
       takeawayKind: 'Wähle Abholung oder Lieferung.',
       takeawayName: 'Bitte gib deinen Namen ein (keine Webadressen).',
       takeawayPhone: 'Gib eine Telefonnummer an, unter der das Lokal dich erreicht.',
@@ -172,10 +223,33 @@ export const takeawayTexts = defineMessages(en, {
   },
   ro: {
     takeaway: {
+      paidOnline: 'Plătit online',
+      refundDue: 'Plătită și refuzată: returnează banii în Stripe.',
+      refundWhere: 'Vezi plata',
+      onlinePayLabel: 'Plata cu cardul la comandă',
+      onlinePayOff: 'Nu se oferă: clienții plătesc la predare',
+      onlinePayMay: 'Clienții pot plăti cu cardul la comandă',
+      onlinePayRequired: 'Plată obligatorie: primești comanda după ce este plătită',
+      onlinePayHint:
+        'Plata merge în contul tău Stripe. Dacă refuzi o comandă plătită, returnează banii în Stripe.',
+      onlinePayNoCards:
+        'Funcționează după ce plățile cu cardul sunt configurate și activate în Setări.',
+      payLineMay:
+        'După trimitere poți plăti cu cardul sau la ridicare ori la livrare. Păstrăm numele, telefonul și adresa doar pentru predarea comenzii, 30 de zile.',
+      payLineRequired:
+        'Plătești acum cu cardul, pe pagina Stripe; localul primește comanda după plată. Păstrăm numele, telefonul și adresa doar pentru predarea comenzii, 30 de zile.',
+      sendAndPay: 'Plătește și trimite comanda',
+      sUnpaid: 'Încă netrimisă: localul primește comanda după ce este plătită.',
+      payNow: 'Plătește cu cardul',
+      payStripe: 'Plătești pe pagina Stripe; nu vedem niciodată cardul tău.',
+      payChecking: 'Se verifică plata… durează câteva secunde.',
+      paidGuest: 'Plătit cu cardul. Mulțumim!',
+      paidRefused:
+        'Ai plătit această comandă: localul trebuie să-ți returneze banii. Te rugăm să suni.',
       nav: 'La pachet',
       title: 'Ridicare și livrare',
       intro:
-        'Comenzi trimise de oaspeți fără masă din pagina localului tău. Acceptă sau refuză fiecare comandă, marcheaz-o ca gata și apoi ca predată. Oaspetele plătește la ridicare sau la livrare.',
+        'Comenzi trimise de oaspeți fără masă din pagina localului tău. Acceptă sau refuză fiecare comandă, marcheaz-o ca gata și apoi ca predată. Oaspetele plătește la ridicare sau la livrare. Unii pot fi plătit deja cu cardul la comandă.',
       search: 'Caută comenzi după nume, telefon sau produs',
       none: 'Încă nu sunt comenzi.',
       settingsTitle: 'Setări',
@@ -239,6 +313,8 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Linkul este greșit sau comanda a fost ștearsă după 30 de zile.',
     },
     errors: {
+      takeawayPaid: 'Această comandă este deja plătită.',
+      takeawayNoCard: 'Această comandă nu poate fi plătită cu cardul acum. Sună la local.',
       takeawayKind: 'Alege ridicare sau livrare.',
       takeawayName: 'Introdu numele tău (fără adrese web).',
       takeawayPhone: 'Introdu un număr de telefon la care te poate suna localul.',
@@ -255,10 +331,33 @@ export const takeawayTexts = defineMessages(en, {
   },
   hu: {
     takeaway: {
+      paidOnline: 'Online fizetve',
+      refundDue: 'Kifizetve, de elutasítva: add vissza a pénzt a Stripe-ban.',
+      refundWhere: 'Fizetés megtekintése',
+      onlinePayLabel: 'Kártyás fizetés rendeléskor',
+      onlinePayOff: 'Nincs: a vendég átvételkor fizet',
+      onlinePayMay: 'A vendég rendeléskor kártyával is fizethet',
+      onlinePayRequired: 'Kötelező fizetés: a rendelést fizetés után kapod meg',
+      onlinePayHint:
+        'A fizetés a saját Stripe-fiókodba érkezik. Ha egy kifizetett rendelést elutasítasz, add vissza a pénzt a Stripe-ban.',
+      onlinePayNoCards:
+        'Akkor működik, ha a kártyás fizetés be van állítva és be van kapcsolva a Beállításokban.',
+      payLineMay:
+        'Elküldés után fizethetsz kártyával, vagy átvételkor, illetve kiszállításkor. A nevedet, telefonszámodat és címedet csak az átadáshoz tároljuk, 30 napig.',
+      payLineRequired:
+        'Most fizetsz kártyával a Stripe oldalán; a hely a rendelést fizetés után kapja meg. A nevedet, telefonszámodat és címedet csak az átadáshoz tároljuk, 30 napig.',
+      sendAndPay: 'Fizetés és rendelés elküldése',
+      sUnpaid: 'Még nincs elküldve: a hely a rendelést fizetés után kapja meg.',
+      payNow: 'Fizetés kártyával',
+      payStripe: 'A Stripe oldalán fizetsz; a kártyádat soha nem látjuk.',
+      payChecking: 'A fizetés ellenőrzése… ez néhány másodperc.',
+      paidGuest: 'Kártyával fizetve. Köszönjük!',
+      paidRefused:
+        'Ezt a rendelést kifizetted: a helynek vissza kell adnia a pénzt. Kérjük, hívd fel őket.',
       nav: 'Elvitel',
       title: 'Elvitel és kiszállítás',
       intro:
-        'A vendégek az asztal nélkül, a helyi oldalról küldött rendelései. Fogadd el vagy utasítsd el mindet, jelöld késznek, majd átadottnak. A vendég átvételkor vagy a kiszállításkor fizet.',
+        'A vendégek az asztal nélkül, a helyi oldalról küldött rendelései. Fogadd el vagy utasítsd el mindet, jelöld késznek, majd átadottnak. A vendég átvételkor vagy a kiszállításkor fizet. Van, aki már rendeléskor kártyával fizetett.',
       search: 'Rendelések keresése név, telefon vagy tétel szerint',
       none: 'Még nincs rendelés.',
       settingsTitle: 'Beállítások',
@@ -322,6 +421,8 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'A hivatkozás hibás, vagy a rendelés 30 nap után törlődött.',
     },
     errors: {
+      takeawayPaid: 'Ezt a rendelést már kifizették.',
+      takeawayNoCard: 'Ez a rendelés most nem fizethető kártyával. Kérjük, hívja fel a helyet.',
       takeawayKind: 'Válassz átvételt vagy kiszállítást.',
       takeawayName: 'Add meg a neved (webcím nélkül).',
       takeawayPhone: 'Adj meg egy telefonszámot, amelyen a hely hívhat.',
@@ -338,10 +439,32 @@ export const takeawayTexts = defineMessages(en, {
   },
   it: {
     takeaway: {
+      paidOnline: 'Pagato online',
+      refundDue: 'Pagato e rifiutato: rimborsa il denaro in Stripe.',
+      refundWhere: 'Vedi il pagamento',
+      onlinePayLabel: 'Pagamento con carta all’ordine',
+      onlinePayOff: 'Non offerto: l’ospite paga alla consegna',
+      onlinePayMay: 'L’ospite può pagare con carta all’ordine',
+      onlinePayRequired: 'Pagamento obbligatorio: ricevi l’ordine quando è pagato',
+      onlinePayHint:
+        'Il pagamento va sul tuo conto Stripe. Se rifiuti un ordine pagato, rimborsalo in Stripe.',
+      onlinePayNoCards:
+        'Funziona quando i pagamenti con carta sono configurati e attivati nelle Impostazioni.',
+      payLineMay:
+        'Dopo l’invio puoi pagare con carta, oppure al ritiro o alla consegna. Conserviamo nome, telefono e indirizzo solo per consegnare l’ordine, per 30 giorni.',
+      payLineRequired:
+        'Paghi ora con carta, sulla pagina di Stripe; il locale riceve l’ordine dopo il pagamento. Conserviamo nome, telefono e indirizzo solo per consegnare l’ordine, per 30 giorni.',
+      sendAndPay: 'Paga e invia l’ordine',
+      sUnpaid: 'Non ancora inviato: il locale riceve l’ordine dopo il pagamento.',
+      payNow: 'Paga con carta',
+      payStripe: 'Paghi sulla pagina di Stripe; non vediamo mai la tua carta.',
+      payChecking: 'Verifica del pagamento… richiede pochi secondi.',
+      paidGuest: 'Pagato con carta. Grazie!',
+      paidRefused: 'Hai pagato questo ordine: il locale deve rimborsarti. Chiamali, per favore.',
       nav: 'Asporto',
       title: 'Asporto e consegna',
       intro:
-        'Ordini che gli ospiti inviano senza tavolo dalla pagina del tuo locale. Accetta o rifiuta ognuno, segnalo come pronto e poi consegnato. L’ospite paga al ritiro o alla consegna.',
+        'Ordini che gli ospiti inviano senza tavolo dalla pagina del tuo locale. Accetta o rifiuta ognuno, segnalo come pronto e poi consegnato. L’ospite paga al ritiro o alla consegna. Qualcuno può aver già pagato con carta all’ordine.',
       search: 'Cerca ordini per nome, telefono o piatto',
       none: 'Ancora nessun ordine.',
       settingsTitle: 'Impostazioni',
@@ -406,6 +529,8 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Il link è sbagliato o l’ordine è stato eliminato dopo 30 giorni.',
     },
     errors: {
+      takeawayPaid: 'Questo ordine è già pagato.',
+      takeawayNoCard: 'Questo ordine non si può pagare con carta adesso. Chiama il locale.',
       takeawayKind: 'Scegli ritiro o consegna.',
       takeawayName: 'Inserisci il tuo nome (senza indirizzi web).',
       takeawayPhone: 'Inserisci un numero di telefono al quale il locale possa chiamarti.',
@@ -422,10 +547,33 @@ export const takeawayTexts = defineMessages(en, {
   },
   es: {
     takeaway: {
+      paidOnline: 'Pagado en línea',
+      refundDue: 'Pagado y rechazado: devuelve el dinero en Stripe.',
+      refundWhere: 'Ver el pago',
+      onlinePayLabel: 'Pago con tarjeta al pedir',
+      onlinePayOff: 'No se ofrece: el cliente paga a la entrega',
+      onlinePayMay: 'El cliente puede pagar con tarjeta al pedir',
+      onlinePayRequired: 'Pago obligatorio: recibes el pedido cuando está pagado',
+      onlinePayHint:
+        'El pago va a tu propia cuenta de Stripe. Si rechazas un pedido pagado, devuelve el dinero en Stripe.',
+      onlinePayNoCards:
+        'Funciona cuando los pagos con tarjeta están configurados y activados en Ajustes.',
+      payLineMay:
+        'Después de enviarlo puedes pagar con tarjeta, o al recogerlo o recibirlo. Guardamos tu nombre, teléfono y dirección solo para entregar el pedido, 30 días.',
+      payLineRequired:
+        'Pagas ahora con tarjeta, en la página de Stripe; el local recibe el pedido cuando está pagado. Guardamos tu nombre, teléfono y dirección solo para entregar el pedido, 30 días.',
+      sendAndPay: 'Pagar y enviar el pedido',
+      sUnpaid: 'Aún no enviado: el local recibe tu pedido cuando esté pagado.',
+      payNow: 'Pagar con tarjeta',
+      payStripe: 'Pagas en la página de Stripe; nunca vemos tu tarjeta.',
+      payChecking: 'Comprobando el pago… tarda unos segundos.',
+      paidGuest: 'Pagado con tarjeta. ¡Gracias!',
+      paidRefused:
+        'Has pagado este pedido: el local tiene que devolverte el dinero. Llámalos, por favor.',
       nav: 'Para llevar',
       title: 'Para llevar y a domicilio',
       intro:
-        'Pedidos que los clientes envían sin mesa desde la página de tu local. Acepta o rechaza cada uno, márcalo como listo y luego como entregado. El cliente paga al recogerlo o cuando llega.',
+        'Pedidos que los clientes envían sin mesa desde la página de tu local. Acepta o rechaza cada uno, márcalo como listo y luego como entregado. El cliente paga al recogerlo o cuando llega. Algunos pueden haber pagado ya con tarjeta al pedir.',
       search: 'Buscar pedidos por nombre, teléfono o plato',
       none: 'Aún no hay pedidos.',
       settingsTitle: 'Ajustes',
@@ -489,6 +637,8 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'El enlace es incorrecto o el pedido se borró tras 30 días.',
     },
     errors: {
+      takeawayPaid: 'Este pedido ya está pagado.',
+      takeawayNoCard: 'Este pedido no se puede pagar con tarjeta ahora. Llama al local.',
       takeawayKind: 'Elige recoger o a domicilio.',
       takeawayName: 'Escribe tu nombre (sin direcciones web).',
       takeawayPhone: 'Escribe un número de teléfono al que el local pueda llamar.',

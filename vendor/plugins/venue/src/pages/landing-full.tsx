@@ -4,7 +4,8 @@ import { LandingItems } from '../components/landing-items';
 import { listItems } from '../components/landing-menu-view';
 import { LandingOrder } from '../components/landing-order';
 import { LandingShell } from '../components/landing-shell';
-import { LandingTakeaway, takeawayCartKey } from '../components/landing-takeaway';
+import { LandingTakeaway } from '../components/landing-takeaway';
+import { takeawayCartKey } from '../lib/landing-cart';
 import { loadSkin } from '../components/landing-skin';
 import { localeOf, translator } from '../i18n';
 import { ingredientNamesOf } from '../lib/ingredient-names';
@@ -13,6 +14,8 @@ import { guestTable, loadLanding, orderView } from '../lib/landing-load';
 import { withTable } from '../lib/landing-menu';
 import { offersAny } from '../lib/takeaway';
 import { takeawayOf } from '../lib/takeaway-data';
+import { secretKeyFrom } from '../lib/secret-box';
+import { takeawayPayOffer } from '../lib/takeaway-pay-data';
 import { publicMenu } from './public-menu';
 
 async function find(props: PluginPageProps) {
@@ -115,6 +118,7 @@ export default async function LandingFull(props: PluginPageProps) {
           prepMinutes={takeaway.prepMinutes}
           deliveryNote={takeaway.deliveryNote}
           accent={skin.bar}
+          pay={await takeawayPayOffer(db, venue, secretKeyFrom() !== null)}
         />
       ) : null}
       {tableOrderCode ? (

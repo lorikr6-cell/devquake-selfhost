@@ -63,7 +63,7 @@ export interface SessionInput {
   /** Unix seconds; Stripe wants 30 minutes to 24 hours ahead. */
   expiresAt: number;
   /** 'tip': a tip left after the bill was paid (the product is named after the venue only). Default 'bill'. */
-  kind?: 'bill' | 'tip' | 'part';
+  kind?: 'bill' | 'tip' | 'part' | 'takeaway';
 }
 
 /**
@@ -92,10 +92,10 @@ export function sessionForm(i: SessionInput): URLSearchParams {
   p.set('success_url', i.successUrl);
   p.set('cancel_url', i.cancelUrl);
   p.set('expires_at', String(i.expiresAt));
-  p.set('client_reference_id', `bill-${i.billId}`);
+  p.set('client_reference_id', `${i.kind === 'takeaway' ? 'takeaway' : 'bill'}-${i.billId}`);
   p.set('metadata[bill]', String(i.billId));
   p.set('metadata[venue]', String(i.venueId));
-  if (i.kind === 'tip' || i.kind === 'part') {
+  if (i.kind && i.kind !== 'bill') {
     p.set('metadata[kind]', i.kind);
     p.set('payment_intent_data[metadata][kind]', i.kind);
   }
@@ -125,8 +125,11 @@ export interface PaidEvent {
   venueId: number;
   amountTotal: number;
   currency: string;
-  /** 'tip' for a tip left after paying, 'part' for a guest's share of an open bill, else the whole bill. */
-  payKind: 'bill' | 'tip' | 'part';
+  /**
+   * 'tip' for a tip left after paying, 'part' for a guest's share of an open bill, 'takeaway' for a takeaway order
+   * paid when ordering (`billId` is then the order's id), else the whole bill.
+   */
+  payKind: 'bill' | 'tip' | 'part' | 'takeaway';
 }
 
 /** Why a card was declined, in the few kinds the staff are told. */
@@ -180,7 +183,8 @@ function readDeclined(e: Record<string, unknown>): ReadEvent {
   const venueId = Number(meta.venue);
   const at = Number(e.created);
   const ours = [billId, venueId, at].every((n) => Number.isInteger(n) && n > 0);
-  if (!ours || meta.kind === 'tip') return { kind: 'ignored' };
+  // A takeaway order's number is not a bill's: its declined card concerns no table.
+  if (!ours || meta.kind === 'tip' || meta.kind === 'takeaway') return { kind: 'ignored' };
   return {
     kind: 'declined',
     event: { billId, venueId, at, reason: declineReason(obj?.last_payment_error) },
@@ -226,7 +230,10 @@ export function readEvent(raw: string): ReadEvent {
       venueId,
       amountTotal,
       currency: obj.currency.toUpperCase(),
-      payKind: meta.kind === 'tip' ? 'tip' : meta.kind === 'part' ? 'part' : 'bill',
+      payKind:
+        meta.kind === 'tip' || meta.kind === 'part' || meta.kind === 'takeaway'
+          ? meta.kind
+          : 'bill',
     },
   };
 }

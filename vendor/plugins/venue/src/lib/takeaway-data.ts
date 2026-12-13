@@ -20,6 +20,7 @@ import {
   type TakeawayStatus,
 } from './takeaway';
 import type { OrderLine } from './guest-orders';
+import { isPaidOrder, paidOrders } from './takeaway-pay-data';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
 
@@ -42,6 +43,8 @@ export interface TakeawayOrder {
   etaAt: string | null;
   /** The paid bill it was recorded on (0.107.0); null: on none; undefined before the migration. */
   billId?: number | null;
+  /** Paid by card when ordering (0.117.0); set in the staff's list and on the guest's page. */
+  paid?: boolean;
 }
 
 interface Row {
@@ -133,11 +136,14 @@ export async function placeTakeaway(
   contact: Contact,
   lines: OrderLine[],
   menu: Pick<Item, 'id' | 'name' | 'priceMinor' | 'station' | 'vatRate'>[],
+  /** The venue asks for the payment first: the staff see the order only once it is paid. */
+  payFirst = false,
 ): Promise<TakeawayOrder | 'busy'> {
   const [state] = await db.query<{ waiting: number; recent: number; same: number }>(
     `SELECT SUM(status = 'waiting') AS waiting,
             SUM(created_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR) AS recent,
-            SUM(status = 'waiting' AND phone = ?) AS same
+            SUM(phone = ? AND (status = 'waiting'
+                OR (status = 'unpaid' AND created_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR))) AS same
        FROM takeaway_orders WHERE venue_id = ?`,
     [contact.phone, venueId],
   );
@@ -160,8 +166,10 @@ export async function placeTakeaway(
   const total = items.reduce((a, i) => a + i.priceMinor * i.qty, 0);
   const code = newCode(12, randomInt);
   await db.execute(
-    `INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())`,
+    `INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, ${
+      payFirst ? 'status, ' : ''
+    }created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ${payFirst ? "'unpaid', " : ''}UTC_TIMESTAMP())`,
     [
       venueId,
       code,
@@ -189,7 +197,8 @@ export async function takeawayByCode(
   );
   if (!r) return null;
   const [order] = await withEta(db, [toOrder(r)], { code });
-  return { venueId: Number(r.venue_id), order: order! };
+  const paid = await isPaidOrder(db, Number(r.venue_id), Number(r.id));
+  return { venueId: Number(r.venue_id), order: { ...order!, paid } };
 }
 
 /**
@@ -226,12 +235,14 @@ export async function takeawayList(db: Db, venueId: number): Promise<TakeawayOrd
   try {
     const rows = await db.query<Row>(
       `SELECT ${COLS} FROM takeaway_orders
-        WHERE venue_id = ? AND (status IN ('waiting', 'accepted', 'ready')
+        WHERE venue_id = ? AND status <> 'unpaid' AND (status IN ('waiting', 'accepted', 'ready')
               OR created_at > UTC_TIMESTAMP() - INTERVAL 2 DAY)
         ORDER BY status IN ('done', 'refused'), id DESC LIMIT 100`,
       [venueId],
     );
-    return await withBills(db, await withEta(db, rows.map(toOrder), { venueId }), venueId);
+    const paid = await paidOrders(db, venueId);
+    const orders = rows.map((r) => ({ ...toOrder(r), paid: paid.has(Number(r.id)) }));
+    return await withBills(db, await withEta(db, orders, { venueId }), venueId);
   } catch {
     return [];
   }
@@ -252,6 +263,12 @@ async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
     return orders;
   }
 }
+
+/** For apps that only know the note (waiters' phones, the owner's apps): a paid order says so there. */
+export const markPaid = (orders: TakeawayOrder[], label: string): TakeawayOrder[] =>
+  orders.map((o) =>
+    o.paid ? { ...o, note: [`💳 ✅ ${label}`, o.note].filter(Boolean).join(' · ') } : o,
+  );
 
 /** How many orders wait for an answer (the floor's badge). */
 export async function takeawayWaiting(db: Db, venueId: number): Promise<number> {
