@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { serialNumberOf } from './receipt';
 import { keepSeller } from './seller-data';
+import { savePayNote } from './pay-note-data';
 import { isPaidOrder } from './takeaway-pay-data';
 import type { KeptLine, TakeawayKind } from './takeaway';
 import { lineCourse, nextCourse } from './courses';
@@ -673,6 +674,8 @@ export async function billTakeaway(
   day: string,
   /** What stands in the table's place on the bill: "Pickup" or "Delivery". */
   label: (kind: TakeawayKind) => string,
+  /** For 'other': how it was paid. */
+  note: string | null = null,
 ): Promise<number | null> {
   return db.transaction(async (tx) => {
     const [order] = await tx.query<{
@@ -722,6 +725,7 @@ export async function billTakeaway(
     // Paid by card when ordering: whatever the staff tapped, it is that card payment.
     const online = await isPaidOrder(tx, venue.id, orderId);
     await recordPayment(tx, venue, bill!, online ? 'card' : payment, by, day);
+    if (note && !online && payment === 'other') await savePayNote(tx, venue.id, billId, note);
     if (online)
       await tx.execute('UPDATE bills SET online_paid = 1 WHERE id = ? AND venue_id = ?', [
         billId,

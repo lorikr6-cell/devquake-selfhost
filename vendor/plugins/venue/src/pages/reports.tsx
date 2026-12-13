@@ -3,6 +3,7 @@ import { LOCALE_TAGS, Link, formatDateTime } from '@devquake/ui';
 import { localeOf, translator } from '../i18n';
 import { addDays, todayIn } from '../lib/dates';
 import { salesDays, searchBills, topItems } from '../lib/floor';
+import { payNotes } from '../lib/pay-note-data';
 import { keptPrefixes } from '../lib/seller-data';
 import { serialOf } from '../lib/receipt';
 import { formatMinor } from '../lib/model';
@@ -53,6 +54,7 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
     venueLink(db, venue.id, 'shoppingList'),
   ]);
   // Each note's number as printed: with the prefix the bill was paid under.
+  const notes = await payNotes(db, venue.id);
   const prefixes = await keptPrefixes(
     db,
     venue.id,
@@ -383,7 +385,9 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
                 ) : null}
                 <span className="ml-auto tabular-nums">
                   {b.status === 'final'
-                    ? `${money(b.gross + b.tip)} · ${t(`table.pay.${b.payment ?? 'other'}`)}`
+                    ? `${money(b.gross + b.tip)} · ${t(`table.pay.${b.payment ?? 'other'}`)}${
+                        notes.get(b.id) ? ` (${notes.get(b.id)})` : ''
+                      }`
                     : t('reports.open')}
                 </span>
               </li>

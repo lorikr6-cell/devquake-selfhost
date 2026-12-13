@@ -118,6 +118,13 @@ export const paidBy = (o: {
   payment?: 'cash' | 'card' | 'other' | null;
 }): PaidBy | null => (o.paid ? 'online' : (o.payment ?? null));
 
+/** A bill paid "another way" says how, in a few words. */
+export const PAY_NOTE_MAX = 120;
+export const cleanPayNote = (v: unknown): string | null => {
+  const s = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, PAY_NOTE_MAX) : '';
+  return s.length >= 2 ? s : null;
+};
+
 export const offersAny = (s: TakeawaySettings) => s.pickupOn || s.deliveryOn;
 export const meetsMinimum = (total: number, min: number) => total >= min;
 

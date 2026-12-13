@@ -4,6 +4,9 @@ import { defineMessages } from './define';
 
 const en = {
   takeaway: {
+    payNoteLabel: 'How was it paid?',
+    payNoteHint: 'For example a voucher or a bank transfer. Please write no names or card numbers.',
+    payNoteCancel: 'Cancel',
     payDone: 'Payment successful',
     paidOnlineCard: 'Paid by card online',
     onlinePayMin:
@@ -96,6 +99,7 @@ const en = {
     notFoundBody: 'This link is wrong or the order was deleted after 30 days.',
   },
   errors: {
+    takeawayPayNote: 'Write how it was paid.',
     takeawayPaid: 'This order is already paid.',
     takeawayNoCard: 'This order cannot be paid by card right now. Please call the venue.',
     takeawayKind: 'Choose pickup or delivery.',
@@ -116,6 +120,9 @@ const en = {
 export const takeawayTexts = defineMessages(en, {
   de: {
     takeaway: {
+      payNoteLabel: 'Wie wurde bezahlt?',
+      payNoteHint: 'Zum Beispiel Gutschein oder Überweisung. Bitte keine Namen oder Kartennummern.',
+      payNoteCancel: 'Abbrechen',
       payDone: 'Zahlung erfolgreich',
       paidOnlineCard: 'Online mit Karte bezahlt',
       onlinePayMin:
@@ -210,6 +217,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Der Link ist falsch oder die Bestellung wurde nach 30 Tagen gelöscht.',
     },
     errors: {
+      takeawayPayNote: 'Schreib, wie bezahlt wurde.',
       takeawayPaid: 'Diese Bestellung ist bereits bezahlt.',
       takeawayNoCard:
         'Diese Bestellung kann gerade nicht mit Karte bezahlt werden. Bitte ruf das Lokal an.',
@@ -229,6 +237,9 @@ export const takeawayTexts = defineMessages(en, {
   },
   ro: {
     takeaway: {
+      payNoteLabel: 'Cum s-a plătit?',
+      payNoteHint: 'De exemplu un voucher sau un transfer bancar. Fără nume sau numere de card.',
+      payNoteCancel: 'Renunță',
       payDone: 'Plată reușită',
       paidOnlineCard: 'Plătit online cu cardul',
       onlinePayMin:
@@ -322,6 +333,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Linkul este greșit sau comanda a fost ștearsă după 30 de zile.',
     },
     errors: {
+      takeawayPayNote: 'Scrie cum s-a plătit.',
       takeawayPaid: 'Această comandă este deja plătită.',
       takeawayNoCard: 'Această comandă nu poate fi plătită cu cardul acum. Sună la local.',
       takeawayKind: 'Alege ridicare sau livrare.',
@@ -340,6 +352,9 @@ export const takeawayTexts = defineMessages(en, {
   },
   hu: {
     takeaway: {
+      payNoteLabel: 'Hogyan fizettek?',
+      payNoteHint: 'Például utalvány vagy átutalás. Ne írj neveket vagy kártyaszámokat.',
+      payNoteCancel: 'Mégse',
       payDone: 'Sikeres fizetés',
       paidOnlineCard: 'Online kártyával fizetve',
       onlinePayMin:
@@ -433,6 +448,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'A hivatkozás hibás, vagy a rendelés 30 nap után törlődött.',
     },
     errors: {
+      takeawayPayNote: 'Írd be, hogyan fizettek.',
       takeawayPaid: 'Ezt a rendelést már kifizették.',
       takeawayNoCard: 'Ez a rendelés most nem fizethető kártyával. Kérjük, hívja fel a helyet.',
       takeawayKind: 'Válassz átvételt vagy kiszállítást.',
@@ -451,6 +467,9 @@ export const takeawayTexts = defineMessages(en, {
   },
   it: {
     takeaway: {
+      payNoteLabel: 'Come è stato pagato?',
+      payNoteHint: 'Ad esempio un buono o un bonifico. Niente nomi o numeri di carta.',
+      payNoteCancel: 'Annulla',
       payDone: 'Pagamento riuscito',
       paidOnlineCard: 'Pagato online con carta',
       onlinePayMin:
@@ -544,6 +563,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Il link è sbagliato o l’ordine è stato eliminato dopo 30 giorni.',
     },
     errors: {
+      takeawayPayNote: 'Scrivi come è stato pagato.',
       takeawayPaid: 'Questo ordine è già pagato.',
       takeawayNoCard: 'Questo ordine non si può pagare con carta adesso. Chiama il locale.',
       takeawayKind: 'Scegli ritiro o consegna.',
@@ -562,6 +582,9 @@ export const takeawayTexts = defineMessages(en, {
   },
   es: {
     takeaway: {
+      payNoteLabel: '¿Cómo se pagó?',
+      payNoteHint: 'Por ejemplo un vale o una transferencia. Sin nombres ni números de tarjeta.',
+      payNoteCancel: 'Cancelar',
       payDone: 'Pago realizado',
       paidOnlineCard: 'Pagado en línea con tarjeta',
       onlinePayMin:
@@ -655,6 +678,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'El enlace es incorrecto o el pedido se borró tras 30 días.',
     },
     errors: {
+      takeawayPayNote: 'Escribe cómo se pagó.',
       takeawayPaid: 'Este pedido ya está pagado.',
       takeawayNoCard: 'Este pedido no se puede pagar con tarjeta ahora. Llama al local.',
       takeawayKind: 'Elige recoger o a domicilio.',

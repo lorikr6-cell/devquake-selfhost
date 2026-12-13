@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
 import { formatMinor, parsePrice } from '../lib/model';
 import {
+  PAY_NOTE_MAX,
   paidBy,
   type OnlinePay,
   type TakeawaySettings,
@@ -72,17 +73,21 @@ export function TakeawayBoard({
     }
   }
 
-  async function bill(id: number, payment: 'cash' | 'card' | 'other') {
+  /** The order whose "paid another way" note is being written, and the note. */
+  const [other, setOther] = useState<{ id: number; note: string } | null>(null);
+
+  async function bill(id: number, payment: 'cash' | 'card' | 'other', note?: string) {
     setBusy(id);
     setError(null);
     try {
       const data = await call<{ orders: TakeawayOrder[] }>(
         `/api/floor/takeaway/${id}/bill`,
         'POST',
-        { payment },
+        { payment, note },
         t('failed'),
       );
       setOrders(data.orders);
+      setOther(null);
     } catch (err) {
       setError(errorText(err, t('failed')));
       void refresh();
@@ -124,23 +129,25 @@ export function TakeawayBoard({
                   · {t(o.kind === 'delivery' ? 'kindDelivery' : 'kindPickup')}
                 </span>
               </p>
-              <span className="flex flex-wrap items-center gap-2">
-                {paidBy(o) ? (
-                  <PaidLabel
-                    text={t(
-                      paidBy(o) === 'online'
-                        ? 'paidOnlineCard'
-                        : paidBy(o) === 'cash'
-                          ? 'paidCash'
-                          : paidBy(o) === 'card'
-                            ? 'paidCard'
-                            : 'paidOther',
-                    )}
-                  />
-                ) : null}
+              <span className="ml-auto flex flex-col items-end gap-2">
                 <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs dark:border-paper/20">
                   {t(`st${o.status[0]!.toUpperCase()}${o.status.slice(1)}`)}
                 </span>
+                {paidBy(o) ? (
+                  <PaidLabel
+                    text={
+                      t(
+                        paidBy(o) === 'online'
+                          ? 'paidOnlineCard'
+                          : paidBy(o) === 'cash'
+                            ? 'paidCash'
+                            : paidBy(o) === 'card'
+                              ? 'paidCard'
+                              : 'paidOther',
+                      ) + (paidBy(o) === 'other' && o.payNote ? `: ${o.payNote}` : '')
+                    }
+                  />
+                ) : null}
               </span>
             </div>
             <p className="text-sm">
@@ -193,13 +200,50 @@ export function TakeawayBoard({
                       key={m}
                       type="button"
                       disabled={busy === o.id}
-                      onClick={() => void bill(o.id, m)}
+                      onClick={() =>
+                        m === 'other' ? setOther({ id: o.id, note: '' }) : void bill(o.id, m)
+                      }
                       className={primaryButton}
                     >
                       {t(m === 'cash' ? 'paidCash' : m === 'card' ? 'paidCard' : 'paidOther')}
                     </button>
                   ))}
                 </div>
+                {other?.id === o.id ? (
+                  <form
+                    className="space-y-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void bill(o.id, 'other', other.note);
+                    }}
+                  >
+                    <label className="block text-sm">
+                      {t('payNoteLabel')}
+                      <input
+                        autoFocus
+                        required
+                        minLength={2}
+                        maxLength={PAY_NOTE_MAX}
+                        value={other.note}
+                        onChange={(e) => setOther({ id: o.id, note: e.target.value })}
+                        className={`${fieldClass} max-w-sm`}
+                      />
+                      <span className="text-xs opacity-70">{t('payNoteHint')}</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={busy === o.id} className={primaryButton}>
+                        {t('paidOther')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOther(null)}
+                        className="rounded-md border border-ink/20 px-4 py-2 text-sm dark:border-paper/20"
+                      >
+                        {t('payNoteCancel')}
+                      </button>
+                    </div>
+                  </form>
+                ) : null}
               </div>
             ) : null}
             {o.paid && o.status === 'refused' ? (

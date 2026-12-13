@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.117.3
+
+- When a takeaway order is paid “another way”, you now write how (for example a voucher or a bank transfer). It shows on the order and in the reports.
+
 ## 0.117.2
 
 - A green label now shows how a takeaway order was paid: on your Takeaway screen (by card online, in cash, by card or another way) and on the guest’s order page, where it takes the place of the “Pay by card” button.

@@ -20,6 +20,7 @@ import {
   type TakeawayStatus,
 } from './takeaway';
 import type { OrderLine } from './guest-orders';
+import { payNotes } from './pay-note-data';
 import { isPaidOrder, paidOrders } from './takeaway-pay-data';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
@@ -47,6 +48,8 @@ export interface TakeawayOrder {
   paid?: boolean;
   /** How the bill it is on was paid (null: on no bill). */
   payment?: 'cash' | 'card' | 'other' | null;
+  /** For 'other': how it was paid (staff only). */
+  payNote?: string | null;
 }
 
 interface Row {
@@ -269,12 +272,14 @@ async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
       [venueId],
     );
     const bills = new Map(rows.map((r) => [Number(r.id), r]));
+    const notes = await payNotes(db, venueId);
     return orders.map((o) => {
       const bill = bills.get(o.id);
       return {
         ...o,
         billId: bill ? Number(bill.bill_id) : null,
         payment: bill?.payment ?? null,
+        payNote: (bill && notes.get(Number(bill.bill_id))) || null,
       };
     });
   } catch {

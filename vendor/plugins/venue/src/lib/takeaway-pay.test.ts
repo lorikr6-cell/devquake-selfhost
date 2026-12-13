@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { cardMinimum, mayPayByCard, readEvent, sessionForm } from './stripe';
 import { applyTakeawayEvent, startTakeawayPay } from './takeaway-pay-data';
 import { markPaid, type TakeawayOrder } from './takeaway-data';
-import { minimumOrder, NEXT, paidBy } from './takeaway';
+import { cleanPayNote, minimumOrder, NEXT, paidBy } from './takeaway';
 
 const venue = { id: 2, name: 'Café', currency: 'HUF', decimals: 0 } as never;
 const event = {
@@ -169,5 +169,14 @@ describe('how an order was paid', () => {
     expect(paidBy({ paid: true, payment: 'card' })).toBe('online');
     expect(paidBy({ paid: false, payment: 'cash' })).toBe('cash');
     expect(paidBy({})).toBeNull();
+  });
+});
+
+describe('the note of a payment made another way', () => {
+  it('is a few words, never empty', () => {
+    expect(cleanPayNote('  bank   transfer ')).toBe('bank transfer');
+    expect(cleanPayNote(' x ')).toBeNull();
+    expect(cleanPayNote(undefined)).toBeNull();
+    expect(cleanPayNote('a'.repeat(200))).toHaveLength(120);
   });
 });
