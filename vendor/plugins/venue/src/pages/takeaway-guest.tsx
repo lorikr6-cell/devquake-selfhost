@@ -52,7 +52,7 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
             localeOf(ctx),
           )}
           // Staff scan it: it opens this order on their Takeaway screen.
-          qrSvg={plainQrSvg(`${ctx.baseUrl}/takeaway?scan=${code}`)}
+          qrSvg={plainQrSvg(`${ctx.baseUrl}/scan/${code}`)}
           code={code}
           kind={order.kind}
           initial={order.status}

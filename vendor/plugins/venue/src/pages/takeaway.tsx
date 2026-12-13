@@ -1,4 +1,4 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { Link } from '@devquake/ui';
 import { FloorNav } from '../components/floor-nav';
@@ -31,10 +31,22 @@ export default async function Takeaway({ ctx, searchParams }: PluginPageProps) {
   const t = translator(localeOf(ctx));
   const tt = translator(localeOf(ctx), 'takeaway');
   const found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
+  // An Android phone that did not open the app by itself gets a link that does.
+  const android = !!scan && /Android/i.test((await headers()).get('user-agent') ?? '');
   if (!found || !ctx.db)
     return scan ? (
       <section className="space-y-3">
         <p>{tt('scanSignIn')}</p>
+        {android ? (
+          <p>
+            <a
+              href={`intent://${new URL(ctx.baseUrl).host}/scan/${scan}#Intent;scheme=https;package=com.devquake.venue;end`}
+              className="text-quake underline"
+            >
+              {tt('scanOpenApp')}
+            </a>
+          </p>
+        ) : null}
         <p>
           <Link href={`/o/${scan}`} className="text-quake underline">
             {tt('scanGuest')}

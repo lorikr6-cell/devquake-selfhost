@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.124.0
+
+- On an Android phone with the waiters’ app 0.9.0, scanning a guest’s QR code with the camera opens that order right in the app. Without the app it opens in the browser, as before.
+
 ## 0.123.0
 
 - Once an order is accepted, the guest’s order page shows a QR code with the order number and date. Staff scan it to open that order straight away.

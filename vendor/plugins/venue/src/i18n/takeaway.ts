@@ -159,6 +159,7 @@ const en = {
     scanSignIn:
       'To open a scanned order, use a venue tablet or sign in as the owner on this device.',
     scanGuest: 'Open the guest’s order page',
+    scanOpenApp: 'Open in the waiters’ app',
     keepLink:
       'Keep this page open or save its address to see the state later. It is deleted 30 days after the order.',
     backToVenue: 'Back to the venue page',
@@ -348,6 +349,7 @@ export const takeawayTexts = defineMessages(en, {
       scanSignIn:
         'Zum Öffnen einer gescannten Bestellung nutze ein Tablet des Lokals oder melde dich auf diesem Gerät als Inhaber an.',
       scanGuest: 'Bestellseite des Gasts öffnen',
+      scanOpenApp: 'In der Kellner-App öffnen',
       keepLink:
         'Lass diese Seite offen oder speichere ihre Adresse, um den Stand später zu sehen. Sie wird 30 Tage nach der Bestellung gelöscht.',
       backToVenue: 'Zurück zur Lokalseite',
@@ -532,6 +534,7 @@ export const takeawayTexts = defineMessages(en, {
       scanSignIn:
         'Ca să deschizi o comandă scanată, folosește o tabletă a localului sau autentifică-te ca proprietar pe acest dispozitiv.',
       scanGuest: 'Deschide pagina comenzii clientului',
+      scanOpenApp: 'Deschide în aplicația ospătarilor',
       keepLink:
         'Ține această pagină deschisă sau salvează adresa ei ca să vezi starea mai târziu. Se șterge la 30 de zile după comandă.',
       backToVenue: 'Înapoi la pagina localului',
@@ -717,6 +720,7 @@ export const takeawayTexts = defineMessages(en, {
       scanSignIn:
         'Beolvasott rendelés megnyitásához használj egy helyi táblagépet, vagy jelentkezz be tulajdonosként ezen az eszközön.',
       scanGuest: 'A vendég rendelési oldalának megnyitása',
+      scanOpenApp: 'Megnyitás a pincérek alkalmazásában',
       keepLink:
         'Hagyd nyitva ezt az oldalt, vagy mentsd el a címét, hogy később is lásd az állapotot. A rendelés után 30 nappal törlődik.',
       backToVenue: 'Vissza a hely oldalára',
@@ -901,6 +905,7 @@ export const takeawayTexts = defineMessages(en, {
       scanSignIn:
         'Per aprire un ordine scansionato usa un tablet del locale o accedi come titolare su questo dispositivo.',
       scanGuest: 'Apri la pagina dell’ordine del cliente',
+      scanOpenApp: 'Apri nell’app dei camerieri',
       keepLink:
         'Tieni aperta questa pagina o salva il suo indirizzo per vedere lo stato più tardi. Viene eliminata 30 giorni dopo l’ordine.',
       backToVenue: 'Torna alla pagina del locale',
@@ -1086,6 +1091,7 @@ export const takeawayTexts = defineMessages(en, {
       scanSignIn:
         'Para abrir un pedido escaneado usa una tableta del local o inicia sesión como dueño en este dispositivo.',
       scanGuest: 'Abrir la página del pedido del cliente',
+      scanOpenApp: 'Abrir en la app de camareros',
       keepLink:
         'Deja abierta esta página o guarda su dirección para ver el estado más tarde. Se borra 30 días después del pedido.',
       backToVenue: 'Volver a la página del local',

@@ -46,7 +46,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'takeaway',
     group: 'floor',
     shot: 'takeaway',
-    covers: ['/takeaway', '/o/:code'],
+    covers: ['/takeaway', '/o/:code', '/scan/:code'],
     marks: 5,
   },
   { id: 'calls', group: 'floor', shot: 'calls', covers: ['/calls'], marks: 2 },

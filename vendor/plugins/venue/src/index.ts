@@ -5,7 +5,7 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.123.0',
+    version: '0.124.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
@@ -255,6 +255,7 @@ export default definePlugin({
     '/r/:code': () => import('./pages/booking'),
     '/takeaway': () => import('./pages/takeaway'),
     '/o/:code': () => import('./pages/takeaway-guest'),
+    '/scan/:code': () => import('./pages/takeaway-scan'),
     '/stock': () => import('./pages/stock'),
     // Suppliers and purchase orders (0.22.0).
     '/suppliers': () => import('./pages/suppliers'),
