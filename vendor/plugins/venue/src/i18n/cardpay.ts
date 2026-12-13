@@ -119,6 +119,8 @@ const en = {
     helpTry2:
       'Pay by card with 4242 4242 4242 4242, any future date and any CVC: the bill closes as paid online.',
     helpTry3: 'With 4000 0000 0000 0002 the card is declined and the bill stays open.',
+    helpWallets:
+      'Apple Pay and Google Pay show on that page on phones with a card saved in the wallet. For Google Pay, switch it on in Stripe under Settings, then Payment methods; it is not offered in India.',
     helpFailTitle: 'If something fails',
     helpFail1:
       'The payment page does not open: in Stripe, open Developers, then Logs, and read the error of the red request.',
@@ -275,6 +277,8 @@ export const cardpayTexts = defineMessages(en, {
       helpTry2:
         'Zahle mit 4242 4242 4242 4242, einem beliebigen künftigen Datum und beliebigem CVC: die Rechnung wird als online bezahlt geschlossen.',
       helpTry3: 'Mit 4000 0000 0000 0002 wird die Karte abgelehnt und die Rechnung bleibt offen.',
+      helpWallets:
+        'Apple Pay und Google Pay erscheinen auf dieser Seite auf Telefonen mit einer Karte in der Wallet. Schalte Google Pay in Stripe unter Settings, dann Payment methods ein; in Indien wird es nicht angeboten.',
       helpFailTitle: 'Wenn etwas nicht klappt',
       helpFail1:
         'Die Zahlungsseite öffnet sich nicht: öffne in Stripe Developers, dann Logs, und lies den Fehler der roten Anfrage.',
@@ -429,6 +433,8 @@ export const cardpayTexts = defineMessages(en, {
       helpTry2:
         'Plătește cu 4242 4242 4242 4242, orice dată din viitor și orice CVC: nota se închide ca plătită online.',
       helpTry3: 'Cu 4000 0000 0000 0002 cardul este refuzat și nota rămâne deschisă.',
+      helpWallets:
+        'Apple Pay și Google Pay apar pe acea pagină pe telefoanele cu un card salvat în portofel. Pentru Google Pay, activează-l în Stripe la Settings, apoi Payment methods; în India nu este oferit.',
       helpFailTitle: 'Dacă ceva nu merge',
       helpFail1:
         'Pagina de plată nu se deschide: în Stripe, deschide Developers, apoi Logs, și citește eroarea cererii roșii.',
@@ -585,6 +591,8 @@ export const cardpayTexts = defineMessages(en, {
       helpTry2:
         'Fizess a 4242 4242 4242 4242 kártyával, tetszőleges jövőbeli dátummal és CVC-vel: a számla online fizetettként zárul.',
       helpTry3: 'A 4000 0000 0000 0002 kártyát elutasítják, és a számla nyitva marad.',
+      helpWallets:
+        'Az Apple Pay és a Google Pay megjelenik ezen az oldalon azokon a telefonokon, amelyek tárcájában van elmentett kártya. A Google Payt a Stripe-ban a Settings, majd Payment methods alatt kapcsold be; Indiában nem érhető el.',
       helpFailTitle: 'Ha valami nem sikerül',
       helpFail1:
         'Nem nyílik meg a fizetési oldal: a Stripe-ban nyisd meg a Developers, majd a Logs részt, és olvasd el a piros kérés hibáját.',
@@ -739,6 +747,8 @@ export const cardpayTexts = defineMessages(en, {
       helpTry2:
         'Paga con 4242 4242 4242 4242, una data futura e un CVC qualsiasi: il conto si chiude come pagato online.',
       helpTry3: 'Con 4000 0000 0000 0002 la carta è rifiutata e il conto resta aperto.',
+      helpWallets:
+        'Apple Pay e Google Pay compaiono in quella pagina sui telefoni con una carta salvata nel wallet. Per Google Pay, attivalo in Stripe in Settings, poi Payment methods; in India non è disponibile.',
       helpFailTitle: 'Se qualcosa non va',
       helpFail1:
         'La pagina di pagamento non si apre: in Stripe apri Developers, poi Logs, e leggi l’errore della richiesta in rosso.',
@@ -895,6 +905,8 @@ export const cardpayTexts = defineMessages(en, {
       helpTry2:
         'Paga con 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC: la cuenta se cierra como pagada en línea.',
       helpTry3: 'Con 4000 0000 0000 0002 la tarjeta se rechaza y la cuenta sigue abierta.',
+      helpWallets:
+        'Apple Pay y Google Pay aparecen en esa página en los teléfonos con una tarjeta guardada en la cartera. Para Google Pay, actívalo en Stripe en Settings y después Payment methods; no está disponible en India.',
       helpFailTitle: 'Si algo falla',
       helpFail1:
         'La página de pago no se abre: en Stripe abre Developers, luego Logs, y lee el error de la petición en rojo.',

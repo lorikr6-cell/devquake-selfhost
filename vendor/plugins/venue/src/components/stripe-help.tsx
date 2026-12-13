@@ -70,7 +70,10 @@ export function StripeHelp({ webhookUrl }: { webhookUrl: string }) {
       ],
     },
     { title: t('helpPasteTitle'), steps: [t('helpPaste1'), t('helpPaste2')] },
-    { title: t('helpTryTitle'), steps: [t('helpTry1'), t('helpTry2'), t('helpTry3')] },
+    {
+      title: t('helpTryTitle'),
+      steps: [t('helpTry1'), t('helpTry2'), t('helpTry3'), t('helpWallets')],
+    },
     { title: t('helpFailTitle'), steps: [t('helpFail1'), t('helpFail2')] },
     { title: t('helpLiveTitle'), steps: [t('helpLive1'), t('helpLive2')] },
   ];

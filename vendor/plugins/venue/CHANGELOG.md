@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.114.1
+
+- The Stripe setup instructions now say how Apple Pay and Google Pay appear to guests.
+
 ## 0.114.0
 
 - Settings: the card payments box has a **?** button in its corner. It opens step-by-step instructions for setting up a Stripe test account, with your webhook address ready to copy.
