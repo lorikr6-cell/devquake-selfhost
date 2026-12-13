@@ -1,4 +1,4 @@
-import { formatDateTime, isLocale } from '@devquake/ui';
+import { formatDateTime, isLocale, isTimeZone } from '@devquake/ui';
 import { billTotals } from '../lib/bill';
 import { billOfVenue, issuePrebill } from '../lib/floor';
 import { floorApi, mayBook } from '../lib/floor-api';
@@ -10,7 +10,7 @@ import { prebillOf, receiptLines, serialOf } from '../lib/receipt';
 import { receiptText } from '../lib/receipt-text';
 import { venueAsPaid } from '../lib/seller-data';
 
-// GET /api/floor/bills/:id/receipt?lang=de: the bill (or the payment note once paid) as 32-column plain text for the
+// GET /api/floor/bills/:id/receipt?lang=de&tz=Europe/Bucharest: the bill (or the payment note once paid) as 32-column plain text for the
 // waiter's phone to share or print. Owner, managers and waiters (never kitchen or bar). `lang` is the app's language.
 export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) => {
   if (!mayBook(actor)) throw new HttpError(403, 'notWaiter');
@@ -27,7 +27,13 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
   const asked = new URL(request.url).searchParams.get('lang');
   const locale = isLocale(asked) ? asked : localeOf(ctx);
   const t = translator(locale, 'receipt');
-  const tz = (await zoneOf(db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
+  // The venue's own zone, else the phone's (`tz`): a phone sends no time zone cookie, so without it the note
+  // would be in UTC while the website's note is in the viewer's time.
+  const phoneZone = new URL(request.url).searchParams.get('tz');
+  const tz =
+    (await zoneOf(db, venue.id).catch(() => null)) ||
+    (isTimeZone(phoneZone) ? phoneZone : ctx.timeZone) ||
+    'UTC';
   const totals = billTotals(bill.lines, seller.tips, bill.tip, bill.discount);
   const money = (m: number) => `${formatMinor(m, seller.decimals)} ${seller.currency}`;
   const inMoney = totals.total - bill.giftMinor;

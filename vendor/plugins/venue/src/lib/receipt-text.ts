@@ -78,8 +78,11 @@ export function receiptText(
   if (l.legalName && l.legalName !== d.venueName)
     for (const s of wrap(d.venueName)) out.push(center(s));
   for (const s of wrap(l.address)) out.push(center(s));
-  if (l.taxId) out.push(center(`${label(taxLabelKey(d.country))}: ${l.taxId}`.slice(0, WIDTH)));
-  if (l.regNo) out.push(center(`${label(regLabelKey(d.country))}: ${l.regNo}`.slice(0, WIDTH)));
+  // Wrapped, never cut: a tax number missing its last digits is a wrong one.
+  if (l.taxId)
+    for (const s of wrap(`${label(taxLabelKey(d.country))}: ${l.taxId}`)) out.push(center(s));
+  if (l.regNo)
+    for (const s of wrap(`${label(regLabelKey(d.country))}: ${l.regNo}`)) out.push(center(s));
   if (l.phone) out.push(center(l.phone));
   out.push(rule, center((d.paid ? label('titlePaid') : label('titleOpen')).toUpperCase()));
   if (d.paid && d.serial) out.push(center(`${label('serial')}: ${d.serial}`));

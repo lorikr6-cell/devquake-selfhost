@@ -122,6 +122,48 @@ export async function listTables(db: Db, venueId: number): Promise<VenueTable[]>
   });
 }
 
+/**
+ * The floor's amounts as the bills' notes have them: a discount and a chosen tip are counted. Only the bills
+ * that have one are worked out again; the rest already are the sum of their lines.
+ */
+export async function withBillTotals(
+  db: Db,
+  venue: Venue,
+  tables: VenueTable[],
+): Promise<VenueTable[]> {
+  const changed = await db.query<{ id: number }>(
+    `SELECT id FROM bills WHERE venue_id = ? AND status = 'open'
+        AND (discount_percent IS NOT NULL OR discount_minor > 0 OR tip_percent IS NOT NULL OR tip_fixed = 1)`,
+    [venue.id],
+  );
+  const totals = new Map<number, number>();
+  for (const { id } of changed) {
+    const bill = await billOfVenue(db as PluginDatabase, venue.id, Number(id));
+    if (bill)
+      totals.set(bill.id, billTotals(bill.lines, venue.tips, bill.tip, bill.discount).total);
+  }
+  return tables.map((t) =>
+    t.bill && totals.has(t.bill.id)
+      ? { ...t, bill: { ...t.bill, gross: totals.get(t.bill.id)! } }
+      : t,
+  );
+}
+
+/** How long a table's last paid bill is offered to the waiters' phones, to share or print its note. */
+export const LAST_PAID_HOURS = 3;
+
+/** Each table's latest bill paid in the last hours (table id to bill id). */
+export async function lastPaidByTable(db: Db, venueId: number): Promise<Map<number, number>> {
+  const rows = await db.query<{ table_id: number; id: number }>(
+    `SELECT table_id, MAX(id) AS id FROM bills
+      WHERE venue_id = ? AND status = 'final' AND table_id IS NOT NULL
+        AND finalized_at > UTC_TIMESTAMP() - INTERVAL ${LAST_PAID_HOURS} HOUR
+      GROUP BY table_id`,
+    [venueId],
+  );
+  return new Map(rows.map((r) => [Number(r.table_id), Number(r.id)]));
+}
+
 export async function addTable(db: Db, venueId: number, name: string, seats: number) {
   const [c] = await db.query<{ n: number }>(
     'SELECT COUNT(*) AS n FROM venue_tables WHERE venue_id = ?',

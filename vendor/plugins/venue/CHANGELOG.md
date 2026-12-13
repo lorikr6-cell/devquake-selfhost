@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.116.1
+
+- Fixed: the floor’s table list now shows each bill’s total with its discount and tip, as on the payment note.
+- Fixed: the payment note on a waiter’s phone no longer cuts off a long tax number, and shows your local time (with version 0.6.1 of the app, which can also share or print the note after a bill is paid).
+
 ## 0.116.0
 
 - Waiters are now alerted when guests pay a bill online or a card is declined, even when the table is not open on a screen: by browser notification and on the waiters’ phones (version 0.6.0 of the app).

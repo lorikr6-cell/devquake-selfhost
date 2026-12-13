@@ -7,7 +7,7 @@ import { TabletStaff } from '../components/tablet-staff';
 import { localeOf, translator } from '../i18n';
 import { openCalls } from '../lib/calls';
 import { waitingOrders } from '../lib/guest-orders';
-import { listTables, staffList } from '../lib/floor';
+import { listTables, staffList, withBillTotals } from '../lib/floor';
 import { floorActor } from '../lib/floor-api';
 import { TABLET_COOKIE } from '../lib/secure';
 import { recentTips } from '../lib/tip-data';
@@ -61,7 +61,7 @@ export default async function Floor({ ctx }: PluginPageProps) {
   let loaded;
   try {
     loaded = await Promise.all([
-      listTables(ctx.db, found.venue.id),
+      listTables(ctx.db, found.venue.id).then((t) => withBillTotals(ctx.db!, found.venue, t)),
       openCalls(ctx.db, found.venue.id),
       waitingOrders(ctx.db, found.venue.id),
       requestCount(ctx.db, found.venue.id, todayIn(ctx.timeZone || 'UTC')),
