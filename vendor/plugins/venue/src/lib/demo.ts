@@ -17,6 +17,7 @@ import {
   venuesOfOwner,
   type Venue,
 } from './data';
+import { DEMO_COURSES, fillDemoExtras, setUpDemoSeller } from './demo-extras';
 import { addDays, type IsoDate } from './dates';
 import { saveDesign, DEFAULT_DESIGN } from './design';
 import { dayReport, saveClosing } from './closing-data';
@@ -185,8 +186,10 @@ export async function createDemoVenue(
     vatRates: [2000, 1000],
     decimals: 2,
   };
-  const venue = await createVenue(db, user.id, input, true);
-  await updateVenue(db, venue.id, input, true);
+  const made = await createVenue(db, user.id, input, true);
+  await updateVenue(db, made.id, input, true);
+  // With its seller details and settings, which the payment notes keep.
+  const venue = await setUpDemoSeller(db, made);
   const me = user.displayName;
   const random = seeded(venue.id);
 
@@ -204,7 +207,7 @@ export async function createDemoVenue(
       priceMinor: price,
       vatRate: vat,
       station,
-      course: 0,
+      course: DEMO_COURSES[category] ?? 0,
       allergens: allergenMask(allergens),
       // One dish is off the menu today, to show the switch.
       available: name !== 'Shakshuka',
@@ -357,6 +360,16 @@ export async function createDemoVenue(
       if (brought) await setDelivered(db, venue.id, line.id, brought);
     }
   }
+  // Takeaway, the venue page, bookings, cards, suppliers, hours and the rota.
+  await fillDemoExtras(db, venue, today, me, {
+    items,
+    categories,
+    staff,
+    tables: await listTables(db, venue.id),
+    ingredients,
+    menu: (await menuOf(db, venue.id)).items,
+  });
+
   // The counts set the stock after today's orders took their recipes off.
   for (const [name, , , , onHand] of INGREDIENTS) {
     await changeStock(db, venue.id, ingredients.get(name)!, 'count', onHand, me, 'daily');

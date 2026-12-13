@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.112.0
+
+- The demo venue now also shows takeaway and delivery orders, the venue page with ratings, opening hours and an online booking request, a happy hour, gift and loyalty cards, suppliers with orders, worked hours and the rota. If you already have a demo, delete it and make it again to see them.
+
 ## 0.111.0
 
 - Waiters can now answer takeaway and delivery orders on their phones: accept or refuse, mark ready and record the payment. This needs version 0.5.0 of the waiters' app.
