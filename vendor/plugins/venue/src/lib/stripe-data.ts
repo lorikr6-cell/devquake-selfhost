@@ -8,6 +8,8 @@ import {
   sessionExpiry,
   sessionForm,
   stripeAmount,
+  type DeclinedEvent,
+  type DeclineReason,
   type PaidEvent,
 } from './stripe';
 import { createSession } from './stripe-api';
@@ -300,6 +302,43 @@ export async function onlineOfDay(
   return out;
 }
 
+/** A decline is news for this long; afterwards the table's screen no longer pops it up. */
+export const DECLINE_SHOWN_SECONDS = 15 * 60;
+
+/** Keeps the latest declined payment of an open bill (migration 0054): the kind of reason and the time. */
+export async function recordDecline(db: Db, venueId: number, event: DeclinedEvent) {
+  const at = "DATE_ADD('1970-01-01 00:00:00', INTERVAL ? SECOND)";
+  try {
+    await db.execute(
+      `UPDATE bills SET online_decline = ?, online_decline_at = ${at}
+        WHERE id = ? AND venue_id = ? AND status = 'open'
+          AND (online_decline_at IS NULL OR online_decline_at < ${at})`,
+      [event.reason, event.at, event.billId, venueId, event.at],
+    );
+  } catch {
+    // migration 0054 not applied yet
+  }
+}
+
+async function declineOf(
+  db: Db,
+  venueId: number,
+  billId: number,
+): Promise<{ reason: DeclineReason; at: number } | null> {
+  try {
+    const [r] = await db.query<{ reason: DeclineReason; at: number | string }>(
+      `SELECT online_decline AS reason,
+              TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', online_decline_at) AS at
+         FROM bills WHERE id = ? AND venue_id = ? AND status = 'open'
+          AND online_decline_at > UTC_TIMESTAMP() - INTERVAL ${DECLINE_SHOWN_SECONDS} SECOND`,
+      [billId, venueId],
+    );
+    return r?.reason ? { reason: r.reason, at: Number(r.at) } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** What the staff see of a bill's card payment (null before migration 0036). */
 export async function onlineStateOf(
   db: Db,
@@ -311,6 +350,7 @@ export async function onlineStateOf(
   prepaid: number;
   payments: FlaggedPayment[];
   mode: 'test' | 'live';
+  decline: { reason: DeclineReason; at: number } | null;
 }> {
   try {
     const [r] = await db.query<{ online_paid: number; online_flag: string | null }>(
@@ -323,9 +363,10 @@ export async function onlineStateOf(
       prepaid: await prepaidOf(db, billId),
       payments: r?.online_flag ? ((await paymentsOf(db, venueId, [billId])).get(billId) ?? []) : [],
       mode: await accountModeOf(db, venueId),
+      decline: await declineOf(db, venueId, billId),
     };
   } catch {
-    return { paid: false, flag: null, prepaid: 0, payments: [], mode: 'test' };
+    return { paid: false, flag: null, prepaid: 0, payments: [], mode: 'test', decline: null };
   }
 }
 

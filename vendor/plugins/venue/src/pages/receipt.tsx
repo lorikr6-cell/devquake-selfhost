@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { formatDateTime, Link } from '@devquake/ui';
+import { AutoPrint } from '../components/auto-print';
 import { PrintButton } from '../components/print-button';
 import { ReceiptPaper } from '../components/receipt-paper';
 import { localeOf, translator } from '../i18n';
@@ -30,7 +31,7 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
  * is the bill to pay; after payment it carries the serial number. It is made for a narrow (80 mm) printer
  * roll and also prints on A4. It is not a fiscal receipt (the venue's certified till issues that).
  */
-export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
+export default async function ReceiptPage({ ctx, params, searchParams }: PluginPageProps) {
   const locale = localeOf(ctx);
   const t = translator(locale, 'receipt');
   const found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
@@ -59,6 +60,8 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
   const money = (m: number) => `${formatMinor(m, venue.decimals)} ${venue.currency}`;
   const rate = (bp: number) => `${bp / 100} %`;
   const paid = bill.status === 'final';
+  // Opened by the table's screen because the guests just paid online (table-view.tsx).
+  const justPaid = paid && (await searchParams).print === '1';
   const l = venue.legal;
   const missing = missingLegal(l);
   const inMoney = totals.total - bill.giftMinor;
@@ -79,8 +82,14 @@ export default async function ReceiptPage({ ctx, params }: PluginPageProps) {
         }
       `}</style>
       <ReceiptPaper />
+      {justPaid ? <AutoPrint /> : null}
 
       <div className="no-print space-y-2 font-sans text-sm">
+        {justPaid ? (
+          <p role="status" className="rounded-md bg-green-50 p-2 dark:bg-green-950/30">
+            ✓ {translator(locale, 'cardpay')('paidOnline')}
+          </p>
+        ) : null}
         <div className="flex items-center gap-3">
           <PrintButton label={t('print')} />
           <Link href="/floor" className="underline">

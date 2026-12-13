@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.115.0
+
+- When guests pay a bill on their phones, the table’s screen now opens the payment note by itself, with the print window ready.
+- If a guest’s card is declined, the table’s screen shows a warning with the reason. For this, add the event **payment_intent.payment_failed** to your webhook in Stripe (Developers, then Webhooks, then your destination).
+
 ## 0.114.1
 
 - The Stripe setup instructions now say how Apple Pay and Google Pay appear to guests.

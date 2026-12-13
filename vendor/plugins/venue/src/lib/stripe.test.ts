@@ -7,7 +7,37 @@ import {
   readEvent,
   sessionForm,
   stripeAmount,
+  declineReason,
 } from './stripe';
+
+describe('a declined card', () => {
+  const failed = (error: object, meta: object = { bill: '7', venue: '2' }) =>
+    JSON.stringify({
+      id: 'evt_1',
+      type: 'payment_intent.payment_failed',
+      created: 1_800_000_000,
+      data: { object: { id: 'pi_1', metadata: meta, last_payment_error: error } },
+    });
+
+  it('is read with its bill and the kind of reason', () => {
+    expect(
+      readEvent(failed({ code: 'card_declined', decline_code: 'insufficient_funds' })),
+    ).toEqual({
+      kind: 'declined',
+      event: { billId: 7, venueId: 2, at: 1_800_000_000, reason: 'funds' },
+    });
+  });
+
+  it('never says that a card is lost, stolen or suspected', () => {
+    for (const code of ['lost_card', 'stolen_card', 'fraudulent', 'generic_decline', 'toString'])
+      expect(declineReason({ code: 'card_declined', decline_code: code })).toBe('declined');
+  });
+
+  it('is ignored for a tip or a payment that is not ours', () => {
+    expect(readEvent(failed({}, { bill: '7', venue: '2', kind: 'tip' })).kind).toBe('ignored');
+    expect(readEvent(failed({}, {})).kind).toBe('ignored');
+  });
+});
 
 describe('stripeAmount', () => {
   it('multiplies whole forints by 100 for HUF', () => {

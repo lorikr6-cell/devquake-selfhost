@@ -5,7 +5,7 @@ import { defineMessages } from './define';
 const en = {
   cardpay: {
     title: 'Card payments at the table (Stripe)',
-    hint: 'Guests will be able to pay their bill by card on their phone, through your own Stripe account: the money goes straight to you and DevQuake never holds it. Paste a restricted Stripe API key (Checkout Sessions: write) and the webhook signing secret. They are stored encrypted and never shown again. In Stripe, add a webhook endpoint for the event checkout.session.completed.',
+    hint: 'Guests will be able to pay their bill by card on their phone, through your own Stripe account: the money goes straight to you and DevQuake never holds it. Paste a restricted Stripe API key (Checkout Sessions: write) and the webhook signing secret. They are stored encrypted and never shown again. In Stripe, add a webhook endpoint for the events checkout.session.completed and payment_intent.payment_failed.',
     apiKey: 'Restricted API key (rk_…)',
     webhook: 'Webhook signing secret (whsec_…)',
     saved: 'Saved: {hint}',
@@ -88,6 +88,18 @@ const en = {
     payRest: 'Pay the rest by card ({amount})',
     prepaidBanner:
       'Guests already paid {amount} by card online. Only the rest, {rest}, is due here.',
+    declinedTitle: 'Card payment declined',
+    declinedFunds: 'Not enough money on the card.',
+    declinedLimit: 'The card’s limit is reached.',
+    declinedExpired: 'The card has expired.',
+    declinedCvc: 'The security code (CVC) was wrong.',
+    declinedNumber: 'The card number was wrong.',
+    declinedAuth: 'The bank’s confirmation (3-D Secure) failed.',
+    declinedProcessing: 'A processing error at the bank. Trying again may work.',
+    declinedOther: 'The bank declined the card.',
+    declinedNote:
+      'Nothing was charged and the bill is still open. The guests can try another card or pay at the table.',
+    declinedOk: 'OK',
     helpOpen: 'How to set up Stripe',
     helpTitle: 'Set up a Stripe test account',
     helpClose: 'Close',
@@ -107,7 +119,7 @@ const en = {
     helpHook1:
       'Open Developers, then Webhooks, and choose Add destination. Keep Your account and Snapshot.',
     helpHook2:
-      'Select only the event checkout.session.completed, continue and choose Webhook endpoint.',
+      'Select only the events checkout.session.completed and payment_intent.payment_failed, continue and choose Webhook endpoint.',
     helpHook3: 'As the endpoint URL, paste this address, then choose Create destination:',
     helpHook4:
       'On the new destination’s page, reveal the Signing secret and copy it. It starts with whsec_.',
@@ -158,7 +170,7 @@ export const cardpayTexts = defineMessages(en, {
   de: {
     cardpay: {
       title: 'Kartenzahlung am Tisch (Stripe)',
-      hint: 'Gäste können künftig ihre Rechnung mit der Karte auf dem Handy bezahlen, über Ihr eigenes Stripe-Konto: Das Geld geht direkt an Sie, DevQuake hält es nie. Fügen Sie einen eingeschränkten Stripe-API-Schlüssel (Checkout Sessions: Schreiben) und das Webhook-Signaturgeheimnis ein. Sie werden verschlüsselt gespeichert und nie wieder angezeigt. Legen Sie in Stripe einen Webhook-Endpunkt für das Ereignis checkout.session.completed an.',
+      hint: 'Gäste können künftig ihre Rechnung mit der Karte auf dem Handy bezahlen, über Ihr eigenes Stripe-Konto: Das Geld geht direkt an Sie, DevQuake hält es nie. Fügen Sie einen eingeschränkten Stripe-API-Schlüssel (Checkout Sessions: Schreiben) und das Webhook-Signaturgeheimnis ein. Sie werden verschlüsselt gespeichert und nie wieder angezeigt. Legen Sie in Stripe einen Webhook-Endpunkt für die Ereignisse checkout.session.completed und payment_intent.payment_failed an.',
       apiKey: 'Eingeschränkter API-Schlüssel (rk_…)',
       webhook: 'Webhook-Signaturgeheimnis (whsec_…)',
       saved: 'Gespeichert: {hint}',
@@ -242,6 +254,18 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Rest mit Karte bezahlen ({amount})',
       prepaidBanner:
         'Gäste haben bereits {amount} online mit Karte bezahlt. Hier ist nur der Rest fällig: {rest}.',
+      declinedTitle: 'Kartenzahlung abgelehnt',
+      declinedFunds: 'Nicht genug Geld auf der Karte.',
+      declinedLimit: 'Das Limit der Karte ist erreicht.',
+      declinedExpired: 'Die Karte ist abgelaufen.',
+      declinedCvc: 'Die Prüfnummer (CVC) war falsch.',
+      declinedNumber: 'Die Kartennummer war falsch.',
+      declinedAuth: 'Die Bestätigung der Bank (3-D Secure) ist fehlgeschlagen.',
+      declinedProcessing: 'Ein Verarbeitungsfehler bei der Bank. Ein neuer Versuch kann klappen.',
+      declinedOther: 'Die Bank hat die Karte abgelehnt.',
+      declinedNote:
+        'Es wurde nichts abgebucht und die Rechnung ist noch offen. Die Gäste können eine andere Karte versuchen oder am Tisch zahlen.',
+      declinedOk: 'OK',
       helpOpen: 'So richtest du Stripe ein',
       helpTitle: 'Ein Stripe-Testkonto einrichten',
       helpClose: 'Schließen',
@@ -263,7 +287,7 @@ export const cardpayTexts = defineMessages(en, {
       helpHook1:
         'Öffne Developers, dann Webhooks, und wähle Add destination. Lass Your account und Snapshot ausgewählt.',
       helpHook2:
-        'Wähle nur das Ereignis checkout.session.completed, gehe weiter und wähle Webhook endpoint.',
+        'Wähle nur die Ereignisse checkout.session.completed und payment_intent.payment_failed, gehe weiter und wähle Webhook endpoint.',
       helpHook3: 'Füge als Endpoint URL diese Adresse ein und wähle dann Create destination:',
       helpHook4:
         'Zeige auf der Seite des neuen Ziels das Signing secret an und kopiere es. Es beginnt mit whsec_.',
@@ -316,7 +340,7 @@ export const cardpayTexts = defineMessages(en, {
   ro: {
     cardpay: {
       title: 'Plata cu cardul la masă (Stripe)',
-      hint: 'Oaspeții vor putea plăti nota cu cardul de pe telefon, prin contul dvs. Stripe: banii merg direct la dvs., iar DevQuake nu îi ține niciodată. Lipiți o cheie API Stripe restricționată (Checkout Sessions: scriere) și secretul de semnare al webhook-ului. Sunt stocate criptat și nu se mai afișează. În Stripe, adăugați un endpoint webhook pentru evenimentul checkout.session.completed.',
+      hint: 'Oaspeții vor putea plăti nota cu cardul de pe telefon, prin contul dvs. Stripe: banii merg direct la dvs., iar DevQuake nu îi ține niciodată. Lipiți o cheie API Stripe restricționată (Checkout Sessions: scriere) și secretul de semnare al webhook-ului. Sunt stocate criptat și nu se mai afișează. În Stripe, adăugați un endpoint webhook pentru evenimentele checkout.session.completed și payment_intent.payment_failed.',
       apiKey: 'Cheie API restricționată (rk_…)',
       webhook: 'Secret de semnare webhook (whsec_…)',
       saved: 'Salvat: {hint}',
@@ -399,6 +423,18 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Plătesc restul cu cardul ({amount})',
       prepaidBanner:
         'Clienții au plătit deja {amount} online cu cardul. Aici mai rămâne de plătit doar restul: {rest}.',
+      declinedTitle: 'Plată cu cardul refuzată',
+      declinedFunds: 'Fonduri insuficiente pe card.',
+      declinedLimit: 'Limita cardului a fost atinsă.',
+      declinedExpired: 'Cardul a expirat.',
+      declinedCvc: 'Codul de securitate (CVC) a fost greșit.',
+      declinedNumber: 'Numărul cardului a fost greșit.',
+      declinedAuth: 'Confirmarea băncii (3-D Secure) a eșuat.',
+      declinedProcessing: 'O eroare de procesare la bancă. O nouă încercare poate reuși.',
+      declinedOther: 'Banca a refuzat cardul.',
+      declinedNote:
+        'Nu s-a încasat nimic și nota este încă deschisă. Oaspeții pot încerca alt card sau pot plăti la masă.',
+      declinedOk: 'OK',
       helpOpen: 'Cum configurezi Stripe',
       helpTitle: 'Configurează un cont Stripe de test',
       helpClose: 'Închide',
@@ -419,7 +455,7 @@ export const cardpayTexts = defineMessages(en, {
       helpHook1:
         'Deschide Developers, apoi Webhooks, și alege Add destination. Lasă Your account și Snapshot.',
       helpHook2:
-        'Alege doar evenimentul checkout.session.completed, continuă și alege Webhook endpoint.',
+        'Alege doar evenimentele checkout.session.completed și payment_intent.payment_failed, continuă și alege Webhook endpoint.',
       helpHook3: 'La Endpoint URL lipește această adresă, apoi alege Create destination:',
       helpHook4:
         'În pagina noii destinații, afișează Signing secret și copiază-l. Începe cu whsec_.',
@@ -471,7 +507,7 @@ export const cardpayTexts = defineMessages(en, {
   hu: {
     cardpay: {
       title: 'Kártyás fizetés az asztalnál (Stripe)',
-      hint: 'A vendégek a jövőben a telefonjukon kártyával fizethetik ki a számlát, a saját Stripe-fiókján keresztül: a pénz közvetlenül Önhöz érkezik, a DevQuake soha nem kezeli. Illesszen be egy korlátozott Stripe API-kulcsot (Checkout Sessions: írás) és a webhook aláírási titkát. Titkosítva tároljuk őket, és soha többé nem mutatjuk meg. A Stripe-ban vegyen fel egy webhook végpontot a checkout.session.completed eseményhez.',
+      hint: 'A vendégek a jövőben a telefonjukon kártyával fizethetik ki a számlát, a saját Stripe-fiókján keresztül: a pénz közvetlenül Önhöz érkezik, a DevQuake soha nem kezeli. Illesszen be egy korlátozott Stripe API-kulcsot (Checkout Sessions: írás) és a webhook aláírási titkát. Titkosítva tároljuk őket, és soha többé nem mutatjuk meg. A Stripe-ban vegyen fel egy webhook végpontot a checkout.session.completed és payment_intent.payment_failed eseményhez.',
       apiKey: 'Korlátozott API-kulcs (rk_…)',
       webhook: 'Webhook aláírási titok (whsec_…)',
       saved: 'Mentve: {hint}',
@@ -555,6 +591,18 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'A maradék kifizetése kártyával ({amount})',
       prepaidBanner:
         'A vendégek már online kifizettek {amount} összeget kártyával. Itt csak a maradék esedékes: {rest}.',
+      declinedTitle: 'Elutasított kártyás fizetés',
+      declinedFunds: 'Nincs elég fedezet a kártyán.',
+      declinedLimit: 'A kártya limitje kimerült.',
+      declinedExpired: 'A kártya lejárt.',
+      declinedCvc: 'Hibás volt a biztonsági kód (CVC).',
+      declinedNumber: 'Hibás volt a kártyaszám.',
+      declinedAuth: 'A banki megerősítés (3-D Secure) nem sikerült.',
+      declinedProcessing: 'Feldolgozási hiba a banknál. Egy újabb próba sikerülhet.',
+      declinedOther: 'A bank elutasította a kártyát.',
+      declinedNote:
+        'Semmit sem vontak le, a számla még nyitva van. A vendégek másik kártyával próbálkozhatnak, vagy az asztalnál fizethetnek.',
+      declinedOk: 'OK',
       helpOpen: 'Hogyan állítsd be a Stripe-ot',
       helpTitle: 'Stripe tesztfiók beállítása',
       helpClose: 'Bezárás',
@@ -576,7 +624,7 @@ export const cardpayTexts = defineMessages(en, {
       helpHook1:
         'Nyisd meg a Developers, majd a Webhooks részt, és válaszd az Add destination gombot. Maradjon a Your account és a Snapshot.',
       helpHook2:
-        'Csak a checkout.session.completed eseményt jelöld ki, lépj tovább, és válaszd a Webhook endpoint típust.',
+        'Csak a checkout.session.completed és payment_intent.payment_failed eseményt jelöld ki, lépj tovább, és válaszd a Webhook endpoint típust.',
       helpHook3:
         'Az Endpoint URL mezőbe illeszd be ezt a címet, majd válaszd a Create destination gombot:',
       helpHook4:
@@ -628,7 +676,7 @@ export const cardpayTexts = defineMessages(en, {
   it: {
     cardpay: {
       title: 'Pagamento con carta al tavolo (Stripe)',
-      hint: 'Gli ospiti potranno pagare il conto con la carta dal telefono, tramite il tuo account Stripe: il denaro arriva direttamente a te e DevQuake non lo tiene mai. Incolla una chiave API Stripe con restrizioni (Checkout Sessions: scrittura) e il segreto di firma del webhook. Vengono salvati cifrati e non più mostrati. In Stripe, aggiungi un endpoint webhook per l’evento checkout.session.completed.',
+      hint: 'Gli ospiti potranno pagare il conto con la carta dal telefono, tramite il tuo account Stripe: il denaro arriva direttamente a te e DevQuake non lo tiene mai. Incolla una chiave API Stripe con restrizioni (Checkout Sessions: scrittura) e il segreto di firma del webhook. Vengono salvati cifrati e non più mostrati. In Stripe, aggiungi un endpoint webhook per l’evento checkout.session.completed e payment_intent.payment_failed.',
       apiKey: 'Chiave API con restrizioni (rk_…)',
       webhook: 'Segreto di firma del webhook (whsec_…)',
       saved: 'Salvata: {hint}',
@@ -713,6 +761,18 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Paga il resto con la carta ({amount})',
       prepaidBanner:
         'Gli ospiti hanno già pagato {amount} online con la carta. Qui resta da pagare solo il resto: {rest}.',
+      declinedTitle: 'Pagamento con carta rifiutato',
+      declinedFunds: 'Fondi insufficienti sulla carta.',
+      declinedLimit: 'Il limite della carta è stato raggiunto.',
+      declinedExpired: 'La carta è scaduta.',
+      declinedCvc: 'Il codice di sicurezza (CVC) era errato.',
+      declinedNumber: 'Il numero della carta era errato.',
+      declinedAuth: 'La conferma della banca (3-D Secure) non è riuscita.',
+      declinedProcessing: 'Un errore di elaborazione della banca. Riprovando può funzionare.',
+      declinedOther: 'La banca ha rifiutato la carta.',
+      declinedNote:
+        'Non è stato addebitato nulla e il conto è ancora aperto. Gli ospiti possono provare un’altra carta o pagare al tavolo.',
+      declinedOk: 'OK',
       helpOpen: 'Come configurare Stripe',
       helpTitle: 'Configurare un account di prova Stripe',
       helpClose: 'Chiudi',
@@ -734,7 +794,7 @@ export const cardpayTexts = defineMessages(en, {
       helpHook1:
         'Apri Developers, poi Webhooks, e scegli Add destination. Lascia Your account e Snapshot.',
       helpHook2:
-        'Seleziona solo l’evento checkout.session.completed, continua e scegli Webhook endpoint.',
+        'Seleziona solo l’evento checkout.session.completed e payment_intent.payment_failed, continua e scegli Webhook endpoint.',
       helpHook3: 'Come Endpoint URL incolla questo indirizzo, poi scegli Create destination:',
       helpHook4:
         'Nella pagina della nuova destinazione, mostra il Signing secret e copialo. Inizia con whsec_.',
@@ -786,7 +846,7 @@ export const cardpayTexts = defineMessages(en, {
   es: {
     cardpay: {
       title: 'Pago con tarjeta en la mesa (Stripe)',
-      hint: 'Los clientes podrán pagar su cuenta con tarjeta desde el móvil, con tu propia cuenta de Stripe: el dinero va directo a ti y DevQuake nunca lo retiene. Pega una clave de API de Stripe restringida (Checkout Sessions: escritura) y el secreto de firma del webhook. Se guardan cifrados y no se vuelven a mostrar. En Stripe, añade un endpoint de webhook para el evento checkout.session.completed.',
+      hint: 'Los clientes podrán pagar su cuenta con tarjeta desde el móvil, con tu propia cuenta de Stripe: el dinero va directo a ti y DevQuake nunca lo retiene. Pega una clave de API de Stripe restringida (Checkout Sessions: escritura) y el secreto de firma del webhook. Se guardan cifrados y no se vuelven a mostrar. En Stripe, añade un endpoint de webhook para el evento checkout.session.completed y payment_intent.payment_failed.',
       apiKey: 'Clave de API restringida (rk_…)',
       webhook: 'Secreto de firma del webhook (whsec_…)',
       saved: 'Guardada: {hint}',
@@ -870,6 +930,19 @@ export const cardpayTexts = defineMessages(en, {
       payRest: 'Pagar el resto con tarjeta ({amount})',
       prepaidBanner:
         'Los clientes ya pagaron {amount} en línea con tarjeta. Aquí solo queda el resto: {rest}.',
+      declinedTitle: 'Pago con tarjeta rechazado',
+      declinedFunds: 'No hay saldo suficiente en la tarjeta.',
+      declinedLimit: 'Se alcanzó el límite de la tarjeta.',
+      declinedExpired: 'La tarjeta ha caducado.',
+      declinedCvc: 'El código de seguridad (CVC) era incorrecto.',
+      declinedNumber: 'El número de la tarjeta era incorrecto.',
+      declinedAuth: 'Falló la confirmación del banco (3-D Secure).',
+      declinedProcessing:
+        'Un error de procesamiento en el banco. Volver a intentarlo puede funcionar.',
+      declinedOther: 'El banco rechazó la tarjeta.',
+      declinedNote:
+        'No se ha cobrado nada y la cuenta sigue abierta. Los clientes pueden probar otra tarjeta o pagar en la mesa.',
+      declinedOk: 'Aceptar',
       helpOpen: 'Cómo configurar Stripe',
       helpTitle: 'Configurar una cuenta de prueba de Stripe',
       helpClose: 'Cerrar',
@@ -891,7 +964,7 @@ export const cardpayTexts = defineMessages(en, {
       helpHook1:
         'Abre Developers, luego Webhooks, y elige Add destination. Deja Your account y Snapshot.',
       helpHook2:
-        'Selecciona solo el evento checkout.session.completed, continúa y elige Webhook endpoint.',
+        'Selecciona solo el evento checkout.session.completed y payment_intent.payment_failed, continúa y elige Webhook endpoint.',
       helpHook3: 'Como Endpoint URL pega esta dirección y elige Create destination:',
       helpHook4:
         'En la página del nuevo destino, muestra el Signing secret y cópialo. Empieza por whsec_.',

@@ -3,12 +3,14 @@
 import { PrintButton } from './print-button';
 import { navButton } from '../lib/ui-classes';
 import { useCallback, useMemo, useState } from 'react';
-import { Link, useT } from '@devquake/ui';
+import { Link, localizePath, useLocale, useT } from '@devquake/ui';
 import { plainQrSvg } from '@devquake/ui/qr';
 import type { BillView } from '../lib/bill-view';
+import type { DeclineReason } from '../lib/stripe';
 import { formatMinor, parsePrice, type TipSettings } from '../lib/model';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
+import { DeclinedDialog } from './declined-dialog';
 import { DiscountPanel, MovePanel, SplitPanel, VoidButton } from './bill-actions';
 import { MixedPay } from './mixed-pay';
 import { RefundHint } from './refund-hint';
@@ -83,6 +85,7 @@ export function TableView({
   const [giftBalance, setGiftBalance] = useState<number | null>(null);
   const [giftMessage, setGiftMessage] = useState<string | null>(null);
   const td = useT('discount');
+  const locale = useLocale();
   const [bill, setBill] = useState<BillView | null>(initial);
   // Card payment made on the guests' phones (the polled bill carries it): paid, or money the bill could not take.
   const [online, setOnline] = useState<{
@@ -91,6 +94,7 @@ export function TableView({
     prepaid?: number;
     payments?: { sessionId: string; amountMinor: number }[];
     mode?: 'test' | 'live';
+    decline?: { reason: DeclineReason; at: number } | null;
   } | null>(null);
   const [q, setQ] = useState('');
   const [note, setNote] = useState('');
@@ -113,12 +117,16 @@ export function TableView({
           prepaid?: number;
           payments?: { sessionId: string; amountMinor: number }[];
           mode?: 'test' | 'live';
+          decline?: { reason: DeclineReason; at: number } | null;
         };
       };
       setBill(data.bill);
       setOnline(data.online ?? null);
+      // The guests just paid it on their phones: open the payment note, ready to print.
+      if (data.bill.status === 'final' && data.online?.paid)
+        window.location.assign(localizePath(`/receipt/${data.bill.id}?print=1`, locale));
     }
-  }, [bill]);
+  }, [bill, locale]);
   useVisibleInterval(reload, 10_000);
 
   async function run(
@@ -236,6 +244,7 @@ export function TableView({
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
       <div className="space-y-5">
+        <DeclinedDialog billId={bill.id} decline={online?.decline ?? null} />
         {online?.flag === 'amountDiffers' || online?.flag === 'billClosed' ? (
           <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm dark:bg-amber-950/30">
             {online.flag === 'amountDiffers' ? tcard('flagAmountDiffers') : tcard('flagBillClosed')}

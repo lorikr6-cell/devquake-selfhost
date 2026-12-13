@@ -5,14 +5,15 @@ import { zoneOf } from '../lib/happy-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { readEvent } from '../lib/stripe';
 import { verifyStripeSignature } from '../lib/stripe-sign';
-import { applyPaidEvent } from '../lib/stripe-data';
+import { applyPaidEvent, recordDecline } from '../lib/stripe-data';
 import { billOfVenue } from '../lib/floor';
 import { pushCall } from '../lib/calls';
 import { pushPhones } from '../lib/phones';
 import { fromStripeAmount } from '../lib/stripe';
 import { formatMinor } from '../lib/model';
 
-// POST /api/stripe-webhook/:slug: Stripe tells the venue's endpoint that a Checkout Session was paid (ADR 0119).
+// POST /api/stripe-webhook/:slug: Stripe tells the venue's endpoint that a Checkout Session was paid, or that a card was
+// declined (ADR 0119).
 // There is no Origin and no cookie here: the ONLY proof is Stripe's signature over the raw body under the venue's
 // own signing secret (HMAC-SHA256, five minutes of tolerance). Anything unsigned, old or malformed is refused
 // before the body is read as data. The bill is closed as paid by card only by this route.
@@ -36,6 +37,11 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const read = readEvent(raw);
   if (read.kind === 'bad') return refuse(400);
   if (read.kind === 'ignored') return Response.json({ received: true });
+  if (read.kind === 'declined') {
+    // Only what the table's screen shows; the bill stays open whatever Stripe says here.
+    if (read.event.venueId === venue.id) await recordDecline(ctx.db, venue.id, read.event);
+    return Response.json({ received: true });
+  }
   const zone = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
   try {
     const outcome = await applyPaidEvent(ctx.db, venue, read.event, localDayOf(new Date(), zone));

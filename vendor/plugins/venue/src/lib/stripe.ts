@@ -126,7 +126,63 @@ export interface PaidEvent {
   payKind: 'bill' | 'tip' | 'part';
 }
 
-export type ReadEvent = { kind: 'paid'; event: PaidEvent } | { kind: 'ignored' } | { kind: 'bad' };
+/** Why a card was declined, in the few kinds the staff are told. */
+export type DeclineReason =
+  'funds' | 'limit' | 'expired' | 'cvc' | 'number' | 'auth' | 'processing' | 'declined';
+
+const DECLINES: Record<string, DeclineReason> = {
+  insufficient_funds: 'funds',
+  card_velocity_exceeded: 'limit',
+  withdrawal_count_limit_exceeded: 'limit',
+  expired_card: 'expired',
+  incorrect_cvc: 'cvc',
+  invalid_cvc: 'cvc',
+  incorrect_number: 'number',
+  invalid_number: 'number',
+  authentication_required: 'auth',
+  payment_intent_authentication_failure: 'auth',
+  processing_error: 'processing',
+};
+
+/**
+ * Stripe's error of a failed payment as one of those kinds. The bank's own decline code is looked at first.
+ * A lost, stolen or suspected card stays a plain "declined": Stripe asks not to tell that to the payer's side.
+ */
+export function declineReason(error: unknown): DeclineReason {
+  const e = (error ?? {}) as { code?: unknown; decline_code?: unknown };
+  for (const code of [e.decline_code, e.code])
+    if (typeof code === 'string' && Object.hasOwn(DECLINES, code)) return DECLINES[code]!;
+  return 'declined';
+}
+
+export interface DeclinedEvent {
+  billId: number;
+  venueId: number;
+  reason: DeclineReason;
+  /** When Stripe saw it (Unix seconds). */
+  at: number;
+}
+
+export type ReadEvent =
+  | { kind: 'paid'; event: PaidEvent }
+  | { kind: 'declined'; event: DeclinedEvent }
+  | { kind: 'ignored' }
+  | { kind: 'bad' };
+
+/** A declined payment of a bill or of a share of it; anything else (a tip, not ours) is ignored. */
+function readDeclined(e: Record<string, unknown>): ReadEvent {
+  const obj = (e.data as { object?: Record<string, unknown> } | undefined)?.object;
+  const meta = (obj?.metadata ?? {}) as Record<string, unknown>;
+  const billId = Number(meta.bill);
+  const venueId = Number(meta.venue);
+  const at = Number(e.created);
+  const ours = [billId, venueId, at].every((n) => Number.isInteger(n) && n > 0);
+  if (!ours || meta.kind === 'tip') return { kind: 'ignored' };
+  return {
+    kind: 'declined',
+    event: { billId, venueId, at, reason: declineReason(obj?.last_payment_error) },
+  };
+}
 
 /** What a verified webhook body means for us: a paid Checkout Session, something to ignore, or garbage. */
 export function readEvent(raw: string): ReadEvent {
@@ -140,6 +196,7 @@ export function readEvent(raw: string): ReadEvent {
   const e = json as Record<string, unknown>;
   if (typeof e.id !== 'string' || e.id.length > 80 || typeof e.type !== 'string')
     return { kind: 'bad' };
+  if (e.type === 'payment_intent.payment_failed') return readDeclined(e);
   if (e.type !== 'checkout.session.completed') return { kind: 'ignored' };
   const obj = (e.data as { object?: Record<string, unknown> } | undefined)?.object;
   if (!obj || typeof obj.id !== 'string') return { kind: 'bad' };

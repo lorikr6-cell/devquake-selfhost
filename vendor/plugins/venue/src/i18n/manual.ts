@@ -124,7 +124,7 @@ const en = {
       },
       bill: {
         title: 'A table’s bill',
-        body: 'Open a bill, add what was ordered with the search bar (with a note for the kitchen) and tick what was brought. Finalise with cash, card, other or a mix of them. “Split the bill” lets guests pay separately, “Move to another table” takes the bill along, and the owner or a manager can give a discount or void an item. The QR shows the guests their bill.',
+        body: 'Open a bill, add what was ordered with the search bar (with a note for the kitchen) and tick what was brought. Finalise with cash, card, other or a mix of them. “Split the bill” lets guests pay separately, “Move to another table” takes the bill along, and the owner or a manager can give a discount or void an item. The QR shows the guests their bill. When guests pay the bill on their phones, this screen notices within about 10 seconds and opens the payment note with the print window. If a guest’s card is declined, a warning with the reason pops up here.',
         marks: {
           m1: 'Search and add what was ordered.',
           m2: 'Tick an item as brought.',
@@ -400,7 +400,7 @@ const de = {
       },
       bill: {
         title: 'Die Rechnung eines Tisches',
-        body: 'Öffne eine Rechnung, füge das Bestellte mit der Suchleiste hinzu (mit einer Notiz für die Küche) und hake ab, was gebracht wurde. Schließe sie mit Bar, Karte, Sonstigem oder einer Mischung ab. „Rechnung teilen“ lässt Gäste getrennt zahlen, „An einen anderen Tisch verschieben“ nimmt die Rechnung mit, und der Inhaber oder ein Manager kann Rabatt geben oder eine Position stornieren. Der QR zeigt den Gästen ihre Rechnung.',
+        body: 'Öffne eine Rechnung, füge das Bestellte mit der Suchleiste hinzu (mit einer Notiz für die Küche) und hake ab, was gebracht wurde. Schließe sie mit Bar, Karte, Sonstigem oder einer Mischung ab. „Rechnung teilen“ lässt Gäste getrennt zahlen, „An einen anderen Tisch verschieben“ nimmt die Rechnung mit, und der Inhaber oder ein Manager kann Rabatt geben oder eine Position stornieren. Der QR zeigt den Gästen ihre Rechnung. Bezahlen die Gäste die Rechnung auf dem Telefon, merkt dieser Bildschirm das innerhalb von etwa 10 Sekunden und öffnet den Zahlungsbeleg mit dem Druckfenster. Wird die Karte eines Gastes abgelehnt, erscheint hier eine Warnung mit dem Grund.',
         marks: {
           m1: 'Suchen und hinzufügen, was bestellt wurde.',
           m2: 'Eine Position als gebracht abhaken.',
@@ -676,7 +676,7 @@ const ro = {
       },
       bill: {
         title: 'Nota unei mese',
-        body: 'Deschide o notă, adaugă ce s-a comandat cu bara de căutare (cu o observație pentru bucătărie) și bifează ce s-a adus. Încheie cu numerar, card, altceva sau un amestec. „Împarte nota” lasă oaspeții să plătească separat, „Mută la altă masă” duce nota cu tine, iar proprietarul sau un manager poate da o reducere sau anula un produs. Codul QR le arată oaspeților nota.',
+        body: 'Deschide o notă, adaugă ce s-a comandat cu bara de căutare (cu o observație pentru bucătărie) și bifează ce s-a adus. Încheie cu numerar, card, altceva sau un amestec. „Împarte nota” lasă oaspeții să plătească separat, „Mută la altă masă” duce nota cu tine, iar proprietarul sau un manager poate da o reducere sau anula un produs. Codul QR le arată oaspeților nota. Când oaspeții plătesc nota de pe telefon, acest ecran observă în circa 10 secunde și deschide nota de plată cu fereastra de tipărire. Dacă un card al unui oaspete este refuzat, aici apare un avertisment cu motivul.',
         marks: {
           m1: 'Caută și adaugă ce s-a comandat.',
           m2: 'Bifează un produs ca adus.',
@@ -952,7 +952,7 @@ const hu = {
       },
       bill: {
         title: 'Egy asztal számlája',
-        body: 'Nyiss számlát, add hozzá a rendelteket a keresősávval (megjegyzéssel a konyhának), és pipáld ki, ami ki lett víve. Zárd le készpénzzel, kártyával, mással vagy ezek keverékével. A „Számla szétosztása” lehetővé teszi, hogy a vendégek külön fizessenek, az „Áthelyezés másik asztalhoz” viszi a számlát, a tulajdonos vagy egy menedzser pedig kedvezményt adhat vagy tételt sztornózhat. A QR megmutatja a vendégeknek a számlájukat.',
+        body: 'Nyiss számlát, add hozzá a rendelteket a keresősávval (megjegyzéssel a konyhának), és pipáld ki, ami ki lett víve. Zárd le készpénzzel, kártyával, mással vagy ezek keverékével. A „Számla szétosztása” lehetővé teszi, hogy a vendégek külön fizessenek, az „Áthelyezés másik asztalhoz” viszi a számlát, a tulajdonos vagy egy menedzser pedig kedvezményt adhat vagy tételt sztornózhat. A QR megmutatja a vendégeknek a számlájukat. Ha a vendégek a telefonjukon fizetik ki a számlát, ez a képernyő körülbelül 10 másodpercen belül észreveszi, és megnyitja a fizetési bizonylatot a nyomtatási ablakkal. Ha egy vendég kártyáját elutasítják, itt felugrik egy figyelmeztetés az okkal.',
         marks: {
           m1: 'Keresés és a rendeltek hozzáadása.',
           m2: 'Tétel kipipálása kivittként.',
@@ -1228,7 +1228,7 @@ const it = {
       },
       bill: {
         title: 'Il conto di un tavolo',
-        body: 'Apri un conto, aggiungi ciò che è stato ordinato con la barra di ricerca (con una nota per la cucina) e spunta ciò che è stato portato. Chiudi con contanti, carta, altro o un misto. «Dividi il conto» permette agli ospiti di pagare separatamente, «Sposta a un altro tavolo» porta con sé il conto e il titolare o un responsabile può fare uno sconto o annullare una voce. Il QR mostra agli ospiti il loro conto.',
+        body: 'Apri un conto, aggiungi ciò che è stato ordinato con la barra di ricerca (con una nota per la cucina) e spunta ciò che è stato portato. Chiudi con contanti, carta, altro o un misto. «Dividi il conto» permette agli ospiti di pagare separatamente, «Sposta a un altro tavolo» porta con sé il conto e il titolare o un responsabile può fare uno sconto o annullare una voce. Il QR mostra agli ospiti il loro conto. Quando gli ospiti pagano il conto dal telefono, questa schermata se ne accorge entro circa 10 secondi e apre la nota di pagamento con la finestra di stampa. Se la carta di un ospite viene rifiutata, qui compare un avviso con il motivo.',
         marks: {
           m1: 'Cerca e aggiungi ciò che è stato ordinato.',
           m2: 'Spunta una voce come portata.',
@@ -1504,7 +1504,7 @@ const es = {
       },
       bill: {
         title: 'La cuenta de una mesa',
-        body: 'Abre una cuenta, añade lo pedido con la barra de búsqueda (con una nota para la cocina) y marca lo que se ha servido. Cierra con efectivo, tarjeta, otro o una mezcla. «Dividir la cuenta» deja que los clientes paguen por separado, «Mover a otra mesa» lleva la cuenta consigo y el propietario o un encargado puede dar un descuento o anular una línea. El QR muestra a los clientes su cuenta.',
+        body: 'Abre una cuenta, añade lo pedido con la barra de búsqueda (con una nota para la cocina) y marca lo que se ha servido. Cierra con efectivo, tarjeta, otro o una mezcla. «Dividir la cuenta» deja que los clientes paguen por separado, «Mover a otra mesa» lleva la cuenta consigo y el propietario o un encargado puede dar un descuento o anular una línea. El QR muestra a los clientes su cuenta. Cuando los clientes pagan la cuenta desde el teléfono, esta pantalla lo detecta en unos 10 segundos y abre el comprobante de pago con la ventana de impresión. Si se rechaza la tarjeta de un cliente, aquí aparece un aviso con el motivo.',
         marks: {
           m1: 'Busca y añade lo pedido.',
           m2: 'Marca una línea como servida.',
