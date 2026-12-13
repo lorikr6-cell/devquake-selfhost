@@ -33,6 +33,8 @@ import { happyOf } from './happy-data';
 import { appliedAmount, cleanCode, split } from './gift-cards';
 import { priceNow } from './happy-hours';
 import { checkParts, type PayParts } from './pay-parts';
+import { HttpError } from './http';
+import { refundTenders, tendersOf } from './tenders';
 import { cleanCardCode } from './loyalty';
 import { cardByCode, loyaltyOf, redeemCard, stampCard } from './loyalty-data';
 
@@ -666,6 +668,15 @@ export async function finalizeBill(
  * only. Stock is not touched: it was taken off when the order was accepted. Null when the order is not ready or
  * handed over, or is on a bill already.
  */
+export interface TakeawayPayment {
+  giftCode?: string;
+  /** The amounts per method, adding up to what the gift card left. */
+  parts?: unknown;
+  loyaltyCode?: string;
+  /** Take the stamp card's reward as a discount. */
+  reward?: boolean;
+}
+
 export async function billTakeaway(
   db: PluginDatabase,
   venue: Venue,
@@ -677,6 +688,8 @@ export async function billTakeaway(
   label: (kind: TakeawayKind) => string,
   /** For 'other': how it was paid. */
   note: string | null = null,
+  /** A gift card, several methods, a stamp card and its reward, as on a table's bill (0.123.0). */
+  extras: TakeawayPayment = {},
 ): Promise<number | null> {
   return db.transaction(async (tx) => {
     const [order] = await tx.query<{
@@ -725,8 +738,40 @@ export async function billTakeaway(
     const bill = await billWhere(tx, 'id = ? AND venue_id = ?', [billId, venue.id]);
     // Paid by card when ordering: whatever the staff tapped, it is that card payment.
     const online = await isPaidOrder(tx, venue.id, orderId);
-    await recordPayment(tx, venue, bill!, online ? 'card' : payment, by, day);
-    if (note && !online && payment === 'other') await savePayNote(tx, venue.id, billId, note);
+    // Money already paid online is all of it: a card or gift card at the handover does not apply.
+    const paidWith = online ? {} : extras;
+    const settings = paidWith.loyaltyCode ? await loyaltyOf(tx, venue.id) : null;
+    const card = settings?.on ? cleanCardCode(paidWith.loyaltyCode!) : null;
+    if (settings?.on) {
+      // Anything refused here throws, so no bill is left behind and no stamps or money are taken.
+      if (!card || !(await cardByCode(tx, venue.id, card))) throw new HttpError(409, 'loyaltyBad');
+      if (paidWith.reward) {
+        if (settings.rewardBp <= 0) throw new HttpError(409, 'rewardNoDiscount');
+        if (!(await redeemCard(tx, venue.id, card, settings.stamps, day)))
+          throw new HttpError(409, 'loyaltyNotReady');
+        await tx.execute(
+          'UPDATE bills SET discount_percent = ?, discounted_by = ? WHERE id = ? AND venue_id = ?',
+          [settings.rewardBp, by, billId, venue.id],
+        );
+        bill!.discount = { percent: settings.rewardBp, fixedMinor: 0 };
+      }
+    }
+    const totals = billTotals(bill!.lines, venue.tips, bill!.tip, bill!.discount);
+    let gift: { cardId: number; amount: number } | undefined;
+    if (paidWith.giftCode) {
+      const taken = await takeGift(tx, venue.id, paidWith.giftCode, totals.total);
+      if (!taken) throw new HttpError(409, 'giftBad');
+      gift = taken;
+    }
+    let mixed: { parts: PayParts; main: Payment } | undefined;
+    if (!online && paidWith.parts !== undefined) {
+      mixed = checkParts(paidWith.parts, totals.total - (gift?.amount ?? 0)) ?? undefined;
+      if (!mixed) throw new HttpError(409, 'partsBad');
+    }
+    if (settings?.on && card) await stampCard(tx, venue.id, card, settings, totals.gross, day);
+    const main = online ? 'card' : (mixed?.main ?? payment);
+    await recordPayment(tx, venue, bill!, main, by, day, gift, mixed?.parts);
+    if (note && !online && main === 'other') await savePayNote(tx, venue.id, billId, note);
     if (online)
       await tx.execute('UPDATE bills SET online_paid = 1 WHERE id = ? AND venue_id = ?', [
         billId,
@@ -990,9 +1035,13 @@ export async function reverseSale(
     cash: number | string;
     card: number | string;
     other: number | string;
+    gross: number | string;
+    gift: number | string;
+    gift_card_id: number | string | null;
   }>(
     `SELECT payment, DATE_FORMAT(finalized_at, '%Y-%m') AS month, COALESCE(pay_cash_minor, 0) AS cash,
-            COALESCE(pay_card_minor, 0) AS card, COALESCE(pay_other_minor, 0) AS other
+            COALESCE(pay_card_minor, 0) AS card, COALESCE(pay_other_minor, 0) AS other,
+            gross_minor AS gross, COALESCE(gift_minor, 0) AS gift, gift_card_id
        FROM bills WHERE id = ? AND venue_id = ?`,
     [billId, venue.id],
   );
@@ -1024,14 +1073,41 @@ export async function reverseSale(
     const qty = l.qty - (i < 0 ? 0 : stays[i]!.qty);
     return qty > 0 ? [{ ...l, qty }] : [];
   });
-  const from = (method: Payment) => (paid.payment === method ? -gross : 0);
+  // The money goes back the ways it came: the gift card's part onto the card, unless that card is gone.
+  const [giftCard] =
+    paid.gift_card_id === null
+      ? []
+      : await tx.query<{ id: number | string }>(
+          'SELECT id FROM gift_cards WHERE id = ? AND venue_id = ? AND voided_at IS NULL FOR UPDATE',
+          [paid.gift_card_id, venue.id],
+        );
+  const { back } = refundTenders(
+    tendersOf({
+      payment: paid.payment,
+      gross: Number(paid.gross),
+      gift: Number(paid.gift),
+      cash: Number(paid.cash),
+      card: Number(paid.card),
+      other: Number(paid.other),
+    }),
+    Number(paid.gross) - was.gross,
+    gross,
+    !giftCard,
+  );
+  if (giftCard && back.gift > 0)
+    await tx.execute(
+      'UPDATE gift_cards SET balance_minor = balance_minor + ? WHERE id = ? AND venue_id = ?',
+      [back.gift, giftCard.id, venue.id],
+    );
   await tx.execute(
-    `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, cash_minor, card_minor, other_minor)
-     VALUES (?, ?, 0, ?, ?, ?, ?, ?)
+    `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, cash_minor, card_minor, other_minor,
+                             gift_used_minor)
+     VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE gross_minor = gross_minor + VALUES(gross_minor),
        net_minor = net_minor + VALUES(net_minor), cash_minor = cash_minor + VALUES(cash_minor),
-       card_minor = card_minor + VALUES(card_minor), other_minor = other_minor + VALUES(other_minor)`,
-    [venue.id, day, -gross, -net, from('cash'), from('card'), from('other')],
+       card_minor = card_minor + VALUES(card_minor), other_minor = other_minor + VALUES(other_minor),
+       gift_used_minor = gift_used_minor + VALUES(gift_used_minor)`,
+    [venue.id, day, -gross, -net, -back.cash, -back.card, -back.other, -back.gift],
   );
   for (const [rate, v] of rates)
     await tx.execute(

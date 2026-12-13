@@ -5,7 +5,6 @@ import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
 import { formatMinor, parsePrice } from '../lib/model';
 import {
   CANCEL_REASON_MAX,
-  PAY_NOTE_MAX,
   paidBy,
   type OnlinePay,
   type TakeawaySettings,
@@ -24,6 +23,9 @@ import {
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
 import { PaidLabel } from './paid-label';
+import { TakeawayPay, type HandoverPayment } from './takeaway-pay';
+import { discountedTotal } from '../lib/takeaway-money';
+import { refundTenders, type Tenders } from '../lib/tenders';
 
 const NEXT_ACTION: Partial<Record<TakeawayStatus, { to: TakeawayStatus; label: string }[]>> = {
   waiting: [
@@ -55,6 +57,9 @@ export function TakeawayBoard({
   decimals,
   timeZone,
   prepMinutes,
+  loyaltyOn = false,
+  rewardBp = 0,
+  scanned = null,
 }: {
   initial: TakeawayOrder[];
   currency: string;
@@ -62,6 +67,11 @@ export function TakeawayBoard({
   timeZone: string;
   /** The venue's usual preparation time: what the minutes field starts at. */
   prepMinutes: number;
+  /** Stamp cards are on, and their reward as a discount (0: it is handed over). */
+  loyaltyOn?: boolean;
+  rewardBp?: number;
+  /** The order whose QR code was just scanned: only it is shown until the staff ask for all. */
+  scanned?: TakeawayOrder | null;
 }) {
   const t = useT('takeaway');
   const locale = useLocale();
@@ -69,7 +79,8 @@ export function TakeawayBoard({
   const [orders, setOrders] = useState(initial);
   const [filter, setFilter] = useState<OrderFilter>(NO_FILTER);
   /** Every order still kept, fetched when a filter is first used (the regular refresh stays small). */
-  const [history, setHistory] = useState<TakeawayOrder[] | null>(null);
+  const [history, setHistory] = useState<TakeawayOrder[] | null>(scanned ? [scanned] : null);
+  const focus = scanned?.id ?? null;
   const filtering = isFiltering(filter);
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -98,8 +109,10 @@ export function TakeawayBoard({
       window.removeEventListener('pageshow', now);
     };
   }, [refresh]);
+  // A scanned order may be older than the short list: the long one has every order still kept.
+  const wantsAll = filtering || focus !== null;
   useEffect(() => {
-    if (!filtering) {
+    if (!wantsAll) {
       setHistory(null);
       return;
     }
@@ -112,7 +125,7 @@ export function TakeawayBoard({
     return () => {
       gone = true;
     };
-  }, [filtering]);
+  }, [wantsAll]);
 
   async function move(id: number, to: TakeawayStatus, minutes?: number) {
     setBusy(id);
@@ -133,9 +146,6 @@ export function TakeawayBoard({
       setBusy(null);
     }
   }
-
-  /** The order whose "paid another way" note is being written, and the note. */
-  const [other, setOther] = useState<{ id: number; note: string } | null>(null);
 
   /** The order being cancelled or refunded, and why. */
   const [cancelling, setCancelling] = useState<{ id: number; reason: string } | null>(null);
@@ -165,19 +175,18 @@ export function TakeawayBoard({
     }
   }
 
-  async function bill(id: number, payment: 'cash' | 'card' | 'other', note?: string) {
+  async function bill(id: number, body: HandoverPayment) {
     setBusy(id);
     setError(null);
     try {
       const data = await call<{ orders: TakeawayOrder[] }>(
         `/api/floor/takeaway/${id}/bill`,
         'POST',
-        { payment, note },
+        body,
         t('failed'),
       );
       setOrders(data.orders);
       setHistory((h) => (h ? mergeOrders(h, data.orders) : h));
-      setOther(null);
     } catch (err) {
       setError(errorText(err, t('failed')));
       void refresh();
@@ -186,10 +195,71 @@ export function TakeawayBoard({
     }
   }
 
-  const shown = filtering ? filterOrders(mergeOrders(history ?? [], orders), filter) : orders;
+  /** "cash 500 HUF, gift card 1000 HUF": the ways that have an amount. */
+  const ways = (v: Tenders) =>
+    (['cash', 'card', 'other', 'gift'] as const)
+      .filter((k) => v[k] > 0)
+      .map((k) => t(`way${k[0]!.toUpperCase()}${k.slice(1)}`, { amount: money(v[k]) }))
+      .join(', ');
+  const severalWays = (o: TakeawayOrder) =>
+    !o.paid &&
+    !!o.tenders &&
+    (o.tenders.gift > 0 ||
+      [o.tenders.cash, o.tenders.card, o.tenders.other].filter((v) => v > 0).length > 1);
+
+  /** What the staff read before refunding `amount` of an order: where each part of the money goes. */
+  const refundText = (o: TakeawayOrder, amount: number) => {
+    if (o.paid) return t('cancelMoneyCard', { amount: money(amount) });
+    if (!o.tenders) return t('cancelMoneyHand', { amount: money(amount) });
+    const { back } = refundTenders(o.tenders, 0, amount, o.giftGone);
+    const inMoney = back.cash + back.card + back.other;
+    return [
+      back.gift > 0 ? t('backGift', { amount: money(back.gift) }) : null,
+      inMoney > 0 ? t('cancelMoneyHand', { amount: money(inMoney) }) : null,
+      [back.cash, back.card, back.other].filter((v) => v > 0).length > 1
+        ? t('backWays', { parts: ways(back) })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  };
+  /** What the order comes to on its bill now (a reward may be off it). */
+  const onBill = (o: TakeawayOrder, qty?: number[]) =>
+    o.billId ? discountedTotal(o.lines, o.discountBp, qty) : null;
+
+  /** Under the dish picker: what comes back for them, or the new total when nothing was paid yet. */
+  const partText = (o: TakeawayOrder, qty: number[]) => {
+    const staying = o.lines.map((l, i) => l.qty - (qty[i] ?? 0));
+    const sum = (n: number[]) => o.lines.reduce((a, l, i) => a + l.priceMinor * (n[i] ?? 0), 0);
+    if (o.billId)
+      return refundText(o, onBill(o)! - discountedTotal(o.lines, o.discountBp, staying));
+    if (o.paid)
+      return t('cancelMoneyCard', { amount: money(sum(o.lines.map((_, i) => qty[i] ?? 0))) });
+    return t('partNewTotal', { amount: money(sum(staying)) });
+  };
+
+  const shown =
+    focus !== null
+      ? mergeOrders(history ?? [], orders).filter((o) => o.id === focus)
+      : filtering
+        ? filterOrders(mergeOrders(history ?? [], orders), filter)
+        : orders;
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-end gap-3">
+      {focus !== null && scanned ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-quake p-3">
+          <p className="font-semibold">{t('scanBanner', { number: scanned.number })}</p>
+          <button
+            type="button"
+            className={plainButton}
+            // A fresh load of the screen: all the orders, and the owner's settings.
+            onClick={() => window.location.assign(window.location.pathname)}
+          >
+            {t('scanShowAll')}
+          </button>
+        </div>
+      ) : null}
+      <div className={`flex flex-wrap items-end gap-3 ${focus !== null ? 'hidden' : ''}`}>
         <input
           type="search"
           value={filter.q}
@@ -260,7 +330,8 @@ export function TakeawayBoard({
                 {o.kind === 'delivery' ? '🛵' : '🛍️'} {o.name}{' '}
                 <span className="font-normal opacity-70">
                   · {t(o.kind === 'delivery' ? 'kindDelivery' : 'kindPickup')}
-                </span>
+                </span>{' '}
+                <span className="tabular-nums">#{o.number}</span>
               </p>
               <span className="ml-auto flex flex-col items-end gap-2">
                 <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs dark:border-paper/20">
@@ -270,6 +341,8 @@ export function TakeawayBoard({
                   <span className="rounded-full border border-red-700 px-3 py-1 text-xs font-medium text-red-700">
                     ↩️ {t('refundedLabel')}
                   </span>
+                ) : severalWays(o) ? (
+                  <PaidLabel text={t('paidParts', { parts: ways(o.tenders!) })} />
                 ) : paidBy(o) ? (
                   <PaidLabel
                     text={
@@ -336,61 +409,15 @@ export function TakeawayBoard({
             ) : null}
             {/* Paid on handover: the payment puts the order on a bill (billId is undefined before migration 0053). */}
             {!o.paid && o.billId === null && (o.status === 'ready' || o.status === 'done') ? (
-              <div className="space-y-1">
-                <p className="text-sm font-medium">
-                  {t(o.status === 'ready' ? 'payAsk' : 'notOnBill')}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {(['cash', 'card', 'other'] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      disabled={busy === o.id}
-                      onClick={() =>
-                        m === 'other' ? setOther({ id: o.id, note: '' }) : void bill(o.id, m)
-                      }
-                      className={primaryButton}
-                    >
-                      {t(m === 'cash' ? 'paidCash' : m === 'card' ? 'paidCard' : 'paidOther')}
-                    </button>
-                  ))}
-                </div>
-                {other?.id === o.id ? (
-                  <form
-                    className="space-y-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void bill(o.id, 'other', other.note);
-                    }}
-                  >
-                    <label className="block text-sm">
-                      {t('payNoteLabel')}
-                      <input
-                        autoFocus
-                        required
-                        minLength={2}
-                        maxLength={PAY_NOTE_MAX}
-                        value={other.note}
-                        onChange={(e) => setOther({ id: o.id, note: e.target.value })}
-                        className={`${fieldClass} max-w-sm`}
-                      />
-                      <span className="text-xs opacity-70">{t('payNoteHint')}</span>
-                    </label>
-                    <div className="flex gap-2">
-                      <button type="submit" disabled={busy === o.id} className={primaryButton}>
-                        {t('paidOther')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setOther(null)}
-                        className="rounded-md border border-ink/20 px-4 py-2 text-sm dark:border-paper/20"
-                      >
-                        {t('payNoteCancel')}
-                      </button>
-                    </div>
-                  </form>
-                ) : null}
-              </div>
+              <TakeawayPay
+                order={o}
+                busy={busy === o.id}
+                decimals={decimals}
+                money={money}
+                loyaltyOn={loyaltyOn}
+                rewardBp={rewardBp}
+                onPay={(body) => void bill(o.id, body)}
+              />
             ) : null}
             {o.cancelReason ? (
               <p className="text-sm font-medium text-red-700">
@@ -468,11 +495,9 @@ export function TakeawayBoard({
                     ))}
                   </div>
                   <p className="text-sm">
-                    {o.paid
-                      ? t('cancelMoneyCard', { amount: money(o.totalMinor) })
-                      : o.billId
-                        ? t('cancelMoneyHand', { amount: money(o.totalMinor) })
-                        : t('cancelMoneyNone')}
+                    {o.paid || o.billId
+                      ? refundText(o, onBill(o) ?? o.totalMinor)
+                      : t('cancelMoneyNone')}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button type="submit" disabled={busy === o.id} className={dangerButton}>
@@ -563,24 +588,7 @@ export function TakeawayBoard({
                     ))}
                   </div>
                   {part.qty.some(Boolean) ? (
-                    <p className="text-sm">
-                      {t(
-                        o.paid ? 'cancelMoneyCard' : o.billId ? 'cancelMoneyHand' : 'partNewTotal',
-                        {
-                          amount: money(
-                            o.lines.reduce(
-                              (a, l, line) =>
-                                a +
-                                l.priceMinor *
-                                  (o.paid || o.billId
-                                    ? (part.qty[line] ?? 0)
-                                    : l.qty - (part.qty[line] ?? 0)),
-                              0,
-                            ),
-                          ),
-                        },
-                      )}
-                    </p>
+                    <p className="text-sm">{partText(o, part.qty)}</p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
                     <button

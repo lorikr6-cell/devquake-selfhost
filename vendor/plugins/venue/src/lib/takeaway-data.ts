@@ -1,3 +1,6 @@
+import { orderNumber } from './order-number';
+import { discountedTotal } from './takeaway-money';
+import { refundTenders, tendersOf, type Tenders } from './tenders';
 import { randomInt } from 'node:crypto';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
 import { newCode } from './bill';
@@ -29,6 +32,8 @@ type Db = Omit<PluginDatabase, 'transaction'>;
 
 export interface TakeawayOrder {
   id: number;
+  /** The short number the guest is given (0.123.0). */
+  number: string;
   code: string;
   kind: TakeawayKind;
   name: string;
@@ -52,6 +57,12 @@ export interface TakeawayOrder {
   payment?: 'cash' | 'card' | 'other' | null;
   /** For 'other': how it was paid (staff only). */
   payNote?: string | null;
+  /** What is still on its bill, per way of paying (0.123.0); missing: on no bill. */
+  tenders?: Tenders;
+  /** The gift card it was paid with was cancelled or deleted: its part goes back in cash. */
+  giftGone?: boolean;
+  /** The stamp card reward on its bill, in basis points. */
+  discountBp?: number;
   /** Why the venue cancelled or refunded it (0.118.0); null or missing: it did not. */
   cancelReason?: string | null;
   /** How the money went back (null: none was involved). */
@@ -81,6 +92,7 @@ const COLS =
 
 const toOrder = (r: Row): TakeawayOrder => ({
   id: Number(r.id),
+  number: orderNumber(r.code),
   code: r.code,
   kind: r.kind,
   name: r.guest_name,
@@ -293,6 +305,7 @@ async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
     );
     const bills = new Map(rows.map((r) => [Number(r.id), r]));
     const notes = await payNotes(db, venueId);
+    const money = await tendersByOrder(db, venueId);
     return orders.map((o) => {
       const bill = bills.get(o.id);
       return {
@@ -300,11 +313,66 @@ async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
         billId: bill ? Number(bill.bill_id) : null,
         payment: bill?.payment ?? null,
         payNote: (bill && notes.get(Number(bill.bill_id))) || null,
+        ...(bill ? moneyOf(o, money.get(o.id)) : {}),
       };
     });
   } catch {
     return orders;
   }
+}
+
+interface MoneyRow {
+  id: number | string;
+  payment: 'cash' | 'card' | 'other' | null;
+  gross: number | string;
+  gift: number | string;
+  cash: number | string;
+  card: number | string;
+  other: number | string;
+  discount: number | string | null;
+  gone: number | string;
+}
+
+/** The money on the listed orders' bills. A failure leaves the list without it. */
+async function tendersByOrder(db: Db, venueId: number): Promise<Map<number, MoneyRow>> {
+  try {
+    const rows = await db.query<MoneyRow>(
+      `SELECT o.id, b.payment, b.gross_minor AS gross, COALESCE(b.gift_minor, 0) AS gift,
+              COALESCE(b.pay_cash_minor, 0) AS cash, COALESCE(b.pay_card_minor, 0) AS card,
+              COALESCE(b.pay_other_minor, 0) AS other, b.discount_percent AS discount,
+              (b.gift_card_id IS NULL OR g.id IS NULL OR g.voided_at IS NOT NULL) AS gone
+         FROM takeaway_orders o
+         JOIN bills b ON b.id = o.bill_id AND b.venue_id = o.venue_id
+         LEFT JOIN gift_cards g ON g.id = b.gift_card_id AND g.venue_id = o.venue_id
+        WHERE o.venue_id = ? AND o.created_at > UTC_TIMESTAMP() - INTERVAL 31 DAY`,
+      [venueId],
+    );
+    return new Map(rows.map((r) => [Number(r.id), r]));
+  } catch {
+    return new Map();
+  }
+}
+
+/** What is still on an order's bill after what was refunded before. */
+function moneyOf(order: TakeawayOrder, row: MoneyRow | undefined) {
+  if (!row) return {};
+  const gross = Number(row.gross);
+  const gift = Number(row.gift);
+  const discountBp = Number(row.discount ?? 0);
+  const paid = tendersOf({
+    payment: row.payment,
+    gross,
+    gift,
+    cash: Number(row.cash),
+    card: Number(row.card),
+    other: Number(row.other),
+  });
+  const stays = discountedTotal(order.lines, discountBp);
+  return {
+    tenders: refundTenders(paid, gross - stays, 0).left,
+    ...(gift > 0 && Number(row.gone) ? { giftGone: true } : {}),
+    ...(discountBp > 0 ? { discountBp } : {}),
+  };
 }
 
 /** Which of the listed orders were cancelled or refunded (columns of migration 0057: without it none). */
@@ -345,6 +413,8 @@ export const markPaid = (
   label: string,
   /** What stands before the dishes taken off. */
   takenOff = '➖',
+  /** Says what was paid how, when the order's total is not what there is to hand back. */
+  paidHow: (o: TakeawayOrder) => string | null = () => null,
 ): TakeawayOrder[] =>
   orders.map((o) => {
     const marks = [
@@ -353,6 +423,7 @@ export const markPaid = (
         ? `↩️ ${takenOff}: ${removedText(o.removed)} (${o.removed[o.removed.length - 1]!.reason})`
         : null,
       o.paid ? `💳 ✅ ${label}` : null,
+      paidHow(o),
     ].filter(Boolean);
     if (marks.length === 0) return o;
     return {

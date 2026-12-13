@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
-import { Link } from '@devquake/ui';
+import { formatDateTime, Link } from '@devquake/ui';
+import { plainQrSvg } from '@devquake/ui/qr';
 import { TakeawayStatus } from '../components/takeaway-status';
 import { localeOf, translator } from '../i18n';
 import { venueById } from '../lib/data';
@@ -43,6 +44,15 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
       <h1 className="font-display text-3xl font-bold">{venue.name}</h1>
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <TakeawayStatus
+          number={order.number}
+          orderedAt={formatDateTime(
+            order.createdAt,
+            ctx.timeZone || 'UTC',
+            'datetime',
+            localeOf(ctx),
+          )}
+          // Staff scan it: it opens this order on their Takeaway screen.
+          qrSvg={plainQrSvg(`${ctx.baseUrl}/takeaway?scan=${code}`)}
           code={code}
           kind={order.kind}
           initial={order.status}

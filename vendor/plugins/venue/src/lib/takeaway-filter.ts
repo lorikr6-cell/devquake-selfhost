@@ -29,6 +29,9 @@ export function filterOrders(orders: TakeawayOrder[], f: OrderFilter): TakeawayO
     const at = new Date(o.createdAt).getTime();
     if (at < from || at > to) return false;
     if (!q) return true;
+    // The order's number, typed as "#482913", "482 913" or a part of it.
+    const digits = q.replace(/[#\s]/g, '');
+    if (/^\d+$/.test(digits) && o.number?.includes(digits)) return true;
     return [o.name, o.phone, o.address, o.note, o.payNote, ...o.lines.map((l) => l.name)].some(
       (text) => text?.toLowerCase().includes(q),
     );

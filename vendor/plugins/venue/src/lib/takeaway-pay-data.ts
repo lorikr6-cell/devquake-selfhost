@@ -1,3 +1,4 @@
+import { orderNumber } from './order-number';
 // Paying a takeaway or delivery order by card when ordering (0.117.0, migration 0055), through the venue's own
 // Stripe account. The amount is always the stored order's total; only Stripe's signed webhook marks it paid.
 // Everything fails closed: without the migration or the account nothing is offered and no order is "paid".
@@ -169,7 +170,8 @@ export async function startTakeawayPay(
     billId: Number(order.id),
     venueId: venue.id,
     venueName: venue.name,
-    tableName: null,
+    // On Stripe's payment page and receipt, so the payment can be matched to the order.
+    tableName: `#${orderNumber(order.code)}`,
     amount,
     currency: venue.currency,
     successUrl: `${baseUrl}/o/${order.code}?paid=1`,

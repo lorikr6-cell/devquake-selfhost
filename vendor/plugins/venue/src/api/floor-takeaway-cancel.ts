@@ -14,5 +14,5 @@ export const POST = floorApi(async ({ request, params, db, ctx, venue, actor }) 
   const day = localDayOf(new Date(), ctx.timeZone || 'UTC');
   const body = await jsonBody(request);
   const refunded = await cancelRequest(db, venue, Number(params.id), body, actor.name, day);
-  return { refunded, orders: forDevice(await takeawayList(db, venue.id), request, ctx) };
+  return { refunded, orders: forDevice(await takeawayList(db, venue.id), request, ctx, venue) };
 });

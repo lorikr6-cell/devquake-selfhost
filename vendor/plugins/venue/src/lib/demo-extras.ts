@@ -108,7 +108,18 @@ export async function fillDemoExtras(
     [['Cappuccino', 2]],
     ['accepted', 'ready'],
   );
-  if (paid) await billTakeaway(db, venue, paid, 'card', 'Anna', today, () => 'Pickup');
+  if (paid) {
+    // Paid half in cash, half by card, to show a payment with several methods.
+    const [row] = await db.query<{ total_minor: number | string }>(
+      'SELECT total_minor FROM takeaway_orders WHERE id = ? AND venue_id = ?',
+      [paid, id],
+    );
+    const total = Number(row?.total_minor ?? 0);
+    const cash = Math.floor(total / 2);
+    await billTakeaway(db, venue, paid, 'card', 'Anna', today, () => 'Pickup', null, {
+      parts: { cash, card: total - cash },
+    });
+  }
   // One with a dish taken off, so the list shows what that looks like.
   const fewer = await order(
     'pickup',

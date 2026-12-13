@@ -23,5 +23,5 @@ export const PUT = floorApi(async ({ request, params, db, ctx, venue, actor }) =
   if (!moved) throw new HttpError(409, 'takeawayAnswered');
   // Paid when ordering: handing it over puts it on its paid bill, so nobody asks for the money again.
   await afterMove(db, venue, moved, actor.name, ctx);
-  return { orders: forDevice(await takeawayList(db, venue.id), request, ctx) };
+  return { orders: forDevice(await takeawayList(db, venue.id), request, ctx, venue) };
 });

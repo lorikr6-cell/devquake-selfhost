@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
+import { Link } from '@devquake/ui';
 import { FloorNav } from '../components/floor-nav';
 import { SettingsNav } from '../components/settings-nav';
 import { TabletStaff } from '../components/tablet-staff';
@@ -7,12 +8,13 @@ import { TakeawayBoard, TakeawaySettingsForm } from '../components/takeaway-boar
 import { localeOf, translator } from '../i18n';
 import { staffList } from '../lib/floor';
 import { floorActor, mayBook } from '../lib/floor-api';
+import { loyaltyOf } from '../lib/loyalty-data';
 import { formatMinor } from '../lib/model';
 import { cardMinimum } from '../lib/stripe';
 import { secretKeyFrom } from '../lib/secret-box';
 import { TABLET_COOKIE } from '../lib/secure';
 import { cardPayAvailable } from '../lib/stripe-data';
-import { takeawayList, takeawayOf } from '../lib/takeaway-data';
+import { takeawayByCode, takeawayList, takeawayOf } from '../lib/takeaway-data';
 import { onlinePayOf } from '../lib/takeaway-pay-data';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -20,11 +22,28 @@ export async function generateMetadata({ ctx }: PluginPageProps) {
 }
 
 /** Takeaway and delivery orders: the owner, managers and waiters answer them; the owner also sets them up. */
-export default async function Takeaway({ ctx }: PluginPageProps) {
+export default async function Takeaway({ ctx, searchParams }: PluginPageProps) {
+  // A guest's QR code (on their order page) leads here: /takeaway?scan=<their order's code>.
+  const scan =
+    typeof searchParams.scan === 'string' && /^[a-zA-Z2-9]{12}$/.test(searchParams.scan)
+      ? searchParams.scan
+      : null;
   const t = translator(localeOf(ctx));
   const tt = translator(localeOf(ctx), 'takeaway');
   const found = await floorActor(ctx, (await cookies()).get(TABLET_COOKIE)?.value);
-  if (!found || !ctx.db) return <p>{t('floor.notTablet')}</p>;
+  if (!found || !ctx.db)
+    return scan ? (
+      <section className="space-y-3">
+        <p>{tt('scanSignIn')}</p>
+        <p>
+          <Link href={`/o/${scan}`} className="text-quake underline">
+            {tt('scanGuest')}
+          </Link>
+        </p>
+      </section>
+    ) : (
+      <p>{t('floor.notTablet')}</p>
+    );
   if (!found.actor)
     return (
       <section className="space-y-4">
@@ -34,11 +53,14 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
     );
   if (!mayBook(found.actor)) return <p>{t('errors.notWaiter')}</p>;
   const { venue, actor } = found;
-  const [orders, settings, onlinePay, cardReady] = await Promise.all([
+  const scanned = scan ? await takeawayByCode(ctx.db, scan).catch(() => null) : null;
+  const ownScan = scanned && scanned.venueId === venue.id ? scanned.order : null;
+  const [orders, settings, onlinePay, cardReady, loyalty] = await Promise.all([
     takeawayList(ctx.db, venue.id),
     takeawayOf(ctx.db, venue.id),
     onlinePayOf(ctx.db, venue.id),
     cardPayAvailable(ctx.db, venue, Number.MAX_SAFE_INTEGER, !!secretKeyFrom()),
+    loyaltyOf(ctx.db, venue.id),
   ]);
   return (
     <div className="space-y-4">
@@ -60,7 +82,8 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
         <h1 className="font-display text-3xl font-bold">{tt('title')}</h1>
         <p className="opacity-80">{tt('intro')}</p>
       </header>
-      {actor.role === 'owner' ? (
+      {/* After a scan the order comes first: the settings are back with all the orders. */}
+      {actor.role === 'owner' && !ownScan ? (
         <TakeawaySettingsForm
           initial={settings}
           decimals={venue.decimals}
@@ -70,12 +93,21 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
           cardMin={`${formatMinor(cardMinimum(venue.currency, venue.decimals), venue.decimals)} ${venue.currency}`}
         />
       ) : null}
+      {scan && !ownScan ? (
+        <p role="alert" className="font-medium text-red-700">
+          {tt('scanUnknown')}
+        </p>
+      ) : null}
       <TakeawayBoard
+        key={scan ?? ''}
+        scanned={ownScan}
         initial={orders}
         currency={venue.currency}
         decimals={venue.decimals}
         timeZone={ctx.timeZone || 'UTC'}
         prepMinutes={settings.prepMinutes}
+        loyaltyOn={loyalty.on}
+        rewardBp={loyalty.rewardBp}
       />
     </div>
   );

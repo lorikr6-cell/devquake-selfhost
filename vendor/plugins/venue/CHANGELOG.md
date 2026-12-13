@@ -1,5 +1,12 @@
 # Changelog — Venue
 
+## 0.123.0
+
+- Once an order is accepted, the guest’s order page shows a QR code with the order number and date. Staff scan it to open that order straight away.
+- Takeaway and delivery orders have an order number. Guests see it on their order page, with whether the order is paid, and can show it when they get their order. Staff see it on the Takeaway screen and can search for it.
+- When handing over an unpaid order you can now take a gift card, give a stamp (or the stamp card reward as a discount) and split the payment between cash, card and another way.
+- Refunds go back the way the order was paid: a gift card's part returns to the card by itself, and you are told what to give back.
+
 ## 0.122.1
 
 - Single dishes can be taken off a takeaway order in the apps too: the waiters’ app 0.8.0 and the owner’s app for Linux 0.7.0.

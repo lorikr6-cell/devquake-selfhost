@@ -12,6 +12,7 @@ export const GET = floorApi(async ({ request, db, ctx, venue, actor }) => {
       await takeawayList(db, venue.id, new URL(request.url).searchParams.has('history')),
       request,
       ctx,
+      venue,
     ),
     prepMinutes: (await takeawayOf(db, venue.id)).prepMinutes,
   };

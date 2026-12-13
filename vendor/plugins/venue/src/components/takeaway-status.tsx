@@ -9,6 +9,9 @@ import { PaidLabel } from './paid-label';
 
 /** The state of the guest's order; it asks again every 10 s while the page is visible and the order is still open. */
 export function TakeawayStatus({
+  number,
+  orderedAt,
+  qrSvg,
   code,
   kind,
   initial,
@@ -21,6 +24,11 @@ export function TakeawayStatus({
   initialMoneyBack,
   initialRemoved,
 }: {
+  number: string;
+  /** When it was ordered, as the guest reads it. */
+  orderedAt: string;
+  /** The code the staff scan, shown once the venue accepted the order. */
+  qrSvg: string;
   code: string;
   kind: TakeawayKind;
   initial: TakeawayStatus;
@@ -94,14 +102,35 @@ export function TakeawayStatus({
     : status === 'ready'
       ? t(kind === 'delivery' ? 'sReadyDelivery' : 'sReadyPickup')
       : t(`s${status[0]!.toUpperCase()}${status.slice(1)}`);
+  const accepted = status === 'accepted' || status === 'ready' || status === 'done';
   return (
     <div aria-live="polite">
+      {/* What the guest shows when collecting: the number, the date and, once accepted, the code to scan. */}
+      <div className="mb-3 rounded-lg border-2 border-quake p-4 text-center">
+        <p className="text-sm">{t('orderNumber')}</p>
+        <p className="font-display text-5xl font-bold tabular-nums">#{number}</p>
+        <p className="text-sm opacity-80">{orderedAt}</p>
+        {accepted && !reason ? (
+          <>
+            {eta && status !== 'done' ? (
+              <p className="text-sm font-medium">
+                {t('etaLine', { time: formatDateTime(eta, timeZone, 'time', locale) })}
+              </p>
+            ) : null}
+            <div
+              role="img"
+              aria-label={t('orderNumber')}
+              className="mx-auto mt-3 w-48 max-w-full rounded-md bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
+              // Our own QR code, made on the server from the order's address.
+              dangerouslySetInnerHTML={{ __html: qrSvg }}
+            />
+            <p className="mt-2 text-sm">{t('qrHint')}</p>
+          </>
+        ) : (
+          <p className="mt-1 text-sm">{t('orderNumberHint')}</p>
+        )}
+      </div>
       <p className="text-lg font-semibold">{text}</p>
-      {eta && status === 'accepted' ? (
-        <p className="text-sm">
-          {t('etaLine', { time: formatDateTime(eta, timeZone, 'time', locale) })}
-        </p>
-      ) : null}
       {removed.length > 0 ? (
         <div className="mt-2 space-y-0.5 rounded-md border border-red-700/40 p-2 text-sm">
           <p className="font-semibold">{t('takenOff')}</p>
