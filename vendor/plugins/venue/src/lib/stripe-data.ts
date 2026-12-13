@@ -305,18 +305,35 @@ export async function onlineOfDay(
 /** A decline is news for this long; afterwards the table's screen no longer pops it up. */
 export const DECLINE_SHOWN_SECONDS = 15 * 60;
 
-/** Keeps the latest declined payment of an open bill (migration 0054): the kind of reason and the time. */
-export async function recordDecline(db: Db, venueId: number, event: DeclinedEvent) {
+/** A guest trying card after card must not ring the waiter for each: at most one alert a minute per bill. */
+export const DECLINE_ALERT_GAP_SECONDS = 60;
+
+/**
+ * Keeps the latest declined payment of an open bill (migration 0054): the kind of reason and the time. Answers
+ * whether the staff should be told (a decline newer than the last one, and not within a minute of it).
+ */
+export async function recordDecline(
+  db: Db,
+  venueId: number,
+  event: DeclinedEvent,
+): Promise<boolean> {
   const at = "DATE_ADD('1970-01-01 00:00:00', INTERVAL ? SECOND)";
   try {
-    await db.execute(
+    const [before] = await db.query<{ at: number | string | null }>(
+      `SELECT TIMESTAMPDIFF(SECOND, '1970-01-01 00:00:00', online_decline_at) AS at
+         FROM bills WHERE id = ? AND venue_id = ?`,
+      [event.billId, venueId],
+    );
+    const updated = await db.execute(
       `UPDATE bills SET online_decline = ?, online_decline_at = ${at}
         WHERE id = ? AND venue_id = ? AND status = 'open'
           AND (online_decline_at IS NULL OR online_decline_at < ${at})`,
       [event.reason, event.at, event.billId, venueId, event.at],
     );
+    if (updated.affectedRows !== 1) return false;
+    return before?.at == null || event.at - Number(before.at) >= DECLINE_ALERT_GAP_SECONDS;
   } catch {
-    // migration 0054 not applied yet
+    return false; // migration 0054 not applied yet
   }
 }
 

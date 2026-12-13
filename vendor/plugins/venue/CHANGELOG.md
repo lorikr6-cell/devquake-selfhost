@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.116.0
+
+- Waiters are now alerted when guests pay a bill online or a card is declined, even when the table is not open on a screen: by browser notification and on the waiters’ phones (version 0.6.0 of the app).
+
 ## 0.115.1
 
 - Fixed: paying by card failed with Stripe accounts that have Managed Payments switched on. Venue switches it off for its payment pages: you stay the seller and the money goes straight to you.

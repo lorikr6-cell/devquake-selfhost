@@ -9,14 +9,17 @@ import { connect } from 'node:http2';
 
 export type Outcome = 'ok' | 'gone' | 'failed';
 
+export type PhoneKind =
+  'call' | 'order' | 'booking' | 'cardflag' | 'tip' | 'takeaway' | 'paid' | 'declined';
+
 /** What a phone is told about a guest: a call or an order waiting for the waiter. */
 export interface PhoneCall {
   /**
    * 'call' (default), 'order' or 'booking' (a guest's online booking request; no table, no guest
-   * data in the message) 'cardflag' (an online card payment the bill could not take: the table, no amount) 'tip' (a guest left a tip after paying: the table, no amount) or 'takeaway' (a new takeaway or delivery order: no table, no guest data);
-   * the app's texts are <kind>_push_title / <kind>_push_body. 'cardflag', 'tip' and 'takeaway' only go to apps that said they know it (migration 0037).
+   * data in the message) 'cardflag' (an online card payment the bill could not take: the table, no amount) 'tip' (a guest left a tip after paying: the table, no amount) 'paid' (the guests paid the bill online: the table) 'declined' (a guest's card was declined: the table, no reason) or 'takeaway' (a new takeaway or delivery order: no table, no guest data);
+   * the app's texts are <kind>_push_title / <kind>_push_body. 'cardflag', 'tip', 'takeaway', 'paid' and 'declined' only go to apps that said they know it (migration 0037).
    */
-  kind?: 'call' | 'order' | 'booking' | 'cardflag' | 'tip' | 'takeaway';
+  kind?: PhoneKind;
   callId: number;
   tableId: number;
   tableName: string;
@@ -62,7 +65,10 @@ const collapseKey = (call: PhoneCall) =>
     ? 'booking-request'
     : call.kind === 'takeaway'
       ? 'takeaway-order'
-      : call.kind === 'cardflag' || call.kind === 'tip'
+      : call.kind === 'cardflag' ||
+          call.kind === 'tip' ||
+          call.kind === 'paid' ||
+          call.kind === 'declined'
         ? `${call.kind}-${call.callId}`
         : `call-${call.tableId}`;
 

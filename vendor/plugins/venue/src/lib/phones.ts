@@ -5,7 +5,7 @@
 import { randomInt } from 'node:crypto';
 import type { PluginDatabase as Db } from '@devquake/plugin-sdk';
 import type { Call } from './calls';
-import { sendToPhones } from './phone-push';
+import { sendToPhones, type PhoneKind } from './phone-push';
 import { newTabletToken, tokenHash } from './secure';
 
 /** No 0/O, 1/I/L: easy to type from the screen. */
@@ -105,7 +105,7 @@ export async function savePhonePush(
 }
 
 /** The notification kinds beyond call, order and booking that an app may say it knows. */
-export const PHONE_CAPS = ['cardflag', 'tip', 'takeaway'] as const;
+export const PHONE_CAPS = ['cardflag', 'tip', 'takeaway', 'paid', 'declined'] as const;
 
 export async function removePhonePush(db: Db, tabletId: number) {
   await db.execute('DELETE FROM phone_push WHERE tablet_id = ?', [tabletId]);
@@ -119,7 +119,7 @@ export async function pushPhones(
   db: Db,
   venueId: number,
   call: Pick<Call, 'id' | 'tableId' | 'tableName' | 'waiterStaffId'>,
-  kind: 'call' | 'order' | 'booking' | 'cardflag' | 'tip' | 'takeaway' = 'call',
+  kind: PhoneKind = 'call',
 ) {
   // A newer kind only goes to apps that know it (an older iPhone app would show the raw text key).
   const needs = (PHONE_CAPS as readonly string[]).includes(kind)

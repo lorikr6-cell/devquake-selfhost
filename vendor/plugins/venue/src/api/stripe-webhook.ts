@@ -8,6 +8,7 @@ import { verifyStripeSignature } from '../lib/stripe-sign';
 import { applyPaidEvent, recordDecline } from '../lib/stripe-data';
 import { billOfVenue } from '../lib/floor';
 import { pushCall } from '../lib/calls';
+import { tellDeclined, tellPaid } from '../lib/pay-alerts';
 import { pushPhones } from '../lib/phones';
 import { fromStripeAmount } from '../lib/stripe';
 import { formatMinor } from '../lib/model';
@@ -39,12 +40,14 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   if (read.kind === 'ignored') return Response.json({ received: true });
   if (read.kind === 'declined') {
     // Only what the table's screen shows; the bill stays open whatever Stripe says here.
-    if (read.event.venueId === venue.id) await recordDecline(ctx.db, venue.id, read.event);
+    if (read.event.venueId === venue.id && (await recordDecline(ctx.db, venue.id, read.event)))
+      await tellDeclined(ctx.db, venue, read.event.billId);
     return Response.json({ received: true });
   }
   const zone = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
   try {
     const outcome = await applyPaidEvent(ctx.db, venue, read.event, localDayOf(new Date(), zone));
+    if (outcome === 'paid') await tellPaid(ctx.db, venue, read.event.billId);
     if (outcome === 'flagged') {
       // The staff hear about money the bill could not take, so a refund is not forgotten: browser notifications to
       // the table's waiter (else every waiter and manager on shift and the owner), this venue only. No words,
