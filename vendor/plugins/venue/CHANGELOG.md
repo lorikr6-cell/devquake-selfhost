@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.122.0
+
+- Take single dishes off a takeaway or delivery order, or refund them, instead of the whole order: choose how many of each and write why. Card payments are refunded in part through Stripe; counter payments you give back yourself. Your guest sees what was taken off.
+
 ## 0.121.0
 
 - A refunded order now says so everywhere: on its payment note (and the guest’s bill page), in the bills list, and in Online payments (also an order cancelled before it was handed over).

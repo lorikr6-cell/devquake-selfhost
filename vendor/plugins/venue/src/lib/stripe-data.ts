@@ -665,6 +665,8 @@ export interface OnlinePayment {
   sessionId: string | null;
   /** The money was sent back ('sent') or still has to be ('due'). */
   refund?: 'sent' | 'due';
+  /** Set when only part of the payment went back. */
+  refundedMinor?: number;
   /** An order cancelled before it got a bill: what it was (it has no table). */
   takeaway?: 'pickup' | 'delivery';
 }
@@ -709,6 +711,10 @@ export async function onlinePaymentsOf(
       amountMinor: Number(r.amount ?? 0),
       sessionId: null,
       ...(refund ? { refund: refund.due ? ('due' as const) : ('sent' as const) } : {}),
+      // The bill's card amount is what was charged when it was billed; a later refund of some dishes is part of it.
+      ...(refund && refund.amountMinor > 0 && refund.amountMinor < Number(r.amount ?? 0)
+        ? { refundedMinor: refund.amountMinor }
+        : {}),
     });
   }
   for (const r of await refundedWithoutBill(db, venueId))

@@ -51,8 +51,13 @@ export default async function OnlinePayments({ ctx, searchParams }: PluginPagePr
         : p.tableName,
     })),
   ];
-  const refundText = (p: (typeof all)[number]) =>
-    'refund' in p && p.refund ? t(p.refund === 'due' ? 'onlineToRefund' : 'onlineRefunded') : '';
+  const refundText = (p: (typeof all)[number]) => {
+    if (!('refund' in p) || !p.refund) return '';
+    const word = t(p.refund === 'due' ? 'onlineToRefund' : 'onlineRefunded');
+    return p.refundedMinor
+      ? `${word}: ${formatMinor(p.refundedMinor, venue.decimals)} ${venue.currency}`
+      : word;
+  };
   const shown = all.filter(
     (p) =>
       !q ||

@@ -280,7 +280,9 @@ export default async function ReceiptPage({ ctx, params, searchParams }: PluginP
               <span>
                 {t('refundedOn', { date: formatDateTime(refund.at, tz, 'datetime', locale) })}
               </span>
-              <span className="whitespace-nowrap">−{money(totals.total)}</span>
+              <span className="whitespace-nowrap">
+                −{money(refund.amountMinor || totals.total)}
+              </span>
             </p>
             {refund.due ? <p>{t('refundDue')}</p> : null}
           </div>

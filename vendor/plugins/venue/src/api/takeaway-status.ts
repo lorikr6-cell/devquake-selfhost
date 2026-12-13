@@ -16,6 +16,7 @@ export const GET: PluginApiHandler = async (_request, { params, ctx }) => {
       paidBy: paidBy(found.order),
       reason: found.order.cancelReason ?? null,
       moneyBack: found.order.moneyBack ?? null,
+      removed: found.order.removed ?? [],
     },
     { headers: { 'Cache-Control': 'no-store' } },
   );

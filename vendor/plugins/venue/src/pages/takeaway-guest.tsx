@@ -52,6 +52,7 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
           canPay={canPay}
           returned={searchParams.paid === '1'}
           initialReason={order.cancelReason ?? null}
+          initialRemoved={order.removed ?? []}
           initialMoneyBack={order.moneyBack ?? null}
         />
         <p className="text-sm">

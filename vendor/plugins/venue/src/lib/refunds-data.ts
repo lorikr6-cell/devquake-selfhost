@@ -8,11 +8,25 @@ import { notMigrated } from './seller-data';
 type Db = Omit<PluginDatabase, 'transaction'>;
 
 /** Inside the refund's transaction. `due`: the card money is still to be sent back. */
-export async function markBillRefunded(tx: Db, venueId: number, billId: number, due: boolean) {
+export async function markBillRefunded(
+  tx: Db,
+  venueId: number,
+  billId: number,
+  due: boolean,
+  amountMinor: number,
+) {
   try {
     await tx.execute(
       'UPDATE bills SET refunded_at = UTC_TIMESTAMP(), refund_due = ? WHERE id = ? AND venue_id = ?',
       [due ? 1 : 0, billId, venueId],
+    );
+  } catch (err) {
+    notMigrated(err);
+  }
+  try {
+    await tx.execute(
+      'UPDATE bills SET refunded_minor = refunded_minor + ? WHERE id = ? AND venue_id = ?',
+      [amountMinor, billId, venueId],
     );
   } catch (err) {
     notMigrated(err);
@@ -35,6 +49,8 @@ export async function markRefundSent(db: Db, venueId: number, orderId: number) {
 export interface Refunded {
   at: Date;
   due: boolean;
+  /** How much of it; 0: all of it (refunded before amounts were kept). */
+  amountMinor: number;
 }
 
 /** Which of these bills are refunded. */
@@ -45,14 +61,31 @@ export async function refundsOf(
 ): Promise<Map<number, Refunded>> {
   const out = new Map<number, Refunded>();
   if (billIds.length === 0) return out;
+  const marks = billIds.map(() => '?').join(', '); // sql-safe: marks — only question marks
+  const args = [venueId, ...billIds];
+  type Row = { id: number | string; at: string | Date; due: number; amount?: number | string };
   const rows = await db
-    .query<{ id: number | string; at: string | Date; due: number }>(
-      `SELECT id, refunded_at AS at, refund_due AS due FROM bills
-        WHERE venue_id = ? AND refunded_at IS NOT NULL AND id IN (${billIds.map(() => '?').join(', ')})`,
-      [venueId, ...billIds],
+    .query<Row>(
+      `SELECT id, refunded_at AS at, refund_due AS due, refunded_minor AS amount FROM bills
+        WHERE venue_id = ? AND refunded_at IS NOT NULL AND id IN (${marks})`,
+      args,
     )
-    .catch(() => []);
-  for (const r of rows) out.set(Number(r.id), { at: new Date(r.at), due: Number(r.due) === 1 });
+    // Before migration 0060 there is no amount.
+    .catch(() =>
+      db
+        .query<Row>(
+          `SELECT id, refunded_at AS at, refund_due AS due FROM bills
+            WHERE venue_id = ? AND refunded_at IS NOT NULL AND id IN (${marks})`,
+          args,
+        )
+        .catch(() => [] as Row[]),
+    );
+  for (const r of rows)
+    out.set(Number(r.id), {
+      at: new Date(r.at),
+      due: Number(r.due) === 1,
+      amountMinor: Number(r.amount ?? 0),
+    });
   return out;
 }
 
@@ -86,7 +119,7 @@ export async function refundedWithoutBill(db: Db, venueId: number) {
     .catch(() => []);
   return rows.map((r) => ({
     at: new Date(r.at),
-    amountMinor: Number(r.amount),
+    amountMinor: Number(r.amount ?? 0),
     sessionId: r.session,
     delivery: r.kind === 'delivery',
   }));

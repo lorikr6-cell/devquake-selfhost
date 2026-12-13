@@ -1,5 +1,6 @@
 import { localeOf, translator } from '../i18n';
 import { ownerApi } from '../lib/api';
+import { formatMinor } from '../lib/model';
 import { onlinePaymentsOf } from '../lib/stripe-data';
 
 // GET /api/app/online-payments: the venue's last 60 online card payments (whole bills, shares, items and tips),
@@ -19,7 +20,11 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
       at: p.at.toISOString(),
       tableName: p.refund
         ? [
-            `↩️ ${t(p.refund === 'due' ? 'onlineToRefund' : 'onlineRefunded')}`,
+            `↩️ ${t(p.refund === 'due' ? 'onlineToRefund' : 'onlineRefunded')}${
+              p.refundedMinor
+                ? `: ${formatMinor(p.refundedMinor, venue.decimals)} ${venue.currency}`
+                : ''
+            }`,
             p.takeaway
               ? tk(p.takeaway === 'delivery' ? 'kindDelivery' : 'kindPickup')
               : p.tableName,
@@ -28,6 +33,7 @@ export const GET = ownerApi(async ({ db, venue, ctx }) => {
             .join(' · ')
         : p.tableName,
       refund: p.refund ?? null,
+      refundedMinor: p.refundedMinor ?? null,
       amountMinor: p.amountMinor,
       sessionId: p.sessionId,
     })),

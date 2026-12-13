@@ -979,7 +979,10 @@ export async function reverseSale(
   day: string,
   reason: string,
   by: string,
-): Promise<Payment> {
+  /** The order's lines before this refund and the ones that stay (none: the whole order). */
+  before: KeptLine[],
+  after: KeptLine[] = [],
+): Promise<{ payment: Payment; grossMinor: number }> {
   const bill = await billWhere(tx, 'id = ? AND venue_id = ?', [billId, venue.id]);
   const [paid] = await tx.query<{
     payment: Payment;
@@ -994,24 +997,50 @@ export async function reverseSale(
     [billId, venue.id],
   );
   // A bill already deleted (kept six months) leaves nothing to take back.
-  if (!bill || !paid) return 'other';
-  const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
+  if (!bill || !paid) return { payment: 'other', grossMinor: 0 };
+  // The bill keeps every line it was paid with; what was taken off since is not in the order any more.
+  const onBill = (lines: KeptLine[]) => {
+    const free = [...bill.lines];
+    return lines.flatMap((k) => {
+      const i = free.findIndex((l) => l.name === k.name && l.priceMinor === k.priceMinor);
+      return i < 0 ? [] : [{ ...free.splice(i, 1)[0]!, qty: k.qty }];
+    });
+  };
+  const totalsOf = (lines: KeptLine[]) =>
+    billTotals(onBill(lines), venue.tips, bill.tip, bill.discount);
+  // A difference of two totals, so that refunds made one after another add up to the whole to the last unit.
+  const was = totalsOf(before);
+  const left = totalsOf(after);
+  const rates = new Map(was.vat.map((v) => [v.rate, { net: v.net, vat: v.vat }]));
+  for (const v of left.vat) {
+    const r = rates.get(v.rate);
+    if (r) rates.set(v.rate, { net: r.net - v.net, vat: r.vat - v.vat });
+  }
+  const gross = was.gross - left.gross;
+  const net = was.net - left.net;
+  const stays = onBill(after);
+  const taken = onBill(before).flatMap((l) => {
+    const i = stays.findIndex((x) => x.id === l.id);
+    const qty = l.qty - (i < 0 ? 0 : stays[i]!.qty);
+    return qty > 0 ? [{ ...l, qty }] : [];
+  });
+  const from = (method: Payment) => (paid.payment === method ? -gross : 0);
   await tx.execute(
     `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, cash_minor, card_minor, other_minor)
      VALUES (?, ?, 0, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE gross_minor = gross_minor + VALUES(gross_minor),
        net_minor = net_minor + VALUES(net_minor), cash_minor = cash_minor + VALUES(cash_minor),
        card_minor = card_minor + VALUES(card_minor), other_minor = other_minor + VALUES(other_minor)`,
-    [venue.id, day, -t.gross, -t.net, -Number(paid.cash), -Number(paid.card), -Number(paid.other)],
+    [venue.id, day, -gross, -net, from('cash'), from('card'), from('other')],
   );
-  for (const v of t.vat)
+  for (const [rate, v] of rates)
     await tx.execute(
       `INSERT INTO sales_vat (venue_id, day, vat_rate, gross_minor, net_minor) VALUES (?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE gross_minor = gross_minor + VALUES(gross_minor),
          net_minor = net_minor + VALUES(net_minor)`,
-      [venue.id, day, v.rate, -(v.net + v.vat), -v.net],
+      [venue.id, day, rate, -(v.net + v.vat), -v.net],
     );
-  for (const l of bill.lines) {
+  for (const l of taken) {
     await tx.execute(
       `UPDATE sales_items SET qty = GREATEST(CAST(qty AS SIGNED) - ?, 0), gross_minor = gross_minor - ?
         WHERE venue_id = ? AND month = ? AND name = ?`,
@@ -1032,7 +1061,7 @@ export async function reverseSale(
       ],
     );
   }
-  return paid.payment;
+  return { payment: paid.payment, grossMinor: gross };
 }
 
 export type SplitResult =

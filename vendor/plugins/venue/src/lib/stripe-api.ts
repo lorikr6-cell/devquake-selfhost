@@ -46,13 +46,15 @@ export async function createSession(
 }
 
 /**
- * Gives the whole payment of a Checkout Session back (the venue's key needs write access to Charges and Refunds).
+ * Gives the payment of a Checkout Session back, all that is left of it or `part` (in Stripe's units). The venue's
+ * key needs write access to Charges and Refunds.
  * True when Stripe accepted the refund or had already refunded it; false otherwise, with the reason logged.
  */
 export async function refundSession(
   apiKey: string,
   sessionId: string,
   fetcher: typeof fetch = fetch,
+  part?: { units: number; tag: string },
 ): Promise<boolean> {
   const headers = { Authorization: `Bearer ${apiKey}`, 'Stripe-Version': STRIPE_API_VERSION };
   try {
@@ -71,9 +73,12 @@ export async function refundSession(
         ...headers,
         'Content-Type': 'application/x-www-form-urlencoded',
         // Two taps in the same minute are one request; Stripe never refunds more than was paid.
-        'Idempotency-Key': `venue-refund-${sessionId}-${Math.floor(Date.now() / 60_000)}`,
+        'Idempotency-Key': `venue-refund-${sessionId}-${part ? `${part.tag}-` : ''}${Math.floor(Date.now() / 60_000)}`,
       },
-      body: new URLSearchParams({ payment_intent: session.payment_intent }).toString(),
+      body: new URLSearchParams({
+        payment_intent: session.payment_intent,
+        ...(part ? { amount: String(part.units) } : {}),
+      }).toString(),
       signal: AbortSignal.timeout(10_000),
     });
     const body = (await res.json().catch(() => null)) as {

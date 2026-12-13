@@ -22,6 +22,7 @@ import {
 } from './takeaway';
 import type { OrderLine } from './guest-orders';
 import { payNotes } from './pay-note-data';
+import { parseRemoved, removedText, type RemovedLine } from './takeaway-part';
 import { isPaidOrder, paidOrders } from './takeaway-pay-data';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
@@ -55,6 +56,8 @@ export interface TakeawayOrder {
   cancelReason?: string | null;
   /** How the money went back (null: none was involved). */
   moneyBack?: MoneyBack | null;
+  /** Dishes taken off it (0.122.0), with why. */
+  removed?: RemovedLine[];
 }
 
 interface Row {
@@ -314,9 +317,22 @@ async function withCancels(db: Db, orders: TakeawayOrder[], venueId: number) {
       [venueId],
     );
     const found = new Map(rows.map((r) => [Number(r.id), r]));
+    const taken = await db
+      .query<{ id: number | string; removed: string }>(
+        `SELECT id, removed_items AS removed FROM takeaway_orders
+          WHERE venue_id = ? AND removed_items IS NOT NULL`,
+        [venueId],
+      )
+      .catch(() => []);
+    const removed = new Map(taken.map((r) => [Number(r.id), parseRemoved(r.removed)]));
     return orders.map((o) => {
       const c = found.get(o.id);
-      return c ? { ...o, cancelReason: c.reason, moneyBack: c.back } : o;
+      const off = removed.get(o.id);
+      return {
+        ...o,
+        ...(c ? { cancelReason: c.reason, moneyBack: c.back } : {}),
+        ...(off?.length ? { removed: off } : {}),
+      };
     });
   } catch {
     return orders;
@@ -324,10 +340,18 @@ async function withCancels(db: Db, orders: TakeawayOrder[], venueId: number) {
 }
 
 /** For apps that only know the note (waiters' phones, the owner's apps): a paid order says so there. */
-export const markPaid = (orders: TakeawayOrder[], label: string): TakeawayOrder[] =>
+export const markPaid = (
+  orders: TakeawayOrder[],
+  label: string,
+  /** What stands before the dishes taken off. */
+  takenOff = '➖',
+): TakeawayOrder[] =>
   orders.map((o) => {
     const marks = [
       o.cancelReason ? `↩️ ${o.cancelReason}` : null,
+      o.removed?.length
+        ? `↩️ ${takenOff}: ${removedText(o.removed)} (${o.removed[o.removed.length - 1]!.reason})`
+        : null,
       o.paid ? `💳 ✅ ${label}` : null,
     ].filter(Boolean);
     if (marks.length === 0) return o;

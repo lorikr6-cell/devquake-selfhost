@@ -19,6 +19,7 @@ export function TakeawayStatus({
   returned,
   initialReason,
   initialMoneyBack,
+  initialRemoved,
 }: {
   code: string;
   kind: TakeawayKind;
@@ -33,6 +34,8 @@ export function TakeawayStatus({
   /** Why the venue cancelled or refunded the order; null: it did not. */
   initialReason: string | null;
   initialMoneyBack: MoneyBack | null;
+  /** Dishes the venue took off the order, and why. */
+  initialRemoved: { qty: number; name: string; reason: string }[];
 }) {
   const t = useT('takeaway');
   const locale = useLocale();
@@ -42,6 +45,7 @@ export function TakeawayStatus({
   const paid = paidWith !== null;
   const [reason, setReason] = useState(initialReason);
   const [moneyBack, setMoneyBack] = useState(initialMoneyBack);
+  const [removed, setRemoved] = useState(initialRemoved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function pay() {
@@ -71,7 +75,9 @@ export function TakeawayStatus({
         paidBy: PaidBy | null;
         reason: string | null;
         moneyBack: MoneyBack | null;
+        removed: { qty: number; name: string; reason: string }[];
       };
+      setRemoved(data.removed);
       setReason(data.reason);
       setMoneyBack(data.moneyBack);
       setPaidWith(data.paidBy);
@@ -96,7 +102,30 @@ export function TakeawayStatus({
           {t('etaLine', { time: formatDateTime(eta, timeZone, 'time', locale) })}
         </p>
       ) : null}
-      {reason || moneyBack ? (
+      {removed.length > 0 ? (
+        <div className="mt-2 space-y-0.5 rounded-md border border-red-700/40 p-2 text-sm">
+          <p className="font-semibold">{t('takenOff')}</p>
+          <ul>
+            {removed.map((l, i) => (
+              <li key={i}>
+                {l.qty} × {l.name} — “{l.reason}”
+              </li>
+            ))}
+          </ul>
+          {!reason && (moneyBack === 'due' || paid) ? (
+            <p className="font-medium">
+              {t(
+                moneyBack === 'due'
+                  ? 'guestPartDue'
+                  : paidWith === 'online'
+                    ? 'guestPartCard'
+                    : 'guestPartHand',
+              )}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {reason || (moneyBack && removed.length === 0) ? (
         <div className="mt-1 space-y-1">
           {reason ? <p className="text-sm">“{reason}”</p> : null}
           {moneyBack ? (

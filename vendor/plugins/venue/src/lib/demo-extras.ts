@@ -12,7 +12,7 @@ import { setBooking, setLegal, venueById, type Venue } from './data';
 import { addDays, type IsoDate } from './dates';
 import { addFeedback } from './feedback-data';
 import { billTakeaway } from './floor';
-import { cancelTakeaway } from './takeaway-cancel-data';
+import { cancelTakeaway, removeDishes } from './takeaway-cancel-data';
 import { sellCard } from './gift-data';
 import { checkOrder } from './guest-orders';
 import { saveRules } from './happy-data';
@@ -109,6 +109,24 @@ export async function fillDemoExtras(
     ['accepted', 'ready'],
   );
   if (paid) await billTakeaway(db, venue, paid, 'card', 'Anna', today, () => 'Pickup');
+  // One with a dish taken off, so the list shows what that looks like.
+  const fewer = await order(
+    'pickup',
+    'Sara N.',
+    '+43 000 100 006',
+    [['Cappuccino', 2]],
+    ['accepted'],
+  );
+  if (fewer)
+    await removeDishes(
+      db,
+      venue,
+      fewer,
+      [{ line: 0, name: 'Cappuccino', qty: 1 }],
+      'We are out of an ingredient',
+      'Anna',
+      today,
+    );
   // One handed over, paid and then refunded, so the closing and the reports show a refund.
   const back = await order(
     'pickup',

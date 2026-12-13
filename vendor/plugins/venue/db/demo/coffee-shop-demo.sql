@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0059_venue_bill_refunds
+-- Requires venue migrations up to: 0060_venue_part_refunds
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0059_venue_bill_refunds');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0060_venue_part_refunds');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -394,6 +394,15 @@ FROM (
          'Anna', UTC_TIMESTAMP() - INTERVAL 80 MINUTE, 95
 ) o
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM takeaway_orders x WHERE x.venue_id = @v);
+
+-- One accepted order with a dish taken off, only while none has one.
+INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, status, answered_by, answered_at, eta_at, created_at, removed_items)
+SELECT @v, 'DemoPart2345', 'pickup', 'Lili Toth', '+36 30 555 0104', NULL, NULL,
+  CONCAT('[{"qty":1,"note":null,"name":"Latte","priceMinor":', ROUND(3.8 * @mult * @unit), ',"itemId":0,"station":"coffee"}]'),
+  ROUND(3.8 * @mult * @unit), 'accepted', 'Anna', UTC_TIMESTAMP() - INTERVAL 3 MINUTE, UTC_TIMESTAMP() + INTERVAL 12 MINUTE,
+  UTC_TIMESTAMP() - INTERVAL 5 MINUTE,
+  CONCAT('[{"qty":1,"name":"Carrot cake","priceMinor":', ROUND(4 * @mult * @unit), ',"reason":"We are out of an ingredient"}]')
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM takeaway_orders x WHERE x.venue_id = @v AND x.removed_items IS NOT NULL);
 
 -- One refunded dish today, so the closing and the reports show a refund (only while there is none yet).
 INSERT INTO bill_voids (venue_id, day, table_name, name, qty, amount_minor, reason, voided_by)

@@ -10,5 +10,6 @@ export const GET = ownerApi(async ({ db, ctx, venue }) => ({
   orders: markPaid(
     await takeawayList(db, venue.id),
     translator(localeOf(ctx), 'takeaway')('paidOnline'),
+    translator(localeOf(ctx), 'takeaway')('takenOff'),
   ),
 }));

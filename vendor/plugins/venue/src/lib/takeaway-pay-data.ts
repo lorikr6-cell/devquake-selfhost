@@ -153,13 +153,14 @@ export async function startTakeawayPay(
   if (await isPaidOrder(db, venue.id, Number(order.id)))
     return { ok: false, error: 'takeawayPaid' };
 
-  const past = await db.query<{ url: string; age: number }>(
-    `SELECT url, TIMESTAMPDIFF(SECOND, created_at, UTC_TIMESTAMP()) AS age FROM takeaway_pays
+  const past = await db.query<{ url: string; age: number; amount: number | string }>(
+    `SELECT url, amount_minor AS amount, TIMESTAMPDIFF(SECOND, created_at, UTC_TIMESTAMP()) AS age FROM takeaway_pays
       WHERE venue_id = ? AND order_id = ? ORDER BY created_at DESC LIMIT ?`,
     [venue.id, order.id, MAX_SESSIONS + 1],
   );
   const last = past[0];
-  if (last && Number(last.age) < REUSE_MINUTES * 60) return { ok: true, url: last.url };
+  if (last && Number(last.age) < REUSE_MINUTES * 60 && Number(last.amount ?? total) === total)
+    return { ok: true, url: last.url };
   if (last && Number(last.age) < GAP_SECONDS) return { ok: false, error: 'cardPayWait' };
   if (past.length >= MAX_SESSIONS) return no;
 
@@ -304,11 +305,23 @@ export async function takeawayRefunds(db: Db, venueId: number): Promise<RefundDu
     // Before migration 0057 only a refused order's payment is to be given back.
     const rows = await db
       .query<Due>(
-        `SELECT p.paid_at AS at, p.amount_minor, p.session_id FROM takeaway_pays p
+        `SELECT p.paid_at AS at, p.session_id,
+                IF(o.cancelled_at IS NULL AND o.status <> 'refused' AND o.refund_minor > 0, o.refund_minor,
+                   p.amount_minor) AS amount_minor
+           FROM takeaway_pays p
+           LEFT JOIN takeaway_orders o ON o.id = p.order_id AND o.venue_id = p.venue_id
+          WHERE p.venue_id = ? AND (p.status = 'refund' OR (p.status = 'paid' AND (o.status = 'refused' OR o.money_back = 'due')))
+          ORDER BY p.paid_at DESC LIMIT 60`,
+        [venueId],
+      )
+      .catch(() =>
+        db.query<Due>(
+          `SELECT p.paid_at AS at, p.amount_minor, p.session_id FROM takeaway_pays p
          LEFT JOIN takeaway_orders o ON o.id = p.order_id AND o.venue_id = p.venue_id
         WHERE p.venue_id = ? AND (p.status = 'refund' OR (p.status = 'paid' AND (o.status = 'refused' OR o.money_back = 'due')))
         ORDER BY p.paid_at DESC LIMIT 60`,
-        [venueId],
+          [venueId],
+        ),
       )
       .catch(() =>
         db.query<Due>(

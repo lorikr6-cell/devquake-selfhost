@@ -14,6 +14,7 @@ export const POST = ownerApi(async ({ request, params, db, ctx, venue, user }) =
     orders: markPaid(
       await takeawayList(db, venue.id),
       translator(localeOf(ctx), 'takeaway')('paidOnline'),
+      translator(localeOf(ctx), 'takeaway')('takenOff'),
     ),
   };
 });

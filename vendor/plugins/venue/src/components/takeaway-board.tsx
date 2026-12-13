@@ -139,6 +139,8 @@ export function TakeawayBoard({
 
   /** The order being cancelled or refunded, and why. */
   const [cancelling, setCancelling] = useState<{ id: number; reason: string } | null>(null);
+  /** The order single dishes are being taken off: how many of each line, and why. */
+  const [part, setPart] = useState<{ id: number; qty: number[]; reason: string } | null>(null);
 
   async function cancel(id: number, body: object) {
     setBusy(id);
@@ -153,6 +155,7 @@ export function TakeawayBoard({
       setOrders(data.orders);
       setHistory((h) => (h ? mergeOrders(h, data.orders) : h));
       setCancelling(null);
+      setPart(null);
       if (!data.refunded) setError(t('refundFailed'));
     } catch (err) {
       setError(errorText(err, t('failed')));
@@ -299,6 +302,15 @@ export function TakeawayBoard({
               ))}
             </ul>
             {o.note ? <p className="text-sm italic">“{o.note}”</p> : null}
+            {o.removed?.length ? (
+              <ul className="text-sm text-red-700">
+                {o.removed.map((l, i) => (
+                  <li key={i}>
+                    ↩️ {t('takenOff')}: {l.qty} × {l.name} — “{l.reason}”
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <p className="text-sm opacity-80">
               {t('total', { amount: money(o.totalMinor) })} ·{' '}
               {paidBy(o) || o.cancelReason || o.moneyBack ? '' : `${t('payOnHandover')} · `}
@@ -484,6 +496,115 @@ export function TakeawayBoard({
                   className={dangerButton}
                 >
                   {t(o.status === 'done' && (o.paid || o.billId) ? 'refundOrder' : 'cancelOrder')}
+                </button>
+              )
+            ) : null}
+            {!o.cancelReason &&
+            ['accepted', 'ready', 'done'].includes(o.status) &&
+            o.lines.reduce((a, l) => a + l.qty, 0) > 1 ? (
+              part?.id === o.id ? (
+                <form
+                  className="space-y-2 rounded-md border border-red-700/40 p-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void cancel(o.id, {
+                      reason: part.reason,
+                      lines: o.lines.flatMap((l, line) =>
+                        part.qty[line] ? [{ line, name: l.name, qty: part.qty[line] }] : [],
+                      ),
+                    });
+                  }}
+                >
+                  <p className="text-sm font-medium">{t('partWhich')}</p>
+                  {o.lines.map((l, line) => (
+                    <label key={line} className="flex items-center gap-2 text-sm">
+                      <select
+                        value={part.qty[line] ?? 0}
+                        onChange={(e) => {
+                          const qty = [...part.qty];
+                          qty[line] = Number(e.target.value);
+                          setPart({ ...part, qty });
+                        }}
+                        className="w-20 shrink-0 rounded-md border border-ink/20 bg-white px-2 py-1 dark:border-paper/20 dark:bg-zinc-900"
+                      >
+                        {Array.from({ length: l.qty + 1 }, (_, n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                      <span>
+                        × {l.name}
+                        {l.note ? <span className="opacity-70"> ({l.note})</span> : null}
+                      </span>
+                    </label>
+                  ))}
+                  <label className="block text-sm">
+                    {t('cancelReasonLabel')}
+                    <input
+                      required
+                      minLength={2}
+                      maxLength={CANCEL_REASON_MAX}
+                      value={part.reason}
+                      onChange={(e) => setPart({ ...part, reason: e.target.value })}
+                      className={`${fieldClass} max-w-sm`}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(['cancelReasonMissing', 'cancelReasonWrong'] as const).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setPart({ ...part, reason: t(key) })}
+                        className="rounded-full border border-ink/20 px-3 py-1 text-xs dark:border-paper/20"
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </div>
+                  {part.qty.some(Boolean) ? (
+                    <p className="text-sm">
+                      {t(
+                        o.paid ? 'cancelMoneyCard' : o.billId ? 'cancelMoneyHand' : 'partNewTotal',
+                        {
+                          amount: money(
+                            o.lines.reduce(
+                              (a, l, line) =>
+                                a +
+                                l.priceMinor *
+                                  (o.paid || o.billId
+                                    ? (part.qty[line] ?? 0)
+                                    : l.qty - (part.qty[line] ?? 0)),
+                              0,
+                            ),
+                          ),
+                        },
+                      )}
+                    </p>
+                  ) : null}
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="submit"
+                      disabled={busy === o.id || !part.qty.some(Boolean)}
+                      className={dangerButton}
+                    >
+                      {t(o.paid || o.billId ? 'refundDishes' : 'removeDishes')}
+                    </button>
+                    <button type="button" onClick={() => setPart(null)} className={plainButton}>
+                      {t('cancelKeep')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCancelling(null);
+                    setPart({ id: o.id, qty: [], reason: '' });
+                  }}
+                  className={`${plainButton} mr-2`}
+                >
+                  {t(o.paid || o.billId ? 'refundDishes' : 'removeDishes')}
                 </button>
               )
             ) : null}

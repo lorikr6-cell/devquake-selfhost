@@ -75,7 +75,11 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
           : null,
       payments,
       refund: refund
-        ? { date: formatDateTime(refund.at, tz, 'datetime', locale), due: refund.due }
+        ? {
+            date: formatDateTime(refund.at, tz, 'datetime', locale),
+            due: refund.due,
+            amount: refund.amountMinor,
+          }
         : null,
     },
     t,
