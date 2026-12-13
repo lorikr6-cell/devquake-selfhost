@@ -8,6 +8,7 @@ import { translator, localeOf } from '../i18n';
 import { formatMinor } from '../lib/model';
 import { prebillOf, receiptLines, serialOf } from '../lib/receipt';
 import { receiptText } from '../lib/receipt-text';
+import { refundsOf } from '../lib/refunds-data';
 import { venueAsPaid } from '../lib/seller-data';
 
 // GET /api/floor/bills/:id/receipt?lang=de&tz=Europe/Bucharest: the bill (or the payment note once paid) as 32-column plain text for the
@@ -45,6 +46,7 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
         : []
   ).filter((p) => p.amount > 0);
   const paid = bill.status === 'final';
+  const refund = (await refundsOf(db, venue.id, [bill.id])).get(bill.id);
   const text = receiptText(
     {
       venueName: seller.name,
@@ -72,6 +74,9 @@ export const GET = floorApi(async ({ request, params, db, ctx, venue, actor }) =
           ? { amount: bill.giftMinor, tail: bill.giftCode ? bill.giftCode.slice(-4) : null }
           : null,
       payments,
+      refund: refund
+        ? { date: formatDateTime(refund.at, tz, 'datetime', locale), due: refund.due }
+        : null,
     },
     t,
     money,

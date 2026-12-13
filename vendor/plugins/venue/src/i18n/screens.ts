@@ -395,6 +395,8 @@ export const screens = defineMessages(
       discounts: 'Discounts given',
       voids: 'Voided items',
       voidList: 'Voided items',
+      refunds: 'Refunds',
+      refundList: 'Refunded today',
     },
     split: {
       open: 'Split the bill',
@@ -1314,6 +1316,8 @@ export const screens = defineMessages(
         discounts: 'Gewährte Rabatte',
         voids: 'Stornierte Artikel',
         voidList: 'Stornierte Artikel',
+        refunds: 'Erstattungen',
+        refundList: 'Heute erstattet',
       },
       split: {
         open: 'Rechnung teilen',
@@ -2233,6 +2237,8 @@ export const screens = defineMessages(
         discounts: 'Reduceri acordate',
         voids: 'Produse anulate',
         voidList: 'Produse anulate',
+        refunds: 'Rambursări',
+        refundList: 'Rambursate azi',
       },
       split: {
         open: 'Împarte nota',
@@ -3150,6 +3156,8 @@ export const screens = defineMessages(
         discounts: 'Adott kedvezmények',
         voids: 'Sztornózott tételek',
         voidList: 'Sztornózott tételek',
+        refunds: 'Visszatérítések',
+        refundList: 'Ma visszatérítve',
       },
       split: {
         open: 'Számla szétosztása',
@@ -4063,6 +4071,8 @@ export const screens = defineMessages(
         discounts: 'Sconti concessi',
         voids: 'Articoli stornati',
         voidList: 'Articoli stornati',
+        refunds: 'Rimborsi',
+        refundList: 'Rimborsati oggi',
       },
       split: {
         open: 'Dividi il conto',
@@ -4979,6 +4989,8 @@ export const screens = defineMessages(
         discounts: 'Descuentos concedidos',
         voids: 'Artículos anulados',
         voidList: 'Artículos anulados',
+        refunds: 'Reembolsos',
+        refundList: 'Reembolsado hoy',
       },
       split: {
         open: 'Dividir la cuenta',

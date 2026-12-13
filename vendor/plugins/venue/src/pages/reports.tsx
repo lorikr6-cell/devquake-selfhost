@@ -11,6 +11,7 @@ import { localeOf, translator } from '../i18n';
 import { addDays, todayIn } from '../lib/dates';
 import { salesDays, searchBills, topItems } from '../lib/floor';
 import { payNotes } from '../lib/pay-note-data';
+import { refundsByDay, refundsOf } from '../lib/refunds-data';
 import { keptPrefixes } from '../lib/seller-data';
 import { serialOf } from '../lib/receipt';
 import { formatMinor } from '../lib/model';
@@ -70,6 +71,20 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
     venueLink(db, venue.id, 'shoppingList'),
   ]);
   const days = all.filter((d) => d.day >= first && d.day <= last);
+  const refundDays = await refundsByDay(
+    db,
+    venue.id,
+    weeksFrom < yearFrom ? weeksFrom : yearFrom,
+    weeksTo > today ? weeksTo : today,
+  );
+  const refundedIn = (match: (day: string) => boolean) =>
+    [...refundDays].reduce((a, [day, amount]) => (match(day) ? a + amount : a), 0);
+  const nowRefunds = {
+    today: refundedIn((d) => d === today),
+    thisWeek: refundedIn((d) => d >= mondayOf(today) && d <= today),
+    thisMonth: refundedIn((d) => d.startsWith(today.slice(0, 7))),
+  };
+  const monthRefunds = refundedIn((d) => d >= first && d <= last);
   const [hours, ingredients, costs, deliveries] = await Promise.all([
     hoursOf(db, venue.id, month, true, null),
     ingredientsOf(db, venue.id),
@@ -167,12 +182,25 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
     amount(p.card),
     amount(p.other),
   ];
+  const billRefunds = await refundsOf(
+    db,
+    venue.id,
+    bills.map((b) => b.id),
+  );
   const tables: ExportTable[] = [
     {
       title: `${tr('revenue')} (${venue.currency})`,
       rows: [head, ...nowPeriods.map(([k, p]) => row(tr(k), p))],
     },
     { title: t('reports.byDay'), rows: [head, ...days.map((d) => row(d.day, d))] },
+    ...(refundDays.size
+      ? [
+          {
+            title: `${tr('refunded')} (${venue.currency})`,
+            rows: [...refundDays].sort().map(([day, v]) => [day, amount(v)]),
+          },
+        ]
+      : []),
     { title: tr('byWeek'), rows: [head, ...weeks.map((w) => row(w.key, w))] },
     { title: tr('last12'), rows: [head, ...months.map((m) => row(m.key, m))] },
     {
@@ -214,6 +242,11 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
             <div key={k} className="rounded-lg border border-ink/10 p-3 dark:border-paper/10">
               <p className="text-xs text-ink/60 dark:text-paper/60">{tr(k)}</p>
               <p className="text-2xl font-semibold tabular-nums">{money(p.gross)}</p>
+              {nowRefunds[k] > 0 ? (
+                <p className="text-xs text-red-700 dark:text-red-400">
+                  {tr('refunded')}: {money(nowRefunds[k])}
+                </p>
+              ) : null}
               <p className="text-xs text-ink/60 dark:text-paper/60">
                 {t('reports.bills')}: {p.bills}
               </p>
@@ -264,6 +297,14 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           <p className="text-lg font-semibold tabular-nums">{sum('bills')}</p>
         </div>
       </section>
+      {monthRefunds > 0 ? (
+        <section className="space-y-1 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
+          <h2 className="font-semibold">
+            {tr('refunded')}: {money(monthRefunds)}
+          </h2>
+          <p className="text-xs text-ink/60 dark:text-paper/60">{tr('refundedNote')}</p>
+        </section>
+      ) : null}
       {online.count > 0 ? (
         <section className="space-y-1 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
           <h2 className="font-semibold">{tcard('reportTitle')}</h2>
@@ -552,6 +593,11 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
                   <a href={`/receipt/${b.id}`} className="underline">
                     {t('reports.noteLink')}
                   </a>
+                ) : null}
+                {billRefunds.has(b.id) ? (
+                  <span className="font-semibold text-red-700 dark:text-red-400">
+                    ↩️ {t('receipt.refunded')}
+                  </span>
                 ) : null}
                 <span className="ml-auto tabular-nums">
                   {b.status === 'final'

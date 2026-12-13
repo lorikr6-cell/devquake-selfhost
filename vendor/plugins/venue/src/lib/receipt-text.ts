@@ -31,6 +31,8 @@ export interface ReceiptDoc {
   total: number;
   gift: { amount: number; tail: string | null } | null;
   payments: { method: 'cash' | 'card' | 'other'; amount: number }[];
+  /** A refunded bill: when (already written out), and whether the card money is still to be sent. */
+  refund?: { date: string; due: boolean } | null;
 }
 
 type Label = (key: string, values?: Record<string, string | number>) => string;
@@ -124,6 +126,13 @@ export function receiptText(
         ),
       );
     for (const p of d.payments) out.push(twoColumns(label(p.method), money(p.amount)));
+  }
+  if (d.refund) {
+    out.push(rule, center(label('refunded').toUpperCase()));
+    for (const s of wrap(label('refundedOn', { date: d.refund.date }))) out.push(center(s));
+    out.push(twoColumns(label('refunded'), `-${money(d.total)}`));
+    if (d.refund.due) for (const s of wrap(label('refundDue'))) out.push(center(s));
+    out.push(rule);
   }
   out.push('');
   for (const s of wrap(label('notFiscal'))) out.push(center(s));

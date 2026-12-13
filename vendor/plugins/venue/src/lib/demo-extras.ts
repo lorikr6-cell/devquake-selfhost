@@ -12,6 +12,7 @@ import { setBooking, setLegal, venueById, type Venue } from './data';
 import { addDays, type IsoDate } from './dates';
 import { addFeedback } from './feedback-data';
 import { billTakeaway } from './floor';
+import { cancelTakeaway } from './takeaway-cancel-data';
 import { sellCard } from './gift-data';
 import { checkOrder } from './guest-orders';
 import { saveRules } from './happy-data';
@@ -108,6 +109,18 @@ export async function fillDemoExtras(
     ['accepted', 'ready'],
   );
   if (paid) await billTakeaway(db, venue, paid, 'card', 'Anna', today, () => 'Pickup');
+  // One handed over, paid and then refunded, so the closing and the reports show a refund.
+  const back = await order(
+    'pickup',
+    'Lena F.',
+    '+43 000 100 005',
+    [['Cappuccino', 1]],
+    ['accepted', 'ready'],
+  );
+  if (back) {
+    await billTakeaway(db, venue, back, 'cash', 'Anna', today, () => 'Pickup');
+    await cancelTakeaway(db, venue, back, 'We got the order wrong', 'Anna', today);
+  }
   await order('pickup', 'Mira K.', '+43 000 100 002', [['Carrot cake', 2]], ['accepted', 'ready']);
   await order(
     'delivery',

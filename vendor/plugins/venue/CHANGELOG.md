@@ -1,5 +1,10 @@
 # Changelog — Venue
 
+## 0.121.0
+
+- A refunded order now says so everywhere: on its payment note (and the guest’s bill page), in the bills list, and in Online payments (also an order cancelled before it was handed over).
+- The daily closing lists the day’s refunds apart from voided items, and Reports show what was refunded today, this week, this month and in the month you look at.
+
 ## 0.120.0
 
 - Cancel and refund takeaway orders from the apps too: the waiters’ app 0.7.0 and the owner’s app for Linux 0.6.0. When an order is paid “another way”, they also ask how.

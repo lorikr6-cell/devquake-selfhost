@@ -19,6 +19,7 @@ import {
   serialOf,
   taxLabelKey,
 } from '../lib/receipt';
+import { refundsOf } from '../lib/refunds-data';
 import { venueAsPaid } from '../lib/seller-data';
 import { TABLET_COOKIE } from '../lib/secure';
 
@@ -57,6 +58,7 @@ export default async function ReceiptPage({ ctx, params, searchParams }: PluginP
   const tz = (await zoneOf(ctx.db, venue.id).catch(() => null)) || ctx.timeZone || 'UTC';
   const totals = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
   const lines = receiptLines(bill.lines);
+  const refund = (await refundsOf(ctx.db, venue.id, [bill.id])).get(bill.id) ?? null;
   const money = (m: number) => `${formatMinor(m, venue.decimals)} ${venue.currency}`;
   const rate = (bp: number) => `${bp / 100} %`;
   const paid = bill.status === 'final';
@@ -268,6 +270,19 @@ export default async function ReceiptPage({ ctx, params, searchParams }: PluginP
                   <span>{money(amount)}</span>
                 </p>
               ))}
+          </div>
+        ) : null}
+
+        {refund ? (
+          <div className="border-y-2 border-black py-1 text-center">
+            <p className="text-sm font-bold uppercase">{t('refunded')}</p>
+            <p className={row}>
+              <span>
+                {t('refundedOn', { date: formatDateTime(refund.at, tz, 'datetime', locale) })}
+              </span>
+              <span className="whitespace-nowrap">−{money(totals.total)}</span>
+            </p>
+            {refund.due ? <p>{t('refundDue')}</p> : null}
           </div>
         ) : null}
 

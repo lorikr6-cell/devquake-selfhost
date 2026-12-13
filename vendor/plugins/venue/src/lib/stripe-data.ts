@@ -1,3 +1,4 @@
+import { refundedWithoutBill, refundsOf } from './refunds-data';
 import { localDayOf, type PluginDatabase } from '@devquake/plugin-sdk';
 import { billTotals } from './bill';
 import type { Venue } from './data';
@@ -662,6 +663,10 @@ export interface OnlinePayment {
   amountMinor: number;
   /** Stripe's Checkout session number (to find it in the dashboard); null for a whole bill, which keeps none. */
   sessionId: string | null;
+  /** The money was sent back ('sent') or still has to be ('due'). */
+  refund?: 'sent' | 'due';
+  /** An order cancelled before it got a bill: what it was (it has no table). */
+  takeaway?: 'pickup' | 'delivery';
 }
 
 /**
@@ -675,22 +680,46 @@ export async function onlinePaymentsOf(
   limit = 60,
 ): Promise<OnlinePayment[]> {
   // The queries below read at most 60 rows each (the most the list shows).
-  type Row = { at: string | Date; tbl: string | null; amount: number | string; session?: string };
+  type Row = {
+    id?: number | string;
+    at: string | Date;
+    tbl: string | null;
+    amount: number | string;
+    session?: string;
+  };
   const out: OnlinePayment[] = [];
   const whole = await db
     .query<Row>(
-      `SELECT finalized_at AS at, table_name AS tbl, pay_card_minor AS amount FROM bills
+      `SELECT id, finalized_at AS at, table_name AS tbl, pay_card_minor AS amount FROM bills
         WHERE venue_id = ? AND online_paid = 1 AND finalized_at IS NOT NULL ORDER BY finalized_at DESC LIMIT 60`,
       [venueId],
     )
     .catch(() => [] as Row[]);
-  for (const r of whole)
+  const refunds = await refundsOf(
+    db,
+    venueId,
+    whole.map((r) => Number(r.id)),
+  );
+  for (const r of whole) {
+    const refund = refunds.get(Number(r.id));
     out.push({
       kind: 'bill',
       at: new Date(r.at),
       tableName: r.tbl,
       amountMinor: Number(r.amount ?? 0),
       sessionId: null,
+      ...(refund ? { refund: refund.due ? ('due' as const) : ('sent' as const) } : {}),
+    });
+  }
+  for (const r of await refundedWithoutBill(db, venueId))
+    out.push({
+      kind: 'bill',
+      at: r.at,
+      tableName: null,
+      amountMinor: r.amountMinor,
+      sessionId: r.sessionId,
+      refund: 'sent',
+      takeaway: r.delivery ? 'delivery' : 'pickup',
     });
   const partRows = async (withItems: boolean) =>
     db.query<Row & { items?: string | null }>(

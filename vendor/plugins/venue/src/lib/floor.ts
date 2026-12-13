@@ -26,6 +26,7 @@ import {
 import type { Station, StaffRole } from './model';
 import type { Venue } from './data';
 import { planSplit, remainder, type SplitChoice } from './split';
+import { REFUND_MARK } from './refunds';
 import { pinMatches } from './secure';
 import { applyRecipe } from './stock';
 import { happyOf } from './happy-data';
@@ -1026,7 +1027,7 @@ export async function reverseSale(
         l.name,
         l.qty,
         l.priceMinor * l.qty,
-        `↩️ ${reason}`.slice(0, 80),
+        `${REFUND_MARK}${reason}`.slice(0, 80),
         by,
       ],
     );

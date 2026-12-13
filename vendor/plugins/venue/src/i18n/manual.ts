@@ -162,7 +162,7 @@ const en = {
       },
       closing: {
         title: 'Daily closing',
-        body: 'At the end of the day see the takings by payment method and VAT rate (online card payments and tips included), count the cash in the drawer against what it should hold and close the day. Closing again corrects it.',
+        body: 'At the end of the day see the takings by payment method and VAT rate (online card payments and tips included), count the cash in the drawer against what it should hold and close the day. Closing again corrects it. Refunds made that day are listed on their own, apart from voided items.',
         marks: {
           m1: 'Takings by payment method and VAT.',
           m2: 'The cash drawer count.',
@@ -265,7 +265,7 @@ const en = {
       },
       reports: {
         title: 'Reports',
-        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The Online payments page lists each online payment with Stripe’s reference. The guests’ ratings and comments are under Guests’ feedback. The same figures are in the owner apps. Each paid bill in the list shows its payment note number and a “Payment note” link that opens the note as it is printed for the guest; the search finds a bill by that number too (with or without your prefix). A note keeps the seller details, logo and tip settings of the day it was paid, so changing them later does not change old notes. The page has three tabs. General shows revenue for today, this week and this month, by day, by week and for the last 12 months. Staff and shifts shows each person’s planned and worked hours, their shifts and the bills they closed. Ingredients shows what is in stock, what is low, what it is worth and what you invested; type each ingredient’s price there. Every tab can be exported as a CSV file and printed.',
+        body: 'Each month: takings by day, best sellers, bills, what you bought next to what you took, loyalty numbers, online card payments (with the shares, items and tips among them) and the support share. The Online payments page lists each online payment with Stripe’s reference. The guests’ ratings and comments are under Guests’ feedback. The same figures are in the owner apps. Each paid bill in the list shows its payment note number and a “Payment note” link that opens the note as it is printed for the guest; the search finds a bill by that number too (with or without your prefix). A note keeps the seller details, logo and tip settings of the day it was paid, so changing them later does not change old notes. The page has three tabs. General shows revenue for today, this week and this month, by day, by week and for the last 12 months. Staff and shifts shows each person’s planned and worked hours, their shifts and the bills they closed. Ingredients shows what is in stock, what is low, what it is worth and what you invested; type each ingredient’s price there. Every tab can be exported as a CSV file and printed. Refunds are shown too, and a refunded bill is marked in the list, on its payment note and in Online payments.',
         marks: {
           m1: 'Go to the earlier month.',
           m2: 'Takings day by day.',
@@ -438,7 +438,7 @@ const de = {
       },
       closing: {
         title: 'Tagesabschluss',
-        body: 'Sieh am Ende des Tages die Einnahmen nach Zahlungsart und MwSt.-Satz (Online-Kartenzahlungen und Trinkgeld eingeschlossen), zähle das Bargeld in der Kasse gegen den Sollbestand und schließe den Tag ab. Ein erneuter Abschluss korrigiert ihn.',
+        body: 'Sieh am Ende des Tages die Einnahmen nach Zahlungsart und MwSt.-Satz (Online-Kartenzahlungen und Trinkgeld eingeschlossen), zähle das Bargeld in der Kasse gegen den Sollbestand und schließe den Tag ab. Ein erneuter Abschluss korrigiert ihn. Die Erstattungen des Tages stehen getrennt von den stornierten Artikeln.',
         marks: {
           m1: 'Einnahmen nach Zahlungsart und MwSt.',
           m2: 'Die Zählung der Kasse.',
@@ -541,7 +541,7 @@ const de = {
       },
       reports: {
         title: 'Berichte',
-        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Die Seite Online-Zahlungen listet jede Online-Zahlung mit der Stripe-Referenz. Die Bewertungen und Kommentare der Gäste stehen unter „Feedback der Gäste“. Dieselben Zahlen stehen in den Besitzer-Apps. Jede bezahlte Rechnung in der Liste zeigt ihre Zahlungsbeleg-Nummer und einen Link „Zahlungsbeleg“, der den Beleg so öffnet, wie er für den Gast gedruckt wird; die Suche findet eine Rechnung auch über diese Nummer (mit oder ohne dein Präfix). Ein Beleg behält die Angaben zum Betrieb, das Logo und die Trinkgeld-Einstellungen vom Tag der Zahlung; spätere Änderungen ändern alte Belege nicht. Die Seite hat drei Reiter. Überblick zeigt den Umsatz von heute, dieser Woche und diesem Monat, nach Tag, Woche und für die letzten 12 Monate. Personal und Schichten zeigt geplante und gearbeitete Stunden, Schichten und abgeschlossene Rechnungen jeder Person. Zutaten zeigt, was auf Lager ist, was knapp wird, was es wert ist und was du investiert hast; trag dort den Preis jeder Zutat ein. Jeder Reiter lässt sich als CSV-Datei exportieren und drucken.',
+        body: 'Pro Monat: Einnahmen pro Tag, Bestseller, Rechnungen, was du eingekauft hast neben dem, was du eingenommen hast, Treuekarten-Zahlen, Online-Kartenzahlungen (mit Anteilen, Posten und Trinkgeldern darunter) und der Unterstützungsanteil. Die Seite Online-Zahlungen listet jede Online-Zahlung mit der Stripe-Referenz. Die Bewertungen und Kommentare der Gäste stehen unter „Feedback der Gäste“. Dieselben Zahlen stehen in den Besitzer-Apps. Jede bezahlte Rechnung in der Liste zeigt ihre Zahlungsbeleg-Nummer und einen Link „Zahlungsbeleg“, der den Beleg so öffnet, wie er für den Gast gedruckt wird; die Suche findet eine Rechnung auch über diese Nummer (mit oder ohne dein Präfix). Ein Beleg behält die Angaben zum Betrieb, das Logo und die Trinkgeld-Einstellungen vom Tag der Zahlung; spätere Änderungen ändern alte Belege nicht. Die Seite hat drei Reiter. Überblick zeigt den Umsatz von heute, dieser Woche und diesem Monat, nach Tag, Woche und für die letzten 12 Monate. Personal und Schichten zeigt geplante und gearbeitete Stunden, Schichten und abgeschlossene Rechnungen jeder Person. Zutaten zeigt, was auf Lager ist, was knapp wird, was es wert ist und was du investiert hast; trag dort den Preis jeder Zutat ein. Jeder Reiter lässt sich als CSV-Datei exportieren und drucken. Auch Erstattungen werden gezeigt, und eine erstattete Rechnung ist in der Liste, auf dem Zahlungsbeleg und unter Online-Zahlungen markiert.',
         marks: {
           m1: 'Zum früheren Monat.',
           m2: 'Einnahmen Tag für Tag.',
@@ -714,7 +714,7 @@ const ro = {
       },
       closing: {
         title: 'Închiderea zilei',
-        body: 'La sfârșitul zilei vezi încasările pe metodă de plată și cotă de TVA (plățile online cu cardul și bacșișurile incluse), numără numerarul din sertar față de cât ar trebui să fie și închide ziua. O nouă închidere o corectează.',
+        body: 'La sfârșitul zilei vezi încasările pe metodă de plată și cotă de TVA (plățile online cu cardul și bacșișurile incluse), numără numerarul din sertar față de cât ar trebui să fie și închide ziua. O nouă închidere o corectează. Rambursările din ziua respectivă sunt afișate separat de produsele anulate.',
         marks: {
           m1: 'Încasări pe metodă de plată și TVA.',
           m2: 'Numărătoarea sertarului.',
@@ -817,7 +817,7 @@ const ro = {
       },
       reports: {
         title: 'Rapoarte',
-        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Pagina Plăți online listează fiecare plată online cu referința Stripe. Evaluările și comentariile clienților sunt la Părerile clienților. Aceleași cifre sunt în aplicațiile proprietarului. Fiecare notă plătită din listă arată numărul notei de plată și un link „Nota de plată” care o deschide așa cum se tipărește pentru oaspete; căutarea găsește o notă și după acest număr (cu sau fără prefixul tău). O notă păstrează datele firmei, sigla și setările de bacșiș din ziua plății, așa că modificările ulterioare nu schimbă notele vechi. Pagina are trei file. General arată încasările de azi, din săptămâna și luna aceasta, pe zile, pe săptămâni și pe ultimele 12 luni. Personal și ture arată orele planificate și lucrate, turele și notele închise de fiecare. Ingrediente arată ce e în stoc, ce e pe terminate, cât valorează și cât ai investit; acolo scrii prețul fiecărui ingredient. Fiecare filă se poate exporta ca fișier CSV și tipări.',
+        body: 'Pe lună: încasări pe zi, cele mai vândute, note, ce ai cumpărat lângă ce ai încasat, cifrele cardurilor de fidelitate, plățile online cu cardul (cu părțile, articolele și bacșișurile din ele) și partea de susținere. Pagina Plăți online listează fiecare plată online cu referința Stripe. Evaluările și comentariile clienților sunt la Părerile clienților. Aceleași cifre sunt în aplicațiile proprietarului. Fiecare notă plătită din listă arată numărul notei de plată și un link „Nota de plată” care o deschide așa cum se tipărește pentru oaspete; căutarea găsește o notă și după acest număr (cu sau fără prefixul tău). O notă păstrează datele firmei, sigla și setările de bacșiș din ziua plății, așa că modificările ulterioare nu schimbă notele vechi. Pagina are trei file. General arată încasările de azi, din săptămâna și luna aceasta, pe zile, pe săptămâni și pe ultimele 12 luni. Personal și ture arată orele planificate și lucrate, turele și notele închise de fiecare. Ingrediente arată ce e în stoc, ce e pe terminate, cât valorează și cât ai investit; acolo scrii prețul fiecărui ingredient. Fiecare filă se poate exporta ca fișier CSV și tipări. Se afișează și rambursările, iar o notă rambursată este marcată în listă, pe nota de plată și la Plăți online.',
         marks: {
           m1: 'Mergi la luna anterioară.',
           m2: 'Încasările zi de zi.',
@@ -990,7 +990,7 @@ const hu = {
       },
       closing: {
         title: 'Napi zárás',
-        body: 'A nap végén nézd meg a bevételt fizetési mód és ÁFA-kulcs szerint (az online kártyás fizetésekkel és borravalókkal együtt), számold meg a fiókban lévő készpénzt ahhoz képest, amennyi lennie kell, és zárd le a napot. Az újabb zárás kijavítja.',
+        body: 'A nap végén nézd meg a bevételt fizetési mód és ÁFA-kulcs szerint (az online kártyás fizetésekkel és borravalókkal együtt), számold meg a fiókban lévő készpénzt ahhoz képest, amennyi lennie kell, és zárd le a napot. Az újabb zárás kijavítja. Az aznapi visszatérítések a sztornózott tételektől külön szerepelnek.',
         marks: {
           m1: 'Bevétel fizetési mód és ÁFA szerint.',
           m2: 'A pénzfiók számolása.',
@@ -1093,7 +1093,7 @@ const hu = {
       },
       reports: {
         title: 'Kimutatások',
-        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Az Online fizetések oldal minden online fizetést felsorol a Stripe-hivatkozással. A vendégek értékelései és megjegyzései A vendégek véleménye alatt vannak. Ugyanezek a számok a tulajdonosi appokban is megvannak. A lista minden kifizetett számlája mutatja a fizetési bizonylat számát és egy „Fizetési bizonylat” hivatkozást, amely úgy nyitja meg, ahogy a vendégnek nyomtatják; a keresés ezzel a számmal is megtalálja a számlát (az előtagoddal vagy anélkül). A számla a fizetés napján érvényes cégadatokat, logót és borravaló-beállításokat őrzi meg, így a későbbi módosítás nem változtat a régi számlákon. Az oldalnak három füle van. Az Áttekintés a mai, a heti és a havi bevételt mutatja, napi és heti bontásban, valamint az utolsó 12 hónapra. A Személyzet és műszakok mindenki tervezett és ledolgozott óráit, műszakjait és lezárt számláit mutatja. A Hozzávalók azt, mi van készleten, mi fogy, mennyit ér és mennyit fektettél be; itt írhatod be minden hozzávaló árát. Minden fül exportálható CSV-fájlba és kinyomtatható.',
+        body: 'Havonta: napi bevétel, a legtöbbet eladott tételek, számlák, amit vásároltál a bevétel mellett, hűségkártya-számok, online kártyás fizetések (köztük a részfizetésekkel, tételekkel és borravalókkal) és a támogatási rész. Az Online fizetések oldal minden online fizetést felsorol a Stripe-hivatkozással. A vendégek értékelései és megjegyzései A vendégek véleménye alatt vannak. Ugyanezek a számok a tulajdonosi appokban is megvannak. A lista minden kifizetett számlája mutatja a fizetési bizonylat számát és egy „Fizetési bizonylat” hivatkozást, amely úgy nyitja meg, ahogy a vendégnek nyomtatják; a keresés ezzel a számmal is megtalálja a számlát (az előtagoddal vagy anélkül). A számla a fizetés napján érvényes cégadatokat, logót és borravaló-beállításokat őrzi meg, így a későbbi módosítás nem változtat a régi számlákon. Az oldalnak három füle van. Az Áttekintés a mai, a heti és a havi bevételt mutatja, napi és heti bontásban, valamint az utolsó 12 hónapra. A Személyzet és műszakok mindenki tervezett és ledolgozott óráit, műszakjait és lezárt számláit mutatja. A Hozzávalók azt, mi van készleten, mi fogy, mennyit ér és mennyit fektettél be; itt írhatod be minden hozzávaló árát. Minden fül exportálható CSV-fájlba és kinyomtatható. A visszatérítések is látszanak, és a visszatérített számla meg van jelölve a listában, a fizetési bizonylaton és az Online fizetések között.',
         marks: {
           m1: 'Ugrás a korábbi hónapra.',
           m2: 'Bevétel naponként.',
@@ -1266,7 +1266,7 @@ const it = {
       },
       closing: {
         title: 'Chiusura giornaliera',
-        body: 'A fine giornata vedi gli incassi per metodo di pagamento e aliquota IVA (pagamenti online con carta e mance inclusi), conta i contanti nel cassetto rispetto a quanto dovrebbero essere e chiudi la giornata. Chiudere di nuovo la corregge.',
+        body: 'A fine giornata vedi gli incassi per metodo di pagamento e aliquota IVA (pagamenti online con carta e mance inclusi), conta i contanti nel cassetto rispetto a quanto dovrebbero essere e chiudi la giornata. Chiudere di nuovo la corregge. I rimborsi del giorno sono elencati a parte rispetto agli articoli stornati.',
         marks: {
           m1: 'Incassi per metodo di pagamento e IVA.',
           m2: 'Il conteggio del cassetto.',
@@ -1369,7 +1369,7 @@ const it = {
       },
       reports: {
         title: 'Rapporti',
-        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. La pagina Pagamenti online elenca ogni pagamento online con il riferimento Stripe. Le valutazioni e i commenti degli ospiti sono in I pareri degli ospiti. Gli stessi dati sono nelle app del titolare. Ogni conto pagato nell’elenco mostra il numero della sua ricevuta di pagamento e un link «Ricevuta di pagamento» che la apre come viene stampata per l’ospite; la ricerca trova un conto anche con quel numero (con o senza il tuo prefisso). Un conto conserva i dati dell’esercente, il logo e le impostazioni delle mance del giorno del pagamento: le modifiche successive non cambiano i conti vecchi. La pagina ha tre schede. Generale mostra i ricavi di oggi, della settimana e del mese, per giorno, per settimana e degli ultimi 12 mesi. Personale e turni mostra le ore previste e lavorate, i turni e i conti chiusi di ogni persona. Ingredienti mostra cosa c’è in magazzino, cosa scarseggia, quanto vale e quanto hai investito; lì scrivi il prezzo di ogni ingrediente. Ogni scheda si può esportare in CSV e stampare.',
+        body: 'Ogni mese: incassi per giorno, più venduti, conti, ciò che hai acquistato accanto a ciò che hai incassato, numeri delle carte fedeltà, pagamenti online con carta (con quote, articoli e mance inclusi) e la quota di sostegno. La pagina Pagamenti online elenca ogni pagamento online con il riferimento Stripe. Le valutazioni e i commenti degli ospiti sono in I pareri degli ospiti. Gli stessi dati sono nelle app del titolare. Ogni conto pagato nell’elenco mostra il numero della sua ricevuta di pagamento e un link «Ricevuta di pagamento» che la apre come viene stampata per l’ospite; la ricerca trova un conto anche con quel numero (con o senza il tuo prefisso). Un conto conserva i dati dell’esercente, il logo e le impostazioni delle mance del giorno del pagamento: le modifiche successive non cambiano i conti vecchi. La pagina ha tre schede. Generale mostra i ricavi di oggi, della settimana e del mese, per giorno, per settimana e degli ultimi 12 mesi. Personale e turni mostra le ore previste e lavorate, i turni e i conti chiusi di ogni persona. Ingredienti mostra cosa c’è in magazzino, cosa scarseggia, quanto vale e quanto hai investito; lì scrivi il prezzo di ogni ingrediente. Ogni scheda si può esportare in CSV e stampare. Sono mostrati anche i rimborsi, e un conto rimborsato è segnato nell’elenco, sulla nota di pagamento e nei Pagamenti online.',
         marks: {
           m1: 'Vai al mese precedente.',
           m2: 'Incassi giorno per giorno.',
@@ -1542,7 +1542,7 @@ const es = {
       },
       closing: {
         title: 'Cierre diario',
-        body: 'Al final del día ves lo ingresado por método de pago y tipo de IVA (pagos online con tarjeta y propinas incluidos), cuentas el efectivo del cajón frente a lo que debería haber y cierras el día. Cerrar de nuevo lo corrige.',
+        body: 'Al final del día ves lo ingresado por método de pago y tipo de IVA (pagos online con tarjeta y propinas incluidos), cuentas el efectivo del cajón frente a lo que debería haber y cierras el día. Cerrar de nuevo lo corrige. Los reembolsos del día se muestran aparte de los artículos anulados.',
         marks: {
           m1: 'Ingresos por método de pago e IVA.',
           m2: 'El recuento del cajón.',
@@ -1645,7 +1645,7 @@ const es = {
       },
       reports: {
         title: 'Informes',
-        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. La página Pagos online lista cada pago online con la referencia de Stripe. Las valoraciones y comentarios de los clientes están en Opiniones de los clientes. Las mismas cifras están en las apps del propietario. Cada cuenta pagada de la lista muestra el número de su comprobante de pago y un enlace «Comprobante de pago» que lo abre tal como se imprime para el cliente; la búsqueda encuentra una cuenta también por ese número (con o sin tu prefijo). Una cuenta conserva los datos del local, el logo y los ajustes de propina del día en que se pagó, así que cambiarlos después no modifica las cuentas antiguas. La página tiene tres pestañas. General muestra los ingresos de hoy, de esta semana y de este mes, por día, por semana y de los últimos 12 meses. Personal y turnos muestra las horas previstas y trabajadas, los turnos y las cuentas cerradas de cada persona. Ingredientes muestra lo que hay en el almacén, lo que escasea, cuánto vale y cuánto has invertido; ahí escribes el precio de cada ingrediente. Cada pestaña se puede exportar a CSV e imprimir.',
+        body: 'Cada mes: ingresos por día, lo más vendido, cuentas, lo que compraste junto a lo que ingresaste, cifras de las tarjetas de fidelidad, pagos online con tarjeta (con las partes, artículos y propinas incluidos) y la parte de apoyo. La página Pagos online lista cada pago online con la referencia de Stripe. Las valoraciones y comentarios de los clientes están en Opiniones de los clientes. Las mismas cifras están en las apps del propietario. Cada cuenta pagada de la lista muestra el número de su comprobante de pago y un enlace «Comprobante de pago» que lo abre tal como se imprime para el cliente; la búsqueda encuentra una cuenta también por ese número (con o sin tu prefijo). Una cuenta conserva los datos del local, el logo y los ajustes de propina del día en que se pagó, así que cambiarlos después no modifica las cuentas antiguas. La página tiene tres pestañas. General muestra los ingresos de hoy, de esta semana y de este mes, por día, por semana y de los últimos 12 meses. Personal y turnos muestra las horas previstas y trabajadas, los turnos y las cuentas cerradas de cada persona. Ingredientes muestra lo que hay en el almacén, lo que escasea, cuánto vale y cuánto has invertido; ahí escribes el precio de cada ingrediente. Cada pestaña se puede exportar a CSV e imprimir. También se muestran los reembolsos, y una cuenta reembolsada aparece marcada en la lista, en la nota de pago y en Pagos en línea.',
         marks: {
           m1: 'Ve al mes anterior.',
           m2: 'Ingresos día a día.',

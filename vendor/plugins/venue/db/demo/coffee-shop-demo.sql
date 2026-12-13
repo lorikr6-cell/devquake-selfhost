@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0058_venue_stock_costs
+-- Requires venue migrations up to: 0059_venue_bill_refunds
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0058_venue_stock_costs');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0059_venue_bill_refunds');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -394,6 +394,11 @@ FROM (
          'Anna', UTC_TIMESTAMP() - INTERVAL 80 MINUTE, 95
 ) o
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM takeaway_orders x WHERE x.venue_id = @v);
+
+-- One refunded dish today, so the closing and the reports show a refund (only while there is none yet).
+INSERT INTO bill_voids (venue_id, day, table_name, name, qty, amount_minor, reason, voided_by)
+SELECT @v, UTC_DATE(), 'Pickup', 'Cappuccino', 1, ROUND(4 * @mult * @unit), '↩️ We got the order wrong', 'Anna'
+WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bill_voids x WHERE x.venue_id = @v AND x.reason LIKE '↩️%');
 
 -- ---- Gift cards and loyalty cards ----------------------------------------------------------------------------------------
 INSERT IGNORE INTO gift_cards (venue_id, code, initial_minor, balance_minor, sold_payment, sold_by)

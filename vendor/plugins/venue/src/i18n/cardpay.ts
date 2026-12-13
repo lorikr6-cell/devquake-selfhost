@@ -5,6 +5,8 @@ import { defineMessages } from './define';
 const en = {
   cardpay: {
     kindRefund: 'Takeaway to refund',
+    onlineRefunded: 'Refunded',
+    onlineToRefund: 'To be refunded',
     title: 'Card payments at the table (Stripe)',
     hint: 'Guests will be able to pay their bill by card on their phone, through your own Stripe account: the money goes straight to you and DevQuake never holds it. Paste a restricted Stripe API key (Checkout Sessions: write; Charges and Refunds: write, for refunds) and the webhook signing secret. They are stored encrypted and never shown again. In Stripe, add a webhook endpoint for the events checkout.session.completed and payment_intent.payment_failed.',
     apiKey: 'Restricted API key (rk_…)',
@@ -171,6 +173,8 @@ export const cardpayTexts = defineMessages(en, {
   de: {
     cardpay: {
       kindRefund: 'Außer-Haus: zurückzahlen',
+      onlineRefunded: 'Erstattet',
+      onlineToRefund: 'Noch zu erstatten',
       title: 'Kartenzahlung am Tisch (Stripe)',
       hint: 'Gäste können künftig ihre Rechnung mit der Karte auf dem Handy bezahlen, über Ihr eigenes Stripe-Konto: Das Geld geht direkt an Sie, DevQuake hält es nie. Fügen Sie einen eingeschränkten Stripe-API-Schlüssel (Checkout Sessions: Schreiben; Charges and Refunds: Schreiben, für Erstattungen) und das Webhook-Signaturgeheimnis ein. Sie werden verschlüsselt gespeichert und nie wieder angezeigt. Legen Sie in Stripe einen Webhook-Endpunkt für die Ereignisse checkout.session.completed und payment_intent.payment_failed an.',
       apiKey: 'Eingeschränkter API-Schlüssel (rk_…)',
@@ -342,6 +346,8 @@ export const cardpayTexts = defineMessages(en, {
   ro: {
     cardpay: {
       kindRefund: 'La pachet: de returnat',
+      onlineRefunded: 'Rambursată',
+      onlineToRefund: 'De rambursat',
       title: 'Plata cu cardul la masă (Stripe)',
       hint: 'Oaspeții vor putea plăti nota cu cardul de pe telefon, prin contul dvs. Stripe: banii merg direct la dvs., iar DevQuake nu îi ține niciodată. Lipiți o cheie API Stripe restricționată (Checkout Sessions: scriere; Charges and Refunds: scriere, pentru rambursări) și secretul de semnare al webhook-ului. Sunt stocate criptat și nu se mai afișează. În Stripe, adăugați un endpoint webhook pentru evenimentele checkout.session.completed și payment_intent.payment_failed.',
       apiKey: 'Cheie API restricționată (rk_…)',
@@ -510,6 +516,8 @@ export const cardpayTexts = defineMessages(en, {
   hu: {
     cardpay: {
       kindRefund: 'Elvitel: visszatérítendő',
+      onlineRefunded: 'Visszatérítve',
+      onlineToRefund: 'Visszatérítendő',
       title: 'Kártyás fizetés az asztalnál (Stripe)',
       hint: 'A vendégek a jövőben a telefonjukon kártyával fizethetik ki a számlát, a saját Stripe-fiókján keresztül: a pénz közvetlenül Önhöz érkezik, a DevQuake soha nem kezeli. Illesszen be egy korlátozott Stripe API-kulcsot (Checkout Sessions: írás; Charges and Refunds: írás, a visszatérítésekhez) és a webhook aláírási titkát. Titkosítva tároljuk őket, és soha többé nem mutatjuk meg. A Stripe-ban vegyen fel egy webhook végpontot a checkout.session.completed és payment_intent.payment_failed eseményhez.',
       apiKey: 'Korlátozott API-kulcs (rk_…)',
@@ -680,6 +688,8 @@ export const cardpayTexts = defineMessages(en, {
   it: {
     cardpay: {
       kindRefund: 'Asporto: da rimborsare',
+      onlineRefunded: 'Rimborsato',
+      onlineToRefund: 'Da rimborsare',
       title: 'Pagamento con carta al tavolo (Stripe)',
       hint: 'Gli ospiti potranno pagare il conto con la carta dal telefono, tramite il tuo account Stripe: il denaro arriva direttamente a te e DevQuake non lo tiene mai. Incolla una chiave API Stripe con restrizioni (Checkout Sessions: scrittura; Charges and Refunds: scrittura, per i rimborsi) e il segreto di firma del webhook. Vengono salvati cifrati e non più mostrati. In Stripe, aggiungi un endpoint webhook per l’evento checkout.session.completed e payment_intent.payment_failed.',
       apiKey: 'Chiave API con restrizioni (rk_…)',
@@ -851,6 +861,8 @@ export const cardpayTexts = defineMessages(en, {
   es: {
     cardpay: {
       kindRefund: 'Para llevar: a devolver',
+      onlineRefunded: 'Reembolsado',
+      onlineToRefund: 'Pendiente de reembolso',
       title: 'Pago con tarjeta en la mesa (Stripe)',
       hint: 'Los clientes podrán pagar su cuenta con tarjeta desde el móvil, con tu propia cuenta de Stripe: el dinero va directo a ti y DevQuake nunca lo retiene. Pega una clave de API de Stripe restringida (Checkout Sessions: escritura; Charges and Refunds: escritura, para reembolsos) y el secreto de firma del webhook. Se guardan cifrados y no se vuelven a mostrar. En Stripe, añade un endpoint de webhook para el evento checkout.session.completed y payment_intent.payment_failed.',
       apiKey: 'Clave de API restringida (rk_…)',

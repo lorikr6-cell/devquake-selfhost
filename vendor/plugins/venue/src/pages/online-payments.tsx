@@ -44,13 +44,21 @@ export default async function OnlinePayments({ ctx, searchParams }: PluginPagePr
       amountMinor: r.amountMinor,
       sessionId: r.sessionId,
     })),
-    ...(await onlinePaymentsOf(db, venue.id)),
+    ...(await onlinePaymentsOf(db, venue.id)).map((p) => ({
+      ...p,
+      tableName: p.takeaway
+        ? translator(locale, 'takeaway')(p.takeaway === 'delivery' ? 'kindDelivery' : 'kindPickup')
+        : p.tableName,
+    })),
   ];
+  const refundText = (p: (typeof all)[number]) =>
+    'refund' in p && p.refund ? t(p.refund === 'due' ? 'onlineToRefund' : 'onlineRefunded') : '';
   const shown = all.filter(
     (p) =>
       !q ||
       (p.tableName ?? '').toLowerCase().includes(q) ||
       kindText(p.kind).toLowerCase().includes(q) ||
+      refundText(p).toLowerCase().includes(q) ||
       (p.sessionId ?? '').toLowerCase().includes(q),
   );
   const tz = ctx.timeZone || 'UTC';
@@ -89,6 +97,11 @@ export default async function OnlinePayments({ ctx, searchParams }: PluginPagePr
                 {p.tableName ? `${p.tableName} · ` : ''}
                 {formatDateTime(p.at, tz, 'datetime', locale)}
               </p>
+              {refundText(p) ? (
+                <p className="text-sm font-semibold text-red-700 dark:text-red-400">
+                  ↩️ {refundText(p)}
+                </p>
+              ) : null}
               {p.sessionId ? (
                 <p className="break-all text-xs text-ink/60 dark:text-paper/60">
                   {t('onlineRef')}: {p.sessionId}

@@ -6,8 +6,8 @@ import { asPaid, parseSeller, sellerJson, type Seller } from './seller';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
 
-/** Only "the table or column is not there yet" (migration 0052): anything else must undo the payment. */
-function notMigrated(err: unknown): void {
+/** Only "the table or column is not there yet" (a migration): anything else must undo the payment. */
+export function notMigrated(err: unknown): void {
   const code = (err as { code?: string }).code;
   if (code !== 'ER_NO_SUCH_TABLE' && code !== 'ER_BAD_FIELD_ERROR') throw err;
 }

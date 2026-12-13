@@ -7,6 +7,7 @@ import { keysOf } from './card-payments-data';
 import type { Venue } from './data';
 import { reverseSale } from './floor';
 import { HttpError } from './http';
+import { markBillRefunded, markRefundSent } from './refunds-data';
 import { secretKeyFrom } from './secret-box';
 import { applyRecipe } from './stock';
 import { refundSession } from './stripe-api';
@@ -49,6 +50,7 @@ export async function cancelTakeaway(
     if (order.bill_id !== null) {
       const payment = await reverseSale(tx, venue, Number(order.bill_id), day, reason, by);
       if (!online) moneyBack = payment;
+      await markBillRefunded(tx, venue.id, Number(order.bill_id), online);
     }
     await tx.execute(
       // A handed-over order that was on a bill stays "handed over": it is refunded, not undone.
@@ -114,6 +116,7 @@ export async function refundOrder(
     if (!keys || !(await refundSession(keys.apiKey, pay.session_id, fetcher))) return false;
   }
   await markRefunded(db, venue.id, id);
+  await markRefundSent(db, venue.id, id);
   return true;
 }
 

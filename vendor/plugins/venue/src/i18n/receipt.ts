@@ -73,6 +73,9 @@ const en = {
     other: 'Paid (other)',
     notFiscal: 'This is a payment note, not a fiscal receipt.',
     thanks: 'Thank you for your visit!',
+    refunded: 'Refunded',
+    refundedOn: 'Refunded on {date}',
+    refundDue: 'The card refund is still to be sent.',
   },
   errors: {
     legalPrefix: 'The serial prefix may only have letters, digits and - / .',
@@ -153,6 +156,9 @@ export const receiptTexts = defineMessages(en, {
       other: 'Bezahlt (andere)',
       notFiscal: 'Dies ist ein Zahlungsbeleg, keine Fiskalquittung.',
       thanks: 'Danke für Ihren Besuch!',
+      refunded: 'Erstattet',
+      refundedOn: 'Erstattet am {date}',
+      refundDue: 'Die Erstattung auf die Karte steht noch aus.',
     },
     errors: {
       legalPrefix: 'Das Präfix darf nur Buchstaben, Ziffern und - / . enthalten.',
@@ -231,6 +237,9 @@ export const receiptTexts = defineMessages(en, {
       other: 'Plătit (altfel)',
       notFiscal: 'Aceasta este o notă de plată, nu un bon fiscal.',
       thanks: 'Vă mulțumim pentru vizită!',
+      refunded: 'Rambursată',
+      refundedOn: 'Rambursată la {date}',
+      refundDue: 'Rambursarea pe card încă trebuie trimisă.',
     },
     errors: {
       legalPrefix: 'Prefixul poate avea doar litere, cifre și - / .',
@@ -310,6 +319,9 @@ export const receiptTexts = defineMessages(en, {
       other: 'Fizetve (egyéb)',
       notFiscal: 'Ez fizetési összesítő, nem nyugta.',
       thanks: 'Köszönjük a látogatást!',
+      refunded: 'Visszatérítve',
+      refundedOn: 'Visszatérítve: {date}',
+      refundDue: 'A kártyás visszatérítés még hátravan.',
     },
     errors: {
       legalPrefix: 'Az előtag csak betűket, számjegyeket és - / . jeleket tartalmazhat.',
@@ -388,6 +400,9 @@ export const receiptTexts = defineMessages(en, {
       other: 'Pagato (altro)',
       notFiscal: 'Questo è un conto di pagamento, non uno scontrino fiscale.',
       thanks: 'Grazie per la visita!',
+      refunded: 'Rimborsato',
+      refundedOn: 'Rimborsato il {date}',
+      refundDue: 'Il rimborso sulla carta è ancora da inviare.',
     },
     errors: {
       legalPrefix: 'Il prefisso può contenere solo lettere, cifre e - / .',
@@ -466,6 +481,9 @@ export const receiptTexts = defineMessages(en, {
       other: 'Pagado (otro)',
       notFiscal: 'Esto es una nota de pago, no un ticket fiscal.',
       thanks: '¡Gracias por su visita!',
+      refunded: 'Reembolsado',
+      refundedOn: 'Reembolsado el {date}',
+      refundDue: 'El reembolso a la tarjeta aún está pendiente.',
     },
     errors: {
       legalPrefix: 'El prefijo solo puede tener letras, dígitos y - / .',

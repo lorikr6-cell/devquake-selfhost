@@ -1,4 +1,5 @@
 import type { PluginDatabase } from '@devquake/plugin-sdk';
+import { splitVoids } from './refunds';
 import { onlineOfDay } from './stripe-data';
 import { cashDifference, expectedCash, type ClosingInput } from './closing';
 
@@ -219,7 +220,7 @@ export async function saveClosing(
       totals.tip,
       totals.bills,
       totals.discount,
-      voids.reduce((a, v) => a + v.amount, 0),
+      splitVoids(voids).voided,
       input.note || null,
     ],
   );

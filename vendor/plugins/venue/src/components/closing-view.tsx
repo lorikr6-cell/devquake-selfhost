@@ -5,6 +5,7 @@ import { navButton } from '../lib/ui-classes';
 import { useState } from 'react';
 import { Link, formatDateTime, useLocale, useT } from '@devquake/ui';
 import { formatMinor, parsePrice } from '../lib/model';
+import { splitVoids } from '../lib/refunds';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { Status } from './status';
 
@@ -124,6 +125,7 @@ export function ClosingView({
   }
 
   const row = 'flex justify-between gap-3';
+  const split = splitVoids(report.voids);
   return (
     <div className="space-y-6">
       <form method="get" className="flex flex-wrap items-end gap-2 print:hidden">
@@ -215,10 +217,14 @@ export function ClosingView({
             </p>
             <p className={row}>
               <span>{t('voids')}</span>
-              <span className="tabular-nums">
-                {money(report.voids.reduce((a, v) => a + v.amount, 0))}
-              </span>
+              <span className="tabular-nums">{money(split.voided)}</span>
             </p>
+            {split.refunded > 0 ? (
+              <p className={row}>
+                <span>{t('refunds')}</span>
+                <span className="tabular-nums">{money(split.refunded)}</span>
+              </p>
+            ) : null}
             <h3 className="pt-2 text-sm font-semibold">{t('byMethod')}</h3>
             {(['cash', 'card', 'other'] as const).map((m) => (
               <p key={m} className={`${row} text-sm`}>
@@ -244,22 +250,29 @@ export function ClosingView({
         )}
       </section>
 
-      {report.voids.length ? (
-        <section className="space-y-1">
-          <h2 className="font-semibold">{t('voidList')}</h2>
-          <ul className="divide-y divide-ink/10 rounded-lg border border-ink/10 text-sm dark:divide-paper/10 dark:border-paper/10">
-            {report.voids.map((v, i) => (
-              <li key={i} className="flex flex-wrap justify-between gap-2 p-3">
-                <span>
-                  {v.qty}× {v.name}
-                  {v.tableName ? ` · ${v.tableName}` : ''} — “{v.reason}” ({v.by})
-                </span>
-                <span className="tabular-nums">{money(v.amount)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      {(
+        [
+          ['voidList', split.voids],
+          ['refundList', split.refunds],
+        ] as const
+      ).map(([title, list]) =>
+        list.length ? (
+          <section key={title} className="space-y-1">
+            <h2 className="font-semibold">{t(title)}</h2>
+            <ul className="divide-y divide-ink/10 rounded-lg border border-ink/10 text-sm dark:divide-paper/10 dark:border-paper/10">
+              {list.map((v, i) => (
+                <li key={i} className="flex flex-wrap justify-between gap-2 p-3">
+                  <span>
+                    {v.qty}× {v.name}
+                    {v.tableName ? ` · ${v.tableName}` : ''} — “{v.reason}” ({v.by})
+                  </span>
+                  <span className="tabular-nums">{money(v.amount)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null,
+      )}
 
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <h2 className="font-semibold">{t('cash')}</h2>
