@@ -2,8 +2,9 @@ import type { PluginDatabase } from '@devquake/plugin-sdk';
 import { billTotals } from './bill';
 import type { StripeMode } from './card-payments';
 import type { Venue } from './data';
-import { cardPayAvailable, SESSION_GAP_SECONDS, SESSION_MINUTES } from './stripe-data';
-import { coversBill, readCreated, sessionForm, stripeAmount, type PaidEvent } from './stripe';
+import { cardPayAvailable, SESSION_GAP_SECONDS } from './stripe-data';
+import { coversBill, sessionExpiry, sessionForm, stripeAmount, type PaidEvent } from './stripe';
+import { createSession } from './stripe-api';
 import {
   MAX_TIPS_PER_BILL,
   TIP_NOTICE_HOURS,
@@ -93,26 +94,15 @@ export async function startTipCheckout(
     currency: venue.currency,
     successUrl: `${baseUrl}/b/${bill.code}?tip=1`,
     cancelUrl: `${baseUrl}/b/${bill.code}`,
-    expiresAt: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60 + 60,
+    expiresAt: sessionExpiry(),
     kind: 'tip',
   });
-  let created;
-  try {
-    const res = await fetcher('https://api.stripe.com/v1/checkout/sessions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${keys.apiKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Idempotency-Key': `venue-${venue.id}-tip-${bill.id}-${amount}-${past.length}`,
-      },
-      body: form.toString(),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) return { ok: false, error: 'cardPayFailed' };
-    created = readCreated(await res.json());
-  } catch {
-    return { ok: false, error: 'cardPayFailed' };
-  }
+  const created = await createSession(
+    keys.apiKey,
+    `venue-${venue.id}-tip-${bill.id}-${amount}-${past.length}`,
+    form,
+    fetcher,
+  );
   if (!created) return { ok: false, error: 'cardPayFailed' };
   await db.execute(
     `INSERT INTO bill_tips (bill_id, venue_id, session_id, url, amount_minor, created_at)

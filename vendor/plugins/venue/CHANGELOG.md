@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.113.1
+
+- Fixed: paying by card at the table, leaving a tip and paying a share failed with newer Stripe accounts ("The card payment page could not be opened"). Trying again after a failed attempt now works too.
+
 ## 0.113.0
 
 - The public pages of a demo venue (its menu, venue page and booking form) now open only for you, signed in, or from one of its table codes. Nobody else can send a demo a test order or booking.

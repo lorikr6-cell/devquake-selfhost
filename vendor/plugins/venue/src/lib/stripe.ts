@@ -66,11 +66,19 @@ export interface SessionInput {
   kind?: 'bill' | 'tip' | 'part';
 }
 
+/**
+ * When a new session ends (Unix seconds): 31 minutes after the start of the next minute, so it is over Stripe's
+ * 30-minute floor and two taps in the same minute ask for exactly the same thing.
+ */
+export function sessionExpiry(now: number = Date.now()): number {
+  return Math.ceil(now / 60_000) * 60 + 31 * 60;
+}
+
 /** The form fields for POST /v1/checkout/sessions (one payment of the whole bill, cards only). */
 export function sessionForm(i: SessionInput): URLSearchParams {
   const p = new URLSearchParams();
   p.set('mode', 'payment');
-  p.set('payment_method_types[0]', 'card');
+  p.set('allowed_payment_method_types[0]', 'card');
   p.set('line_items[0][quantity]', '1');
   p.set('line_items[0][price_data][currency]', i.currency.toLowerCase());
   p.set('line_items[0][price_data][unit_amount]', String(i.amount));

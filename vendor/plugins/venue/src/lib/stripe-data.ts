@@ -5,11 +5,12 @@ import { billOfVenue, finalizeBill, prepaidOf } from './floor';
 import {
   coversBill,
   fromStripeAmount,
-  readCreated,
+  sessionExpiry,
   sessionForm,
   stripeAmount,
   type PaidEvent,
 } from './stripe';
+import { createSession } from './stripe-api';
 import type { StripeMode } from './card-payments';
 
 type Db = Omit<PluginDatabase, 'transaction'>;
@@ -21,8 +22,7 @@ type Db = Omit<PluginDatabase, 'transaction'>;
 /** At most this many sessions per bill, and this many seconds between two. */
 export const MAX_SESSIONS_PER_BILL = 10;
 export const SESSION_GAP_SECONDS = 20;
-/** A session lives 30 minutes (Stripe's shortest); an unpaid one younger than this is reused. */
-export const SESSION_MINUTES = 30;
+/** A session lives about 30 minutes (`sessionExpiry`); an unpaid one younger than this is reused. */
 const REUSE_MINUTES = 25;
 export const EVENT_KEEP_DAYS = 90;
 
@@ -111,25 +111,14 @@ export async function startCheckout(
     currency: venue.currency,
     successUrl: `${baseUrl}/b/${code}?paid=1`,
     cancelUrl: `${baseUrl}/b/${code}`,
-    expiresAt: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60 + 60,
+    expiresAt: sessionExpiry(),
   });
-  let created;
-  try {
-    const res = await fetcher('https://api.stripe.com/v1/checkout/sessions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${keys.apiKey}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Idempotency-Key': `venue-${venue.id}-bill-${billId}-${total}-${past.length}`,
-      },
-      body: form.toString(),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) return { ok: false, error: 'cardPayFailed' };
-    created = readCreated(await res.json());
-  } catch {
-    return { ok: false, error: 'cardPayFailed' };
-  }
+  const created = await createSession(
+    keys.apiKey,
+    `venue-${venue.id}-bill-${billId}-${total}-${past.length}`,
+    form,
+    fetcher,
+  );
   if (!created) return { ok: false, error: 'cardPayFailed' };
   await db.execute(
     'INSERT INTO bill_pay_sessions (bill_id, venue_id, session_id, url, amount_minor, created_at) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())',
