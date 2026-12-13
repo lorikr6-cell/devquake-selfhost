@@ -41,7 +41,7 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
     return Response.json({ code: 'bot' }, { headers: { 'Cache-Control': 'no-store' } });
   const contact = checkContact(raw, { pickup: settings.pickupOn, delivery: settings.deliveryOn });
   if (!contact.ok) return fail(400, contact.code);
-  // Optional: where to send the order number and link. Used for that one email and not stored.
+  // Optional: where to send the order number and link, and later the venue's answer.
   const email = ctx.guestMail ? guestEmail(raw.email) : null;
   if (email === undefined) return fail(400, 'takeawayEmail');
   const menu = await menuOf(db, venue.id);
@@ -61,7 +61,7 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const payFirst = offer === 'required';
   const order = await placeTakeaway(db, venue.id, contact.contact, lines, menu.items, payFirst);
   if (order === 'busy') return fail(429, 'takeawayBusy');
-  const mail = email ? await sendOrderEmail(ctx, venue, order, email, payFirst) : undefined;
+  const mail = email ? await sendOrderEmail(db, ctx, venue, order, email, payFirst) : undefined;
   if (payFirst) {
     // Straight to Stripe's page; if that fails, the guest's own page has the button to try again.
     const keys = await keysOf(db, venue.id, secret!);

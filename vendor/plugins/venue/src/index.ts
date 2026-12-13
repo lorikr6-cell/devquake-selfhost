@@ -5,14 +5,14 @@ export default definePlugin({
   manifest: {
     id: 'venue',
     name: 'Venue',
-    version: '0.125.0',
+    version: '0.126.0',
     description:
       'The business side of a café, bistro, fast food or bar: the venue with its country’s VAT rates, a menu with allergens, staff with PINs for a shared tablet, and a public menu for guests.',
     status: 'active',
     // Own MySQL database from VENUE_DB_* (ADR 0007).
     database: true,
     // Emails to a guest who typed their own address (ADR 0118): the venue's answer to a booking, and the number
-    // and link of a takeaway order.
+    // and link of a takeaway order, then the venue's answer to it.
     guestEmails: {},
     // The DevQuake owner's PayPal link for the owners' voluntary support share (ADR 0119): the same
     // link as /admin-cp > Monetization > PayPal (a plugin cannot read the host's settings).

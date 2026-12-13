@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.126.0
+
+- A takeaway guest who left an email address now also hears when the order is accepted (with the time it should be ready), refused or cancelled. The address is deleted once the order is handed over, refused or cancelled.
+
 ## 0.125.0
 
 - When ordering takeaway or delivery, a guest can leave an email address and gets one email with the order number and a link to the order. The address is not kept.

@@ -8,6 +8,7 @@ import { billTakeaway } from './floor';
 import { formatMinor } from './model';
 import type { TakeawayOrder } from './takeaway-data';
 import { markRefundDue, refundOrder } from './takeaway-cancel-data';
+import { tellGuestOfOrder } from './takeaway-mail-send';
 import { isPaidOrder } from './takeaway-pay-data';
 
 /**
@@ -21,6 +22,8 @@ export async function afterMove(
   by: string,
   ctx: PluginContext,
 ) {
+  // A guest who left an email address hears the answer (and it is forgotten once the order is over).
+  await tellGuestOfOrder(db, venue, order.id, ctx);
   if (order.status !== 'done' && order.status !== 'refused') return;
   if (!(await isPaidOrder(db, venue.id, order.id))) return;
   if (order.status === 'done') {

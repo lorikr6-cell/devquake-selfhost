@@ -162,7 +162,7 @@ const en = {
     scanOpenApp: 'Open in the waiters’ app',
     yourEmail: 'Email (optional)',
     emailHint:
-      'We email you the order number and a link to your order, once. The address is not kept.',
+      'We email you the order number, a link and the venue’s answer. The address is deleted once the order is handed over, refused or cancelled.',
     mailSent: 'We emailed you the order number and the link to this page.',
     mailFailed: 'The email could not be sent. Keep this page or save its address.',
     mailSubject: '{venue}: your order #{number}',
@@ -173,7 +173,21 @@ const en = {
     mailShow:
       'Open your order to follow it. Once the venue accepts it, the page shows the QR code to show when you get your order.',
     mailFooter:
-      'You get this email because this address was typed while ordering at {venue}. It was used once and not kept.',
+      'You get this email because this address was typed while ordering at {venue}. It is deleted once the order is handed over, refused or cancelled.',
+    mailAgain: 'We email you again when the venue answers.',
+    mailAcceptedSubject: '{venue}: order #{number} accepted',
+    mailAcceptedHeading: 'Order #{number} accepted',
+    mailAccepted: '{venue} accepted your order.',
+    mailReadyAt: 'It should be ready around {time}.',
+    mailQr: 'Show the QR code on your order page when you get it.',
+    mailRefusedSubject: '{venue}: order #{number} not accepted',
+    mailRefusedHeading: 'Order #{number} was not accepted',
+    mailRefused: '{venue} could not take your order.',
+    mailCancelledSubject: '{venue}: order #{number} cancelled',
+    mailCancelledHeading: 'Order #{number} was cancelled',
+    mailCancelled: '{venue} cancelled your order.',
+    mailReason: 'Reason: {reason}',
+    mailMoneyBack: 'What you paid by card is returned to you.',
     mailButton: 'See your order',
     keepLink:
       'Keep this page open or save its address to see the state later. It is deleted 30 days after the order.',
@@ -368,7 +382,7 @@ export const takeawayTexts = defineMessages(en, {
       scanOpenApp: 'In der Kellner-App öffnen',
       yourEmail: 'E-Mail (freiwillig)',
       emailHint:
-        'Wir schicken dir einmal die Bestellnummer und einen Link zu deiner Bestellung. Die Adresse wird nicht gespeichert.',
+        'Wir schicken dir Bestellnummer, Link und die Antwort des Lokals. Die Adresse wird gelöscht, sobald die Bestellung übergeben, abgelehnt oder storniert ist.',
       mailSent: 'Wir haben dir die Bestellnummer und den Link zu dieser Seite geschickt.',
       mailFailed:
         'Die E-Mail konnte nicht gesendet werden. Lass diese Seite offen oder speichere ihre Adresse.',
@@ -380,7 +394,21 @@ export const takeawayTexts = defineMessages(en, {
       mailShow:
         'Öffne deine Bestellung, um sie zu verfolgen. Sobald sie angenommen ist, zeigt die Seite den QR-Code für die Abholung.',
       mailFooter:
-        'Du erhältst diese E-Mail, weil diese Adresse beim Bestellen bei {venue} eingegeben wurde. Sie wurde einmal verwendet und nicht gespeichert.',
+        'Du erhältst diese E-Mail, weil diese Adresse beim Bestellen bei {venue} eingegeben wurde. Sie wird gelöscht, sobald die Bestellung übergeben, abgelehnt oder storniert ist.',
+      mailAgain: 'Wir melden uns wieder per E-Mail, sobald das Lokal antwortet.',
+      mailAcceptedSubject: '{venue}: Bestellung #{number} angenommen',
+      mailAcceptedHeading: 'Bestellung #{number} angenommen',
+      mailAccepted: '{venue} hat deine Bestellung angenommen.',
+      mailReadyAt: 'Sie sollte gegen {time} fertig sein.',
+      mailQr: 'Zeig bei der Übergabe den QR-Code auf deiner Bestellseite.',
+      mailRefusedSubject: '{venue}: Bestellung #{number} nicht angenommen',
+      mailRefusedHeading: 'Bestellung #{number} wurde nicht angenommen',
+      mailRefused: '{venue} konnte deine Bestellung nicht annehmen.',
+      mailCancelledSubject: '{venue}: Bestellung #{number} storniert',
+      mailCancelledHeading: 'Bestellung #{number} wurde storniert',
+      mailCancelled: '{venue} hat deine Bestellung storniert.',
+      mailReason: 'Grund: {reason}',
+      mailMoneyBack: 'Deine Kartenzahlung wird dir erstattet.',
       mailButton: 'Bestellung ansehen',
       keepLink:
         'Lass diese Seite offen oder speichere ihre Adresse, um den Stand später zu sehen. Sie wird 30 Tage nach der Bestellung gelöscht.',
@@ -570,7 +598,7 @@ export const takeawayTexts = defineMessages(en, {
       scanOpenApp: 'Deschide în aplicația ospătarilor',
       yourEmail: 'Email (opțional)',
       emailHint:
-        'Îți trimitem o singură dată numărul comenzii și un link către ea. Adresa nu este păstrată.',
+        'Îți trimitem numărul comenzii, un link și răspunsul localului. Adresa se șterge după ce comanda este predată, refuzată sau anulată.',
       mailSent: 'Ți-am trimis pe email numărul comenzii și linkul către această pagină.',
       mailFailed: 'Emailul nu a putut fi trimis. Păstrează această pagină sau salvează adresa ei.',
       mailSubject: '{venue}: comanda ta #{number}',
@@ -581,7 +609,21 @@ export const takeawayTexts = defineMessages(en, {
       mailShow:
         'Deschide comanda ca să o urmărești. După ce este acceptată, pagina arată codul QR pe care îl prezinți la primire.',
       mailFooter:
-        'Primești acest email deoarece adresa a fost introdusă la o comandă la {venue}. A fost folosită o singură dată și nu este păstrată.',
+        'Primești acest email deoarece adresa a fost introdusă la o comandă la {venue}. Se șterge după ce comanda este predată, refuzată sau anulată.',
+      mailAgain: 'Îți scriem din nou când localul răspunde.',
+      mailAcceptedSubject: '{venue}: comanda #{number} acceptată',
+      mailAcceptedHeading: 'Comanda #{number} a fost acceptată',
+      mailAccepted: '{venue} a acceptat comanda ta.',
+      mailReadyAt: 'Ar trebui să fie gata în jurul orei {time}.',
+      mailQr: 'Arată codul QR de pe pagina comenzii când o primești.',
+      mailRefusedSubject: '{venue}: comanda #{number} nu a fost acceptată',
+      mailRefusedHeading: 'Comanda #{number} nu a fost acceptată',
+      mailRefused: '{venue} nu a putut prelua comanda ta.',
+      mailCancelledSubject: '{venue}: comanda #{number} anulată',
+      mailCancelledHeading: 'Comanda #{number} a fost anulată',
+      mailCancelled: '{venue} a anulat comanda ta.',
+      mailReason: 'Motiv: {reason}',
+      mailMoneyBack: 'Suma plătită cu cardul îți este returnată.',
       mailButton: 'Vezi comanda',
       keepLink:
         'Ține această pagină deschisă sau salvează adresa ei ca să vezi starea mai târziu. Se șterge la 30 de zile după comandă.',
@@ -772,7 +814,7 @@ export const takeawayTexts = defineMessages(en, {
       scanOpenApp: 'Megnyitás a pincérek alkalmazásában',
       yourEmail: 'E-mail (nem kötelező)',
       emailHint:
-        'Egyszer elküldjük a rendelés számát és a rendelésedre mutató linket. A címet nem tároljuk.',
+        'E-mailben küldjük a rendelés számát, egy linket és a hely válaszát. A címet töröljük, amint a rendelést átadták, elutasították vagy lemondták.',
       mailSent: 'Elküldtük e-mailben a rendelés számát és az oldal linkjét.',
       mailFailed:
         'Az e-mailt nem sikerült elküldeni. Tartsd nyitva ezt az oldalt, vagy mentsd el a címét.',
@@ -784,7 +826,21 @@ export const takeawayTexts = defineMessages(en, {
       mailShow:
         'Nyisd meg a rendelésed a követéséhez. Elfogadás után az oldal mutatja az átvételkor felmutatandó QR-kódot.',
       mailFooter:
-        'Azért kapod ezt a levelet, mert ezt a címet adták meg egy rendelésnél itt: {venue}. Egyszer használtuk, nem tároljuk.',
+        'Azért kapod ezt a levelet, mert ezt a címet adták meg egy rendelésnél itt: {venue}. Töröljük, amint a rendelést átadták, elutasították vagy lemondták.',
+      mailAgain: 'Újra írunk, amikor a hely válaszol.',
+      mailAcceptedSubject: '{venue}: a(z) #{number} rendelés elfogadva',
+      mailAcceptedHeading: 'A(z) #{number} rendelést elfogadták',
+      mailAccepted: '{venue} elfogadta a rendelésedet.',
+      mailReadyAt: 'Várhatóan {time} körül lesz kész.',
+      mailQr: 'Átvételkor mutasd meg a rendelés oldalán lévő QR-kódot.',
+      mailRefusedSubject: '{venue}: a(z) #{number} rendelést nem fogadták el',
+      mailRefusedHeading: 'A(z) #{number} rendelést nem fogadták el',
+      mailRefused: '{venue} nem tudta vállalni a rendelésedet.',
+      mailCancelledSubject: '{venue}: a(z) #{number} rendelés lemondva',
+      mailCancelledHeading: 'A(z) #{number} rendelést lemondták',
+      mailCancelled: '{venue} lemondta a rendelésedet.',
+      mailReason: 'Indok: {reason}',
+      mailMoneyBack: 'A kártyával fizetett összeget visszakapod.',
       mailButton: 'Rendelés megnyitása',
       keepLink:
         'Hagyd nyitva ezt az oldalt, vagy mentsd el a címét, hogy később is lásd az állapotot. A rendelés után 30 nappal törlődik.',
@@ -974,7 +1030,7 @@ export const takeawayTexts = defineMessages(en, {
       scanOpenApp: 'Apri nell’app dei camerieri',
       yourEmail: 'Email (facoltativa)',
       emailHint:
-        'Ti inviamo una sola volta il numero dell’ordine e un link. L’indirizzo non viene conservato.',
+        'Ti inviamo il numero dell’ordine, un link e la risposta del locale. L’indirizzo viene cancellato quando l’ordine è consegnato, rifiutato o annullato.',
       mailSent: 'Ti abbiamo inviato il numero dell’ordine e il link a questa pagina.',
       mailFailed:
         'Non è stato possibile inviare l’email. Tieni aperta questa pagina o salva il suo indirizzo.',
@@ -986,7 +1042,21 @@ export const takeawayTexts = defineMessages(en, {
       mailShow:
         'Apri il tuo ordine per seguirlo. Quando il locale lo accetta, la pagina mostra il codice QR da esibire al ritiro.',
       mailFooter:
-        'Ricevi questa email perché l’indirizzo è stato inserito ordinando da {venue}. È stato usato una sola volta e non conservato.',
+        'Ricevi questa email perché l’indirizzo è stato inserito ordinando da {venue}. Viene cancellato quando l’ordine è consegnato, rifiutato o annullato.',
+      mailAgain: 'Ti scriviamo di nuovo quando il locale risponde.',
+      mailAcceptedSubject: '{venue}: ordine #{number} accettato',
+      mailAcceptedHeading: 'Ordine #{number} accettato',
+      mailAccepted: '{venue} ha accettato il tuo ordine.',
+      mailReadyAt: 'Dovrebbe essere pronto verso le {time}.',
+      mailQr: 'Alla consegna mostra il codice QR sulla pagina dell’ordine.',
+      mailRefusedSubject: '{venue}: ordine #{number} non accettato',
+      mailRefusedHeading: 'L’ordine #{number} non è stato accettato',
+      mailRefused: '{venue} non ha potuto prendere il tuo ordine.',
+      mailCancelledSubject: '{venue}: ordine #{number} annullato',
+      mailCancelledHeading: 'L’ordine #{number} è stato annullato',
+      mailCancelled: '{venue} ha annullato il tuo ordine.',
+      mailReason: 'Motivo: {reason}',
+      mailMoneyBack: 'L’importo pagato con carta ti viene restituito.',
       mailButton: 'Vedi il tuo ordine',
       keepLink:
         'Tieni aperta questa pagina o salva il suo indirizzo per vedere lo stato più tardi. Viene eliminata 30 giorni dopo l’ordine.',
@@ -1177,7 +1247,7 @@ export const takeawayTexts = defineMessages(en, {
       scanOpenApp: 'Abrir en la app de camareros',
       yourEmail: 'Correo (opcional)',
       emailHint:
-        'Te enviamos una sola vez el número de pedido y un enlace. La dirección no se guarda.',
+        'Te enviamos el número de pedido, un enlace y la respuesta del local. La dirección se borra cuando el pedido se entrega, se rechaza o se cancela.',
       mailSent: 'Te hemos enviado el número de pedido y el enlace a esta página.',
       mailFailed: 'No se pudo enviar el correo. Deja abierta esta página o guarda su dirección.',
       mailSubject: '{venue}: tu pedido #{number}',
@@ -1188,7 +1258,21 @@ export const takeawayTexts = defineMessages(en, {
       mailShow:
         'Abre tu pedido para seguirlo. Cuando el local lo acepte, la página mostrará el código QR que enseñas al recogerlo.',
       mailFooter:
-        'Recibes este correo porque esta dirección se escribió al pedir en {venue}. Se usó una sola vez y no se guarda.',
+        'Recibes este correo porque esta dirección se escribió al pedir en {venue}. Se borra cuando el pedido se entrega, se rechaza o se cancela.',
+      mailAgain: 'Te escribimos de nuevo cuando el local responda.',
+      mailAcceptedSubject: '{venue}: pedido #{number} aceptado',
+      mailAcceptedHeading: 'Pedido #{number} aceptado',
+      mailAccepted: '{venue} ha aceptado tu pedido.',
+      mailReadyAt: 'Debería estar listo hacia las {time}.',
+      mailQr: 'Enseña el código QR de la página del pedido al recogerlo.',
+      mailRefusedSubject: '{venue}: pedido #{number} no aceptado',
+      mailRefusedHeading: 'El pedido #{number} no se ha aceptado',
+      mailRefused: '{venue} no ha podido aceptar tu pedido.',
+      mailCancelledSubject: '{venue}: pedido #{number} cancelado',
+      mailCancelledHeading: 'El pedido #{number} se ha cancelado',
+      mailCancelled: '{venue} ha cancelado tu pedido.',
+      mailReason: 'Motivo: {reason}',
+      mailMoneyBack: 'Se te devuelve lo que pagaste con tarjeta.',
       mailButton: 'Ver tu pedido',
       keepLink:
         'Deja abierta esta página o guarda su dirección para ver el estado más tarde. Se borra 30 días después del pedido.',

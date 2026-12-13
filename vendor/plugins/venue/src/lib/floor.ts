@@ -3,6 +3,7 @@ import { serialNumberOf } from './receipt';
 import { keepSeller } from './seller-data';
 import { savePayNote } from './pay-note-data';
 import { isPaidOrder } from './takeaway-pay-data';
+import { forgetGuestContact } from './takeaway-guest-contact';
 import type { KeptLine, TakeawayKind } from './takeaway';
 import { lineCourse, nextCourse } from './courses';
 import type { PluginDatabase } from '@devquake/plugin-sdk';
@@ -691,7 +692,7 @@ export async function billTakeaway(
   /** A gift card, several methods, a stamp card and its reward, as on a table's bill (0.123.0). */
   extras: TakeawayPayment = {},
 ): Promise<number | null> {
-  return db.transaction(async (tx) => {
+  const billed = await db.transaction(async (tx) => {
     const [order] = await tx.query<{
       kind: TakeawayKind;
       status: string;
@@ -783,6 +784,9 @@ export async function billTakeaway(
     );
     return billId;
   });
+  // Handed over: nothing more is emailed to the guest.
+  if (billed !== null) await forgetGuestContact(db, venue.id, orderId);
+  return billed;
 }
 
 /** What guests paid online in parts toward this open bill (migration 0039); 0 while the table is missing. */
