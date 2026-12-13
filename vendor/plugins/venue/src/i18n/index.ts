@@ -15,6 +15,7 @@ import { giftTexts } from './gift';
 import { loyaltyTexts } from './loyalty';
 import { manualTexts } from './manual';
 import { receiptTexts } from './receipt';
+import { reportTexts } from './reports';
 import { screens } from './screens';
 import { supplierTexts } from './suppliers';
 import { supportTexts } from './support';
@@ -50,6 +51,7 @@ const catalogOf = (l: Locale): Messages => {
     takeaway: takeawayTexts[l].takeaway as Messages,
     vip: vipTexts[l].vip as Messages,
     receipt: receiptTexts[l].receipt as Messages,
+    rep: reportTexts[l].rep as Messages,
     booking: bookingTexts[l].booking as Messages,
     // Online booking adds texts to the reservations page: its namespace and its `status` merge.
     reservations: {

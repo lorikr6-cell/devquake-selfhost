@@ -7,11 +7,12 @@ import type { Venue } from './data';
 import { billTakeaway } from './floor';
 import { formatMinor } from './model';
 import type { TakeawayOrder } from './takeaway-data';
+import { markRefundDue, refundOrder } from './takeaway-cancel-data';
 import { isPaidOrder } from './takeaway-pay-data';
 
 /**
- * Handed over: the paid order goes on a paid card bill. Refused: the owner and the staff on shift are reminded that
- * the money has to be given back in Stripe (the venue's key cannot do refunds).
+ * Handed over: the paid order goes on a paid card bill. Refused: the payment is refunded through Stripe, and when
+ * that is not possible the owner and the staff on shift are reminded to give it back there.
  */
 export async function afterMove(
   db: PluginDatabase,
@@ -35,6 +36,9 @@ export async function afterMove(
     ).catch((error) => console.error('venue: paid takeaway order not billed', error));
     return;
   }
+  // Refused after paying: send the money back at once; only when that fails are the staff asked to do it.
+  await markRefundDue(db, venue.id, order.id);
+  if (await refundOrder(db, venue, order.id).catch(() => false)) return;
   await pushCall(
     db,
     venue.id,

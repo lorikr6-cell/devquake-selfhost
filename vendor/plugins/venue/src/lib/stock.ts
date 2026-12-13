@@ -154,6 +154,16 @@ export async function changeStock(
      VALUES (?, ?, ?, ?, ?, ?)`,
     [venueId, ingredientId, round3(after - before), kind, ref, by],
   );
+  // A delivery is money spent: kept with today's price for the reports (tolerant: migration 0058).
+  if (kind === 'delivery' && qty > 0)
+    await db
+      .execute(
+        `INSERT INTO stock_purchases (venue_id, ingredient_id, name, unit, qty, amount_minor, at)
+         SELECT venue_id, id, name, unit, ?, ROUND(unit_cost * ?), UTC_TIMESTAMP()
+           FROM ingredients WHERE id = ? AND venue_id = ?`,
+        [round3(qty), round3(qty), ingredientId, venueId],
+      )
+      .catch(() => undefined);
   return true;
 }
 

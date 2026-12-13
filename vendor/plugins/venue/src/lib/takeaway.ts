@@ -15,7 +15,15 @@ export const PER_PHONE_WAITING = 2;
 export const PER_HOUR_MAX = 30;
 /** Orders (with the guest's contact) are deleted after this many days. */
 export const KEEP_DAYS = 30;
-export const STATUSES = ['waiting', 'accepted', 'ready', 'done', 'refused', 'unpaid'] as const;
+export const STATUSES = [
+  'waiting',
+  'accepted',
+  'ready',
+  'done',
+  'refused',
+  'unpaid',
+  'cancelled',
+] as const;
 /** Paying by card when ordering: not offered, the guest may, or the order is only sent once paid. */
 export const ONLINE_PAYS = ['off', 'may', 'required'] as const;
 export type OnlinePay = (typeof ONLINE_PAYS)[number];
@@ -137,8 +145,14 @@ export const NEXT: Record<TakeawayStatus, TakeawayStatus[]> = {
   refused: [],
   // Waits for the guest's payment: only Stripe's confirmation moves it on, never the staff.
   unpaid: [],
+  // Cancelling has its own route (a reason, a refund): never a plain move.
+  cancelled: [],
 };
 export const mayMove = (from: TakeawayStatus, to: TakeawayStatus) => NEXT[from].includes(to);
+
+/** How the money of a cancelled or refunded order went back; 'due': a card payment still to be refunded. */
+export type MoneyBack = 'due' | 'stripe' | 'cash' | 'card' | 'other';
+export const CANCEL_REASON_MAX = 120;
 
 /** A line of an order as it is kept: the item (0 when unknown), its station and what the guest wished. */
 export interface KeptLine {

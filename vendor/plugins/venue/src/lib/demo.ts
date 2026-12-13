@@ -37,6 +37,7 @@ import { addReservation, setReservationStatus } from './reservations-data';
 import { checkOrder, placeOrder } from './guest-orders';
 import { allergenMask, type Station } from './model';
 import { markReady } from './station';
+import { saveUnitCost } from './reports-data';
 import { changeStock, ingredientsOf, saveIngredient, saveRecipe, type Unit } from './stock';
 
 /** The demo's PINs: anyone trying it may switch in as these (shown on the demo's notice). */
@@ -116,6 +117,18 @@ const INGREDIENTS: [string, Unit, number, number, number][] = [
   ['Oranges', 'kg', 5, 25, 9.5],
   ['Lemons', 'kg', 2, 10, 3],
 ];
+
+/** What one kilogram, litre or piece costs the demo café, in cents. */
+const UNIT_COSTS: Record<string, number> = {
+  'Coffee beans': 1800,
+  'Whole milk': 110,
+  'Oat drink': 190,
+  'Sourdough loaves': 320,
+  Avocados: 90,
+  Eggs: 28,
+  Oranges: 220,
+  Lemons: 260,
+};
 
 /** What one of an item uses. */
 const RECIPES: Record<string, [string, number][]> = {
@@ -254,6 +267,8 @@ export async function createDemoVenue(
     });
   }
   const ingredients = new Map((await ingredientsOf(db, venue.id)).map((i) => [i.name, i.id]));
+  for (const [name, cost] of Object.entries(UNIT_COSTS))
+    await saveUnitCost(db, venue.id, ingredients.get(name)!, cost);
   for (const [item, lines] of Object.entries(RECIPES)) {
     const id = items.get(item)?.id;
     if (!id) continue;

@@ -8,7 +8,11 @@ import { forDevice } from '../lib/takeaway-device';
 export const GET = floorApi(async ({ request, db, ctx, venue, actor }) => {
   if (!mayBook(actor)) throw new HttpError(403, 'notWaiter');
   return {
-    orders: forDevice(await takeawayList(db, venue.id), request, ctx),
+    orders: forDevice(
+      await takeawayList(db, venue.id, new URL(request.url).searchParams.has('history')),
+      request,
+      ctx,
+    ),
     prepMinutes: (await takeawayOf(db, venue.id)).prepMinutes,
   };
 });

@@ -14,6 +14,8 @@ export const TIPS_PAGES: Record<string, string> = {
   '/tablet': 'floor',
   '/tables': 'tables',
   '/reports': 'reports',
+  '/reports/staff': 'reportsStaff',
+  '/reports/stock': 'reportsStock',
   '/online-payments': 'onlinePayments',
   '/feedback': 'feedback',
   '/landing': 'landing',
@@ -119,6 +121,16 @@ export const tips = defineMessages(
         see: 'The day’s bookings by time, with the party size and the table.',
         create: 'Fill in the time, the number of guests and a name, then book.',
         edit: 'Mark guests as seated, not come or cancelled, or change a booking.',
+      },
+      reportsStaff: {
+        see: 'Each person’s planned and worked hours and the bills they closed in the month.',
+        create: 'Export the month as a CSV file or print it with the buttons at the top.',
+        edit: 'Correct shifts on the Hours screen and plan them on the Rota.',
+      },
+      reportsStock: {
+        see: 'What is in stock, whether it is enough, what it is worth and what you bought.',
+        create: 'Type the price of a kilogram, litre or piece next to an ingredient and save.',
+        edit: 'Change a price any time; export or print the month with the buttons at the top.',
       },
       reports: {
         see: 'Sales, VAT, tips and payments for a month, by day.',
@@ -321,6 +333,17 @@ export const tips = defineMessages(
           create: 'Trage Uhrzeit, Gästezahl und Name ein und reserviere.',
           edit: 'Markiere Gäste als platziert, nicht erschienen oder storniert, oder ändere eine Reservierung.',
         },
+        reportsStaff: {
+          see: 'Geplante und gearbeitete Stunden jeder Person und ihre abgeschlossenen Rechnungen im Monat.',
+          create: 'Exportiere den Monat als CSV-Datei oder drucke ihn mit den Knöpfen oben.',
+          edit: 'Korrigiere Schichten in der Zeiterfassung und plane sie im Dienstplan.',
+        },
+        reportsStock: {
+          see: 'Was auf Lager ist, ob es reicht, was es wert ist und was du gekauft hast.',
+          create:
+            'Trag neben einer Zutat den Preis pro Kilogramm, Liter oder Stück ein und speichere.',
+          edit: 'Ändere einen Preis jederzeit; exportiere oder drucke den Monat mit den Knöpfen oben.',
+        },
         reports: {
           see: 'Umsatz, MwSt., Trinkgeld und Zahlungen eines Monats, nach Tagen.',
           create: 'Der Umsatz entsteht, wenn Rechnungen abgeschlossen werden.',
@@ -522,6 +545,16 @@ export const tips = defineMessages(
           create: 'Completează ora, numărul de oaspeți și un nume, apoi rezervă.',
           edit: 'Marchează oaspeții ca așezați, nevenit sau anulați, sau modifică o rezervare.',
         },
+        reportsStaff: {
+          see: 'Orele planificate și lucrate ale fiecărei persoane și notele închise în lună.',
+          create: 'Exportă luna ca fișier CSV sau tipărește-o cu butoanele de sus.',
+          edit: 'Corectează turele în ecranul Ore și planifică-le în Program.',
+        },
+        reportsStock: {
+          see: 'Ce e în stoc, dacă ajunge, cât valorează și ce ai cumpărat.',
+          create: 'Scrie lângă un ingredient prețul pe kilogram, litru sau bucată și salvează.',
+          edit: 'Schimbă oricând un preț; exportă sau tipărește luna cu butoanele de sus.',
+        },
         reports: {
           see: 'Vânzări, TVA, bacșiș și plăți pe o lună, pe zile.',
           create: 'Vânzările se adună când se închid notele.',
@@ -720,6 +753,16 @@ export const tips = defineMessages(
           see: 'A nap foglalásai időpont szerint, a vendégek számával és az asztallal.',
           create: 'Add meg az időpontot, a vendégek számát és egy nevet, majd foglalj.',
           edit: 'Jelöld a vendégeket leültnek, meg nem jelentnek vagy lemondottnak, vagy módosíts egy foglalást.',
+        },
+        reportsStaff: {
+          see: 'Mindenki tervezett és ledolgozott órái és a hónapban lezárt számlái.',
+          create: 'A fenti gombokkal exportáld a hónapot CSV-fájlba, vagy nyomtasd ki.',
+          edit: 'A műszakokat az Órák képernyőn javítsd, és a Beosztásban tervezd.',
+        },
+        reportsStock: {
+          see: 'Mi van készleten, elég-e, mennyit ér és mit vásároltál.',
+          create: 'Írd a hozzávaló mellé a kilogramm, liter vagy darab árát, és mentsd el.',
+          edit: 'Az árat bármikor módosíthatod; a hónapot a fenti gombokkal exportálhatod vagy nyomtathatod.',
         },
         reports: {
           see: 'Egy hónap forgalma, áfája, borravalója és fizetései naponként.',
@@ -923,6 +966,17 @@ export const tips = defineMessages(
           create: 'Inserisci l’ora, il numero di ospiti e un nome, poi prenota.',
           edit: 'Segna gli ospiti come accomodati, non venuti o annullati, oppure modifica una prenotazione.',
         },
+        reportsStaff: {
+          see: 'Ore previste e lavorate di ogni persona e i conti chiusi nel mese.',
+          create: 'Esporta il mese in un file CSV o stampalo con i pulsanti in alto.',
+          edit: 'Correggi i turni nella schermata Ore e pianificali nella Tabella turni.',
+        },
+        reportsStock: {
+          see: 'Cosa c’è in magazzino, se basta, quanto vale e cosa hai comprato.',
+          create:
+            'Scrivi accanto a un ingrediente il prezzo al chilo, al litro o al pezzo e salva.',
+          edit: 'Cambia un prezzo quando vuoi; esporta o stampa il mese con i pulsanti in alto.',
+        },
         reports: {
           see: 'Vendite, IVA, mance e pagamenti di un mese, per giorno.',
           create: 'Le vendite si sommano quando i conti vengono chiusi.',
@@ -1123,6 +1177,16 @@ export const tips = defineMessages(
           see: 'Las reservas del día por hora, con el número de comensales y la mesa.',
           create: 'Escribe la hora, el número de comensales y un nombre, y reserva.',
           edit: 'Marca a los comensales como sentados, no presentados o cancelados, o cambia una reserva.',
+        },
+        reportsStaff: {
+          see: 'Horas previstas y trabajadas de cada persona y las cuentas cerradas en el mes.',
+          create: 'Exporta el mes a un archivo CSV o imprímelo con los botones de arriba.',
+          edit: 'Corrige los turnos en Horas y planifícalos en el Cuadrante.',
+        },
+        reportsStock: {
+          see: 'Qué hay en el almacén, si alcanza, cuánto vale y qué has comprado.',
+          create: 'Escribe junto a un ingrediente el precio por kilo, litro o unidad y guarda.',
+          edit: 'Cambia un precio cuando quieras; exporta o imprime el mes con los botones de arriba.',
         },
         reports: {
           see: 'Ventas, IVA, propinas y pagos de un mes, por día.',

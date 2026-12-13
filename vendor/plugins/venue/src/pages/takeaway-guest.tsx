@@ -51,6 +51,8 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
           initialPaidBy={paidBy(order)}
           canPay={canPay}
           returned={searchParams.paid === '1'}
+          initialReason={order.cancelReason ?? null}
+          initialMoneyBack={order.moneyBack ?? null}
         />
         <p className="text-sm">
           {order.kind === 'delivery' ? '🛵' : '🛍️'}{' '}

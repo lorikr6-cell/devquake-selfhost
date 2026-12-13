@@ -14,6 +14,7 @@ import {
   mayMove,
   offersAny,
   type KeptLine,
+  type MoneyBack,
   type Contact,
   type TakeawayKind,
   type TakeawaySettings,
@@ -50,6 +51,10 @@ export interface TakeawayOrder {
   payment?: 'cash' | 'card' | 'other' | null;
   /** For 'other': how it was paid (staff only). */
   payNote?: string | null;
+  /** Why the venue cancelled or refunded it (0.118.0); null or missing: it did not. */
+  cancelReason?: string | null;
+  /** How the money went back (null: none was involved). */
+  moneyBack?: MoneyBack | null;
 }
 
 interface Row {
@@ -203,7 +208,11 @@ export async function takeawayByCode(
   if (!r) return null;
   const [order] = await withEta(db, [toOrder(r)], { code });
   const paid = await isPaidOrder(db, Number(r.venue_id), Number(r.id));
-  const [billed] = await withBills(db, [{ ...order!, paid }], Number(r.venue_id));
+  const [billed] = await withCancels(
+    db,
+    await withBills(db, [{ ...order!, paid }], Number(r.venue_id)),
+    Number(r.venue_id),
+  );
   return { venueId: Number(r.venue_id), order: billed! };
 }
 
@@ -236,19 +245,27 @@ async function withEta(
   }
 }
 
-/** The staff's list: open orders first (oldest first), then the finished ones of the last two days. */
-export async function takeawayList(db: Db, venueId: number): Promise<TakeawayOrder[]> {
+/**
+ * The staff's list: open orders first (oldest first), then the finished ones of the last two days. With `history`
+ * (the website's filters) every order still kept, so an older one can be found.
+ */
+export async function takeawayList(
+  db: Db,
+  venueId: number,
+  history = false,
+): Promise<TakeawayOrder[]> {
   try {
     const rows = await db.query<Row>(
       `SELECT ${COLS} FROM takeaway_orders
         WHERE venue_id = ? AND status <> 'unpaid' AND (status IN ('waiting', 'accepted', 'ready')
-              OR created_at > UTC_TIMESTAMP() - INTERVAL 2 DAY)
-        ORDER BY status IN ('done', 'refused'), id DESC LIMIT 100`,
-      [venueId],
+              OR created_at > UTC_TIMESTAMP() - INTERVAL ? DAY)
+        ORDER BY status IN ('done', 'refused', 'cancelled'), id DESC LIMIT ?`,
+      [venueId, history ? KEEP_DAYS + 1 : 2, history ? 1000 : 100],
     );
     const paid = await paidOrders(db, venueId);
     const orders = rows.map((r) => ({ ...toOrder(r), paid: paid.has(Number(r.id)) }));
-    return await withBills(db, await withEta(db, orders, { venueId }), venueId);
+    const billed = await withBills(db, await withEta(db, orders, { venueId }), venueId);
+    return await withCancels(db, billed, venueId);
   } catch {
     return [];
   }
@@ -287,11 +304,40 @@ async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
   }
 }
 
+/** Which of the listed orders were cancelled or refunded (columns of migration 0057: without it none). */
+async function withCancels(db: Db, orders: TakeawayOrder[], venueId: number) {
+  if (orders.length === 0) return orders;
+  try {
+    const rows = await db.query<{ id: number | string; reason: string; back: MoneyBack | null }>(
+      `SELECT id, cancel_reason AS reason, money_back AS back FROM takeaway_orders
+        WHERE venue_id = ? AND (cancelled_at IS NOT NULL OR money_back IS NOT NULL)`,
+      [venueId],
+    );
+    const found = new Map(rows.map((r) => [Number(r.id), r]));
+    return orders.map((o) => {
+      const c = found.get(o.id);
+      return c ? { ...o, cancelReason: c.reason, moneyBack: c.back } : o;
+    });
+  } catch {
+    return orders;
+  }
+}
+
 /** For apps that only know the note (waiters' phones, the owner's apps): a paid order says so there. */
 export const markPaid = (orders: TakeawayOrder[], label: string): TakeawayOrder[] =>
-  orders.map((o) =>
-    o.paid ? { ...o, note: [`💳 ✅ ${label}`, o.note].filter(Boolean).join(' · ') } : o,
-  );
+  orders.map((o) => {
+    const marks = [
+      o.cancelReason ? `↩️ ${o.cancelReason}` : null,
+      o.paid ? `💳 ✅ ${label}` : null,
+    ].filter(Boolean);
+    if (marks.length === 0) return o;
+    return {
+      ...o,
+      // The apps do not know "cancelled" yet: to them it reads as refused.
+      status: o.status === 'cancelled' ? 'refused' : o.status,
+      note: [...marks, o.note].filter(Boolean).join(' · '),
+    };
+  });
 
 /** How many orders wait for an answer (the floor's badge). */
 export async function takeawayWaiting(db: Db, venueId: number): Promise<number> {

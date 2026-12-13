@@ -61,6 +61,7 @@ export const scheduled: PluginPlatformModule['scheduled'] = async ({ db }) => {
   const { deleteOldBills } = await import('./lib/floor');
   const { deleteOldCalls } = await import('./lib/calls');
   const { deleteOldMoves } = await import('./lib/stock');
+  const { deleteOldPurchases } = await import('./lib/reports-data');
   await deleteOldBills(db);
   const { deleteUnusedSellers } = await import('./lib/seller-data');
   await deleteUnusedSellers(db);
@@ -82,6 +83,7 @@ export const scheduled: PluginPlatformModule['scheduled'] = async ({ db }) => {
   await deleteOldLoyaltyCards(db);
   await deleteOldCalls(db);
   await deleteOldMoves(db);
+  await deleteOldPurchases(db);
   const { deleteOldOrders } = await import('./lib/guest-orders');
   await deleteOldOrders(db);
   const { deleteOldFeedback } = await import('./lib/feedback-data');

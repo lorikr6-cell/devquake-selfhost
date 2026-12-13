@@ -967,6 +967,73 @@ async function recordPayment(
   }
 }
 
+/**
+ * Takes a paid bill's sale back off the takings, on the day of the refund (so that day's cash is right): totals,
+ * VAT, best sellers, and each line listed with the reason in the closing. Returns how the bill had been paid.
+ */
+export async function reverseSale(
+  tx: Db,
+  venue: Venue,
+  billId: number,
+  day: string,
+  reason: string,
+  by: string,
+): Promise<Payment> {
+  const bill = await billWhere(tx, 'id = ? AND venue_id = ?', [billId, venue.id]);
+  const [paid] = await tx.query<{
+    payment: Payment;
+    month: string;
+    cash: number | string;
+    card: number | string;
+    other: number | string;
+  }>(
+    `SELECT payment, DATE_FORMAT(finalized_at, '%Y-%m') AS month, COALESCE(pay_cash_minor, 0) AS cash,
+            COALESCE(pay_card_minor, 0) AS card, COALESCE(pay_other_minor, 0) AS other
+       FROM bills WHERE id = ? AND venue_id = ?`,
+    [billId, venue.id],
+  );
+  // A bill already deleted (kept six months) leaves nothing to take back.
+  if (!bill || !paid) return 'other';
+  const t = billTotals(bill.lines, venue.tips, bill.tip, bill.discount);
+  await tx.execute(
+    `INSERT INTO sales_days (venue_id, day, bills, gross_minor, net_minor, cash_minor, card_minor, other_minor)
+     VALUES (?, ?, 0, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE gross_minor = gross_minor + VALUES(gross_minor),
+       net_minor = net_minor + VALUES(net_minor), cash_minor = cash_minor + VALUES(cash_minor),
+       card_minor = card_minor + VALUES(card_minor), other_minor = other_minor + VALUES(other_minor)`,
+    [venue.id, day, -t.gross, -t.net, -Number(paid.cash), -Number(paid.card), -Number(paid.other)],
+  );
+  for (const v of t.vat)
+    await tx.execute(
+      `INSERT INTO sales_vat (venue_id, day, vat_rate, gross_minor, net_minor) VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE gross_minor = gross_minor + VALUES(gross_minor),
+         net_minor = net_minor + VALUES(net_minor)`,
+      [venue.id, day, v.rate, -(v.net + v.vat), -v.net],
+    );
+  for (const l of bill.lines) {
+    await tx.execute(
+      `UPDATE sales_items SET qty = GREATEST(CAST(qty AS SIGNED) - ?, 0), gross_minor = gross_minor - ?
+        WHERE venue_id = ? AND month = ? AND name = ?`,
+      [l.qty, l.priceMinor * l.qty, venue.id, paid.month, l.name],
+    );
+    await tx.execute(
+      `INSERT INTO bill_voids (venue_id, day, table_name, name, qty, amount_minor, reason, voided_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        venue.id,
+        day,
+        bill.tableName,
+        l.name,
+        l.qty,
+        l.priceMinor * l.qty,
+        `↩️ ${reason}`.slice(0, 80),
+        by,
+      ],
+    );
+  }
+  return paid.payment;
+}
+
 export type SplitResult =
   | { ok: true; paidBillId: number; billOpen: boolean }
   | {

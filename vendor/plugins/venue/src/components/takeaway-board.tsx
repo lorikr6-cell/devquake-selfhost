@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
 import { formatMinor, parsePrice } from '../lib/model';
 import {
+  CANCEL_REASON_MAX,
   PAY_NOTE_MAX,
   paidBy,
   type OnlinePay,
@@ -11,6 +12,15 @@ import {
   type TakeawayStatus,
 } from '../lib/takeaway';
 import type { TakeawayOrder } from '../lib/takeaway-data';
+import {
+  filterOrders,
+  isFiltering,
+  mergeOrders,
+  NO_FILTER,
+  PAY_FILTERS,
+  type OrderFilter,
+  type PayFilter,
+} from '../lib/takeaway-filter';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
 import { PaidLabel } from './paid-label';
@@ -22,6 +32,20 @@ const NEXT_ACTION: Partial<Record<TakeawayStatus, { to: TakeawayStatus; label: s
   ],
   accepted: [{ to: 'ready', label: 'markReady' }],
   ready: [{ to: 'done', label: 'markDone' }],
+};
+
+const plainButton =
+  'rounded-md border border-ink/20 px-4 py-2 text-sm disabled:opacity-50 dark:border-paper/20';
+const dangerButton =
+  'rounded-md border border-red-700 px-4 py-2 text-sm font-medium text-red-700 disabled:opacity-50';
+
+const PAY_FILTER_LABELS: Record<PayFilter, string> = {
+  '': 'filterPayAll',
+  online: 'paidOnlineCard',
+  card: 'paidCard',
+  cash: 'paidCash',
+  other: 'paidOther',
+  unpaid: 'filterPayNone',
 };
 
 /** The staff's list of takeaway and delivery orders (search, accept or refuse, ready, handed over). */
@@ -43,16 +67,52 @@ export function TakeawayBoard({
   const locale = useLocale();
   const [minutes, setMinutes] = useState<Record<number, string>>({});
   const [orders, setOrders] = useState(initial);
-  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<OrderFilter>(NO_FILTER);
+  /** Every order still kept, fetched when a filter is first used (the regular refresh stays small). */
+  const [history, setHistory] = useState<TakeawayOrder[] | null>(null);
+  const filtering = isFiltering(filter);
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
 
+  /** When the list was last fetched, and the status of a failed try: a stale list must never look current. */
+  const [updated, setUpdated] = useState<string | null>(null);
+  const [stale, setStale] = useState<number | null>(null);
   const refresh = useCallback(async () => {
     const r = await fetch('/api/floor/takeaway', { cache: 'no-store' }).catch(() => null);
-    if (r?.ok) setOrders(((await r.json()) as { orders: TakeawayOrder[] }).orders);
+    if (r?.ok) {
+      setOrders(((await r.json()) as { orders: TakeawayOrder[] }).orders);
+      setUpdated(new Date().toISOString());
+      setStale(null);
+    } else setStale(r?.status ?? 0);
   }, []);
   useVisibleInterval(refresh, 10_000);
+  // Back to this window (from the payment page, another app, the browser's back button): look at once.
+  useEffect(() => {
+    const now = () => void refresh();
+    now();
+    window.addEventListener('focus', now);
+    window.addEventListener('pageshow', now);
+    return () => {
+      window.removeEventListener('focus', now);
+      window.removeEventListener('pageshow', now);
+    };
+  }, [refresh]);
+  useEffect(() => {
+    if (!filtering) {
+      setHistory(null);
+      return;
+    }
+    let gone = false;
+    void fetch('/api/floor/takeaway?history=1', { cache: 'no-store' })
+      .then(async (r) => {
+        if (r.ok && !gone) setHistory(((await r.json()) as { orders: TakeawayOrder[] }).orders);
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, [filtering]);
 
   async function move(id: number, to: TakeawayStatus, minutes?: number) {
     setBusy(id);
@@ -65,6 +125,7 @@ export function TakeawayBoard({
         t('failed'),
       );
       setOrders(data.orders);
+      setHistory((h) => (h ? mergeOrders(h, data.orders) : h));
     } catch (err) {
       setError(errorText(err, t('failed')));
       void refresh();
@@ -75,6 +136,31 @@ export function TakeawayBoard({
 
   /** The order whose "paid another way" note is being written, and the note. */
   const [other, setOther] = useState<{ id: number; note: string } | null>(null);
+
+  /** The order being cancelled or refunded, and why. */
+  const [cancelling, setCancelling] = useState<{ id: number; reason: string } | null>(null);
+
+  async function cancel(id: number, body: object) {
+    setBusy(id);
+    setError(null);
+    try {
+      const data = await call<{ orders: TakeawayOrder[]; refunded: boolean }>(
+        `/api/floor/takeaway/${id}/cancel`,
+        'POST',
+        body,
+        t('failed'),
+      );
+      setOrders(data.orders);
+      setHistory((h) => (h ? mergeOrders(h, data.orders) : h));
+      setCancelling(null);
+      if (!data.refunded) setError(t('refundFailed'));
+    } catch (err) {
+      setError(errorText(err, t('failed')));
+      void refresh();
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function bill(id: number, payment: 'cash' | 'card' | 'other', note?: string) {
     setBusy(id);
@@ -87,6 +173,7 @@ export function TakeawayBoard({
         t('failed'),
       );
       setOrders(data.orders);
+      setHistory((h) => (h ? mergeOrders(h, data.orders) : h));
       setOther(null);
     } catch (err) {
       setError(errorText(err, t('failed')));
@@ -96,26 +183,69 @@ export function TakeawayBoard({
     }
   }
 
-  const query = q.trim().toLowerCase();
-  const shown = orders.filter(
-    (o) =>
-      !query ||
-      o.name.toLowerCase().includes(query) ||
-      o.phone.toLowerCase().includes(query) ||
-      o.lines.some((l) => l.name.toLowerCase().includes(query)),
-  );
+  const shown = filtering ? filterOrders(mergeOrders(history ?? [], orders), filter) : orders;
   return (
     <div className="space-y-3">
-      <input
-        type="search"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={t('search')}
-        aria-label={t('search')}
-        className={`${fieldClass} mt-0 max-w-sm`}
-      />
+      <div className="flex flex-wrap items-end gap-3">
+        <input
+          type="search"
+          value={filter.q}
+          onChange={(e) => setFilter({ ...filter, q: e.target.value })}
+          placeholder={t('search')}
+          aria-label={t('search')}
+          className={`${fieldClass} mt-0 max-w-sm`}
+        />
+        <label className="block text-sm">
+          {t('filterPay')}
+          <select
+            value={filter.pay}
+            onChange={(e) => setFilter({ ...filter, pay: e.target.value as PayFilter })}
+            className={fieldClass}
+          >
+            {PAY_FILTERS.map((v) => (
+              <option key={v} value={v}>
+                {t(PAY_FILTER_LABELS[v])}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(['from', 'to'] as const).map((key) => (
+          <label key={key} className="block text-sm">
+            {t(key === 'from' ? 'filterFrom' : 'filterTo')}
+            <input
+              type="datetime-local"
+              value={filter[key]}
+              onChange={(e) => setFilter({ ...filter, [key]: e.target.value })}
+              className={fieldClass}
+            />
+          </label>
+        ))}
+        {filtering ? (
+          <button
+            type="button"
+            onClick={() => setFilter(NO_FILTER)}
+            className="rounded-md border border-ink/20 px-4 py-2 text-sm dark:border-paper/20"
+          >
+            {t('filterClear')}
+          </button>
+        ) : null}
+      </div>
+      {filtering ? (
+        <p className="text-sm opacity-70">{t('filterFound', { count: shown.length })}</p>
+      ) : null}
+      {stale !== null ? (
+        <p role="alert" className="text-sm font-medium text-red-700">
+          {t('notUpdating', { code: stale })}
+        </p>
+      ) : updated ? (
+        <p className="text-xs opacity-60">
+          {t('updatedAt', { time: formatDateTime(updated, timeZone, 'time', locale) })}
+        </p>
+      ) : null}
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      {shown.length === 0 ? <p className="opacity-70">{t('none')}</p> : null}
+      {shown.length === 0 ? (
+        <p className="opacity-70">{t(filtering ? 'noneFound' : 'none')}</p>
+      ) : null}
       <ul className="space-y-3">
         {shown.map((o) => (
           <li
@@ -133,7 +263,11 @@ export function TakeawayBoard({
                 <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs dark:border-paper/20">
                   {t(`st${o.status[0]!.toUpperCase()}${o.status.slice(1)}`)}
                 </span>
-                {paidBy(o) ? (
+                {o.moneyBack && o.moneyBack !== 'due' ? (
+                  <span className="rounded-full border border-red-700 px-3 py-1 text-xs font-medium text-red-700">
+                    ↩️ {t('refundedLabel')}
+                  </span>
+                ) : paidBy(o) ? (
                   <PaidLabel
                     text={
                       t(
@@ -167,7 +301,7 @@ export function TakeawayBoard({
             {o.note ? <p className="text-sm italic">“{o.note}”</p> : null}
             <p className="text-sm opacity-80">
               {t('total', { amount: money(o.totalMinor) })} ·{' '}
-              {paidBy(o) ? '' : `${t('payOnHandover')} · `}
+              {paidBy(o) || o.cancelReason || o.moneyBack ? '' : `${t('payOnHandover')} · `}
               {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
             </p>
             {o.etaAt && (o.status === 'accepted' || o.status === 'ready') ? (
@@ -246,13 +380,112 @@ export function TakeawayBoard({
                 ) : null}
               </div>
             ) : null}
-            {o.paid && o.status === 'refused' ? (
+            {o.cancelReason ? (
+              <p className="text-sm font-medium text-red-700">
+                {t(o.status === 'done' ? 'refundedWhy' : 'cancelledWhy', {
+                  reason: o.cancelReason,
+                })}
+              </p>
+            ) : null}
+            {o.moneyBack === 'due' ? (
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-red-700">
+                  {t('refundPending')}{' '}
+                  <Link href="/online-payments" className="underline">
+                    {t('refundWhere')}
+                  </Link>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={busy === o.id}
+                    onClick={() => void cancel(o.id, { retry: true })}
+                    className={primaryButton}
+                  >
+                    {t('refundRetry')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy === o.id}
+                    onClick={() => void cancel(o.id, { byHand: true })}
+                    className={plainButton}
+                  >
+                    {t('refundByHand')}
+                  </button>
+                </div>
+              </div>
+            ) : o.paid && o.status === 'refused' ? (
               <p className="text-sm font-medium text-red-700">
                 {t('refundDue')}{' '}
                 <Link href="/online-payments" className="underline">
                   {t('refundWhere')}
                 </Link>
               </p>
+            ) : null}
+            {!o.cancelReason && ['accepted', 'ready', 'done'].includes(o.status) ? (
+              cancelling?.id === o.id ? (
+                <form
+                  className="space-y-2 rounded-md border border-red-700/40 p-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void cancel(o.id, { reason: cancelling.reason });
+                  }}
+                >
+                  <label className="block text-sm">
+                    {t('cancelReasonLabel')}
+                    <input
+                      autoFocus
+                      required
+                      minLength={2}
+                      maxLength={CANCEL_REASON_MAX}
+                      value={cancelling.reason}
+                      onChange={(e) => setCancelling({ id: o.id, reason: e.target.value })}
+                      className={`${fieldClass} max-w-sm`}
+                    />
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {(['cancelReasonMissing', 'cancelReasonWrong'] as const).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setCancelling({ id: o.id, reason: t(key) })}
+                        className="rounded-full border border-ink/20 px-3 py-1 text-xs dark:border-paper/20"
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-sm">
+                    {o.paid
+                      ? t('cancelMoneyCard', { amount: money(o.totalMinor) })
+                      : o.billId
+                        ? t('cancelMoneyHand', { amount: money(o.totalMinor) })
+                        : t('cancelMoneyNone')}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="submit" disabled={busy === o.id} className={dangerButton}>
+                      {t(
+                        o.status === 'done' && (o.paid || o.billId) ? 'refundOrder' : 'cancelOrder',
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCancelling(null)}
+                      className={plainButton}
+                    >
+                      {t('cancelKeep')}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCancelling({ id: o.id, reason: '' })}
+                  className={dangerButton}
+                >
+                  {t(o.status === 'done' && (o.paid || o.billId) ? 'refundOrder' : 'cancelOrder')}
+                </button>
+              )
             ) : null}
             {o.billId ? (
               <p className="text-sm">

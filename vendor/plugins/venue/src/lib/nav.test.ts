@@ -17,6 +17,9 @@ const NOT_A_TAB = new Set([
   '/station/:station',
   '/loyalty',
   '/online-payments',
+  // Tabs of the Reports page.
+  '/reports/staff',
+  '/reports/stock',
   '/feedback',
 ]);
 

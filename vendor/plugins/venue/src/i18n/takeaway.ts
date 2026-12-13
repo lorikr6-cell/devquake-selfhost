@@ -4,6 +4,40 @@ import { defineMessages } from './define';
 
 const en = {
   takeaway: {
+    cancelOrder: 'Cancel order',
+    refundOrder: 'Refund order',
+    cancelReasonLabel: 'Why? The guest reads this.',
+    cancelReasonMissing: 'We are out of an ingredient',
+    cancelReasonWrong: 'We got the order wrong',
+    cancelMoneyCard: 'The card payment of {amount} is refunded through Stripe.',
+    cancelMoneyHand: 'Give {amount} back to the guest; it is taken off today’s takings.',
+    cancelMoneyNone: 'Nothing has been paid, so there is nothing to give back.',
+    cancelKeep: 'Keep the order',
+    cancelledWhy: 'Cancelled: {reason}',
+    refundedWhy: 'Refunded: {reason}',
+    refundPending: 'This card payment is still to be refunded.',
+    refundFailed:
+      'Stripe did not refund it. Give the Stripe key write access to Charges and Refunds, or refund it in Stripe yourself.',
+    refundRetry: 'Refund through Stripe now',
+    refundByHand: 'I refunded it in Stripe',
+    refundedLabel: 'Money given back',
+    stCancelled: 'Cancelled',
+    sCancelled: 'The venue cancelled your order.',
+    sRefunded: 'The venue refunded your order.',
+    guestRefundCard: 'Your card payment has been refunded; it can take 5–10 days to show.',
+    guestRefundDue: 'The venue still has to give your money back.',
+    guestRefundHand: 'The venue gives your money back to you directly.',
+    updatedAt: 'Updated {time}',
+    notUpdating:
+      'This list is not updating (error {code}). Reload the page; you may have to sign in again.',
+    filterPay: 'Payment',
+    filterPayAll: 'All payments',
+    filterPayNone: 'Not paid yet',
+    filterFrom: 'Ordered from',
+    filterTo: 'Ordered until',
+    filterClear: 'Clear filters',
+    filterFound: 'Orders found: {count} (kept for 30 days)',
+    noneFound: 'No order matches.',
     payNoteLabel: 'How was it paid?',
     payNoteHint: 'For example a voucher or a bank transfer. Please write no names or card numbers.',
     payNoteCancel: 'Cancel',
@@ -19,7 +53,7 @@ const en = {
     onlinePayMay: 'Guests may pay by card when ordering',
     onlinePayRequired: 'Payment required: you get the order once it is paid',
     onlinePayHint:
-      'Paid with your own Stripe account. If you refuse a paid order, give the money back in Stripe.',
+      'Paid with your own Stripe account. If you refuse a paid order, the money is refunded by itself.',
     onlinePayNoCards: 'Works once card payments are set up and switched on in Settings.',
     payLineMay:
       'After sending you can pay by card, or pay when you collect it or when it arrives. We keep your name, phone and address only to hand the order over, for 30 days.',
@@ -36,7 +70,7 @@ const en = {
     title: 'Takeaway and delivery',
     intro:
       'Orders guests send from your venue page without a table. Accept or refuse each one, mark it ready and then handed over. The guest pays when they collect it or when it arrives. Some may already have paid by card when ordering.',
-    search: 'Search orders by name, phone or item',
+    search: 'Search name, phone, item or payment note',
     none: 'No orders yet.',
     settingsTitle: 'Settings',
     pickupOn: 'Guests can order for pickup',
@@ -99,6 +133,7 @@ const en = {
     notFoundBody: 'This link is wrong or the order was deleted after 30 days.',
   },
   errors: {
+    takeawayReason: 'Say why, in a few words.',
     takeawayPayNote: 'Write how it was paid.',
     takeawayPaid: 'This order is already paid.',
     takeawayNoCard: 'This order cannot be paid by card right now. Please call the venue.',
@@ -120,6 +155,42 @@ const en = {
 export const takeawayTexts = defineMessages(en, {
   de: {
     takeaway: {
+      cancelOrder: 'Bestellung stornieren',
+      refundOrder: 'Bestellung erstatten',
+      cancelReasonLabel: 'Warum? Der Gast liest das.',
+      cancelReasonMissing: 'Eine Zutat ist ausgegangen',
+      cancelReasonWrong: 'Wir haben die Bestellung verwechselt',
+      cancelMoneyCard: 'Die Kartenzahlung von {amount} wird über Stripe erstattet.',
+      cancelMoneyHand:
+        'Gib dem Gast {amount} zurück; der Betrag wird von den heutigen Einnahmen abgezogen.',
+      cancelMoneyNone: 'Es wurde nichts bezahlt, also ist nichts zurückzugeben.',
+      cancelKeep: 'Bestellung behalten',
+      cancelledWhy: 'Storniert: {reason}',
+      refundedWhy: 'Erstattet: {reason}',
+      refundPending: 'Diese Kartenzahlung muss noch erstattet werden.',
+      refundFailed:
+        'Stripe hat nicht erstattet. Gib dem Stripe-Schlüssel Schreibzugriff auf Charges and Refunds oder erstatte selbst in Stripe.',
+      refundRetry: 'Jetzt über Stripe erstatten',
+      refundByHand: 'Ich habe in Stripe erstattet',
+      refundedLabel: 'Geld zurückgegeben',
+      stCancelled: 'Storniert',
+      sCancelled: 'Das Lokal hat deine Bestellung storniert.',
+      sRefunded: 'Das Lokal hat deine Bestellung erstattet.',
+      guestRefundCard:
+        'Deine Kartenzahlung wurde erstattet; es kann 5–10 Tage dauern, bis sie sichtbar ist.',
+      guestRefundDue: 'Das Lokal muss dir dein Geld noch zurückgeben.',
+      guestRefundHand: 'Das Lokal gibt dir dein Geld direkt zurück.',
+      updatedAt: 'Aktualisiert {time}',
+      notUpdating:
+        'Diese Liste wird nicht aktualisiert (Fehler {code}). Lade die Seite neu; vielleicht musst du dich wieder anmelden.',
+      filterPay: 'Zahlung',
+      filterPayAll: 'Alle Zahlungen',
+      filterPayNone: 'Noch nicht bezahlt',
+      filterFrom: 'Bestellt ab',
+      filterTo: 'Bestellt bis',
+      filterClear: 'Filter zurücksetzen',
+      filterFound: 'Gefundene Bestellungen: {count} (30 Tage aufbewahrt)',
+      noneFound: 'Keine passende Bestellung.',
       payNoteLabel: 'Wie wurde bezahlt?',
       payNoteHint: 'Zum Beispiel Gutschein oder Überweisung. Bitte keine Namen oder Kartennummern.',
       payNoteCancel: 'Abbrechen',
@@ -136,7 +207,7 @@ export const takeawayTexts = defineMessages(en, {
       onlinePayRequired:
         'Zahlung erforderlich: Du erhältst die Bestellung erst, wenn sie bezahlt ist',
       onlinePayHint:
-        'Bezahlt wird über dein eigenes Stripe-Konto. Lehnst du eine bezahlte Bestellung ab, gib das Geld in Stripe zurück.',
+        'Bezahlt wird über dein eigenes Stripe-Konto. Lehnst du eine bezahlte Bestellung ab, wird das Geld automatisch erstattet.',
       onlinePayNoCards:
         'Wirkt, sobald Kartenzahlungen in den Einstellungen eingerichtet und eingeschaltet sind.',
       payLineMay:
@@ -154,7 +225,7 @@ export const takeawayTexts = defineMessages(en, {
       title: 'Abholung und Lieferung',
       intro:
         'Bestellungen, die Gäste ohne Tisch von deiner Lokalseite schicken. Nimm jede an oder lehne sie ab, markiere sie als fertig und dann als übergeben. Bezahlt wird bei Abholung oder Lieferung. Manche haben vielleicht schon bei der Bestellung mit Karte bezahlt.',
-      search: 'Bestellungen nach Name, Telefon oder Gericht suchen',
+      search: 'Name, Telefon, Artikel oder Zahlungsnotiz suchen',
       none: 'Noch keine Bestellungen.',
       settingsTitle: 'Einstellungen',
       pickupOn: 'Gäste können zur Abholung bestellen',
@@ -217,6 +288,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Der Link ist falsch oder die Bestellung wurde nach 30 Tagen gelöscht.',
     },
     errors: {
+      takeawayReason: 'Sag kurz, warum.',
       takeawayPayNote: 'Schreib, wie bezahlt wurde.',
       takeawayPaid: 'Diese Bestellung ist bereits bezahlt.',
       takeawayNoCard:
@@ -237,6 +309,40 @@ export const takeawayTexts = defineMessages(en, {
   },
   ro: {
     takeaway: {
+      cancelOrder: 'Anulează comanda',
+      refundOrder: 'Rambursează comanda',
+      cancelReasonLabel: 'De ce? Clientul citește acest text.',
+      cancelReasonMissing: 'Ne lipsește un ingredient',
+      cancelReasonWrong: 'Am greșit comanda',
+      cancelMoneyCard: 'Plata cu cardul de {amount} se rambursează prin Stripe.',
+      cancelMoneyHand: 'Returnează clientului {amount}; suma se scade din încasările de azi.',
+      cancelMoneyNone: 'Nu s-a plătit nimic, deci nu e nimic de returnat.',
+      cancelKeep: 'Păstrează comanda',
+      cancelledWhy: 'Anulată: {reason}',
+      refundedWhy: 'Rambursată: {reason}',
+      refundPending: 'Această plată cu cardul încă trebuie rambursată.',
+      refundFailed:
+        'Stripe nu a rambursat. Dă cheii Stripe drept de scriere la Charges and Refunds sau rambursează tu în Stripe.',
+      refundRetry: 'Rambursează acum prin Stripe',
+      refundByHand: 'Am rambursat în Stripe',
+      refundedLabel: 'Bani returnați',
+      stCancelled: 'Anulată',
+      sCancelled: 'Localul a anulat comanda ta.',
+      sRefunded: 'Localul a rambursat comanda ta.',
+      guestRefundCard: 'Plata ta cu cardul a fost rambursată; poate dura 5–10 zile până apare.',
+      guestRefundDue: 'Localul mai trebuie să îți returneze banii.',
+      guestRefundHand: 'Localul îți returnează banii direct.',
+      updatedAt: 'Actualizat {time}',
+      notUpdating:
+        'Lista nu se actualizează (eroare {code}). Reîncarcă pagina; poate trebuie să te autentifici din nou.',
+      filterPay: 'Plată',
+      filterPayAll: 'Toate plățile',
+      filterPayNone: 'Neplătite încă',
+      filterFrom: 'Comandate de la',
+      filterTo: 'Comandate până la',
+      filterClear: 'Șterge filtrele',
+      filterFound: 'Comenzi găsite: {count} (păstrate 30 de zile)',
+      noneFound: 'Nicio comandă potrivită.',
       payNoteLabel: 'Cum s-a plătit?',
       payNoteHint: 'De exemplu un voucher sau un transfer bancar. Fără nume sau numere de card.',
       payNoteCancel: 'Renunță',
@@ -252,7 +358,7 @@ export const takeawayTexts = defineMessages(en, {
       onlinePayMay: 'Clienții pot plăti cu cardul la comandă',
       onlinePayRequired: 'Plată obligatorie: primești comanda după ce este plătită',
       onlinePayHint:
-        'Plata merge în contul tău Stripe. Dacă refuzi o comandă plătită, returnează banii în Stripe.',
+        'Plata merge în contul tău Stripe. Dacă refuzi o comandă plătită, banii se rambursează automat.',
       onlinePayNoCards:
         'Funcționează după ce plățile cu cardul sunt configurate și activate în Setări.',
       payLineMay:
@@ -270,7 +376,7 @@ export const takeawayTexts = defineMessages(en, {
       title: 'Ridicare și livrare',
       intro:
         'Comenzi trimise de oaspeți fără masă din pagina localului tău. Acceptă sau refuză fiecare comandă, marcheaz-o ca gata și apoi ca predată. Oaspetele plătește la ridicare sau la livrare. Unii pot fi plătit deja cu cardul la comandă.',
-      search: 'Caută comenzi după nume, telefon sau produs',
+      search: 'Caută nume, telefon, produs sau mențiunea plății',
       none: 'Încă nu sunt comenzi.',
       settingsTitle: 'Setări',
       pickupOn: 'Oaspeții pot comanda pentru ridicare',
@@ -333,6 +439,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Linkul este greșit sau comanda a fost ștearsă după 30 de zile.',
     },
     errors: {
+      takeawayReason: 'Spune pe scurt de ce.',
       takeawayPayNote: 'Scrie cum s-a plătit.',
       takeawayPaid: 'Această comandă este deja plătită.',
       takeawayNoCard: 'Această comandă nu poate fi plătită cu cardul acum. Sună la local.',
@@ -352,6 +459,41 @@ export const takeawayTexts = defineMessages(en, {
   },
   hu: {
     takeaway: {
+      cancelOrder: 'Rendelés törlése',
+      refundOrder: 'Rendelés visszatérítése',
+      cancelReasonLabel: 'Miért? A vendég ezt elolvassa.',
+      cancelReasonMissing: 'Elfogyott egy hozzávaló',
+      cancelReasonWrong: 'Elrontottuk a rendelést',
+      cancelMoneyCard: 'A(z) {amount} kártyás fizetést a Stripe-on keresztül térítjük vissza.',
+      cancelMoneyHand: 'Add vissza a vendégnek: {amount}; levonódik a mai bevételből.',
+      cancelMoneyNone: 'Még nem fizettek, így nincs mit visszaadni.',
+      cancelKeep: 'Rendelés megtartása',
+      cancelledWhy: 'Törölve: {reason}',
+      refundedWhy: 'Visszatérítve: {reason}',
+      refundPending: 'Ezt a kártyás fizetést még vissza kell téríteni.',
+      refundFailed:
+        'A Stripe nem térítette vissza. Adj a Stripe-kulcsnak írási jogot a Charges and Refunds részhez, vagy térítsd vissza magad a Stripe-ban.',
+      refundRetry: 'Visszatérítés most a Stripe-on',
+      refundByHand: 'Visszatérítettem a Stripe-ban',
+      refundedLabel: 'Pénz visszaadva',
+      stCancelled: 'Törölve',
+      sCancelled: 'A vendéglátóhely törölte a rendelésedet.',
+      sRefunded: 'A vendéglátóhely visszatérítette a rendelésed árát.',
+      guestRefundCard:
+        'A kártyás fizetésedet visszatérítettük; 5–10 nap is lehet, mire megjelenik.',
+      guestRefundDue: 'A vendéglátóhelynek még vissza kell adnia a pénzedet.',
+      guestRefundHand: 'A vendéglátóhely közvetlenül adja vissza a pénzedet.',
+      updatedAt: 'Frissítve {time}',
+      notUpdating:
+        'A lista nem frissül (hiba: {code}). Töltsd újra az oldalt; lehet, hogy újra be kell jelentkezned.',
+      filterPay: 'Fizetés',
+      filterPayAll: 'Minden fizetés',
+      filterPayNone: 'Még nincs kifizetve',
+      filterFrom: 'Rendelve ettől',
+      filterTo: 'Rendelve eddig',
+      filterClear: 'Szűrők törlése',
+      filterFound: 'Talált rendelések: {count} (30 napig őrizzük)',
+      noneFound: 'Nincs ilyen rendelés.',
       payNoteLabel: 'Hogyan fizettek?',
       payNoteHint: 'Például utalvány vagy átutalás. Ne írj neveket vagy kártyaszámokat.',
       payNoteCancel: 'Mégse',
@@ -367,7 +509,7 @@ export const takeawayTexts = defineMessages(en, {
       onlinePayMay: 'A vendég rendeléskor kártyával is fizethet',
       onlinePayRequired: 'Kötelező fizetés: a rendelést fizetés után kapod meg',
       onlinePayHint:
-        'A fizetés a saját Stripe-fiókodba érkezik. Ha egy kifizetett rendelést elutasítasz, add vissza a pénzt a Stripe-ban.',
+        'A fizetés a saját Stripe-fiókodba érkezik. Ha egy kifizetett rendelést elutasítasz, a pénzt automatikusan visszatérítjük.',
       onlinePayNoCards:
         'Akkor működik, ha a kártyás fizetés be van állítva és be van kapcsolva a Beállításokban.',
       payLineMay:
@@ -385,7 +527,7 @@ export const takeawayTexts = defineMessages(en, {
       title: 'Elvitel és kiszállítás',
       intro:
         'A vendégek az asztal nélkül, a helyi oldalról küldött rendelései. Fogadd el vagy utasítsd el mindet, jelöld késznek, majd átadottnak. A vendég átvételkor vagy a kiszállításkor fizet. Van, aki már rendeléskor kártyával fizetett.',
-      search: 'Rendelések keresése név, telefon vagy tétel szerint',
+      search: 'Keresés: név, telefon, tétel vagy fizetési megjegyzés',
       none: 'Még nincs rendelés.',
       settingsTitle: 'Beállítások',
       pickupOn: 'A vendégek rendelhetnek átvételre',
@@ -448,6 +590,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'A hivatkozás hibás, vagy a rendelés 30 nap után törlődött.',
     },
     errors: {
+      takeawayReason: 'Írd le röviden, miért.',
       takeawayPayNote: 'Írd be, hogyan fizettek.',
       takeawayPaid: 'Ezt a rendelést már kifizették.',
       takeawayNoCard: 'Ez a rendelés most nem fizethető kártyával. Kérjük, hívja fel a helyet.',
@@ -467,6 +610,40 @@ export const takeawayTexts = defineMessages(en, {
   },
   it: {
     takeaway: {
+      cancelOrder: 'Annulla l’ordine',
+      refundOrder: 'Rimborsa l’ordine',
+      cancelReasonLabel: 'Perché? L’ospite lo leggerà.',
+      cancelReasonMissing: 'Manca un ingrediente',
+      cancelReasonWrong: 'Abbiamo sbagliato l’ordine',
+      cancelMoneyCard: 'Il pagamento con carta di {amount} viene rimborsato tramite Stripe.',
+      cancelMoneyHand: 'Restituisci {amount} all’ospite; viene tolto dagli incassi di oggi.',
+      cancelMoneyNone: 'Non è stato pagato nulla, quindi non c’è niente da restituire.',
+      cancelKeep: 'Tieni l’ordine',
+      cancelledWhy: 'Annullato: {reason}',
+      refundedWhy: 'Rimborsato: {reason}',
+      refundPending: 'Questo pagamento con carta è ancora da rimborsare.',
+      refundFailed:
+        'Stripe non ha rimborsato. Dai alla chiave Stripe l’accesso in scrittura a Charges and Refunds o rimborsa tu in Stripe.',
+      refundRetry: 'Rimborsa ora con Stripe',
+      refundByHand: 'Ho rimborsato in Stripe',
+      refundedLabel: 'Denaro restituito',
+      stCancelled: 'Annullato',
+      sCancelled: 'Il locale ha annullato il tuo ordine.',
+      sRefunded: 'Il locale ha rimborsato il tuo ordine.',
+      guestRefundCard: 'Il tuo pagamento con carta è stato rimborsato; può richiedere 5–10 giorni.',
+      guestRefundDue: 'Il locale deve ancora restituirti il denaro.',
+      guestRefundHand: 'Il locale ti restituisce il denaro direttamente.',
+      updatedAt: 'Aggiornato {time}',
+      notUpdating:
+        'L’elenco non si aggiorna (errore {code}). Ricarica la pagina; forse devi accedere di nuovo.',
+      filterPay: 'Pagamento',
+      filterPayAll: 'Tutti i pagamenti',
+      filterPayNone: 'Non ancora pagati',
+      filterFrom: 'Ordinati da',
+      filterTo: 'Ordinati fino a',
+      filterClear: 'Azzera i filtri',
+      filterFound: 'Ordini trovati: {count} (conservati 30 giorni)',
+      noneFound: 'Nessun ordine corrisponde.',
       payNoteLabel: 'Come è stato pagato?',
       payNoteHint: 'Ad esempio un buono o un bonifico. Niente nomi o numeri di carta.',
       payNoteCancel: 'Annulla',
@@ -482,7 +659,7 @@ export const takeawayTexts = defineMessages(en, {
       onlinePayMay: 'L’ospite può pagare con carta all’ordine',
       onlinePayRequired: 'Pagamento obbligatorio: ricevi l’ordine quando è pagato',
       onlinePayHint:
-        'Il pagamento va sul tuo conto Stripe. Se rifiuti un ordine pagato, rimborsalo in Stripe.',
+        'Il pagamento va sul tuo conto Stripe. Se rifiuti un ordine pagato, il denaro viene rimborsato automaticamente.',
       onlinePayNoCards:
         'Funziona quando i pagamenti con carta sono configurati e attivati nelle Impostazioni.',
       payLineMay:
@@ -499,7 +676,7 @@ export const takeawayTexts = defineMessages(en, {
       title: 'Asporto e consegna',
       intro:
         'Ordini che gli ospiti inviano senza tavolo dalla pagina del tuo locale. Accetta o rifiuta ognuno, segnalo come pronto e poi consegnato. L’ospite paga al ritiro o alla consegna. Qualcuno può aver già pagato con carta all’ordine.',
-      search: 'Cerca ordini per nome, telefono o piatto',
+      search: 'Cerca nome, telefono, articolo o nota di pagamento',
       none: 'Ancora nessun ordine.',
       settingsTitle: 'Impostazioni',
       pickupOn: 'Gli ospiti possono ordinare per il ritiro',
@@ -563,6 +740,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'Il link è sbagliato o l’ordine è stato eliminato dopo 30 giorni.',
     },
     errors: {
+      takeawayReason: 'Scrivi brevemente il motivo.',
       takeawayPayNote: 'Scrivi come è stato pagato.',
       takeawayPaid: 'Questo ordine è già pagato.',
       takeawayNoCard: 'Questo ordine non si può pagare con carta adesso. Chiama il locale.',
@@ -582,6 +760,41 @@ export const takeawayTexts = defineMessages(en, {
   },
   es: {
     takeaway: {
+      cancelOrder: 'Cancelar el pedido',
+      refundOrder: 'Reembolsar el pedido',
+      cancelReasonLabel: '¿Por qué? El cliente lo leerá.',
+      cancelReasonMissing: 'Se nos ha acabado un ingrediente',
+      cancelReasonWrong: 'Nos equivocamos con el pedido',
+      cancelMoneyCard: 'El pago con tarjeta de {amount} se reembolsa a través de Stripe.',
+      cancelMoneyHand: 'Devuelve {amount} al cliente; se resta de la caja de hoy.',
+      cancelMoneyNone: 'No se ha pagado nada, así que no hay nada que devolver.',
+      cancelKeep: 'Conservar el pedido',
+      cancelledWhy: 'Cancelado: {reason}',
+      refundedWhy: 'Reembolsado: {reason}',
+      refundPending: 'Este pago con tarjeta aún está pendiente de reembolso.',
+      refundFailed:
+        'Stripe no ha hecho el reembolso. Da a la clave de Stripe permiso de escritura en Charges and Refunds, o reembolsa tú en Stripe.',
+      refundRetry: 'Reembolsar ahora con Stripe',
+      refundByHand: 'Lo he reembolsado en Stripe',
+      refundedLabel: 'Dinero devuelto',
+      stCancelled: 'Cancelado',
+      sCancelled: 'El local ha cancelado tu pedido.',
+      sRefunded: 'El local ha reembolsado tu pedido.',
+      guestRefundCard:
+        'Se ha reembolsado tu pago con tarjeta; puede tardar de 5 a 10 días en verse.',
+      guestRefundDue: 'El local aún tiene que devolverte el dinero.',
+      guestRefundHand: 'El local te devuelve el dinero directamente.',
+      updatedAt: 'Actualizado {time}',
+      notUpdating:
+        'La lista no se actualiza (error {code}). Recarga la página; puede que tengas que iniciar sesión de nuevo.',
+      filterPay: 'Pago',
+      filterPayAll: 'Todos los pagos',
+      filterPayNone: 'Aún sin pagar',
+      filterFrom: 'Pedidos desde',
+      filterTo: 'Pedidos hasta',
+      filterClear: 'Quitar filtros',
+      filterFound: 'Pedidos encontrados: {count} (se guardan 30 días)',
+      noneFound: 'Ningún pedido coincide.',
       payNoteLabel: '¿Cómo se pagó?',
       payNoteHint: 'Por ejemplo un vale o una transferencia. Sin nombres ni números de tarjeta.',
       payNoteCancel: 'Cancelar',
@@ -597,7 +810,7 @@ export const takeawayTexts = defineMessages(en, {
       onlinePayMay: 'El cliente puede pagar con tarjeta al pedir',
       onlinePayRequired: 'Pago obligatorio: recibes el pedido cuando está pagado',
       onlinePayHint:
-        'El pago va a tu propia cuenta de Stripe. Si rechazas un pedido pagado, devuelve el dinero en Stripe.',
+        'El pago va a tu propia cuenta de Stripe. Si rechazas un pedido pagado, el dinero se reembolsa automáticamente.',
       onlinePayNoCards:
         'Funciona cuando los pagos con tarjeta están configurados y activados en Ajustes.',
       payLineMay:
@@ -615,7 +828,7 @@ export const takeawayTexts = defineMessages(en, {
       title: 'Para llevar y a domicilio',
       intro:
         'Pedidos que los clientes envían sin mesa desde la página de tu local. Acepta o rechaza cada uno, márcalo como listo y luego como entregado. El cliente paga al recogerlo o cuando llega. Algunos pueden haber pagado ya con tarjeta al pedir.',
-      search: 'Buscar pedidos por nombre, teléfono o plato',
+      search: 'Buscar nombre, teléfono, artículo o nota de pago',
       none: 'Aún no hay pedidos.',
       settingsTitle: 'Ajustes',
       pickupOn: 'Los clientes pueden pedir para recoger',
@@ -678,6 +891,7 @@ export const takeawayTexts = defineMessages(en, {
       notFoundBody: 'El enlace es incorrecto o el pedido se borró tras 30 días.',
     },
     errors: {
+      takeawayReason: 'Di brevemente por qué.',
       takeawayPayNote: 'Escribe cómo se pagó.',
       takeawayPaid: 'Este pedido ya está pagado.',
       takeawayNoCard: 'Este pedido no se puede pagar con tarjeta ahora. Llama al local.',

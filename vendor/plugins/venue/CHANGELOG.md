@@ -1,5 +1,18 @@
 # Changelog — Venue
 
+## 0.119.0
+
+- Reports now have three tabs. General: revenue today, this week and this month, by day, by week and for the last 12 months. Staff and shifts: planned and worked hours, shifts and bills closed. Ingredients: what is in stock or running low, its value and what you invested (type each ingredient’s price there).
+- Every report can be exported as a CSV file and printed.
+
+## 0.118.0
+
+- Cancel an accepted or ready takeaway order, or refund a handed-over one, with a reason your guest can read. Card payments are refunded through Stripe (give the Stripe key write access to Charges and Refunds); counter payments you give back yourself. Refunds come off that day’s takings.
+- A refused order that was already paid is now refunded by itself.
+- The Takeaway screen shows when its list was last updated, warns you when it cannot update, and looks again as soon as you return to the window.
+- The Takeaway screen has quick filters: by payment (card online, card, cash, another way, not paid yet) and by date and time. They search all orders of the last 30 days.
+- The search also finds the note of an order paid “another way”, for example “donation”.
+
 ## 0.117.3
 
 - When a takeaway order is paid “another way”, you now write how (for example a voucher or a bank transfer). It shows on the order and in the reports.

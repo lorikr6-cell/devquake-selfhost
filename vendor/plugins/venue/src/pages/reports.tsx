@@ -1,5 +1,12 @@
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { LOCALE_TAGS, Link, formatDateTime } from '@devquake/ui';
+import { ReportTabs } from '../components/report-tabs';
+import { ReportTools, type ExportTable } from '../components/report-tools';
+import { formatHours, shiftMonth } from '../lib/clock';
+import { hoursOf } from '../lib/clock-data';
+import { addDaysUp, mondayOf, periodsOf, worthOf, type Period } from '../lib/reports';
+import { purchasesOf, unitCosts } from '../lib/reports-data';
+import { ingredientsOf } from '../lib/stock';
 import { localeOf, translator } from '../i18n';
 import { addDays, todayIn } from '../lib/dates';
 import { salesDays, searchBills, topItems } from '../lib/floor';
@@ -47,12 +54,49 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
   const tcard = translator(locale, 'cardpay');
   const supportUrl = (await ctx.settings?.value('supportUrl').catch(() => null)) ?? null;
   const ts = translator(locale, 'support');
-  const [days, items, bills, list] = await Promise.all([
-    salesDays(db, venue.id, first, last),
+  // One read for everything: the last twelve months, the whole weeks of the month shown and this week.
+  const yearFrom = `${shiftMonth(today.slice(0, 7), -11)}-01`;
+  const weeksFrom = mondayOf(first);
+  const weeksTo = addDays(mondayOf(last), 6);
+  const [all, items, bills, list] = await Promise.all([
+    salesDays(
+      db,
+      venue.id,
+      weeksFrom < yearFrom ? weeksFrom : yearFrom,
+      weeksTo > today ? weeksTo : today,
+    ),
     topItems(db, venue.id, month, month),
     searchBills(db, venue.id, q, 50, venue.legal.prefix),
     venueLink(db, venue.id, 'shoppingList'),
   ]);
+  const days = all.filter((d) => d.day >= first && d.day <= last);
+  const [hours, ingredients, costs, deliveries] = await Promise.all([
+    hoursOf(db, venue.id, month, true, null),
+    ingredientsOf(db, venue.id),
+    unitCosts(db, venue.id),
+    purchasesOf(db, venue.id),
+  ]);
+  const weeks = periodsOf(
+    all.filter((d) => d.day >= weeksFrom && d.day <= weeksTo),
+    'week',
+  );
+  const months = periodsOf(
+    all.filter((d) => d.day >= yearFrom && d.day <= today),
+    'month',
+  );
+  const nowPeriods = [
+    ['today', addDaysUp(all.filter((d) => d.day === today))],
+    ['thisWeek', addDaysUp(all.filter((d) => d.day >= mondayOf(today) && d.day <= today))],
+    ['thisMonth', addDaysUp(all.filter((d) => d.day.startsWith(today.slice(0, 7))))],
+  ] as const;
+  const workedMinutes = hours.totals.reduce((a, p) => a + p.minutes, 0);
+  const stockValue = ingredients.reduce(
+    (a, i) => a + (worthOf(i.stock, costs?.get(i.id) ?? null) ?? 0),
+    0,
+  );
+  const invested = deliveries
+    .filter((p) => p.at.startsWith(month))
+    .reduce((a, p) => a + (p.amount ?? 0), 0);
   // Each note's number as printed: with the prefix the bill was paid under.
   const notes = await payNotes(db, venue.id);
   const prefixes = await keptPrefixes(
@@ -89,13 +133,70 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
   }).format(new Date(`${first}T00:00:00Z`));
   const prev = addDays(first, -1).slice(0, 7);
   const next = addDays(last, 1).slice(0, 7);
+  const tr = translator(locale, 'rep');
+  const shortDay = (day: string) =>
+    new Date(`${day}T12:00:00Z`).toLocaleDateString(tag, {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
+  const longMonth = (key: string) =>
+    new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(`${key}-01T00:00:00Z`),
+    );
+  const amount = (m: number) => formatMinor(m, venue.decimals);
+  const head = [
+    tr('period'),
+    t('reports.bills'),
+    t('reports.gross'),
+    t('reports.net'),
+    t('reports.vat'),
+    t('reports.tips'),
+    t('reports.cash'),
+    t('reports.card'),
+    t('reports.other'),
+  ];
+  const row = (label: string, p: Omit<Period, 'key'>) => [
+    label,
+    p.bills,
+    amount(p.gross),
+    amount(p.net),
+    amount(p.gross - p.net),
+    amount(p.tip),
+    amount(p.cash),
+    amount(p.card),
+    amount(p.other),
+  ];
+  const tables: ExportTable[] = [
+    {
+      title: `${tr('revenue')} (${venue.currency})`,
+      rows: [head, ...nowPeriods.map(([k, p]) => row(tr(k), p))],
+    },
+    { title: t('reports.byDay'), rows: [head, ...days.map((d) => row(d.day, d))] },
+    { title: tr('byWeek'), rows: [head, ...weeks.map((w) => row(w.key, w))] },
+    { title: tr('last12'), rows: [head, ...months.map((m) => row(m.key, m))] },
+    {
+      title: t('reports.topItems'),
+      rows: items.map((i) => [i.name, i.qty, amount(i.gross)]),
+    },
+    {
+      title: `${tr('atAGlance')} ${month}`,
+      rows: [
+        [tr('workedHours'), formatHours(workedMinutes)],
+        [tr('stockValue'), amount(stockValue)],
+        [tr('investedMonth'), amount(invested)],
+      ],
+    },
+  ];
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-baseline justify-between gap-3">
+    <div className="report-sheet space-y-8">
+      <ReportTabs t={tr} current="/reports" month={month} />
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">
           {t('nav.reports')} · {monthName}
         </h1>
-        <nav className="flex gap-3 text-sm">
+        <ReportTools filename={`revenue-${month}.csv`} tables={tables} />
+        <nav className="flex w-full gap-3 text-sm print:hidden">
           <a href={`?month=${prev}`} className="underline">
             ← {t('reports.prev')}
           </a>
@@ -106,6 +207,41 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           ) : null}
         </nav>
       </header>
+      <section className="space-y-2">
+        <h2 className="font-semibold">{tr('revenue')}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {nowPeriods.map(([k, p]) => (
+            <div key={k} className="rounded-lg border border-ink/10 p-3 dark:border-paper/10">
+              <p className="text-xs text-ink/60 dark:text-paper/60">{tr(k)}</p>
+              <p className="text-2xl font-semibold tabular-nums">{money(p.gross)}</p>
+              <p className="text-xs text-ink/60 dark:text-paper/60">
+                {t('reports.bills')}: {p.bills}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-semibold">{tr('atAGlance')}</h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ['workedHours', formatHours(workedMinutes), '/reports/staff'],
+              ['stockValue', money(stockValue), '/reports/stock'],
+              ['investedMonth', money(invested), '/reports/stock'],
+            ] as const
+          ).map(([k, v, href]) => (
+            <Link
+              key={k}
+              href={`${href}?month=${month}`}
+              className="rounded-lg border border-ink/10 p-3 hover:border-quake dark:border-paper/10"
+            >
+              <p className="text-xs text-ink/60 dark:text-paper/60">{tr(k)}</p>
+              <p className="text-lg font-semibold tabular-nums">{v}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(
           [
@@ -327,6 +463,40 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           <p className="text-ink/70 dark:text-paper/70">{t('reports.noSales')}</p>
         )}
       </section>
+      {(
+        [
+          ['byWeek', weeks, (key: string) => tr('weekOf', { day: shortDay(key) })],
+          ['last12', months, longMonth],
+        ] as const
+      ).map(([title, list, label]) => (
+        <section key={title}>
+          <h2 className="mb-2 font-semibold">{tr(title)}</h2>
+          {list.length ? (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-ink/60 dark:text-paper/60">
+                  <th className="py-1">{tr('period')}</th>
+                  <th className="text-right">{t('reports.bills')}</th>
+                  <th className="text-right">{t('reports.gross')}</th>
+                  <th className="text-right">{t('reports.tips')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((p) => (
+                  <tr key={p.key} className="border-t border-ink/10 dark:border-paper/10">
+                    <td className="py-1">{label(p.key)}</td>
+                    <td className="text-right tabular-nums">{p.bills}</td>
+                    <td className="text-right tabular-nums">{money(p.gross)}</td>
+                    <td className="text-right tabular-nums">{money(p.tip)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-ink/70 dark:text-paper/70">{t('reports.noSales')}</p>
+          )}
+        </section>
+      ))}
       <section>
         <h2 className="mb-2 font-semibold">{t('reports.topItems')}</h2>
         {items.length ? (
@@ -344,7 +514,7 @@ export default async function Reports({ ctx, searchParams }: PluginPageProps) {
           <p className="text-ink/70 dark:text-paper/70">{t('reports.noSales')}</p>
         )}
       </section>
-      <section className="space-y-3">
+      <section className="space-y-3 print:hidden">
         <h2 className="font-semibold">{t('reports.billsTitle')}</h2>
         <form className="flex flex-wrap gap-2">
           <input type="hidden" name="month" value={month} />

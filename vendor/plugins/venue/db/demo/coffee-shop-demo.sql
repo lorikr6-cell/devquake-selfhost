@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0056_venue_payment_note
+-- Requires venue migrations up to: 0058_venue_stock_costs
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0056_venue_payment_note');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0058_venue_stock_costs');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -174,6 +174,22 @@ INSERT INTO seed_ing VALUES
 INSERT INTO ingredients (venue_id, name, unit, stock, daily_target, weekly_target, counted_at)
 SELECT @v, s.name, s.unit, s.stock, s.daily, s.weekly, UTC_TIMESTAMP() FROM seed_ing s
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ingredients i WHERE i.venue_id = @v AND i.name = s.name);
+
+-- ---- What the ingredients cost (for the reports): prices where none is set, and one delivery of each ----------
+DROP TEMPORARY TABLE IF EXISTS seed_cost;
+CREATE TEMPORARY TABLE seed_cost (unit VARCHAR(4), cents DECIMAL(18,6), qty DECIMAL(12,3)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO seed_cost VALUES ('g', 1.8, 2000), ('kg', 1800, 5), ('ml', 0.6, 2000), ('l', 120, 20), ('pcs', 45, 40);
+-- Ingredients already there keep their price; only those without one get an example (in the venue's money).
+INSERT INTO ingredients (id, venue_id, name, unit, unit_cost)
+SELECT i.id, i.venue_id, i.name, i.unit, c.cents * @mult * @unit / 100
+  FROM ingredients i JOIN seed_cost c ON c.unit = i.unit
+ WHERE i.venue_id = @v
+ON DUPLICATE KEY UPDATE unit_cost = COALESCE(ingredients.unit_cost, VALUES(unit_cost));
+SET @had_purchases = (SELECT COUNT(*) FROM stock_purchases WHERE venue_id = @v);
+INSERT INTO stock_purchases (venue_id, ingredient_id, name, unit, qty, amount_minor, at)
+SELECT i.venue_id, i.id, i.name, i.unit, c.qty, ROUND(c.qty * i.unit_cost), UTC_TIMESTAMP() - INTERVAL (i.id % 12) DAY
+  FROM ingredients i JOIN seed_cost c ON c.unit = i.unit
+ WHERE i.venue_id = @v AND @had_purchases = 0;
 
 DROP TEMPORARY TABLE IF EXISTS seed_recipe;
 CREATE TEMPORARY TABLE seed_recipe (item VARCHAR(80), ing VARCHAR(80), qty DECIMAL(12,3)) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

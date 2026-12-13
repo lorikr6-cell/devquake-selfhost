@@ -300,17 +300,25 @@ export interface RefundDue {
 /** Takeaway money to give back: what an order could not take, and orders refused after they were paid. */
 export async function takeawayRefunds(db: Db, venueId: number): Promise<RefundDue[]> {
   try {
-    const rows = await db.query<{
-      at: string | Date;
-      amount_minor: number | string;
-      session_id: string;
-    }>(
-      `SELECT p.paid_at AS at, p.amount_minor, p.session_id FROM takeaway_pays p
+    type Due = { at: string | Date; amount_minor: number | string; session_id: string };
+    // Before migration 0057 only a refused order's payment is to be given back.
+    const rows = await db
+      .query<Due>(
+        `SELECT p.paid_at AS at, p.amount_minor, p.session_id FROM takeaway_pays p
+         LEFT JOIN takeaway_orders o ON o.id = p.order_id AND o.venue_id = p.venue_id
+        WHERE p.venue_id = ? AND (p.status = 'refund' OR (p.status = 'paid' AND (o.status = 'refused' OR o.money_back = 'due')))
+        ORDER BY p.paid_at DESC LIMIT 60`,
+        [venueId],
+      )
+      .catch(() =>
+        db.query<Due>(
+          `SELECT p.paid_at AS at, p.amount_minor, p.session_id FROM takeaway_pays p
          LEFT JOIN takeaway_orders o ON o.id = p.order_id AND o.venue_id = p.venue_id
         WHERE p.venue_id = ? AND (p.status = 'refund' OR (p.status = 'paid' AND o.status = 'refused'))
         ORDER BY p.paid_at DESC LIMIT 60`,
-      [venueId],
-    );
+          [venueId],
+        ),
+      );
     return rows.map((r) => ({
       at: new Date(r.at),
       amountMinor: Number(r.amount_minor),
