@@ -93,6 +93,7 @@ describe('sessionForm', () => {
   it('is one card payment for the whole bill with the bill in the metadata', () => {
     expect(form.get('mode')).toBe('payment');
     expect(form.get('allowed_payment_method_types[0]')).toBe('card');
+    expect(form.get('managed_payments[enabled]')).toBe('false');
     expect(form.get('line_items[0][price_data][unit_amount]')).toBe('450000');
     expect(form.get('line_items[0][price_data][currency]')).toBe('huf');
     expect(form.get('line_items[0][price_data][product_data][name]')).toBe('Café Test · T5');

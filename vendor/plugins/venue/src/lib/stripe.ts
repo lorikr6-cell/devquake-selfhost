@@ -78,6 +78,9 @@ export function sessionExpiry(now: number = Date.now()): number {
 export function sessionForm(i: SessionInput): URLSearchParams {
   const p = new URLSearchParams();
   p.set('mode', 'payment');
+  // The venue is the seller of its own food and drink. New Stripe accounts have Managed Payments on by default
+  // (Stripe as the seller, for an extra fee, digital goods only), which also refuses the card-only filter.
+  p.set('managed_payments[enabled]', 'false');
   p.set('allowed_payment_method_types[0]', 'card');
   p.set('line_items[0][quantity]', '1');
   p.set('line_items[0][price_data][currency]', i.currency.toLowerCase());

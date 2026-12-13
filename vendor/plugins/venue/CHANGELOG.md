@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.115.1
+
+- Fixed: paying by card failed with Stripe accounts that have Managed Payments switched on. Venue switches it off for its payment pages: you stay the seller and the money goes straight to you.
+
 ## 0.115.0
 
 - When guests pay a bill on their phones, the table’s screen now opens the payment note by itself, with the print window ready.
