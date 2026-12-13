@@ -4,6 +4,7 @@ import { pushCall } from '../lib/calls';
 import { menuOf, venueBySlug } from '../lib/data';
 import { checkOrder } from '../lib/guest-orders';
 import { formatMinor } from '../lib/model';
+import { pushPhones } from '../lib/phones';
 import { checkContact, meetsMinimum, offersAny } from '../lib/takeaway';
 import { placeTakeaway, takeawayOf } from '../lib/takeaway-data';
 
@@ -49,6 +50,13 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
       url: '/takeaway',
       tag: `takeaway-${order.id}`,
     },
+  ).catch(() => undefined);
+  // The waiters' phones too (apps that know this kind): no guest data in the message.
+  await pushPhones(
+    db,
+    venue.id,
+    { id: order.id, tableId: 0, tableName: '', waiterStaffId: null },
+    'takeaway',
   ).catch(() => undefined);
   return Response.json({ code: order.code }, { headers: { 'Cache-Control': 'no-store' } });
 };

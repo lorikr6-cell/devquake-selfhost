@@ -81,6 +81,17 @@ describe('config and messages', () => {
     expect(p.aps.alert['title-loc-args']).toEqual(['T5']);
   });
 
+  it('a takeaway order carries no table and no guest data', () => {
+    const takeaway = { kind: 'takeaway' as const, callId: 7, tableId: 0, tableName: '' };
+    const m = fcmMessage('tok', takeaway).message;
+    expect(m.data).toEqual({ kind: 'takeaway', callId: '7', tableId: '0', tableName: '' });
+    expect(m.android.collapse_key).toBe('takeaway-order');
+    const p = apnsPayload(takeaway);
+    expect(p.aps.alert['title-loc-key']).toBe('takeaway_push_title');
+    expect(p.aps.alert['loc-key']).toBe('takeaway_push_body');
+    expect('title-loc-args' in p.aps.alert).toBe(false);
+  });
+
   it('a booking request carries no table and no guest data', () => {
     const booking = { kind: 'booking' as const, callId: 0, tableId: 0, tableName: '' };
     const m = fcmMessage('tok', booking).message;

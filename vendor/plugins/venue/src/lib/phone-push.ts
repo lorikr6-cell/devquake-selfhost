@@ -13,10 +13,10 @@ export type Outcome = 'ok' | 'gone' | 'failed';
 export interface PhoneCall {
   /**
    * 'call' (default), 'order' or 'booking' (a guest's online booking request; no table, no guest
-   * data in the message) 'cardflag' (an online card payment the bill could not take: the table, no amount) or 'tip' (a guest left a tip after paying: the table, no amount);
-   * the app's texts are <kind>_push_title / <kind>_push_body. 'cardflag' and 'tip' only go to apps that said they know it (migration 0037).
+   * data in the message) 'cardflag' (an online card payment the bill could not take: the table, no amount) 'tip' (a guest left a tip after paying: the table, no amount) or 'takeaway' (a new takeaway or delivery order: no table, no guest data);
+   * the app's texts are <kind>_push_title / <kind>_push_body. 'cardflag', 'tip' and 'takeaway' only go to apps that said they know it (migration 0037).
    */
-  kind?: 'call' | 'order' | 'booking' | 'cardflag' | 'tip';
+  kind?: 'call' | 'order' | 'booking' | 'cardflag' | 'tip' | 'takeaway';
   callId: number;
   tableId: number;
   tableName: string;
@@ -56,13 +56,15 @@ export function fcmConfig(env: Record<string, string | undefined> = process.env)
   return projectId && clientEmail && privateKey ? { projectId, clientEmail, privateKey } : null;
 }
 
-/** What replaces an earlier message about the same thing: a table's call, or the booking requests. */
+/** What replaces an earlier message about the same thing: a table's call, the booking requests or the takeaway orders. */
 const collapseKey = (call: PhoneCall) =>
   call.kind === 'booking'
     ? 'booking-request'
-    : call.kind === 'cardflag' || call.kind === 'tip'
-      ? `${call.kind}-${call.callId}`
-      : `call-${call.tableId}`;
+    : call.kind === 'takeaway'
+      ? 'takeaway-order'
+      : call.kind === 'cardflag' || call.kind === 'tip'
+        ? `${call.kind}-${call.callId}`
+        : `call-${call.tableId}`;
 
 /** A data-only, high-priority message: it wakes the app, which shows the notification. */
 export function fcmMessage(token: string, call: PhoneCall) {
@@ -171,7 +173,10 @@ export function apnsPayload(call: PhoneCall) {
     aps: {
       alert: {
         'title-loc-key': `${call.kind ?? 'call'}_push_title`,
-        ...(call.kind === 'booking' ? {} : { 'title-loc-args': [call.tableName] }),
+        // A booking request and a takeaway order have no table to name.
+        ...(call.kind === 'booking' || call.kind === 'takeaway'
+          ? {}
+          : { 'title-loc-args': [call.tableName] }),
         'loc-key': `${call.kind ?? 'call'}_push_body`,
       },
       sound: 'default',

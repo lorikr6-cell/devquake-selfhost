@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.110.0
+
+- A new takeaway or delivery order now also notifies the waiters' phones, not only the browsers. Phones need version 0.4.1 of the waiters' app.
+
 ## 0.109.0
 
 - The manual has new pictures of every screen, and two new chapters: "Takeaway and delivery" and "Your venue page".
