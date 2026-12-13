@@ -45,6 +45,8 @@ export interface TakeawayOrder {
   billId?: number | null;
   /** Paid by card when ordering (0.117.0); set in the staff's list and on the guest's page. */
   paid?: boolean;
+  /** How the bill it is on was paid (null: on no bill). */
+  payment?: 'cash' | 'card' | 'other' | null;
 }
 
 interface Row {
@@ -198,7 +200,8 @@ export async function takeawayByCode(
   if (!r) return null;
   const [order] = await withEta(db, [toOrder(r)], { code });
   const paid = await isPaidOrder(db, Number(r.venue_id), Number(r.id));
-  return { venueId: Number(r.venue_id), order: { ...order!, paid } };
+  const [billed] = await withBills(db, [{ ...order!, paid }], Number(r.venue_id));
+  return { venueId: Number(r.venue_id), order: billed! };
 }
 
 /**
@@ -248,17 +251,32 @@ export async function takeawayList(db: Db, venueId: number): Promise<TakeawayOrd
   }
 }
 
-/** Which of the listed orders are on a bill (a column of migration 0053: without it `billId` stays undefined). */
+/**
+ * Which of the listed orders are on a bill, and how that bill was paid (a column of migration 0053: without it
+ * `billId` stays undefined).
+ */
 async function withBills(db: Db, orders: TakeawayOrder[], venueId: number) {
   if (orders.length === 0) return orders;
   try {
-    const rows = await db.query<{ id: number | string; bill_id: number | string }>(
-      `SELECT id, bill_id FROM takeaway_orders
-        WHERE venue_id = ? AND bill_id IS NOT NULL AND created_at > UTC_TIMESTAMP() - INTERVAL 31 DAY`,
+    const rows = await db.query<{
+      id: number | string;
+      bill_id: number | string;
+      payment: TakeawayOrder['payment'];
+    }>(
+      `SELECT o.id, o.bill_id, b.payment FROM takeaway_orders o
+         LEFT JOIN bills b ON b.id = o.bill_id AND b.venue_id = o.venue_id
+        WHERE o.venue_id = ? AND o.bill_id IS NOT NULL AND o.created_at > UTC_TIMESTAMP() - INTERVAL 31 DAY`,
       [venueId],
     );
-    const bills = new Map(rows.map((r) => [Number(r.id), Number(r.bill_id)]));
-    return orders.map((o) => ({ ...o, billId: bills.get(o.id) ?? null }));
+    const bills = new Map(rows.map((r) => [Number(r.id), r]));
+    return orders.map((o) => {
+      const bill = bills.get(o.id);
+      return {
+        ...o,
+        billId: bill ? Number(bill.bill_id) : null,
+        payment: bill?.payment ?? null,
+      };
+    });
   } catch {
     return orders;
   }

@@ -2,9 +2,10 @@
 
 import { useCallback, useState } from 'react';
 import { formatDateTime, useLocale, useT } from '@devquake/ui';
-import type { TakeawayKind, TakeawayStatus } from '../lib/takeaway';
+import type { PaidBy, TakeawayKind, TakeawayStatus } from '../lib/takeaway';
 import { call, errorText, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
+import { PaidLabel } from './paid-label';
 
 /** The state of the guest's order; it asks again every 10 s while the page is visible and the order is still open. */
 export function TakeawayStatus({
@@ -13,7 +14,7 @@ export function TakeawayStatus({
   initial,
   initialEta,
   timeZone,
-  initialPaid,
+  initialPaidBy,
   canPay,
   returned,
 }: {
@@ -22,7 +23,7 @@ export function TakeawayStatus({
   initial: TakeawayStatus;
   initialEta: string | null;
   timeZone: string;
-  initialPaid: boolean;
+  initialPaidBy: PaidBy | null;
   /** Card payment is offered for this order. */
   canPay: boolean;
   /** The guest just came back from Stripe's page (the confirmation may take a few seconds). */
@@ -32,7 +33,8 @@ export function TakeawayStatus({
   const locale = useLocale();
   const [status, setStatus] = useState(initial);
   const [eta, setEta] = useState(initialEta);
-  const [paid, setPaid] = useState(initialPaid);
+  const [paidWith, setPaidWith] = useState(initialPaidBy);
+  const paid = paidWith !== null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function pay() {
@@ -52,20 +54,20 @@ export function TakeawayStatus({
     }
   }
   const refresh = useCallback(async () => {
-    // A refused or handed-over order does not change any more.
-    if (status === 'done' || status === 'refused') return;
+    // A refused order does not change any more, nor a handed-over one once its payment is recorded.
+    if (status === 'refused' || (status === 'done' && paid)) return;
     const r = await fetch(`/api/takeaway-status/${code}`, { cache: 'no-store' }).catch(() => null);
     if (r?.ok) {
       const data = (await r.json()) as {
         status: TakeawayStatus;
         etaAt: string | null;
-        paid: boolean;
+        paidBy: PaidBy | null;
       };
-      setPaid(data.paid);
+      setPaidWith(data.paidBy);
       setStatus(data.status);
       setEta(data.etaAt);
     }
-  }, [code, status]);
+  }, [code, status, paid]);
   // Just back from paying: look again quickly.
   useVisibleInterval(refresh, returned && !paid ? 3_000 : 10_000);
   const open =
@@ -83,9 +85,25 @@ export function TakeawayStatus({
         </p>
       ) : null}
       {paid ? (
-        <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
-          💳 ✅ {t(status === 'refused' ? 'paidRefused' : 'paidGuest')}
+        <p className="mt-2">
+          {status === 'refused' ? (
+            <span className="text-sm font-medium text-red-700">{t('paidRefused')}</span>
+          ) : (
+            <PaidLabel
+              text={t(
+                paidWith === 'online'
+                  ? 'payDone'
+                  : paidWith === 'cash'
+                    ? 'paidCash'
+                    : paidWith === 'card'
+                      ? 'paidCard'
+                      : 'paidOther',
+              )}
+            />
+          )}
         </p>
+      ) : status !== 'unpaid' && status !== 'refused' ? (
+        <p className="text-sm">{t('payOnHandover')}</p>
       ) : null}
       {!paid && returned && open ? <p className="text-sm">{t('payChecking')}</p> : null}
       {!paid && canPay && open ? (

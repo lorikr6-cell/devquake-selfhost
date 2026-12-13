@@ -6,6 +6,7 @@ import { localeOf, translator } from '../i18n';
 import { venueById } from '../lib/data';
 import { formatMinor } from '../lib/model';
 import { secretKeyFrom } from '../lib/secret-box';
+import { paidBy } from '../lib/takeaway';
 import { takeawayByCode } from '../lib/takeaway-data';
 import { onlinePayOf, takeawayCardOk } from '../lib/takeaway-pay-data';
 
@@ -47,7 +48,7 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
           initial={order.status}
           initialEta={order.etaAt}
           timeZone={ctx.timeZone || 'UTC'}
-          initialPaid={order.paid === true}
+          initialPaidBy={paidBy(order)}
           canPay={canPay}
           returned={searchParams.paid === '1'}
         />
@@ -64,10 +65,7 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
             </li>
           ))}
         </ul>
-        <p className="text-sm font-medium">
-          {t('total', { amount: money(order.totalMinor) })}
-          {order.paid || order.status === 'unpaid' ? '' : ` · ${t('payOnHandover')}`}
-        </p>
+        <p className="text-sm font-medium">{t('total', { amount: money(order.totalMinor) })}</p>
       </section>
       <p className="text-xs opacity-70">{t('keepLink')}</p>
       <p className="text-sm">

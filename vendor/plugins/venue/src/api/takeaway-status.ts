@@ -1,4 +1,5 @@
 import type { PluginApiHandler } from '@devquake/plugin-sdk';
+import { paidBy } from '../lib/takeaway';
 import { takeawayByCode } from '../lib/takeaway-data';
 
 // GET /api/takeaway-status/:code: the state of a guest's takeaway order (the random code is the key; an open route).
@@ -12,7 +13,7 @@ export const GET: PluginApiHandler = async (_request, { params, ctx }) => {
       status: found.order.status,
       kind: found.order.kind,
       etaAt: found.order.etaAt,
-      paid: found.order.paid === true,
+      paidBy: paidBy(found.order),
     },
     { headers: { 'Cache-Control': 'no-store' } },
   );

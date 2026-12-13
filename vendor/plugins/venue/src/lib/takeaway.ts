@@ -110,6 +110,14 @@ export function checkSettings(
 export const minimumOrder = (min: number, pay: OnlinePay, cardMin: number) =>
   pay === 'off' ? min : Math.max(min, cardMin);
 
+/** How an order was paid: by card when ordering, or as the staff recorded it on its bill. */
+export type PaidBy = 'online' | 'cash' | 'card' | 'other';
+
+export const paidBy = (o: {
+  paid?: boolean;
+  payment?: 'cash' | 'card' | 'other' | null;
+}): PaidBy | null => (o.paid ? 'online' : (o.payment ?? null));
+
 export const offersAny = (s: TakeawaySettings) => s.pickupOn || s.deliveryOn;
 export const meetsMinimum = (total: number, min: number) => total >= min;
 

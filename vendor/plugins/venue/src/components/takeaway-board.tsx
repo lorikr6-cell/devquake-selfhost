@@ -3,10 +3,16 @@
 import { useCallback, useState } from 'react';
 import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
 import { formatMinor, parsePrice } from '../lib/model';
-import type { OnlinePay, TakeawaySettings, TakeawayStatus } from '../lib/takeaway';
+import {
+  paidBy,
+  type OnlinePay,
+  type TakeawaySettings,
+  type TakeawayStatus,
+} from '../lib/takeaway';
 import type { TakeawayOrder } from '../lib/takeaway-data';
 import { call, errorText, fieldClass, primaryButton } from './client';
 import { useVisibleInterval } from './floor-view';
+import { PaidLabel } from './paid-label';
 
 const NEXT_ACTION: Partial<Record<TakeawayStatus, { to: TakeawayStatus; label: string }[]>> = {
   waiting: [
@@ -45,7 +51,7 @@ export function TakeawayBoard({
     const r = await fetch('/api/floor/takeaway', { cache: 'no-store' }).catch(() => null);
     if (r?.ok) setOrders(((await r.json()) as { orders: TakeawayOrder[] }).orders);
   }, []);
-  useVisibleInterval(refresh, 15_000);
+  useVisibleInterval(refresh, 10_000);
 
   async function move(id: number, to: TakeawayStatus, minutes?: number) {
     setBusy(id);
@@ -118,8 +124,23 @@ export function TakeawayBoard({
                   · {t(o.kind === 'delivery' ? 'kindDelivery' : 'kindPickup')}
                 </span>
               </p>
-              <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs dark:border-paper/20">
-                {t(`st${o.status[0]!.toUpperCase()}${o.status.slice(1)}`)}
+              <span className="flex flex-wrap items-center gap-2">
+                {paidBy(o) ? (
+                  <PaidLabel
+                    text={t(
+                      paidBy(o) === 'online'
+                        ? 'paidOnlineCard'
+                        : paidBy(o) === 'cash'
+                          ? 'paidCash'
+                          : paidBy(o) === 'card'
+                            ? 'paidCard'
+                            : 'paidOther',
+                    )}
+                  />
+                ) : null}
+                <span className="rounded-full border border-ink/20 px-2 py-0.5 text-xs dark:border-paper/20">
+                  {t(`st${o.status[0]!.toUpperCase()}${o.status.slice(1)}`)}
+                </span>
               </span>
             </div>
             <p className="text-sm">
@@ -139,14 +160,8 @@ export function TakeawayBoard({
             {o.note ? <p className="text-sm italic">“{o.note}”</p> : null}
             <p className="text-sm opacity-80">
               {t('total', { amount: money(o.totalMinor) })} ·{' '}
-              {o.paid ? (
-                <strong className="text-emerald-700 dark:text-emerald-400">
-                  💳 ✅ {t('paidOnline')}
-                </strong>
-              ) : (
-                t('payOnHandover')
-              )}{' '}
-              · {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
+              {paidBy(o) ? '' : `${t('payOnHandover')} · `}
+              {formatDateTime(o.createdAt, timeZone, 'datetime', locale)}
             </p>
             {o.etaAt && (o.status === 'accepted' || o.status === 'ready') ? (
               <p className="text-sm font-medium">

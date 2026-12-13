@@ -2,6 +2,7 @@
 
 ## 0.117.2
 
+- A green label now shows how a takeaway order was paid: on your Takeaway screen (by card online, in cash, by card or another way) and on the guest’s order page, where it takes the place of the “Pay by card” button.
 - With card payment when ordering, the minimum takeaway order is now set to at least the smallest amount a card can be charged (175 HUF, or about half of most other currencies), so every order can be paid by card.
 
 ## 0.117.1

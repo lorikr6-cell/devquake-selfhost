@@ -4,6 +4,8 @@ import { defineMessages } from './define';
 
 const en = {
   takeaway: {
+    payDone: 'Payment successful',
+    paidOnlineCard: 'Paid by card online',
     onlinePayMin:
       'With card payment the minimum order is at least {amount}: the smallest amount a card can be charged.',
     paidOnline: 'Paid online',
@@ -25,7 +27,6 @@ const en = {
     payNow: 'Pay by card',
     payStripe: 'You pay on Stripe’s page; we never see your card.',
     payChecking: 'Checking your payment… this takes a few seconds.',
-    paidGuest: 'Paid by card. Thank you!',
     paidRefused:
       'You paid for this order: the venue has to give you the money back. Please call them.',
     nav: 'Takeaway',
@@ -115,6 +116,8 @@ const en = {
 export const takeawayTexts = defineMessages(en, {
   de: {
     takeaway: {
+      payDone: 'Zahlung erfolgreich',
+      paidOnlineCard: 'Online mit Karte bezahlt',
       onlinePayMin:
         'Mit Kartenzahlung beträgt die Mindestbestellung wenigstens {amount}: der kleinste Betrag, der sich von einer Karte abbuchen lässt.',
       paidOnline: 'Online bezahlt',
@@ -138,7 +141,6 @@ export const takeawayTexts = defineMessages(en, {
       payNow: 'Mit Karte zahlen',
       payStripe: 'Du zahlst auf der Seite von Stripe; wir sehen deine Karte nie.',
       payChecking: 'Deine Zahlung wird geprüft … das dauert ein paar Sekunden.',
-      paidGuest: 'Mit Karte bezahlt. Danke!',
       paidRefused:
         'Du hast diese Bestellung bezahlt: Das Lokal muss dir das Geld zurückgeben. Bitte ruf dort an.',
       nav: 'Außer Haus',
@@ -227,6 +229,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   ro: {
     takeaway: {
+      payDone: 'Plată reușită',
+      paidOnlineCard: 'Plătit online cu cardul',
       onlinePayMin:
         'Cu plata cu cardul, comanda minimă este de cel puțin {amount}: cea mai mică sumă care se poate încasa de pe un card.',
       paidOnline: 'Plătit online',
@@ -249,7 +253,6 @@ export const takeawayTexts = defineMessages(en, {
       payNow: 'Plătește cu cardul',
       payStripe: 'Plătești pe pagina Stripe; nu vedem niciodată cardul tău.',
       payChecking: 'Se verifică plata… durează câteva secunde.',
-      paidGuest: 'Plătit cu cardul. Mulțumim!',
       paidRefused:
         'Ai plătit această comandă: localul trebuie să-ți returneze banii. Te rugăm să suni.',
       nav: 'La pachet',
@@ -337,6 +340,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   hu: {
     takeaway: {
+      payDone: 'Sikeres fizetés',
+      paidOnlineCard: 'Online kártyával fizetve',
       onlinePayMin:
         'Kártyás fizetésnél a legkisebb rendelés legalább {amount}: ennél kisebb összeg nem vonható le kártyáról.',
       paidOnline: 'Online fizetve',
@@ -359,7 +364,6 @@ export const takeawayTexts = defineMessages(en, {
       payNow: 'Fizetés kártyával',
       payStripe: 'A Stripe oldalán fizetsz; a kártyádat soha nem látjuk.',
       payChecking: 'A fizetés ellenőrzése… ez néhány másodperc.',
-      paidGuest: 'Kártyával fizetve. Köszönjük!',
       paidRefused:
         'Ezt a rendelést kifizetted: a helynek vissza kell adnia a pénzt. Kérjük, hívd fel őket.',
       nav: 'Elvitel',
@@ -447,6 +451,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   it: {
     takeaway: {
+      payDone: 'Pagamento riuscito',
+      paidOnlineCard: 'Pagato online con carta',
       onlinePayMin:
         'Con il pagamento con carta l’ordine minimo è di almeno {amount}: l’importo più piccolo addebitabile su una carta.',
       paidOnline: 'Pagato online',
@@ -469,7 +475,6 @@ export const takeawayTexts = defineMessages(en, {
       payNow: 'Paga con carta',
       payStripe: 'Paghi sulla pagina di Stripe; non vediamo mai la tua carta.',
       payChecking: 'Verifica del pagamento… richiede pochi secondi.',
-      paidGuest: 'Pagato con carta. Grazie!',
       paidRefused: 'Hai pagato questo ordine: il locale deve rimborsarti. Chiamali, per favore.',
       nav: 'Asporto',
       title: 'Asporto e consegna',
@@ -557,6 +562,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   es: {
     takeaway: {
+      payDone: 'Pago realizado',
+      paidOnlineCard: 'Pagado en línea con tarjeta',
       onlinePayMin:
         'Con pago con tarjeta el pedido mínimo es de al menos {amount}: el importe más pequeño que se puede cobrar a una tarjeta.',
       paidOnline: 'Pagado en línea',
@@ -579,7 +586,6 @@ export const takeawayTexts = defineMessages(en, {
       payNow: 'Pagar con tarjeta',
       payStripe: 'Pagas en la página de Stripe; nunca vemos tu tarjeta.',
       payChecking: 'Comprobando el pago… tarda unos segundos.',
-      paidGuest: 'Pagado con tarjeta. ¡Gracias!',
       paidRefused:
         'Has pagado este pedido: el local tiene que devolverte el dinero. Llámalos, por favor.',
       nav: 'Para llevar',
