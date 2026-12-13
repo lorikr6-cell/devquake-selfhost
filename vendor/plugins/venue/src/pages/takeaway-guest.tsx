@@ -78,6 +78,9 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
           {t(order.kind === 'delivery' ? 'kindDelivery' : 'kindPickup')} · {order.name}
           {order.address ? ` · ${order.address}` : ''}
         </p>
+        {order.wanted ? (
+          <p className="text-sm font-medium">⏰ {t('wantedGuest', { time: order.wanted })}</p>
+        ) : null}
         <ul className="text-sm">
           {order.lines.map((l, i) => (
             <li key={i}>

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Venue — dummy data for a coffee shop, to try every feature (NOT a migration: do not put it in db/migrations)
 --
--- Requires venue migrations up to: 0062_venue_takeaway_pause
+-- Requires venue migrations up to: 0063_venue_takeaway_later
 --
 -- How to use (phpMyAdmin, the VENUE database selected):
 --   1. Change the slug on the line "SET @slug" below to your coffee shop's slug (the part after /m/ in its public
@@ -37,7 +37,7 @@ SET NAMES utf8mb4;
 SET @slug = 'YOUR-COFFEE-SHOP-SLUG';
 SET @with_history = 1;
 
-SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0062_venue_takeaway_pause');
+SET @ok = (SELECT COUNT(*) FROM schema_migrations WHERE version = '0063_venue_takeaway_later');
 SET @v = IF(@ok = 1, (SELECT id FROM venues WHERE slug = @slug AND is_demo = 0 LIMIT 1), NULL);
 SET @cur = (SELECT currency FROM venues WHERE id = @v);
 SET @dec = (SELECT decimals FROM venues WHERE id = @v);
@@ -373,8 +373,8 @@ FROM (SELECT 0 AS d UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNI
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_landing_views x WHERE x.venue_id = @v);
 
 -- ---- Takeaway and delivery (/takeaway): settings and three sample orders, only while the venue has none --------------------------
-INSERT INTO venue_takeaway (venue_id, pickup_on, delivery_on, min_minor, prep_minutes, delivery_note)
-SELECT @v, 1, 1, ROUND(5 * @mult * @unit), 15, 'We deliver within 3 km of the shop.'
+INSERT INTO venue_takeaway (venue_id, pickup_on, delivery_on, min_minor, prep_minutes, delivery_note, later_on)
+SELECT @v, 1, 1, ROUND(5 * @mult * @unit), 15, 'We deliver within 3 km of the shop.', 1
 WHERE @v IS NOT NULL AND NOT EXISTS (SELECT 1 FROM venue_takeaway x WHERE x.venue_id = @v);
 INSERT INTO takeaway_orders (venue_id, code, kind, guest_name, phone, address, note, items, total_minor, status, answered_by, answered_at, eta_at, created_at)
 SELECT @v, o.code, o.kind, o.guest_name, o.phone, o.address, o.note, o.items, ROUND(o.total * @mult * @unit), o.status,

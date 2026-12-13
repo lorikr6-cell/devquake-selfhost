@@ -24,6 +24,8 @@ export function orderEmail(
     total: string;
     /** The venue takes the order only once the card payment is through. */
     payFirst: boolean;
+    /** The time asked for, "HH:MM". */
+    wanted?: string;
     /** The address is kept, so the venue's answer follows by email. */
     willAnswer: boolean;
   },
@@ -34,7 +36,12 @@ export function orderEmail(
     subject: t('mailSubject', { venue, number: order.number }).slice(0, 120),
     heading: t('mailHeading', { number: order.number }),
     paragraphs: [
-      t(order.payFirst ? 'mailPayFirst' : 'mailReceived', { venue }),
+      [
+        t(order.payFirst ? 'mailPayFirst' : 'mailReceived', { venue }),
+        order.wanted ? t('mailWanted', { time: order.wanted }) : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
       t('mailItems', { items, total: order.total }).slice(0, 600),
       t('mailShow'),
       ...(order.willAnswer ? [t('mailAgain')] : []),

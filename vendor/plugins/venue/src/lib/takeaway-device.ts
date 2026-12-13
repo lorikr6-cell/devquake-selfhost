@@ -22,7 +22,10 @@ export function forApps(orders: TakeawayOrder[], ctx: PluginContext, venue: Mone
       : `🧾 ${t('appMoney', { money: money(inMoney) })}`;
   });
   // The number the guest shows: in the note too, the only place an app reads it from.
-  return marked.map((o) => ({ ...o, note: [`#${o.number}`, o.note].filter(Boolean).join(' · ') }));
+  return marked.map((o) => ({
+    ...o,
+    note: [`#${o.number}`, o.wanted ? `⏰ ${o.wanted}` : null, o.note].filter(Boolean).join(' · '),
+  }));
 }
 
 /** The website shows all this itself; a waiter's phone (it sends its device token) gets it in the order's note. */

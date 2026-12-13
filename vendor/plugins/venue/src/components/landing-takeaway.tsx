@@ -40,6 +40,7 @@ export function LandingTakeaway({
   accent,
   pay,
   askEmail = false,
+  times = [],
 }: {
   slug: string;
   catalog: CatalogItem[];
@@ -55,6 +56,8 @@ export function LandingTakeaway({
   pay: OnlinePay;
   /** The order number and link can be emailed (the host can send to guests). */
   askEmail?: boolean;
+  /** Times later today the order may be asked for, "HH:MM" (empty: only as soon as possible). */
+  times?: string[];
 }) {
   const t = useT('landing');
   const to = useT('order');
@@ -73,6 +76,7 @@ export function LandingTakeaway({
     address: '',
     note: '',
     website: '',
+    at: '',
   });
   const lines = cartLines(cart, catalog);
   const total = cartTotal(lines);
@@ -96,6 +100,7 @@ export function LandingTakeaway({
           note: form.note,
           website: form.website,
           email: askEmail ? form.email : undefined,
+          at: times.length > 0 ? form.at : undefined,
           items: lines.map((l) => ({ itemId: l.id, qty: l.qty, note: l.note })),
         },
         tt('failed'),
@@ -216,6 +221,23 @@ export function LandingTakeaway({
               <p className="text-xs text-black/70">{deliveryNote}</p>
             ) : null}
           </fieldset>
+          {times.length > 0 ? (
+            <label className="block text-sm">
+              {tt('whenLabel')}
+              <select
+                value={form.at}
+                onChange={(e) => setForm({ ...form, at: e.target.value })}
+                className={lightField}
+              >
+                <option value="">{tt('whenNow')}</option>
+                {times.map((time) => (
+                  <option key={time} value={time}>
+                    {time}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {field('name', tt('yourName'), { required: true, maxLength: 60, autoComplete: 'name' })}
           {field('phone', tt('yourPhone'), {
             required: true,

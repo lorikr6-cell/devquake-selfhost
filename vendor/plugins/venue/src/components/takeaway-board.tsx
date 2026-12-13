@@ -457,6 +457,9 @@ export function TakeawayBoard({
                 {t('etaStaff', { time: formatDateTime(o.etaAt, timeZone, 'time', locale) })}
               </p>
             ) : null}
+            {o.wanted && !o.etaAt && o.status !== 'refused' && o.status !== 'cancelled' ? (
+              <p className="text-sm font-semibold">⏰ {t('wantedStaff', { time: o.wanted })}</p>
+            ) : null}
             {o.status === 'waiting' ? (
               <label className="block text-sm">
                 {t('etaLabel')}
@@ -728,8 +731,11 @@ export function TakeawaySettingsForm({
   cardReady,
   cardMin,
   cardMinMinor,
+  initialLater,
 }: {
   initial: TakeawaySettings;
+  /** Guests may ask for a time later today. */
+  initialLater: boolean;
   decimals: number;
   onlinePay: OnlinePay;
   /** Whether card payments are set up and switched on (else the choice has no effect yet). */
@@ -746,6 +752,7 @@ export function TakeawaySettingsForm({
     prepMinutes: String(initial.prepMinutes),
     deliveryNote: initial.deliveryNote,
     onlinePay,
+    laterOn: initialLater,
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
@@ -796,6 +803,17 @@ export function TakeawaySettingsForm({
           onChange={(e) => setS({ ...s, deliveryOn: e.target.checked })}
         />
         {t('deliveryOn')}
+      </label>
+      <label className="block">
+        <span className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={s.laterOn}
+            onChange={(e) => setS({ ...s, laterOn: e.target.checked })}
+          />
+          {t('laterOn')}
+        </span>
+        <span className="text-xs opacity-70">{t('laterHint')}</span>
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">

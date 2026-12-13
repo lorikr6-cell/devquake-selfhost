@@ -23,6 +23,7 @@ import { createCard, setLoyalty, stampCard } from './loyalty-data';
 import { createOrder, createSupplier, sendOrder } from './purchasing-data';
 import { addShift } from './rota-data';
 import { moveTakeaway, placeTakeaway, saveTakeaway } from './takeaway-data';
+import { keepWanted, saveLater } from './takeaway-later';
 
 /** The course of the demo's dishes, so that switching courses on in Settings has something to order. */
 export const DEMO_COURSES: Record<string, number> = { Breakfast: 2, Cakes: 3 };
@@ -71,6 +72,7 @@ export async function fillDemoExtras(
     prepMinutes: 20,
     deliveryNote: 'Within 3 km of the café, cash or card at the door.',
   });
+  await saveLater(db, id, true);
   const order = async (
     kind: 'pickup' | 'delivery',
     name: string,
@@ -151,6 +153,9 @@ export async function fillDemoExtras(
     await cancelTakeaway(db, venue, back, 'We got the order wrong', 'Anna', today);
   }
   await order('pickup', 'Mira K.', '+43 000 100 002', [['Carrot cake', 2]], ['accepted', 'ready']);
+  // One asked for later today.
+  const later = await order('pickup', 'Noah B.', '+43 000 100 007', [['Cappuccino', 1]], []);
+  if (later) await keepWanted(db, id, later, '18:00', 'UTC');
   await order(
     'delivery',
     'The office upstairs',

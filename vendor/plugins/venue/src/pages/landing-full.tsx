@@ -20,6 +20,7 @@ import { takeawayPayOffer } from '../lib/takeaway-pay-data';
 import { publicMenu } from './public-menu';
 import { TakeawayPaused } from '../components/takeaway-paused';
 import { pausedUntil } from '../lib/takeaway-pause';
+import { laterTimes } from '../lib/takeaway-later';
 
 async function find(props: PluginPageProps) {
   const found = await loadLanding(props.ctx, props.params.slug, props.searchParams.t);
@@ -67,6 +68,9 @@ export default async function LandingFull(props: PluginPageProps) {
   const offered = !table && offersAny(takeaway);
   const paused = offered ? await pausedUntil(db, venue.id) : null;
   const takeawayKey = offered && !paused ? takeawayCartKey(venue.slug) : null;
+  const laterChoices = takeawayKey
+    ? (await laterTimes(db, venue.id, ctx.timeZone, takeaway.prepMinutes)).times
+    : [];
   const orderCode = tableOrderCode ?? takeawayKey;
   const initialOrder = tableOrderCode && table ? await orderView(db, venue.id, table.id) : null;
   const items = listItems(menu, names);
@@ -117,6 +121,7 @@ export default async function LandingFull(props: PluginPageProps) {
       {takeawayKey ? (
         <LandingTakeaway
           askEmail={Boolean(ctx.guestMail)}
+          times={laterChoices}
           slug={venue.slug}
           catalog={catalog}
           currency={menu.currency}

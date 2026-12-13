@@ -11,9 +11,10 @@ import { checkContact, meetsMinimum, minimumOrder, offersAny } from '../lib/take
 import { cardMinimum } from '../lib/stripe';
 import { placeTakeaway, takeawayOf } from '../lib/takeaway-data';
 import { pausedUntil } from '../lib/takeaway-pause';
+import { keepWanted, laterTimes } from '../lib/takeaway-later';
 import { startTakeawayPay, takeawayPayOffer, tellStaffOfOrder } from '../lib/takeaway-pay-data';
 
-// POST /api/takeaway/:slug { kind, name, phone, address?, note?, email?, items: [{ itemId, qty, note }], website? }: a guest's
+// POST /api/takeaway/:slug { kind, name, phone, address?, note?, email?, at?, items: [{ itemId, qty, note }], website? }: a guest's
 // takeaway or delivery order from the venue page (an open route: no account; the Origin must be this site). It waits
 // as `waiting` until the staff accept it; the guest pays when it is handed over, or by card (0.117.0): when the venue
 // requires that, the order is `unpaid` until Stripe confirms, and the answer holds `payUrl`. A filled hidden `website` field is a
@@ -46,6 +47,13 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   // Optional: where to send the order number and link, and later the venue's answer.
   const email = ctx.guestMail ? guestEmail(raw.email) : null;
   if (email === undefined) return fail(400, 'takeawayEmail');
+  // As soon as possible, or a time later today that the venue offers.
+  let wanted: { time: string; zone: string } | null = null;
+  if (typeof raw.at === 'string' && raw.at !== '') {
+    const { times, zone } = await laterTimes(db, venue.id, ctx.timeZone, settings.prepMinutes, 15);
+    if (!times.includes(raw.at)) return fail(409, 'takeawayTime');
+    wanted = { time: raw.at, zone };
+  }
   const menu = await menuOf(db, venue.id);
   const lines = checkOrder(raw.items, menu.items);
   if (!lines) return fail(400, 'orderEmpty');
@@ -63,6 +71,8 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const payFirst = offer === 'required';
   const order = await placeTakeaway(db, venue.id, contact.contact, lines, menu.items, payFirst);
   if (order === 'busy') return fail(429, 'takeawayBusy');
+  if (wanted && (await keepWanted(db, venue.id, order.id, wanted.time, wanted.zone)))
+    order.wanted = wanted.time;
   const mail = email ? await sendOrderEmail(db, ctx, venue, order, email, payFirst) : undefined;
   if (payFirst) {
     // Straight to Stripe's page; if that fails, the guest's own page has the button to try again.

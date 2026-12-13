@@ -17,6 +17,7 @@ import { cardPayAvailable } from '../lib/stripe-data';
 import { takeawayByCode, takeawayList, takeawayOf } from '../lib/takeaway-data';
 import { onlinePayOf } from '../lib/takeaway-pay-data';
 import { pausedUntil } from '../lib/takeaway-pause';
+import { laterOn } from '../lib/takeaway-later';
 import { offersAny } from '../lib/takeaway';
 
 export async function generateMetadata({ ctx }: PluginPageProps) {
@@ -69,13 +70,14 @@ export default async function Takeaway({ ctx, searchParams }: PluginPageProps) {
   const { venue, actor } = found;
   const scanned = scan ? await takeawayByCode(ctx.db, scan).catch(() => null) : null;
   const ownScan = scanned && scanned.venueId === venue.id ? scanned.order : null;
-  const [orders, settings, onlinePay, cardReady, loyalty, paused] = await Promise.all([
+  const [orders, settings, onlinePay, cardReady, loyalty, paused, later] = await Promise.all([
     takeawayList(ctx.db, venue.id),
     takeawayOf(ctx.db, venue.id),
     onlinePayOf(ctx.db, venue.id),
     cardPayAvailable(ctx.db, venue, Number.MAX_SAFE_INTEGER, !!secretKeyFrom()),
     loyaltyOf(ctx.db, venue.id),
     pausedUntil(ctx.db, venue.id),
+    laterOn(ctx.db, venue.id),
   ]);
   return (
     <div className="space-y-4">
@@ -101,6 +103,7 @@ export default async function Takeaway({ ctx, searchParams }: PluginPageProps) {
       {actor.role === 'owner' && !ownScan ? (
         <TakeawaySettingsForm
           initial={settings}
+          initialLater={later}
           decimals={venue.decimals}
           onlinePay={onlinePay}
           cardMinMinor={cardMinimum(venue.currency, venue.decimals)}

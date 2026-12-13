@@ -196,7 +196,7 @@ export async function startTakeawayPay(
 export async function tellStaffOfOrder(
   db: PluginDatabase,
   venue: Venue,
-  order: { id: number; kind: string; name: string; totalMinor: number },
+  order: { id: number; kind: string; name: string; totalMinor: number; wanted?: string },
   paid: boolean,
 ) {
   await pushCall(
@@ -204,7 +204,7 @@ export async function tellStaffOfOrder(
     venue.id,
     { tableId: 0, waiterStaffId: null },
     {
-      title: `${order.kind === 'delivery' ? '🛵' : '🛍️'}${paid ? ' 💳' : ''} ${order.name}`,
+      title: `${order.kind === 'delivery' ? '🛵' : '🛍️'}${paid ? ' 💳' : ''} ${order.name}${order.wanted ? ` ⏰ ${order.wanted}` : ''}`,
       body: `${formatMinor(order.totalMinor, venue.decimals)} ${venue.currency}`,
       url: '/takeaway',
       tag: `takeaway-${order.id}`,

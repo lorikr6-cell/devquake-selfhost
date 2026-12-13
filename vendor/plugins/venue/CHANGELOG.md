@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.128.0
+
+- Guests can ask for a pickup or delivery time later today, inside the opening hours, when the venue switches this on in the takeaway settings. Staff see the time on the order, and accepting it keeps that time.
+
 ## 0.127.0
 
 - A busy kitchen can pause new takeaway and delivery orders for 30 or 60 minutes or until tomorrow, on the Takeaway screen. The venue page says until when. Orders already sent are not affected.

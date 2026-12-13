@@ -57,6 +57,7 @@ export async function sendOrderEmail(
     lines: order.lines,
     total: `${formatMinor(order.totalMinor, venue.decimals)} ${venue.currency}`,
     payFirst,
+    wanted: order.wanted,
     willAnswer,
   });
   const ok = await send(ctx, to, locale, content, order.code, `takeaway:${order.id}:order`);

@@ -4,6 +4,7 @@ import { parsePrice } from '../lib/model';
 import { cardMinimum } from '../lib/stripe';
 import { checkSettings, minimumOrder, ONLINE_PAYS } from '../lib/takeaway';
 import { saveTakeaway } from '../lib/takeaway-data';
+import { saveLater } from '../lib/takeaway-later';
 import { onlinePayOf, saveOnlinePay } from '../lib/takeaway-pay-data';
 
 // PUT /api/venue/takeaway { pickupOn, deliveryOn, min, prepMinutes, deliveryNote }: the owner's takeaway settings.
@@ -19,5 +20,10 @@ export const PUT = ownerApi(async ({ request, db, venue }) => {
   const pay = ONLINE_PAYS.find((p) => p === body.onlinePay);
   if (pay && !(await saveOnlinePay(db, venue.id, pay)) && pay !== 'off')
     throw new HttpError(503, 'unavailable');
+  // Left out: the stored choice stays.
+  if (typeof body.laterOn === 'boolean') {
+    if (!(await saveLater(db, venue.id, body.laterOn)) && body.laterOn)
+      throw new HttpError(503, 'unavailable');
+  }
   return s;
 });

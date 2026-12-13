@@ -25,6 +25,7 @@ import {
 } from './takeaway';
 import type { OrderLine } from './guest-orders';
 import { payNotes } from './pay-note-data';
+import { withWanted } from './takeaway-later';
 import { parseRemoved, removedText, type RemovedLine } from './takeaway-part';
 import { isPaidOrder, paidOrders } from './takeaway-pay-data';
 
@@ -49,6 +50,8 @@ export interface TakeawayOrder {
   made: string;
   /** When the staff said it will be ready (0.104.0), an ISO time; null when none was set. */
   etaAt: string | null;
+  /** The time today the guest asked for, "HH:MM" (0.128.0); missing: as soon as possible. */
+  wanted?: string;
   /** The paid bill it was recorded on (0.107.0); null: on none; undefined before the migration. */
   billId?: number | null;
   /** Paid by card when ordering (0.117.0); set in the staff's list and on the guest's page. */
@@ -221,7 +224,11 @@ export async function takeawayByCode(
     [code],
   );
   if (!r) return null;
-  const [order] = await withEta(db, [toOrder(r)], { code });
+  const [order] = await withWanted(
+    db,
+    await withEta(db, [toOrder(r)], { code }),
+    Number(r.venue_id),
+  );
   const paid = await isPaidOrder(db, Number(r.venue_id), Number(r.id));
   const [billed] = await withCancels(
     db,
@@ -278,7 +285,11 @@ export async function takeawayList(
       [venueId, history ? KEEP_DAYS + 1 : 2, history ? 1000 : 100],
     );
     const paid = await paidOrders(db, venueId);
-    const orders = rows.map((r) => ({ ...toOrder(r), paid: paid.has(Number(r.id)) }));
+    const orders = await withWanted(
+      db,
+      rows.map((r) => ({ ...toOrder(r), paid: paid.has(Number(r.id)) })),
+      venueId,
+    );
     const billed = await withBills(db, await withEta(db, orders, { venueId }), venueId);
     return await withCancels(db, billed, venueId);
   } catch {
@@ -492,11 +503,19 @@ export async function moveTakeaway(
   // Accepting sets the time it should be ready (tolerant: the column exists after migration 0051).
   if (to === 'accepted') {
     const wait = checkMinutes(minutes, (await takeawayOf(db, venueId)).prepMinutes);
-    await db
-      .execute(
+    const plain = () =>
+      db.execute(
         'UPDATE takeaway_orders SET eta_at = UTC_TIMESTAMP() + INTERVAL ? MINUTE WHERE id = ? AND venue_id = ?',
         [wait, id, venueId],
+      );
+    // An order for later is ready at the time asked for, or after the minutes the staff gave when that is later.
+    await db
+      .execute(
+        `UPDATE takeaway_orders SET eta_at = GREATEST(UTC_TIMESTAMP() + INTERVAL ? MINUTE,
+                COALESCE(wanted_at, UTC_TIMESTAMP())) WHERE id = ? AND venue_id = ?`,
+        [wait, id, venueId],
       )
+      .catch(plain)
       .catch(() => undefined);
   }
   // Accepting takes each dish's recipe off the stock, as a table order does when it is added to a bill.
@@ -515,7 +534,11 @@ export async function moveTakeaway(
         );
   }
   const [after] = await db.query<Row>(`SELECT ${COLS} FROM takeaway_orders WHERE id = ?`, [id]);
-  const [order] = await withEta(db, [toOrder(after!)], { code: after!.code });
+  const [order] = await withWanted(
+    db,
+    await withEta(db, [toOrder(after!)], { code: after!.code }),
+    venueId,
+  );
   return order!;
 }
 
@@ -532,6 +555,8 @@ export interface TakeawayTicketRow {
   id: number;
   name: string;
   kind: TakeawayKind;
+  /** The time asked for, "HH:MM"; missing: as soon as possible. */
+  wanted?: string;
   lines: { name: string; qty: number; note: string | null }[];
   /** When the order was accepted or placed (the ticket's age). */
   at: string;
@@ -553,12 +578,12 @@ export async function takeawayForStation(
         ORDER BY id LIMIT 100`,
       [venueId, station],
     );
-    return rows
-      .map(toOrder)
+    return (await withWanted(db, rows.map(toOrder), venueId))
       .map((o) => ({
         id: o.id,
         name: o.name,
         kind: o.kind,
+        wanted: o.wanted,
         at: o.createdAt,
         lines: linesFor(o.lines, station).map((l) => ({ name: l.name, qty: l.qty, note: l.note })),
       }))

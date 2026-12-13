@@ -93,7 +93,7 @@ export async function stationTickets(
     tickets.set(-o.id, {
       billId: 0,
       takeawayId: o.id,
-      tableName: `${o.kind === 'delivery' ? '🛵' : '🛍️'} ${o.name}`,
+      tableName: `${o.kind === 'delivery' ? '🛵' : '🛍️'} ${o.name}${o.wanted ? ` ⏰ ${o.wanted}` : ''}`,
       lines: o.lines.map((l, i) => ({
         id: -(o.id * 100 + i),
         name: l.name,
