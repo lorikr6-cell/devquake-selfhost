@@ -2,6 +2,8 @@
 
 ## 0.117.1
 
+- Fixed: in dark mode, what a guest typed in the pickup and delivery form could not be seen.
+- The Takeaway settings now say the smallest order that can be paid by card.
 - Takeaway is now in the Settings menu too, where you set up pickup, delivery and card payment when ordering.
 
 ## 0.117.0

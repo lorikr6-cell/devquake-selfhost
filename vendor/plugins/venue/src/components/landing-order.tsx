@@ -140,7 +140,7 @@ export function LandingOrder({
                   onChange={(e) => save(setNote(cart, l.id, e.target.value))}
                   placeholder={to('notePlaceholder')}
                   aria-label={to('note', { name: l.name })}
-                  className="w-full rounded-md border border-black/20 bg-white px-2 py-1 text-sm"
+                  className="w-full rounded-md border border-black/20 bg-white px-2 py-1 text-sm text-black [color-scheme:light]"
                 />
               </li>
             ))}

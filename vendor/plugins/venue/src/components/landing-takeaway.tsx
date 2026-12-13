@@ -15,8 +15,12 @@ import {
 } from '../lib/landing-cart';
 import { formatMinor } from '../lib/model';
 import type { OnlinePay, TakeawayKind } from '../lib/takeaway';
-import { call, errorText, fieldClass } from './client';
+import { call, errorText } from './client';
 import { useCart } from './use-cart';
+
+/** The form is white in both themes, so its fields are light too: `fieldClass` turns dark and hid what was typed. */
+const lightField =
+  'mt-1 block w-full rounded-md border border-black/20 bg-white px-3 py-2 text-black [color-scheme:light]';
 
 /**
  * Takeaway and delivery on the venue page for a guest without a table: the same bar at the bottom ("Your order · 3 ·
@@ -105,7 +109,7 @@ export function LandingTakeaway({
       <input
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        className={`${fieldClass} text-black`}
+        className={lightField}
         {...props}
       />
     </label>
@@ -158,7 +162,7 @@ export function LandingTakeaway({
                   onChange={(e) => save(setNote(cart, l.id, e.target.value))}
                   placeholder={to('notePlaceholder')}
                   aria-label={to('note', { name: l.name })}
-                  className="w-full rounded-md border border-black/20 bg-white px-2 py-1 text-sm"
+                  className="w-full rounded-md border border-black/20 bg-white px-2 py-1 text-sm text-black [color-scheme:light]"
                 />
               </li>
             ))}

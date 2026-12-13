@@ -7,6 +7,8 @@ import { TakeawayBoard, TakeawaySettingsForm } from '../components/takeaway-boar
 import { localeOf, translator } from '../i18n';
 import { staffList } from '../lib/floor';
 import { floorActor, mayBook } from '../lib/floor-api';
+import { formatMinor } from '../lib/model';
+import { cardMinimum } from '../lib/stripe';
 import { secretKeyFrom } from '../lib/secret-box';
 import { TABLET_COOKIE } from '../lib/secure';
 import { cardPayAvailable } from '../lib/stripe-data';
@@ -64,6 +66,7 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
           decimals={venue.decimals}
           onlinePay={onlinePay}
           cardReady={cardReady}
+          cardMin={`${formatMinor(cardMinimum(venue.currency, venue.decimals), venue.decimals)} ${venue.currency}`}
         />
       ) : null}
       <TakeawayBoard

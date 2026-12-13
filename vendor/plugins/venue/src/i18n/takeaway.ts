@@ -4,6 +4,7 @@ import { defineMessages } from './define';
 
 const en = {
   takeaway: {
+    onlinePayMin: 'Orders under {amount} cannot be paid by card: they are paid at handover.',
     paidOnline: 'Paid online',
     refundDue: 'Paid and refused: give the money back in Stripe.',
     refundWhere: 'See the payment',
@@ -113,6 +114,8 @@ const en = {
 export const takeawayTexts = defineMessages(en, {
   de: {
     takeaway: {
+      onlinePayMin:
+        'Bestellungen unter {amount} können nicht mit Karte bezahlt werden: Sie werden bei der Übergabe bezahlt.',
       paidOnline: 'Online bezahlt',
       refundDue: 'Bezahlt und abgelehnt: Gib das Geld in Stripe zurück.',
       refundWhere: 'Zahlung ansehen',
@@ -223,6 +226,7 @@ export const takeawayTexts = defineMessages(en, {
   },
   ro: {
     takeaway: {
+      onlinePayMin: 'Comenzile sub {amount} nu pot fi plătite cu cardul: se plătesc la predare.',
       paidOnline: 'Plătit online',
       refundDue: 'Plătită și refuzată: returnează banii în Stripe.',
       refundWhere: 'Vezi plata',
@@ -331,6 +335,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   hu: {
     takeaway: {
+      onlinePayMin:
+        'A(z) {amount} alatti rendelések nem fizethetők kártyával: átvételkor kell fizetni.',
       paidOnline: 'Online fizetve',
       refundDue: 'Kifizetve, de elutasítva: add vissza a pénzt a Stripe-ban.',
       refundWhere: 'Fizetés megtekintése',
@@ -439,6 +445,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   it: {
     takeaway: {
+      onlinePayMin:
+        'Gli ordini sotto {amount} non si possono pagare con carta: si pagano alla consegna.',
       paidOnline: 'Pagato online',
       refundDue: 'Pagato e rifiutato: rimborsa il denaro in Stripe.',
       refundWhere: 'Vedi il pagamento',
@@ -547,6 +555,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   es: {
     takeaway: {
+      onlinePayMin:
+        'Los pedidos de menos de {amount} no se pueden pagar con tarjeta: se pagan a la entrega.',
       paidOnline: 'Pagado en línea',
       refundDue: 'Pagado y rechazado: devuelve el dinero en Stripe.',
       refundWhere: 'Ver el pago',

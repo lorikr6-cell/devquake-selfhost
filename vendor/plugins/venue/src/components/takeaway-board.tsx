@@ -242,12 +242,15 @@ export function TakeawaySettingsForm({
   decimals,
   onlinePay,
   cardReady,
+  cardMin,
 }: {
   initial: TakeawaySettings;
   decimals: number;
   onlinePay: OnlinePay;
   /** Whether card payments are set up and switched on (else the choice has no effect yet). */
   cardReady: boolean;
+  /** The smallest order that can be paid by card, with its currency. */
+  cardMin: string;
 }) {
   const t = useT('takeaway');
   const [s, setS] = useState({
@@ -342,7 +345,8 @@ export function TakeawaySettingsForm({
           <option value="required">{t('onlinePayRequired')}</option>
         </select>
         <span className="text-xs opacity-70">
-          {cardReady ? t('onlinePayHint') : t('onlinePayNoCards')}
+          {cardReady ? t('onlinePayHint') : t('onlinePayNoCards')}{' '}
+          {t('onlinePayMin', { amount: cardMin })}
         </span>
       </label>
       <div className="flex items-center gap-3">

@@ -42,13 +42,19 @@ export function fromStripeAmount(amount: number, currency: string, decimals: num
   return !ZERO_DECIMAL.has(cur) && decimals === 0 ? Math.round(amount / 100) : amount;
 }
 
-/** Stripe's smallest charge is about 0.50 of the currency; below this the guest pays at the table. */
+/** Stripe's smallest charge (about 0.50 of the currency; 175 Ft for HUF), in the venue's minor units. */
+export function cardMinimum(currency: string, decimals: number): number {
+  const cur = currency.trim().toUpperCase();
+  if (cur === 'HUF') return decimals === 0 ? 175 : 17500;
+  if (ZERO_DECIMAL.has(cur)) return 50;
+  return decimals === 0 ? 1 : 50;
+}
+
+/** Below Stripe's smallest charge the guest pays at the table. */
 export function mayPayByCard(minor: number, currency: string, decimals: number): boolean {
-  const amount = stripeAmount(minor, currency, decimals);
-  if (amount === null) return false;
-  const cur = currency.toUpperCase();
-  if (cur === 'HUF') return amount >= 17500; // Stripe's minimum for HUF is 175 Ft
-  return ZERO_DECIMAL.has(cur) ? amount >= 50 : amount >= 50;
+  return (
+    stripeAmount(minor, currency, decimals) !== null && minor >= cardMinimum(currency, decimals)
+  );
 }
 
 export interface SessionInput {

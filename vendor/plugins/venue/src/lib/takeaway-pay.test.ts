@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readEvent, sessionForm } from './stripe';
+import { cardMinimum, mayPayByCard, readEvent, sessionForm } from './stripe';
 import { applyTakeawayEvent, startTakeawayPay } from './takeaway-pay-data';
 import { markPaid, type TakeawayOrder } from './takeaway-data';
 import { NEXT } from './takeaway';
@@ -139,5 +139,15 @@ describe('a paid takeaway order', () => {
       }),
     );
     expect(read).toEqual({ kind: 'ignored' });
+  });
+});
+
+describe('the smallest card payment', () => {
+  it('is 175 Ft or about half of the currency', () => {
+    expect(cardMinimum('HUF', 0)).toBe(175);
+    expect(mayPayByCard(174, 'HUF', 0)).toBe(false);
+    expect(mayPayByCard(175, 'HUF', 0)).toBe(true);
+    expect(mayPayByCard(49, 'EUR', 2)).toBe(false);
+    expect(mayPayByCard(50, 'EUR', 2)).toBe(true);
   });
 });
