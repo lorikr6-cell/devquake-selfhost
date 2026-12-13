@@ -27,6 +27,7 @@ export const SETTINGS_LINKS = [
   ['/staff', 'nav.staff', '👥'],
   ['/tablets', 'nav.tablets', '📱'],
   ['/landing', 'landing.nav', '🌐'],
+  ['/takeaway', 'takeaway.nav', '🛍️'],
   ['/support', 'vip.nav', '💬'],
 ] as const;
 

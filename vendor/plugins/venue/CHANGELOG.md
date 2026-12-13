@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.117.1
+
+- Takeaway is now in the Settings menu too, where you set up pickup, delivery and card payment when ordering.
+
 ## 0.117.0
 
 - Fixed: with pickup or delivery switched on, the menu pages of your venue page failed to open for a guest without a table.

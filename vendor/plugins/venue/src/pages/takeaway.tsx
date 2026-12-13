@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import type { PluginPageProps } from '@devquake/plugin-sdk';
 import { FloorNav } from '../components/floor-nav';
+import { SettingsNav } from '../components/settings-nav';
 import { TabletStaff } from '../components/tablet-staff';
 import { TakeawayBoard, TakeawaySettingsForm } from '../components/takeaway-board';
 import { localeOf, translator } from '../i18n';
@@ -39,15 +40,20 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
   ]);
   return (
     <div className="space-y-4">
-      <FloorNav
-        db={ctx.db}
-        venueId={venue.id}
-        timeZone={ctx.timeZone}
-        t={t}
-        role={actor.role}
-        current="/takeaway"
-        floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
-      />
+      {/* The owner comes from Settings (where the takeaway settings are looked for), staff from the floor. */}
+      {actor.role === 'owner' ? (
+        <SettingsNav t={t} current="/takeaway" />
+      ) : (
+        <FloorNav
+          db={ctx.db}
+          venueId={venue.id}
+          timeZone={ctx.timeZone}
+          t={t}
+          role={actor.role}
+          current="/takeaway"
+          floorHref={found.tabletId !== null ? '/tablet' : '/floor'}
+        />
+      )}
       <header className="space-y-1">
         <h1 className="font-display text-3xl font-bold">{tt('title')}</h1>
         <p className="opacity-80">{tt('intro')}</p>
