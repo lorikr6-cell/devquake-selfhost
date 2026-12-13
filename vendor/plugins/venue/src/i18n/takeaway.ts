@@ -4,7 +4,8 @@ import { defineMessages } from './define';
 
 const en = {
   takeaway: {
-    onlinePayMin: 'Orders under {amount} cannot be paid by card: they are paid at handover.',
+    onlinePayMin:
+      'With card payment the minimum order is at least {amount}: the smallest amount a card can be charged.',
     paidOnline: 'Paid online',
     refundDue: 'Paid and refused: give the money back in Stripe.',
     refundWhere: 'See the payment',
@@ -115,7 +116,7 @@ export const takeawayTexts = defineMessages(en, {
   de: {
     takeaway: {
       onlinePayMin:
-        'Bestellungen unter {amount} können nicht mit Karte bezahlt werden: Sie werden bei der Übergabe bezahlt.',
+        'Mit Kartenzahlung beträgt die Mindestbestellung wenigstens {amount}: der kleinste Betrag, der sich von einer Karte abbuchen lässt.',
       paidOnline: 'Online bezahlt',
       refundDue: 'Bezahlt und abgelehnt: Gib das Geld in Stripe zurück.',
       refundWhere: 'Zahlung ansehen',
@@ -226,7 +227,8 @@ export const takeawayTexts = defineMessages(en, {
   },
   ro: {
     takeaway: {
-      onlinePayMin: 'Comenzile sub {amount} nu pot fi plătite cu cardul: se plătesc la predare.',
+      onlinePayMin:
+        'Cu plata cu cardul, comanda minimă este de cel puțin {amount}: cea mai mică sumă care se poate încasa de pe un card.',
       paidOnline: 'Plătit online',
       refundDue: 'Plătită și refuzată: returnează banii în Stripe.',
       refundWhere: 'Vezi plata',
@@ -336,7 +338,7 @@ export const takeawayTexts = defineMessages(en, {
   hu: {
     takeaway: {
       onlinePayMin:
-        'A(z) {amount} alatti rendelések nem fizethetők kártyával: átvételkor kell fizetni.',
+        'Kártyás fizetésnél a legkisebb rendelés legalább {amount}: ennél kisebb összeg nem vonható le kártyáról.',
       paidOnline: 'Online fizetve',
       refundDue: 'Kifizetve, de elutasítva: add vissza a pénzt a Stripe-ban.',
       refundWhere: 'Fizetés megtekintése',
@@ -446,7 +448,7 @@ export const takeawayTexts = defineMessages(en, {
   it: {
     takeaway: {
       onlinePayMin:
-        'Gli ordini sotto {amount} non si possono pagare con carta: si pagano alla consegna.',
+        'Con il pagamento con carta l’ordine minimo è di almeno {amount}: l’importo più piccolo addebitabile su una carta.',
       paidOnline: 'Pagato online',
       refundDue: 'Pagato e rifiutato: rimborsa il denaro in Stripe.',
       refundWhere: 'Vedi il pagamento',
@@ -556,7 +558,7 @@ export const takeawayTexts = defineMessages(en, {
   es: {
     takeaway: {
       onlinePayMin:
-        'Los pedidos de menos de {amount} no se pueden pagar con tarjeta: se pagan a la entrega.',
+        'Con pago con tarjeta el pedido mínimo es de al menos {amount}: el importe más pequeño que se puede cobrar a una tarjeta.',
       paidOnline: 'Pagado en línea',
       refundDue: 'Pagado y rechazado: devuelve el dinero en Stripe.',
       refundWhere: 'Ver el pago',

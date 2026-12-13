@@ -5,14 +5,10 @@ import { menuOf, venueBySlug } from '../lib/data';
 import { closedDemo } from '../lib/demo-access';
 import { checkOrder } from '../lib/guest-orders';
 import { secretKeyFrom } from '../lib/secret-box';
-import { checkContact, meetsMinimum, offersAny } from '../lib/takeaway';
+import { checkContact, meetsMinimum, minimumOrder, offersAny } from '../lib/takeaway';
+import { cardMinimum } from '../lib/stripe';
 import { placeTakeaway, takeawayOf } from '../lib/takeaway-data';
-import {
-  onlinePayOf,
-  startTakeawayPay,
-  takeawayCardOk,
-  tellStaffOfOrder,
-} from '../lib/takeaway-pay-data';
+import { startTakeawayPay, takeawayPayOffer, tellStaffOfOrder } from '../lib/takeaway-pay-data';
 
 // POST /api/takeaway/:slug { kind, name, phone, address?, note?, items: [{ itemId, qty, note }], website? }: a guest's
 // takeaway or delivery order from the venue page (an open route: no account; the Origin must be this site). It waits
@@ -48,12 +44,16 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   if (!lines) return fail(400, 'orderEmpty');
   const byId = new Map(menu.items.map((i) => [i.id, i.priceMinor]));
   const total = lines.reduce((a, l) => a + (byId.get(l.itemId) ?? 0) * l.qty, 0);
-  if (!meetsMinimum(total, settings.minMinor)) return fail(400, 'takeawayMin');
-  // Paying by card when ordering: only when the venue offers it and Stripe can take this amount.
-  const offer = await onlinePayOf(db, venue.id);
-  const secret = offer === 'off' ? null : secretKeyFrom();
-  const cardOk = offer !== 'off' && (await takeawayCardOk(db, venue, total, !!secret));
-  const payFirst = cardOk && offer === 'required';
+  // Paying by card when ordering, as far as it works at this venue now.
+  const secret = secretKeyFrom();
+  const offer = await takeawayPayOffer(db, venue, !!secret);
+  const minimum = minimumOrder(
+    settings.minMinor,
+    offer,
+    cardMinimum(venue.currency, venue.decimals),
+  );
+  if (!meetsMinimum(total, minimum)) return fail(400, 'takeawayMin');
+  const payFirst = offer === 'required';
   const order = await placeTakeaway(db, venue.id, contact.contact, lines, menu.items, payFirst);
   if (order === 'busy') return fail(429, 'takeawayBusy');
   if (payFirst) {

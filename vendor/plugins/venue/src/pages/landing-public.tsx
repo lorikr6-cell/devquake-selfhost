@@ -20,7 +20,8 @@ import { ICONS, paletteOf, showRating } from '../lib/landing';
 import { plainQrSvg } from '@devquake/ui/qr';
 import { photosOf } from '../lib/landing-photos';
 import { LandingPhotosView } from '../components/landing-photos-view';
-import { offersAny } from '../lib/takeaway';
+import { minimumOrder, offersAny } from '../lib/takeaway';
+import { cardMinimum } from '../lib/stripe';
 import { takeawayOf } from '../lib/takeaway-data';
 import { takeawayPayOffer } from '../lib/takeaway-pay-data';
 import { coverVersion } from '../lib/landing-cover';
@@ -350,7 +351,11 @@ export default async function LandingPublic(props: PluginPageProps) {
           decimals={menu.decimals}
           pickup={takeaway.pickupOn}
           delivery={takeaway.deliveryOn}
-          minMinor={takeaway.minMinor}
+          minMinor={minimumOrder(
+            takeaway.minMinor,
+            await takeawayPayOffer(db, venue, secretKeyFrom() !== null),
+            cardMinimum(venue.currency, venue.decimals),
+          )}
           prepMinutes={takeaway.prepMinutes}
           deliveryNote={takeaway.deliveryNote}
           accent={skin.bar}

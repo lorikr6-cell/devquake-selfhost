@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { formatDateTime, Link, useLocale, useT } from '@devquake/ui';
-import { formatMinor } from '../lib/model';
+import { formatMinor, parsePrice } from '../lib/model';
 import type { OnlinePay, TakeawaySettings, TakeawayStatus } from '../lib/takeaway';
 import type { TakeawayOrder } from '../lib/takeaway-data';
 import { call, errorText, fieldClass, primaryButton } from './client';
@@ -243,6 +243,7 @@ export function TakeawaySettingsForm({
   onlinePay,
   cardReady,
   cardMin,
+  cardMinMinor,
 }: {
   initial: TakeawaySettings;
   decimals: number;
@@ -251,6 +252,7 @@ export function TakeawaySettingsForm({
   cardReady: boolean;
   /** The smallest order that can be paid by card, with its currency. */
   cardMin: string;
+  cardMinMinor: number;
 }) {
   const t = useT('takeaway');
   const [s, setS] = useState({
@@ -263,17 +265,25 @@ export function TakeawaySettingsForm({
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  /** With card payment the minimum cannot be lower than the smallest card charge: the field shows it at once. */
+  const atLeastCard = (min: string, pay: OnlinePay) => {
+    const typed = min.trim() === '' ? 0 : parsePrice(min, decimals);
+    return pay !== 'off' && typed !== null && typed < cardMinMinor
+      ? formatMinor(cardMinMinor, decimals)
+      : min;
+  };
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
     try {
-      await call(
+      const saved = await call<TakeawaySettings>(
         '/api/venue/takeaway',
         'PUT',
         { ...s, prepMinutes: Number(s.prepMinutes) },
         t('failed'),
       );
+      setS((now) => ({ ...now, min: saved.minMinor ? formatMinor(saved.minMinor, decimals) : '' }));
       setMessage({ text: t('saved'), ok: true });
     } catch (err) {
       setMessage({ text: errorText(err, t('failed')), ok: false });
@@ -310,6 +320,7 @@ export function TakeawaySettingsForm({
             value={s.min}
             inputMode="decimal"
             onChange={(e) => setS({ ...s, min: e.target.value })}
+            onBlur={() => setS((now) => ({ ...now, min: atLeastCard(now.min, now.onlinePay) }))}
             className={fieldClass}
           />
         </label>
@@ -337,7 +348,10 @@ export function TakeawaySettingsForm({
         {t('onlinePayLabel')}
         <select
           value={s.onlinePay}
-          onChange={(e) => setS({ ...s, onlinePay: e.target.value as OnlinePay })}
+          onChange={(e) => {
+            const pay = e.target.value as OnlinePay;
+            setS({ ...s, onlinePay: pay, min: atLeastCard(s.min, pay) });
+          }}
           className={fieldClass}
         >
           <option value="off">{t('onlinePayOff')}</option>

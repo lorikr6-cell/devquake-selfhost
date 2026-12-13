@@ -103,6 +103,13 @@ export function checkSettings(
   };
 }
 
+/**
+ * The smallest order: the owner's own minimum, but with card payment when ordering never below the smallest amount
+ * a card can be charged (`cardMin`), so every order can be paid.
+ */
+export const minimumOrder = (min: number, pay: OnlinePay, cardMin: number) =>
+  pay === 'off' ? min : Math.max(min, cardMin);
+
 export const offersAny = (s: TakeawaySettings) => s.pickupOn || s.deliveryOn;
 export const meetsMinimum = (total: number, min: number) => total >= min;
 

@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.117.2
+
+- With card payment when ordering, the minimum takeaway order is now set to at least the smallest amount a card can be charged (175 HUF, or about half of most other currencies), so every order can be paid by card.
+
 ## 0.117.1
 
 - Fixed: in dark mode, what a guest typed in the pickup and delivery form could not be seen.

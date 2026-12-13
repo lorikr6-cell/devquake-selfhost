@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { cardMinimum, mayPayByCard, readEvent, sessionForm } from './stripe';
 import { applyTakeawayEvent, startTakeawayPay } from './takeaway-pay-data';
 import { markPaid, type TakeawayOrder } from './takeaway-data';
-import { NEXT } from './takeaway';
+import { minimumOrder, NEXT } from './takeaway';
 
 const venue = { id: 2, name: 'Café', currency: 'HUF', decimals: 0 } as never;
 const event = {
@@ -149,5 +149,17 @@ describe('the smallest card payment', () => {
     expect(mayPayByCard(175, 'HUF', 0)).toBe(true);
     expect(mayPayByCard(49, 'EUR', 2)).toBe(false);
     expect(mayPayByCard(50, 'EUR', 2)).toBe(true);
+  });
+});
+
+describe('the minimum order with card payment', () => {
+  it('is never below the smallest card charge', () => {
+    expect(minimumOrder(0, 'may', 175)).toBe(175);
+    expect(minimumOrder(100, 'required', 175)).toBe(175);
+    expect(minimumOrder(2000, 'may', 175)).toBe(2000);
+  });
+  it('is the owner’s own without card payment', () => {
+    expect(minimumOrder(0, 'off', 175)).toBe(0);
+    expect(minimumOrder(100, 'off', 175)).toBe(100);
   });
 });

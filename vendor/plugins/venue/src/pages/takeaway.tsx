@@ -65,6 +65,7 @@ export default async function Takeaway({ ctx }: PluginPageProps) {
           initial={settings}
           decimals={venue.decimals}
           onlinePay={onlinePay}
+          cardMinMinor={cardMinimum(venue.currency, venue.decimals)}
           cardReady={cardReady}
           cardMin={`${formatMinor(cardMinimum(venue.currency, venue.decimals), venue.decimals)} ${venue.currency}`}
         />

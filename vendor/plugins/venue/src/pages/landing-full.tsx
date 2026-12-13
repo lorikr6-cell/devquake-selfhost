@@ -12,7 +12,8 @@ import { ingredientNamesOf } from '../lib/ingredient-names';
 import { paletteOf } from '../lib/landing';
 import { guestTable, loadLanding, orderView } from '../lib/landing-load';
 import { withTable } from '../lib/landing-menu';
-import { offersAny } from '../lib/takeaway';
+import { minimumOrder, offersAny } from '../lib/takeaway';
+import { cardMinimum } from '../lib/stripe';
 import { takeawayOf } from '../lib/takeaway-data';
 import { secretKeyFrom } from '../lib/secret-box';
 import { takeawayPayOffer } from '../lib/takeaway-pay-data';
@@ -114,7 +115,11 @@ export default async function LandingFull(props: PluginPageProps) {
           decimals={menu.decimals}
           pickup={takeaway.pickupOn}
           delivery={takeaway.deliveryOn}
-          minMinor={takeaway.minMinor}
+          minMinor={minimumOrder(
+            takeaway.minMinor,
+            await takeawayPayOffer(db, venue, secretKeyFrom() !== null),
+            cardMinimum(venue.currency, venue.decimals),
+          )}
           prepMinutes={takeaway.prepMinutes}
           deliveryNote={takeaway.deliveryNote}
           accent={skin.bar}
