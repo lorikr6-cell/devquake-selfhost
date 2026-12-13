@@ -1,5 +1,9 @@
 # Changelog — Venue
 
+## 0.125.0
+
+- When ordering takeaway or delivery, a guest can leave an email address and gets one email with the order number and a link to the order. The address is not kept.
+
 ## 0.124.0
 
 - On an Android phone with the waiters’ app 0.9.0, scanning a guest’s QR code with the camera opens that order right in the app. Without the app it opens in the browser, as before.

@@ -343,6 +343,7 @@ export default async function LandingPublic(props: PluginPageProps) {
 
       {takeawayKey && menu ? (
         <LandingTakeaway
+          askEmail={Boolean(ctx.guestMail)}
           slug={venue.slug}
           catalog={menu.items
             .filter((i) => i.available)

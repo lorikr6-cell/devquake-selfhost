@@ -39,6 +39,7 @@ export function LandingTakeaway({
   deliveryNote,
   accent,
   pay,
+  askEmail = false,
 }: {
   slug: string;
   catalog: CatalogItem[];
@@ -52,6 +53,8 @@ export function LandingTakeaway({
   accent: { background: string; color: string };
   /** Paying by card when ordering, when it works at this venue now. */
   pay: OnlinePay;
+  /** The order number and link can be emailed (the host can send to guests). */
+  askEmail?: boolean;
 }) {
   const t = useT('landing');
   const to = useT('order');
@@ -63,7 +66,14 @@ export function LandingTakeaway({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<TakeawayKind>(pickup ? 'pickup' : 'delivery');
-  const [form, setForm] = useState({ name: '', phone: '', address: '', note: '', website: '' });
+  const [form, setForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    address: '',
+    note: '',
+    website: '',
+  });
   const lines = cartLines(cart, catalog);
   const total = cartTotal(lines);
   const money = (m: number) => `${formatMinor(m, decimals)} ${currency}`;
@@ -75,7 +85,7 @@ export function LandingTakeaway({
     setBusy(true);
     setError(null);
     try {
-      const data = await call<{ code: string; payUrl?: string }>(
+      const data = await call<{ code: string; payUrl?: string; mail?: 'sent' | 'failed' }>(
         `/api/takeaway/${slug}`,
         'POST',
         {
@@ -85,6 +95,7 @@ export function LandingTakeaway({
           address: kind === 'delivery' ? form.address : '',
           note: form.note,
           website: form.website,
+          email: askEmail ? form.email : undefined,
           items: lines.map((l) => ({ itemId: l.id, qty: l.qty, note: l.note })),
         },
         tt('failed'),
@@ -96,14 +107,21 @@ export function LandingTakeaway({
       }
       // The venue asks for the payment first: straight to Stripe's page.
       if (data.payUrl) window.location.assign(data.payUrl);
-      else router.push(localizePath(`/o/${data.code}`, locale));
+      else
+        router.push(
+          localizePath(`/o/${data.code}${data.mail ? `?mail=${data.mail}` : ''}`, locale),
+        );
     } catch (err) {
       setError(errorText(err, tt('failed')));
       setBusy(false);
     }
   }
 
-  const field = (key: 'name' | 'phone' | 'address' | 'note', label: string, props = {}) => (
+  const field = (
+    key: 'name' | 'phone' | 'email' | 'address' | 'note',
+    label: string,
+    props = {},
+  ) => (
     <label className="block text-sm">
       {label}
       <input
@@ -205,6 +223,16 @@ export function LandingTakeaway({
             inputMode: 'tel',
             autoComplete: 'tel',
           })}
+          {askEmail ? (
+            <div>
+              {field('email', tt('yourEmail'), {
+                type: 'email',
+                maxLength: 254,
+                autoComplete: 'email',
+              })}
+              <p className="mt-1 text-xs text-black/70">{tt('emailHint')}</p>
+            </div>
+          ) : null}
           {kind === 'delivery'
             ? field('address', tt('yourAddress'), {
                 required: true,

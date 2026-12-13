@@ -42,6 +42,14 @@ export default async function TakeawayGuest({ ctx, params, searchParams }: Plugi
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <h1 className="font-display text-3xl font-bold">{venue.name}</h1>
+      {searchParams.mail === 'sent' || searchParams.mail === 'failed' ? (
+        <p
+          role="status"
+          className={`text-sm font-medium ${searchParams.mail === 'failed' ? 'text-red-700' : ''}`}
+        >
+          {t(searchParams.mail === 'sent' ? 'mailSent' : 'mailFailed')}
+        </p>
+      ) : null}
       <section className="space-y-3 rounded-lg border border-ink/10 p-4 dark:border-paper/10">
         <TakeawayStatus
           number={order.number}

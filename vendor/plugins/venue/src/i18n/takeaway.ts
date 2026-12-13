@@ -160,6 +160,21 @@ const en = {
       'To open a scanned order, use a venue tablet or sign in as the owner on this device.',
     scanGuest: 'Open the guest’s order page',
     scanOpenApp: 'Open in the waiters’ app',
+    yourEmail: 'Email (optional)',
+    emailHint:
+      'We email you the order number and a link to your order, once. The address is not kept.',
+    mailSent: 'We emailed you the order number and the link to this page.',
+    mailFailed: 'The email could not be sent. Keep this page or save its address.',
+    mailSubject: '{venue}: your order #{number}',
+    mailHeading: 'Your order number is #{number}',
+    mailReceived: 'Your order was sent to {venue}. The venue still has to accept it.',
+    mailPayFirst: '{venue} gets your order once your card payment is through.',
+    mailItems: '{items}. Total: {total}',
+    mailShow:
+      'Open your order to follow it. Once the venue accepts it, the page shows the QR code to show when you get your order.',
+    mailFooter:
+      'You get this email because this address was typed while ordering at {venue}. It was used once and not kept.',
+    mailButton: 'See your order',
     keepLink:
       'Keep this page open or save its address to see the state later. It is deleted 30 days after the order.',
     backToVenue: 'Back to the venue page',
@@ -175,6 +190,7 @@ const en = {
     takeawayKind: 'Choose pickup or delivery.',
     takeawayName: 'Please enter your name (no web addresses).',
     takeawayPhone: 'Enter a phone number the venue can call.',
+    takeawayEmail: 'Enter a valid email address, or leave it empty.',
     takeawayAddress: 'Enter the address for the delivery (no web addresses).',
     takeawayNote: 'Please leave web addresses out of the note.',
     takeawayOff: 'This venue is not taking pickup or delivery orders right now.',
@@ -350,6 +366,22 @@ export const takeawayTexts = defineMessages(en, {
         'Zum Öffnen einer gescannten Bestellung nutze ein Tablet des Lokals oder melde dich auf diesem Gerät als Inhaber an.',
       scanGuest: 'Bestellseite des Gasts öffnen',
       scanOpenApp: 'In der Kellner-App öffnen',
+      yourEmail: 'E-Mail (freiwillig)',
+      emailHint:
+        'Wir schicken dir einmal die Bestellnummer und einen Link zu deiner Bestellung. Die Adresse wird nicht gespeichert.',
+      mailSent: 'Wir haben dir die Bestellnummer und den Link zu dieser Seite geschickt.',
+      mailFailed:
+        'Die E-Mail konnte nicht gesendet werden. Lass diese Seite offen oder speichere ihre Adresse.',
+      mailSubject: '{venue}: deine Bestellung #{number}',
+      mailHeading: 'Deine Bestellnummer ist #{number}',
+      mailReceived: 'Deine Bestellung ist bei {venue} angekommen. Sie muss noch angenommen werden.',
+      mailPayFirst: '{venue} erhält deine Bestellung, sobald die Kartenzahlung durch ist.',
+      mailItems: '{items}. Summe: {total}',
+      mailShow:
+        'Öffne deine Bestellung, um sie zu verfolgen. Sobald sie angenommen ist, zeigt die Seite den QR-Code für die Abholung.',
+      mailFooter:
+        'Du erhältst diese E-Mail, weil diese Adresse beim Bestellen bei {venue} eingegeben wurde. Sie wurde einmal verwendet und nicht gespeichert.',
+      mailButton: 'Bestellung ansehen',
       keepLink:
         'Lass diese Seite offen oder speichere ihre Adresse, um den Stand später zu sehen. Sie wird 30 Tage nach der Bestellung gelöscht.',
       backToVenue: 'Zurück zur Lokalseite',
@@ -366,6 +398,7 @@ export const takeawayTexts = defineMessages(en, {
       takeawayKind: 'Wähle Abholung oder Lieferung.',
       takeawayName: 'Bitte gib deinen Namen ein (keine Webadressen).',
       takeawayPhone: 'Gib eine Telefonnummer an, unter der das Lokal dich erreicht.',
+      takeawayEmail: 'Gib eine gültige E-Mail-Adresse ein oder lass das Feld leer.',
       takeawayAddress: 'Gib die Lieferadresse ein (keine Webadressen).',
       takeawayNote: 'Bitte keine Webadressen in der Notiz.',
       takeawayOff: 'Dieses Lokal nimmt gerade keine Abhol- oder Lieferbestellungen an.',
@@ -535,6 +568,21 @@ export const takeawayTexts = defineMessages(en, {
         'Ca să deschizi o comandă scanată, folosește o tabletă a localului sau autentifică-te ca proprietar pe acest dispozitiv.',
       scanGuest: 'Deschide pagina comenzii clientului',
       scanOpenApp: 'Deschide în aplicația ospătarilor',
+      yourEmail: 'Email (opțional)',
+      emailHint:
+        'Îți trimitem o singură dată numărul comenzii și un link către ea. Adresa nu este păstrată.',
+      mailSent: 'Ți-am trimis pe email numărul comenzii și linkul către această pagină.',
+      mailFailed: 'Emailul nu a putut fi trimis. Păstrează această pagină sau salvează adresa ei.',
+      mailSubject: '{venue}: comanda ta #{number}',
+      mailHeading: 'Numărul comenzii tale este #{number}',
+      mailReceived: 'Comanda ta a fost trimisă la {venue}. Localul trebuie încă să o accepte.',
+      mailPayFirst: '{venue} primește comanda după ce plata cu cardul este finalizată.',
+      mailItems: '{items}. Total: {total}',
+      mailShow:
+        'Deschide comanda ca să o urmărești. După ce este acceptată, pagina arată codul QR pe care îl prezinți la primire.',
+      mailFooter:
+        'Primești acest email deoarece adresa a fost introdusă la o comandă la {venue}. A fost folosită o singură dată și nu este păstrată.',
+      mailButton: 'Vezi comanda',
       keepLink:
         'Ține această pagină deschisă sau salvează adresa ei ca să vezi starea mai târziu. Se șterge la 30 de zile după comandă.',
       backToVenue: 'Înapoi la pagina localului',
@@ -550,6 +598,7 @@ export const takeawayTexts = defineMessages(en, {
       takeawayKind: 'Alege ridicare sau livrare.',
       takeawayName: 'Introdu numele tău (fără adrese web).',
       takeawayPhone: 'Introdu un număr de telefon la care te poate suna localul.',
+      takeawayEmail: 'Introdu o adresă de email validă sau lasă câmpul gol.',
       takeawayAddress: 'Introdu adresa de livrare (fără adrese web).',
       takeawayNote: 'Te rugăm să nu pui adrese web în notă.',
       takeawayOff: 'Acest local nu preia acum comenzi pentru ridicare sau livrare.',
@@ -721,6 +770,22 @@ export const takeawayTexts = defineMessages(en, {
         'Beolvasott rendelés megnyitásához használj egy helyi táblagépet, vagy jelentkezz be tulajdonosként ezen az eszközön.',
       scanGuest: 'A vendég rendelési oldalának megnyitása',
       scanOpenApp: 'Megnyitás a pincérek alkalmazásában',
+      yourEmail: 'E-mail (nem kötelező)',
+      emailHint:
+        'Egyszer elküldjük a rendelés számát és a rendelésedre mutató linket. A címet nem tároljuk.',
+      mailSent: 'Elküldtük e-mailben a rendelés számát és az oldal linkjét.',
+      mailFailed:
+        'Az e-mailt nem sikerült elküldeni. Tartsd nyitva ezt az oldalt, vagy mentsd el a címét.',
+      mailSubject: '{venue}: a rendelésed #{number}',
+      mailHeading: 'A rendelésed száma: #{number}',
+      mailReceived: 'A rendelésedet elküldtük ide: {venue}. A helynek még el kell fogadnia.',
+      mailPayFirst: '{venue} akkor kapja meg a rendelésed, amikor a kártyás fizetés megtörtént.',
+      mailItems: '{items}. Összesen: {total}',
+      mailShow:
+        'Nyisd meg a rendelésed a követéséhez. Elfogadás után az oldal mutatja az átvételkor felmutatandó QR-kódot.',
+      mailFooter:
+        'Azért kapod ezt a levelet, mert ezt a címet adták meg egy rendelésnél itt: {venue}. Egyszer használtuk, nem tároljuk.',
+      mailButton: 'Rendelés megnyitása',
       keepLink:
         'Hagyd nyitva ezt az oldalt, vagy mentsd el a címét, hogy később is lásd az állapotot. A rendelés után 30 nappal törlődik.',
       backToVenue: 'Vissza a hely oldalára',
@@ -736,6 +801,7 @@ export const takeawayTexts = defineMessages(en, {
       takeawayKind: 'Válassz átvételt vagy kiszállítást.',
       takeawayName: 'Add meg a neved (webcím nélkül).',
       takeawayPhone: 'Adj meg egy telefonszámot, amelyen a hely hívhat.',
+      takeawayEmail: 'Adj meg érvényes e-mail-címet, vagy hagyd üresen.',
       takeawayAddress: 'Add meg a kiszállítási címet (webcím nélkül).',
       takeawayNote: 'Kérjük, ne írj webcímet a megjegyzésbe.',
       takeawayOff: 'Ez a hely most nem fogad átvételi vagy kiszállítási rendelést.',
@@ -906,6 +972,22 @@ export const takeawayTexts = defineMessages(en, {
         'Per aprire un ordine scansionato usa un tablet del locale o accedi come titolare su questo dispositivo.',
       scanGuest: 'Apri la pagina dell’ordine del cliente',
       scanOpenApp: 'Apri nell’app dei camerieri',
+      yourEmail: 'Email (facoltativa)',
+      emailHint:
+        'Ti inviamo una sola volta il numero dell’ordine e un link. L’indirizzo non viene conservato.',
+      mailSent: 'Ti abbiamo inviato il numero dell’ordine e il link a questa pagina.',
+      mailFailed:
+        'Non è stato possibile inviare l’email. Tieni aperta questa pagina o salva il suo indirizzo.',
+      mailSubject: '{venue}: il tuo ordine #{number}',
+      mailHeading: 'Il numero del tuo ordine è #{number}',
+      mailReceived: 'Il tuo ordine è stato inviato a {venue}. Il locale deve ancora accettarlo.',
+      mailPayFirst: '{venue} riceve l’ordine quando il pagamento con carta è andato a buon fine.',
+      mailItems: '{items}. Totale: {total}',
+      mailShow:
+        'Apri il tuo ordine per seguirlo. Quando il locale lo accetta, la pagina mostra il codice QR da esibire al ritiro.',
+      mailFooter:
+        'Ricevi questa email perché l’indirizzo è stato inserito ordinando da {venue}. È stato usato una sola volta e non conservato.',
+      mailButton: 'Vedi il tuo ordine',
       keepLink:
         'Tieni aperta questa pagina o salva il suo indirizzo per vedere lo stato più tardi. Viene eliminata 30 giorni dopo l’ordine.',
       backToVenue: 'Torna alla pagina del locale',
@@ -921,6 +1003,7 @@ export const takeawayTexts = defineMessages(en, {
       takeawayKind: 'Scegli ritiro o consegna.',
       takeawayName: 'Inserisci il tuo nome (senza indirizzi web).',
       takeawayPhone: 'Inserisci un numero di telefono al quale il locale possa chiamarti.',
+      takeawayEmail: 'Inserisci un indirizzo email valido o lascia vuoto.',
       takeawayAddress: 'Inserisci l’indirizzo di consegna (senza indirizzi web).',
       takeawayNote: 'Niente indirizzi web nella nota, per favore.',
       takeawayOff: 'Questo locale al momento non accetta ordini per ritiro o consegna.',
@@ -1092,6 +1175,21 @@ export const takeawayTexts = defineMessages(en, {
         'Para abrir un pedido escaneado usa una tableta del local o inicia sesión como dueño en este dispositivo.',
       scanGuest: 'Abrir la página del pedido del cliente',
       scanOpenApp: 'Abrir en la app de camareros',
+      yourEmail: 'Correo (opcional)',
+      emailHint:
+        'Te enviamos una sola vez el número de pedido y un enlace. La dirección no se guarda.',
+      mailSent: 'Te hemos enviado el número de pedido y el enlace a esta página.',
+      mailFailed: 'No se pudo enviar el correo. Deja abierta esta página o guarda su dirección.',
+      mailSubject: '{venue}: tu pedido #{number}',
+      mailHeading: 'Tu número de pedido es #{number}',
+      mailReceived: 'Tu pedido se ha enviado a {venue}. El local todavía tiene que aceptarlo.',
+      mailPayFirst: '{venue} recibe tu pedido cuando se completa el pago con tarjeta.',
+      mailItems: '{items}. Total: {total}',
+      mailShow:
+        'Abre tu pedido para seguirlo. Cuando el local lo acepte, la página mostrará el código QR que enseñas al recogerlo.',
+      mailFooter:
+        'Recibes este correo porque esta dirección se escribió al pedir en {venue}. Se usó una sola vez y no se guarda.',
+      mailButton: 'Ver tu pedido',
       keepLink:
         'Deja abierta esta página o guarda su dirección para ver el estado más tarde. Se borra 30 días después del pedido.',
       backToVenue: 'Volver a la página del local',
@@ -1107,6 +1205,7 @@ export const takeawayTexts = defineMessages(en, {
       takeawayKind: 'Elige recoger o a domicilio.',
       takeawayName: 'Escribe tu nombre (sin direcciones web).',
       takeawayPhone: 'Escribe un número de teléfono al que el local pueda llamar.',
+      takeawayEmail: 'Escribe un correo válido o déjalo vacío.',
       takeawayAddress: 'Escribe la dirección de entrega (sin direcciones web).',
       takeawayNote: 'Por favor, no pongas direcciones web en la nota.',
       takeawayOff: 'Este local no acepta ahora pedidos para recoger ni a domicilio.',

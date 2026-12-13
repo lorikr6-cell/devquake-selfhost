@@ -109,6 +109,7 @@ export default async function LandingFull(props: PluginPageProps) {
       </section>
       {takeawayKey ? (
         <LandingTakeaway
+          askEmail={Boolean(ctx.guestMail)}
           slug={venue.slug}
           catalog={catalog}
           currency={menu.currency}

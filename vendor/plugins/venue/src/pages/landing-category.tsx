@@ -120,6 +120,7 @@ export default async function LandingCategory(props: PluginPageProps) {
       </section>
       {takeawayKey ? (
         <LandingTakeaway
+          askEmail={Boolean(ctx.guestMail)}
           slug={venue.slug}
           catalog={menu.items
             .filter((i) => i.available)

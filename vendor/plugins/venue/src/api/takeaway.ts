@@ -4,13 +4,15 @@ import { keysOf } from '../lib/card-payments-data';
 import { menuOf, venueBySlug } from '../lib/data';
 import { closedDemo } from '../lib/demo-access';
 import { checkOrder } from '../lib/guest-orders';
+import { guestEmail } from '../lib/takeaway-mail';
+import { sendOrderEmail } from '../lib/takeaway-mail-send';
 import { secretKeyFrom } from '../lib/secret-box';
 import { checkContact, meetsMinimum, minimumOrder, offersAny } from '../lib/takeaway';
 import { cardMinimum } from '../lib/stripe';
 import { placeTakeaway, takeawayOf } from '../lib/takeaway-data';
 import { startTakeawayPay, takeawayPayOffer, tellStaffOfOrder } from '../lib/takeaway-pay-data';
 
-// POST /api/takeaway/:slug { kind, name, phone, address?, note?, items: [{ itemId, qty, note }], website? }: a guest's
+// POST /api/takeaway/:slug { kind, name, phone, address?, note?, email?, items: [{ itemId, qty, note }], website? }: a guest's
 // takeaway or delivery order from the venue page (an open route: no account; the Origin must be this site). It waits
 // as `waiting` until the staff accept it; the guest pays when it is handed over, or by card (0.117.0): when the venue
 // requires that, the order is `unpaid` until Stripe confirms, and the answer holds `payUrl`. A filled hidden `website` field is a
@@ -39,6 +41,9 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
     return Response.json({ code: 'bot' }, { headers: { 'Cache-Control': 'no-store' } });
   const contact = checkContact(raw, { pickup: settings.pickupOn, delivery: settings.deliveryOn });
   if (!contact.ok) return fail(400, contact.code);
+  // Optional: where to send the order number and link. Used for that one email and not stored.
+  const email = ctx.guestMail ? guestEmail(raw.email) : null;
+  if (email === undefined) return fail(400, 'takeawayEmail');
   const menu = await menuOf(db, venue.id);
   const lines = checkOrder(raw.items, menu.items);
   if (!lines) return fail(400, 'orderEmpty');
@@ -56,6 +61,7 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
   const payFirst = offer === 'required';
   const order = await placeTakeaway(db, venue.id, contact.contact, lines, menu.items, payFirst);
   if (order === 'busy') return fail(429, 'takeawayBusy');
+  const mail = email ? await sendOrderEmail(ctx, venue, order, email, payFirst) : undefined;
   if (payFirst) {
     // Straight to Stripe's page; if that fails, the guest's own page has the button to try again.
     const keys = await keysOf(db, venue.id, secret!);
@@ -63,11 +69,11 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
       ? await startTakeawayPay(db, venue, order.code, keys.apiKey, ctx.baseUrl)
       : null;
     return Response.json(
-      { code: order.code, payUrl: started?.ok ? started.url : undefined },
+      { code: order.code, payUrl: started?.ok ? started.url : undefined, mail },
       { headers: { 'Cache-Control': 'no-store' } },
     );
   }
   // The staff hear it at once: every waiter and manager on shift and the owner, this venue only.
   await tellStaffOfOrder(db, venue, order, false);
-  return Response.json({ code: order.code }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ code: order.code, mail }, { headers: { 'Cache-Control': 'no-store' } });
 };
