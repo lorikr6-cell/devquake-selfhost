@@ -52,6 +52,12 @@ export const PRESETS: Record<'HU' | 'RO', CountryPreset> = {
   RO: { country: 'RO', currency: 'RON', vatRates: [2100, 1100], decimals: 2 },
 };
 
+/** The time zone of a country's venues when none is set (the venue's own day, ADR 0010 addendum in the plugin notes). */
+export const COUNTRY_ZONES: Record<string, string> = {
+  HU: 'Europe/Budapest',
+  RO: 'Europe/Bucharest',
+};
+
 export const NAME_MAX = 80;
 export const TEXT_MAX = 400;
 export const PRICE_MAX = 100_000_000;

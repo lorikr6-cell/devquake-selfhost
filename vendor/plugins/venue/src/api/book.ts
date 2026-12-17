@@ -10,6 +10,7 @@ import { pushPhones } from '../lib/phones';
 import { venueBySlug } from '../lib/data';
 import { closedDemo } from '../lib/demo-access';
 import { daysBetween, isIsoDate, minutesNowIn, todayIn } from '../lib/dates';
+import { venueZone } from '../lib/venue-zone';
 
 // POST /api/book/:slug { day, time, partySize, guestName, phone, note?, website? }: a guest's booking
 // request from the public page (an open route: no account; the venue must have switched online booking
@@ -27,7 +28,7 @@ export const POST: PluginApiHandler = async (request, { params, ctx }) => {
     return fail(404, 'bookingClosed');
   const raw = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!raw || typeof raw !== 'object') return fail(400, 'bookingBad');
-  const timeZone = ctx.timeZone || 'UTC';
+  const timeZone = venueZone(venue, ctx.timeZone);
   const today = todayIn(timeZone);
   const check = checkOnline(
     raw,
@@ -105,7 +106,7 @@ export const GET: PluginApiHandler = async (request, { params, ctx }) => {
   const url = new URL(request.url);
   const day = url.searchParams.get('day') ?? '';
   const party = Number(url.searchParams.get('party'));
-  const timeZone = ctx.timeZone || 'UTC';
+  const timeZone = venueZone(venue, ctx.timeZone);
   const today = todayIn(timeZone);
   const ahead = isIsoDate(day) ? daysBetween(today, day) : -1;
   if (ahead < 0 || ahead > venue.booking.daysAhead) return fail(400, 'bookingBad');

@@ -8,6 +8,7 @@ import type {
 import { localeOf, translator } from '../i18n';
 import { venueOfOwner, type Venue } from './data';
 import { HttpError } from './http';
+import { inVenueZone } from './venue-zone';
 
 export interface OwnerScope {
   request: Request;
@@ -50,7 +51,15 @@ export function ownerApi(
     try {
       const venue = await venueOfOwner(ctx.db, ctx.user.id);
       if (options.needVenue !== false && !venue) throw new HttpError(404, 'noVenue');
-      const result = await fn({ request, params, db: ctx.db, user: ctx.user, venue: venue!, ctx });
+      const result = await fn({
+        request,
+        params,
+        db: ctx.db,
+        user: ctx.user,
+        venue: venue!,
+        // The venue's own days, not the viewer's (the apps send no time-zone cookie).
+        ctx: venue ? inVenueZone(ctx, venue) : ctx,
+      });
       if (result instanceof Response) return result;
       if (result === undefined) return new Response(null, { status: 204 });
       return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });

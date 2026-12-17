@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { daysBetween } from './dates';
-import { checkReservation, minutesOf, tableBusy } from './reservations';
+import { checkReservation, checkReservationEdit, minutesOf, tableBusy } from './reservations';
 
 const today = '2026-11-11';
 const ok = { day: '2026-11-12', time: '19:30', partySize: 4, guestName: '  Ana  Pop ', tableId: 3 };
@@ -33,6 +33,15 @@ describe('checkReservation', () => {
       error: 'reservationPast',
     });
     expect(checkReservation({ ...ok, day: '2028-01-01' }, today, daysBetween)).toEqual({
+      ok: false,
+      error: 'reservationFar',
+    });
+  });
+
+  it('a change keeps a past day (a late correction) and refuses one too far ahead', () => {
+    expect(checkReservationEdit({ ...ok, day: '2026-11-10' }, today, daysBetween).ok).toBe(true);
+    expect(checkReservationEdit({ ...ok, day: today }, today, daysBetween).ok).toBe(true);
+    expect(checkReservationEdit({ ...ok, day: '2028-01-01' }, today, daysBetween)).toEqual({
       ok: false,
       error: 'reservationFar',
     });

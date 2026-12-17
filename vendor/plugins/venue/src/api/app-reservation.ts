@@ -1,10 +1,11 @@
+import { localDayOf } from '@devquake/plugin-sdk';
 import { jsonBody, ownerApi } from '../lib/api';
 import { answerTarget, sendAnswer } from '../lib/booking-mail-data';
 import { daysBetween } from '../lib/dates';
 import { HttpError } from '../lib/http';
 import {
   RESERVATION_STATUSES,
-  checkReservation,
+  checkReservationEdit,
   tableBusy,
   type ReservationStatus,
 } from '../lib/reservations';
@@ -40,8 +41,9 @@ export const PUT = ownerApi(async ({ request, params, db, venue, ctx }) => {
       };
     return;
   }
-  // A late correction of a past booking is allowed, so the day is not checked against today.
-  const check = checkReservation(body, '2000-01-01', daysBetween);
+  // A late correction of a past booking is allowed, so a past day is not refused; a day too far ahead is.
+  const today = localDayOf(new Date(), ctx.timeZone || 'UTC');
+  const check = checkReservationEdit(body, today, daysBetween);
   if (!check.ok) throw new HttpError(400, check.error);
   const same = await reservationsOfDay(db, venue.id, check.value.day);
   if (

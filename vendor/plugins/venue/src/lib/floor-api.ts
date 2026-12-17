@@ -8,6 +8,7 @@ import { localeOf, translator } from '../i18n';
 import { tabletVenue, venueById, venueOfOwner, type Venue } from './data';
 import { staffOnTablet } from './floor';
 import { HttpError } from './http';
+import { inVenueZone } from './venue-zone';
 import { TABLET_COOKIE } from './secure';
 
 /** Who works on the floor: the venue's owner (signed in) or the staff member on a tablet. */
@@ -95,7 +96,10 @@ export function floorApi(
     // A paired phone sends its token in a header, which another site cannot add (no CORS), so
     // it needs no Origin; it is then only ever that device, never the browser's signed-in owner.
     const device = request.headers.get(DEVICE_HEADER)?.trim() || undefined;
-    if (request.method !== 'GET' && !device) {
+    // The owner's Windows and Linux apps send their device sign-in the same way (an Authorization header another
+    // site cannot add), and never an Origin.
+    const bearer = /^Bearer\s+\S/.test(request.headers.get('authorization') ?? '');
+    if (request.method !== 'GET' && !device && !bearer) {
       const origin = request.headers.get('origin');
       if (!origin || origin !== ctx.baseUrl) return fail(403, 'crossSite');
     }
@@ -111,7 +115,14 @@ export function floorApi(
           ? { name: '', role: 'waiter' as const, staffId: null, tabletId: found.tabletId }
           : null);
       if (!actor) return fail(401, 'pickStaff');
-      const result = await fn({ request, params, db: ctx.db, ctx, venue: found.venue, actor });
+      const result = await fn({
+        request,
+        params,
+        db: ctx.db,
+        ctx: inVenueZone(ctx, found.venue),
+        venue: found.venue,
+        actor,
+      });
       if (result instanceof Response) return result;
       if (result === undefined) return new Response(null, { status: 204 });
       return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });

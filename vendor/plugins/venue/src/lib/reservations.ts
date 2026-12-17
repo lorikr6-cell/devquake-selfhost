@@ -85,6 +85,19 @@ export function checkReservation(
   };
 }
 
+/**
+ * A change to an existing booking: a past day is allowed (a late correction), so the day is not checked against today,
+ * but a day too far ahead is still refused. (Passing a far-past "today" to checkReservation refuses every day.)
+ */
+export function checkReservationEdit(
+  raw: Record<string, unknown>,
+  today: string,
+  daysBetween: (a: string, b: string) => number,
+): ReservationCheck {
+  const asked = typeof raw.day === 'string' ? raw.day : '';
+  return checkReservation(raw, asked !== '' && asked < today ? asked : today, daysBetween);
+}
+
 /** True when another active booking holds the same table close to `time` (same day). */
 export function tableBusy(
   others: { id: number; time: string; tableId: number | null; status: ReservationStatus }[],

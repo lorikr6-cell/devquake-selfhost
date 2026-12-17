@@ -6,7 +6,7 @@ import { floorApi, mayBook } from '../lib/floor-api';
 import { HttpError } from '../lib/http';
 import {
   RESERVATION_STATUSES,
-  checkReservation,
+  checkReservationEdit,
   tableBusy,
   type ReservationStatus,
 } from '../lib/reservations';
@@ -46,10 +46,8 @@ export const PUT = floorApi(async ({ request, params, db, ctx, venue, actor }) =
   const today = localDayOf(new Date(), ctx.timeZone || 'UTC');
   // Changing a booking keeps its day if it is already past (a late correction), else it is checked
   // like a new one.
-  const check = checkReservation(body, '2000-01-01', daysBetween);
+  const check = checkReservationEdit(body, today, daysBetween);
   if (!check.ok) throw new HttpError(400, check.error);
-  if (check.value.day >= today && daysBetween(today, check.value.day) > 366)
-    throw new HttpError(400, 'reservationFar');
   const same = await reservationsOfDay(db, venue.id, check.value.day);
   if (
     tableBusy(

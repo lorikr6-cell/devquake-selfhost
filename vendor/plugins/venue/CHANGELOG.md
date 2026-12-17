@@ -1,5 +1,13 @@
 # Changelog — Venue
 
+## 0.128.2
+
+- The owner's and the waiters' apps now use the venue's own time zone (or its country's) for "today": a Romanian or Hungarian venue no longer sees yesterday's bookings and takings between midnight and 2 am. Online booking uses the venue's day too, not the guest's.
+
+## 0.128.1
+
+- Fixes found by trying the owner's Windows app against a real server: changing a booking's details (time, party, name, table) always answered "too far ahead", and the Stock screen's changes (new ingredient, targets, deliveries, waste, counts) were refused from the owner's Windows and Linux apps. Both work now.
+
 ## 0.128.0
 
 - Guests can ask for a pickup or delivery time later today, inside the opening hours, when the venue switches this on in the takeaway settings. Staff see the time on the order, and accepting it keeps that time.

@@ -31,9 +31,12 @@ export interface Venue {
   coursesOn: boolean;
   /** Who the seller is, for the printed payment note (migration 0027). */
   legal: LegalDetails;
+  /** The venue's own time zone (migration 0025), null until set; see venueZone (venue-zone.ts). */
+  timeZone: string | null;
 }
 
 interface VenueRow {
+  time_zone: string | null;
   id: number;
   owner_user_id: number;
   slug: string;
@@ -63,6 +66,7 @@ interface VenueRow {
 }
 
 const toVenue = (r: VenueRow): Venue => ({
+  timeZone: r.time_zone ?? null,
   id: r.id,
   ownerUserId: r.owner_user_id,
   slug: r.slug,
@@ -100,7 +104,7 @@ const toVenue = (r: VenueRow): Venue => ({
 const VENUE_COLS = `id, owner_user_id, slug, name, country, currency, vat_rates, decimals, menu_public,
   tip_mode, tip_percents, tip_fixed_minor, is_demo, guest_orders,
   booking_online, booking_max_party, booking_days_ahead, booking_notice_hours, courses_on,
-  legal_name, legal_address, tax_id, reg_no, phone, receipt_prefix, receipt_footer`;
+  legal_name, legal_address, tax_id, reg_no, phone, receipt_prefix, receipt_footer, time_zone`;
 
 /**
  * The venue the owner works in now: their own, or their demo venue while they look at it

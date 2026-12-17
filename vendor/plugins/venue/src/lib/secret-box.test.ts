@@ -17,7 +17,12 @@ describe('secret box', () => {
   it('does not open under another key, or when damaged', () => {
     const sealed = sealSecret('whsec_abcdefghijklmnop', key);
     expect(openSecret(sealed, randomBytes(32))).toBeNull();
-    expect(openSecret(sealed.slice(0, -2) + 'AA', key)).toBeNull();
+    // Flip bits of the first ciphertext byte: overwriting characters could leave it unchanged.
+    const parts = sealed.split('.');
+    const data = Buffer.from(parts[3]!, 'base64url');
+    data[0] = data[0]! ^ 0xff;
+    parts[3] = data.toString('base64url');
+    expect(openSecret(parts.join('.'), key)).toBeNull();
     expect(openSecret('v2.a.b.c', key)).toBeNull();
     expect(openSecret('', key)).toBeNull();
   });
